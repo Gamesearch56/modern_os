@@ -862,7 +862,9 @@ printf 'kernel\n' >"$BIOSROOT/usr/lib/modules/6.99.0-zen1-1-zen/vmlinuz"
 printf "PRESETS=('default' 'fallback')\n" >"$BIOSROOT/etc/mkinitcpio.d/linux-zen.preset"
 if MODERN_LATE_STRIP_ROOT="$BIOSROOT" MODERN_LATE_EFI_DIR="$WORKDIR/no-efi" run_late biosboot >/dev/null 2>&1 \
     && [ -f "$BIOSROOT/boot/vmlinuz-linux-zen" ] \
-    && grep -qF 'ALL_kver="/boot/vmlinuz-linux-zen"' "$BIOSROOT/etc/mkinitcpio.d/linux-zen.preset"; then
+    && grep -qF 'ALL_kver="/boot/vmlinuz-linux-zen"' "$BIOSROOT/etc/mkinitcpio.d/linux-zen.preset" \
+    && grep -qF 'compression none' "$LATE" \
+    && grep -qF 'chattr +C' "$LATE"; then
     ok "biosboot puts linux-zen in /boot and pins ALL_kver on BIOS"
 else
     err "biosboot must copy vmlinuz to /boot and add ALL_kver without UEFI"
