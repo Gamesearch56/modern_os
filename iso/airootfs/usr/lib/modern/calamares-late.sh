@@ -884,7 +884,19 @@ phase_biosboot() {
     done
     [ -n "$kver" ] || die "no linux-zen kernel under /usr/lib/modules"
     log "BIOS firmware — installing linux-zen $kver to /boot for GRUB"
-    install -D -m 0644 "$root/usr/lib/modules/$kver/vmlinuz" "$root/boot/vmlinuz-linux-zen"
+    local boot="$root/boot"
+    install -d -m 0755 "$boot"
+    # Root is mounted compress=zstd. GRUB reads that as a short kernel:
+    # "premature end of file", then "you need to load the kernel first".
+    # GNOME Boxes boots BIOS, so /boot is this directory, not a FAT ESP.
+    if [ -z "$(find "$boot" -mindepth 1 -print -quit 2>/dev/null)" ]; then
+        chattr +C "$boot" 2>/dev/null || true
+    fi
+    if command -v btrfs >/dev/null 2>&1; then
+        btrfs property set "$boot" compression none >/dev/null 2>&1 || true
+    fi
+    rm -f "$boot/vmlinuz-linux-zen" "$boot/initramfs-linux-zen.img" "$boot/initramfs-linux-zen-fallback.img"
+    install -D -m 0644 "$root/usr/lib/modules/$kver/vmlinuz" "$boot/vmlinuz-linux-zen"
     # Kernel updates run `mkinitcpio -p linux-zen`. With no ALL_kver the
     # image is skipped and the previous kernel boots without its modules.
     local preset="$root/etc/mkinitcpio.d/linux-zen.preset"
