@@ -47,7 +47,17 @@ Singleton {
     // on the background", level5 is the highest (e.g. a modal dialog).
     // Applied via MCard's background — no other component draws its own
     // shadow (docs/DESIGN.md).
-    readonly property real surfaceTint: Config.design.surfaceTint ?? 1.0
+    // A file reload does not always notify a nested real, so generation
+    // is part of the binding. 0.7 is the shipped resting strength.
+    readonly property real surfaceTint: {
+        void Config.generation;
+        return Number(Config.design.surfaceTint ?? 0.7);
+    }
+    // Window and bar chrome had no wallpaper wash, so the resting
+    // slider leaves them as they are. Above 0.7 the wallpaper color
+    // comes forward; below it a scrim darkens the same surfaces.
+    readonly property real chromaWash: Math.min(0.48, Math.max(0, (root.surfaceTint - 0.7) * 0.36))
+    readonly property real chromaDim: Math.min(0.4, Math.max(0, (0.7 - root.surfaceTint) * 1.1))
 
     readonly property var elevation: [
         { tintOpacity: 0.0, shadowOpacity: 0.0, shadowRadius: 0 },
@@ -209,9 +219,10 @@ Singleton {
     function elevationFor(level: int): var {
         const raw = elevation[Math.max(0, Math.min(level, elevation.length - 1))];
         return {
-            // Full tint strength reads as a bright veil, so the top of
-            // the slider stays well below it.
-            tintOpacity: Math.min(1, raw.tintOpacity * root.surfaceTint * 0.55),
+            // The 0.55 cap is the resting card veil. chromaWash is what
+            // the Design slider adds on top, so the top of the range
+            // is visible without replacing the surface.
+            tintOpacity: Math.min(0.62, raw.tintOpacity * root.surfaceTint * 0.55 + root.chromaWash * 0.65),
             shadowOpacity: raw.shadowOpacity,
             shadowRadius: raw.shadowRadius
         };

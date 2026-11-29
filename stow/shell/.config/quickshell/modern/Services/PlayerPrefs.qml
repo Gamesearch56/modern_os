@@ -4,20 +4,25 @@ import Quickshell
 import QtQuick
 import "../Commons"
 
-// Mediaplayer preferences in config.json → player. Volume, mute and repeat
-// follow the last window; a change shows at once and is written after a
-// short pause, like ViewerPrefs. The seek steps are only read.
+// Mediaplayer preferences in config.json → player. Volume and repeat
+// follow the last window and are written after a short pause, like
+// ViewerPrefs. Mute is written at once: the switch is the saved choice,
+// so the next start is still muted. The file arrives after the first
+// paint, and a nested bool may not signal, so the saved mute is applied
+// again once the file has loaded. The seek steps are only read.
 Singleton {
     id: root
 
     readonly property real volumeStep: 0.05
 
     property real volume: root._clamp(Config.player.volume, 0, 1, 1)
-    property bool muted: Config.player.muted !== false
+    property bool muted: true
     property bool loop: Config.player.loop !== false
     readonly property int seekSeconds: Math.round(root._clamp(Config.player.seekSeconds, 1, 60, 5))
     readonly property int jumpSeconds: Math.round(root._clamp(Config.player.jumpSeconds, 5, 600, 60))
 
+    // A choice in this window wins over a reload of the file it just wrote.
+    property bool _chosen: false
     property var _pending: ({})
 
     function _clamp(value: var, low: real, high: real, fallback: real): real {
@@ -32,10 +37,20 @@ Singleton {
         writeSoon.restart();
     }
 
+    // Until the user moves the switch, follow the file. The fallback is
+    // muted, which would hide a saved "off" if the load never landed.
+    function _adopt() {
+        if (root._chosen || !Config.loaded)
+            return;
+        root.muted = Config.player.muted !== false;
+    }
+
     function setVolume(value: real) {
-        root.volume = Math.round(root._clamp(value, 0, 1, root.volume) * 100) / 100;
+        const next = Math.round(root._clamp(value, 0, 1, root.volume) * 100) / 100;
+        const changed = Math.abs(next - root.volume) > 0.001;
+        root.volume = next;
         root._keep("volume", root.volume);
-        if (root.muted && root.volume > 0)
+        if (changed && root.muted && root.volume > 0)
             root.setMuted(false);
     }
 
@@ -44,8 +59,10 @@ Singleton {
     }
 
     function setMuted(on: bool) {
+        root._chosen = true;
         root.muted = on;
         root._keep("muted", on);
+        root.flush();
     }
 
     function setLoop(on: bool) {
@@ -57,8 +74,21 @@ Singleton {
         writeSoon.stop();
         const pending = root._pending;
         root._pending = ({});
-        for (const name in pending)
+        let wrote = false;
+        for (const name in pending) {
             ConfigWrite.set("player." + name, pending[name]);
+            wrote = true;
+        }
+        if (wrote)
+            ConfigWrite.flush();
+    }
+
+    Component.onCompleted: root._adopt()
+
+    Connections {
+        target: Config
+        function onLoadedChanged() { root._adopt(); }
+        function onGenerationChanged() { root._adopt(); }
     }
 
     Timer {

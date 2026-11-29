@@ -39,6 +39,20 @@ Item {
 
     Rectangle {
         anchors.fill: parent
+        radius: Tokens.radius.medium
+        color: Colors.color.primary
+        opacity: Tokens.chromaWash * root.chromeOpacity
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: Tokens.radius.medium
+        color: Colors.color.scrim
+        opacity: Tokens.chromaDim * root.chromeOpacity
+    }
+
+    Rectangle {
+        anchors.fill: parent
         color: "transparent"
         radius: Tokens.radius.medium
         border.color: Colors.color.outlineVariant

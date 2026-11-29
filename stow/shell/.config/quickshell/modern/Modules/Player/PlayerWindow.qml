@@ -4,32 +4,44 @@ import "../../Commons"
 import "../../Widgets"
 import "../../Services"
 import "actions.js" as ActionList
+import "playops.js" as Ops
 
 // One Mediaplayer window: the video fills it, and the controls and the
 // pointer only show while the pointer moves inside it, rests on a control,
 // a control has key focus, a menu or dialog is open, a song plays, or
-// nothing plays yet. The compositor title carries the file's name for the taskbar and
-// Overview.
+// nothing plays yet. Fullscreen uses the same wait. A playing video reports
+// a still pointer as movement, and that must not keep the controls up.
+// The compositor title carries the file's name for the taskbar and Overview.
 FloatingWindow {
     id: win
 
     property var module: null
     readonly property bool _dialog: dialog.open
     readonly property bool fullscreen: !!win.screen && win.width >= win.screen.width && win.height >= win.screen.height
-    readonly property bool _onControls: topHover.hovered || barHover.hovered
     readonly property bool _song: playback.ready && !playback.hasVideo
+    readonly property bool _onControls: win._over(top, hover.point.position) || win._over(bar, hover.point.position)
+    readonly property bool _keyed: top.activeFocus || bar.activeFocus
     readonly property bool chromeShown: PlayerDoc.empty || playback.failed || win._song
         || (hover.hovered && (!win._resting || win._onControls))
-        || chrome.activeFocus || top.menuOpen || bar.menuOpen || win._dialog
+        || win._keyed || top.menuOpen || bar.menuOpen || win._dialog
     property bool _resting: false
-    property point _lastPointer: Qt.point(-1, -1)
+    property point _anchor: Qt.point(-1, -1)
 
-    // Qt repeats hover events when the scene repaints, and a playing video
-    // repaints all the time; only a real move counts as the user being there.
-    function _moved(at: point) {
-        if (at.x === win._lastPointer.x && at.y === win._lastPointer.y)
+    // The bar's hover flag sticks once the video surface takes the pointer
+    // in fullscreen, so the point is tested against the controls themselves.
+    function _over(item: var, at: point): bool
+        if (!item || !item.visible || item.width <= 0 || item.height <= 0 || !at)
+            return false;
+        const local = item.mapFromItem(surface, at.x, at.y);
+        return item.contains(local.x, local.y);
+    }
+
+    function _wake(at: point, force: bool) {
+        if (!at || !isFinite(at.x) || !isFinite(at.y))
             return;
-        win._lastPointer = at;
+        if (!force && !Ops.idleMove(win._anchor, at))
+            return;
+        win._anchor = Qt.point(at.x, at.y);
         win._resting = false;
         rest.restart();
     }
@@ -48,22 +60,26 @@ FloatingWindow {
     Component.onCompleted: playback.forceActiveFocus()
 
     Item {
+        id: surface
         anchors.fill: parent
 
         HoverHandler {
             id: hover
             cursorShape: win.chromeShown ? Qt.ArrowCursor : Qt.BlankCursor
-            onPointChanged: win._moved(point.position)
-            onHoveredChanged: {
-                win._lastPointer = Qt.point(-1, -1);
-                win._moved(point.position);
-            }
+            onPointChanged: win._wake(point.position, false)
+            onHoveredChanged: if (hovered) win._wake(point.position, false)
         }
 
         Timer {
             id: rest
             interval: Motion.viewerChromeIdleMs
-            onTriggered: win._resting = true
+            onTriggered: {
+                win._resting = true;
+                // Fullscreen can leave this scope focused with no control
+                // focused, which would pin the bar up. Keys stay on the video.
+                if (chrome.activeFocus && !win._keyed)
+                    playback.forceActiveFocus();
+            }
         }
 
         Playback {
@@ -107,10 +123,6 @@ FloatingWindow {
                 anchors.top: parent.top
                 anchors.margins: Tokens.spacing.md
                 actions: actions
-
-                HoverHandler {
-                    id: topHover
-                }
             }
 
             Controls {
@@ -122,10 +134,6 @@ FloatingWindow {
                 visible: !PlayerDoc.empty
                 actions: actions
                 playback: playback
-
-                HoverHandler {
-                    id: barHover
-                }
             }
         }
 

@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Hyprland
 import QtQuick
 import "../Commons"
+import "shellWindows.js" as ShellWindows
 
 QtObject {
     id: root
@@ -91,20 +92,28 @@ QtObject {
     }
 
     function _overlayTitle(title: string): bool {
-        const t = String(title || "");
-        return t === "modern.overview" || t === "modern.settings"
-            || t === "modern.store" || t === "modern.wallpaper"
-            || t === "modern.cheatsheet" || t === "modern.wallpaper-provider";
+        return String(title || "") === "modern.overview";
+    }
+
+    function _windowTitle(toplevel: var, ipc: var): string {
+        return String((ipc && (ipc.title || ipc.initialTitle)) || (toplevel && toplevel.title) || "");
+    }
+
+    // Shell-hosted apps share the bar's window class. They still occupy
+    // a workspace; only untitled chrome is skipped.
+    function isShellChrome(toplevel: var): bool {
+        if (!toplevel)
+            return false;
+        const ipc = toplevel.lastIpcObject || ({});
+        return ShellWindows.isChrome(String(ipc.class || toplevel.class || ""),
+            root._windowTitle(toplevel, ipc));
     }
 
     function isWorkspaceToplevel(toplevel: var): bool {
         if (!toplevel)
             return false;
         const ipc = toplevel.lastIpcObject || ({});
-        const cls = String(ipc.class || toplevel.class || "").toLowerCase();
-        if (cls.indexOf("quickshell") !== -1)
-            return false;
-        if (root._overlayTitle(String(ipc.title || toplevel.title || ipc.initialTitle || "")))
+        if (root.isShellChrome(toplevel) || root._overlayTitle(root._windowTitle(toplevel, ipc)))
             return false;
         const wsId = Number(toplevel.workspace?.id ?? ipc.workspace?.id ?? ipc.workspace);
         return wsId > 0 && ipc.hidden !== true && ipc.mapped !== false;

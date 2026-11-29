@@ -1,7 +1,8 @@
 -- Overlay / chrome window titles for windowrules.lua so a new
--- FloatingWindow is listed once.
+-- FloatingWindow is listed once. app_title() is the same set the shell
+-- uses to tell those windows from the bar (class is "quickshell" for both).
 
-return {
+local list = {
     { name = "modern-settings", title = "modern.settings", size = { 1040, 720 }, opaque = false },
     -- The title follows the open file, so the editor matches on its app id.
     -- Width/height match Tokens.window.editorWidth / editorHeight. Listed
@@ -19,3 +20,19 @@ return {
     { name = "modern-cheatsheet", title = "modern.cheatsheet", size = { 1040, 720 }, opaque = false },
     { name = "modern-wallpaper-provider", title = "modern.wallpaper-provider", size = { 1200, 800 }, opaque = false },
 }
+
+local apps = {
+    ["modern.quicklook"] = true,
+}
+for i = 1, #list do
+    local title = list[i].title
+    if type(title) == "string" then
+        apps[title] = true
+    end
+end
+
+function list.app_title(title)
+    return apps[tostring(title or "")] == true
+end
+
+return list

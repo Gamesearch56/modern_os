@@ -34,6 +34,9 @@ Singleton {
         bodyLarge: { size: 16, lineHeight: 24, weight: 400, tracking: 0.5 },
         bodyMedium: { size: 14, lineHeight: 20, weight: 400, tracking: 0.25 },
         bodySmall: { size: 12, lineHeight: 16, weight: 400, tracking: 0.4 },
+        // File-card dates ("Updated 26.05.26 06:23") overflow the cell at
+        // bodySmall. Same weight and tracking, one pixel smaller.
+        bodyDense: { size: 11, lineHeight: 16, weight: 400, tracking: 0.4 },
         labelLarge: { size: 14, lineHeight: 20, weight: 500, tracking: 0.1 },
         labelMedium: { size: 12, lineHeight: 16, weight: 500, tracking: 0.5 },
         labelSmall: { size: 11, lineHeight: 16, weight: 500, tracking: 0.5 }

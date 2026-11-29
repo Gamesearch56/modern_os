@@ -58,6 +58,9 @@ lacks 'modern.mediaplayer|modern-mediaplayer' "$ROOT/stow/hypr/.config/hypr/modu
 if [ -e "$ROOT/stow/mpv" ]; then err "stow/mpv still ships"; else ok "no mpv dotfiles ship"; fi
 lacks '"mpv|mpv ' "$QS/Services/FilePreview.qml" "Quick Look plays video without mpv"
 has 'muted: true' "$QS/Modules/FilePreview/VideoWindow.qml" "the video preview starts muted"
+has '_chosen' "$QS/Services/PlayerPrefs.qml" "a mute choice is kept for the next start"
+has 'ConfigWrite.flush()' "$QS/Services/PlayerPrefs.qml" "mute is written before the window can close"
+has 'speaker.muted = PlayerPrefs.muted' "$QS/Modules/Player/Playback.qml" "a saved mute is applied when the sound starts"
 has 'loops: MediaPlayer.Infinite' "$QS/Modules/FilePreview/VideoWindow.qml" "the video preview loops"
 has 'active: FilePreview.open && FilePreview.kind === "video"' "$QS/Modules/FilePreview/Module.qml" "every preview is a fresh window, so an unmute never carries over"
 names="$("$ROOT/scripts/pkg-manifest-names.sh" 2>/dev/null || true)"
@@ -116,6 +119,9 @@ assert(clampOffset(-50, 1, 1000, 100, 900) === 0, "a fitted picture stays centre
 assert(clampOffset(500, 2, 1000, 0, 1000) === 0 && clampOffset(-5000, 2, 1000, 0, 1000) === -1000, "a zoomed picture covers the view");
 assert(clampOffset(-200, 2, 1000, 0, 0) === 0, "no picture, no offset");
 assert(fileUrl("/a/b #1?.mkv") === "file:///a/b%20%231%3F.mkv" && fileUrl("") === "", "a URL keeps # and ? in the name");
+assert(idleMove(null, { x: 10, y: 10 }) && idleMove({ x: -1, y: -1 }, { x: 4, y: 4 }), "the first pointer sample shows the controls");
+assert(!idleMove({ x: 100, y: 100 }, { x: 102, y: 101 }), "video jitter does not keep the controls up");
+assert(idleMove({ x: 100, y: 100 }, { x: 120, y: 100 }), "a real move shows the controls");
 JS
     } >"$TMP/playops.js"
     if node "$TMP/playops.js"; then ok "time, speed, seek, volume, track and zoom helpers"; else err "playops"; fi

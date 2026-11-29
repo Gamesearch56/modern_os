@@ -1,5 +1,6 @@
 module Services
 singleton Hypr 1.0 Hypr.qml
+singleton WorkspaceDrop 1.0 WorkspaceDrop.qml
 HyprMonitors 1.0 HyprMonitors.qml
 HyprWindows 1.0 HyprWindows.qml
 HyprAutostart 1.0 HyprAutostart.qml

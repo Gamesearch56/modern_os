@@ -27,7 +27,15 @@ Singleton {
             Tray.orphans(wins),
             function (it) { return Tray.pidsOf(it); },
             RunningApps.hidden(wins, Tray.items),
-            function (hint) { return Apps.resolveIcon(hint); }
+            function (hint) {
+                const name = String(hint || "");
+                if (name.indexOf("modern.") === 0) {
+                    const glyph = SystemIcons.glyph(name);
+                    if (glyph.length)
+                        return glyph;
+                }
+                return Apps.resolveIcon(hint);
+            }
         );
     }
 

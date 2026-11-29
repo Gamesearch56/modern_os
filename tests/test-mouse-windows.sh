@@ -19,7 +19,7 @@ command -v jq >/dev/null 2>&1 || { echo "jq required" >&2; exit 1; }
 LUA="$(command -v lua5.4 || command -v lua || true)"
 [ -n "$LUA" ] || { echo "lua required" >&2; exit 1; }
 
-for f in mouse_windows game_match games; do
+for f in mouse_windows game_match games workspace_drop; do
     if "$LUA" -e "assert(loadfile('$HYPR/modules/$f.lua'))"; then
         ok "$f.lua parses"
     else

@@ -1,6 +1,6 @@
 {
   "bar": {
-    "launcher": "Anwendungen",
+    "launcher": "Launcher",
     "workspaces": "Arbeitsbereiche",
     "tray": "Ablage",
     "calendar": "Kalender",
@@ -36,7 +36,9 @@
     "close": "Schließen",
     "audio": "Lautstärke",
     "clock": "Datum und Uhrzeit",
-    "workspaceAdd": "Nächster Arbeitsbereich"
+    "workspaceAdd": "Nächster Arbeitsbereich",
+    "workspaceDrop": "Auf Arbeitsbereich {id} ablegen",
+    "workspaceDropAdd": "Auf nächsten Arbeitsbereich ablegen"
   },
   "audio": {
     "output": "Lautsprecher",
@@ -1763,6 +1765,7 @@
       "found": "{count} gefunden"
     },
     "menu": {
+      "reload": "Neu laden",
       "newFolder": "Neuer Ordner",
       "newFile": "Neue Datei",
       "open": "Öffnen",

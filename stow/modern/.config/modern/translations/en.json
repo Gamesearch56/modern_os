@@ -1,6 +1,6 @@
 {
   "bar": {
-    "launcher": "Applications",
+    "launcher": "Launcher",
     "workspaces": "Workspaces",
     "tray": "Tray",
     "calendar": "Calendar",
@@ -36,7 +36,9 @@
     "close": "Close",
     "audio": "Volume",
     "clock": "Date and time",
-    "workspaceAdd": "Next workspace"
+    "workspaceAdd": "Next workspace",
+    "workspaceDrop": "Drop to workspace {id}",
+    "workspaceDropAdd": "Drop to next workspace"
   },
   "audio": {
     "output": "Speaker",
@@ -1763,6 +1765,7 @@
       "found": "{count} found"
     },
     "menu": {
+      "reload": "Reload",
       "newFolder": "New folder",
       "newFile": "New file",
       "open": "Open",

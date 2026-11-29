@@ -75,6 +75,15 @@ Item {
             Audio.toggleStreamMute(Audio.playback);
     }
 
+    function _transport(go: string) {
+        if (go === "previous")
+            Media.previous();
+        else if (go === "next")
+            Media.next();
+        else
+            root._toggle();
+    }
+
     function _nudge(steps, fine) {
         const step = fine
             ? (Config.widgets.audio?.scrollStepFinePercent ?? 1)
@@ -91,8 +100,9 @@ Item {
         id: row
         anchors.centerIn: BarLayout.vertical ? parent : undefined
         anchors.left: BarLayout.vertical ? undefined : parent.left
+        anchors.top: BarLayout.vertical ? undefined : parent.top
+        anchors.bottom: BarLayout.vertical ? undefined : parent.bottom
         anchors.leftMargin: BarLayout.vertical ? 0 : Tokens.spacing.md
-        anchors.verticalCenter: BarLayout.vertical ? undefined : parent.verticalCenter
         spacing: BarLayout.vertical ? 0 : Tokens.spacing.sm
 
         Rectangle {
@@ -150,49 +160,45 @@ Item {
             }
         }
 
-        MIconButton {
-            tabFocus: false
-            visible: !BarLayout.vertical && root._mpris
-            iconName: "media-skip-backward-symbolic"
-            size: root._art
-            iconSize: Tokens.icon.sm
-            Layout.preferredWidth: root._art
-            Layout.preferredHeight: root._art
-            Layout.alignment: Qt.AlignVCenter
-            enabled: Media.canGoPrevious
-            pointer: root._appActive
-            acceptWheel: true
-            onClicked: Media.previous()
-            onWheel: (steps, fine) => root._nudge(steps, fine)
-        }
-        MIconButton {
-            tabFocus: false
-            visible: !BarLayout.vertical
-            iconName: (root._mpris ? Media.playing : !!Audio.playback) ? "media-playback-pause-symbolic" : "media-playback-start-symbolic"
-            size: root._art
-            iconSize: Tokens.icon.sm
-            Layout.preferredWidth: root._art
-            Layout.preferredHeight: root._art
-            Layout.alignment: Qt.AlignVCenter
-            pointer: root._appActive
-            acceptWheel: true
-            onClicked: root._toggle()
-            onWheel: (steps, fine) => root._nudge(steps, fine)
-        }
-        MIconButton {
-            tabFocus: false
-            visible: !BarLayout.vertical && root._mpris
-            iconName: "media-skip-forward-symbolic"
-            size: root._art
-            iconSize: Tokens.icon.sm
-            Layout.preferredWidth: root._art
-            Layout.preferredHeight: root._art
-            Layout.alignment: Qt.AlignVCenter
-            enabled: Media.canGoNext
-            pointer: root._appActive
-            acceptWheel: true
-            onClicked: Media.next()
-            onWheel: (steps, fine) => root._nudge(steps, fine)
+        Repeater {
+            model: [
+                { icon: "media-skip-backward-symbolic", on: !BarLayout.vertical && root._mpris, go: "previous", ok: Media.canGoPrevious },
+                { icon: (root._mpris ? Media.playing : !!Audio.playback) ? "media-playback-pause-symbolic" : "media-playback-start-symbolic", on: !BarLayout.vertical, go: "toggle", ok: true },
+                { icon: "media-skip-forward-symbolic", on: !BarLayout.vertical && root._mpris, go: "next", ok: Media.canGoNext }
+            ]
+            delegate: Item {
+                required property var modelData
+                visible: modelData.on
+                Layout.fillHeight: true
+                Layout.preferredWidth: root._art + Tokens.spacing.sm
+                Layout.leftMargin: -Tokens.spacing.xs
+                Layout.rightMargin: -Tokens.spacing.xs
+
+                MIconButton {
+                    anchors.centerIn: parent
+                    width: root._art
+                    height: root._art
+                    tabFocus: false
+                    iconName: modelData.icon
+                    size: root._art
+                    iconSize: Tokens.icon.sm
+                    enabled: modelData.ok
+                    pointer: root._appActive
+                    acceptWheel: true
+                    onClicked: root._transport(modelData.go)
+                    onWheel: (steps, fine) => root._nudge(steps, fine)
+                }
+
+                MouseArea {
+                    anchors.fill: parent
+                    z: -1
+                    enabled: modelData.ok
+                    hoverEnabled: true
+                    cursorShape: root._appActive ? Qt.PointingHandCursor : Qt.ArrowCursor
+                    onClicked: root._transport(modelData.go)
+                    onWheel: (w) => root._onWheel(w)
+                }
+            }
         }
     }
 

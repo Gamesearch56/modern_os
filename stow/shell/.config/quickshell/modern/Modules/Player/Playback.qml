@@ -84,6 +84,8 @@ FocusScope {
         media.source = Ops.fileUrl(PlayerDoc.path);
         media.playbackRate = rate;
         media.play();
+        // The sink appears with playback and drops the mute it was given.
+        speaker.muted = PlayerPrefs.muted;
     }
 
     Accessible.role: Accessible.Animation
@@ -94,15 +96,22 @@ FocusScope {
         id: media
         videoOutput: view.output
         audioOutput: AudioOutput {
+            id: speaker
             volume: Ops.gain(PlayerPrefs.volume)
             muted: PlayerPrefs.muted
         }
         loops: PlayerPrefs.loop ? MediaPlayer.Infinite : 1
         onMediaStatusChanged: {
+            speaker.muted = PlayerPrefs.muted;
             if (media.mediaStatus === MediaPlayer.EndOfMedia && !PlayerPrefs.loop
                     && PlayerDoc.index < PlayerDoc.count - 1)
                 PlayerDoc.next();
         }
+    }
+
+    Connections {
+        target: PlayerPrefs
+        function onMutedChanged() { speaker.muted = PlayerPrefs.muted; }
     }
 
     Connections {

@@ -25,7 +25,7 @@ Defaults (also in `stow/modern/.config/modern/config.default.json`):
 | `SUPER + Y` | ModernOS Manual | `scripts/modern-manual` |
 | `SUPER + I` | System Settings (Hyprland window) | `qs -c modern ipc call settings toggle` |
 | `SUPER + W` | Wallpaper picker | `qs -c modern ipc call wallpaper toggle` |
-| `SUPER + DELETE` | Applications (taskbar) | `qs -c modern ipc call taskbar toggle` |
+| `SUPER + DELETE` | Applications | `qs -c modern ipc call taskbar toggle` |
 | `SUPER + TAB` | Overview | `qs -c modern ipc call overview toggle` |
 | `SUPER + T` | Terminal | Configured `apps.defaults.terminal` via `modern-launch` |
 | `SUPER + RETURN` | Emergency terminal | `/usr/bin/kitty` (always bound; not in `config.json`) |

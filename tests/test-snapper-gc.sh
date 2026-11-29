@@ -116,6 +116,34 @@ else
     err "Snapshots.qml / update-apply / modern-update must call snapper-gc.sh"
 fi
 
+ORDER="$ROOT/stow/shell/.config/quickshell/modern/Services/snapshotOrder.js"
+PARSE="$ROOT/stow/shell/.config/quickshell/modern/Services/SnapshotsParse.qml"
+if grep -Fq 'SnapshotOrder.newestFirst' "$PARSE" \
+    && {
+        grep -v '^\.pragma' "$ORDER"
+        cat <<'JS'
+const rows = newestFirst([
+    { number: "63", date: "2026-11-25 19:17:00" },
+    { number: "65", date: "2026-11-27 07:45:00" },
+    { number: "64", date: "2026-11-26 08:20:00" },
+    { number: "9", date: "2026-01-01 00:00:00" },
+    { number: "100", date: "2026-12-01 00:00:00" }
+]);
+if (rows.map(r => r.number).join(",") !== "100,65,64,63,9")
+    process.exit(1);
+const tied = newestFirst([
+    { number: "2", date: "2026-11-01 01:00:00" },
+    { number: "2", date: "2026-11-02 01:00:00" }
+]);
+if (tied[0].date.indexOf("2026-11-02") !== 0)
+    process.exit(1);
+JS
+    } | node; then
+    ok "the backup list leads with the newest snapshot"
+else
+    err "snapshots are still oldest first"
+fi
+
 if [ "$FAIL" -ne 0 ]; then
     exit 1
 fi

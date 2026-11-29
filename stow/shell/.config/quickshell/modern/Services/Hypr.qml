@@ -499,8 +499,7 @@ Singleton {
             const ipc = t.lastIpcObject || ({});
             if (ipc.hidden === true || ipc.mapped === false)
                 continue;
-            const cls = String(ipc.class || t.class || "").toLowerCase();
-            if (cls.indexOf("quickshell") !== -1)
+            if (wins.isShellChrome(t))
                 continue;
             return true;
         }

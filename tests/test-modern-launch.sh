@@ -128,6 +128,19 @@ if [[ "$got_mail" == "0xmail" && "$got_tsm" == "0xtsm" ]]; then
 else
     err "tradeskillmaster must not raise vivaldi mail (mail=${got_mail:-empty} tsm=${got_tsm:-empty})"
 fi
+
+bg_home="$(mktemp -d)"
+printf '%s\n' '[{"class":"vivaldi-calendar.proton.me__-Default","address":"0xcal"},{"class":"vivaldi-web.whatsapp.com__-Default","address":"0xwa"},{"class":"vivaldi-mail.proton.me__-Default","address":"0xmail"}]' >"$bg_home/clients.json"
+got_mail_cls="$(MODERN_RAISE_DRY=1 MODERN_RAISE_CLIENTS="$bg_home/clients.json" "$RAISE" "vivaldi-mail.proton.me__-Default" || true)"
+got_cal_cls="$(MODERN_RAISE_DRY=1 MODERN_RAISE_CLIENTS="$bg_home/clients.json" "$RAISE" "vivaldi-calendar.proton.me__-Default" || true)"
+got_wa_cls="$(MODERN_RAISE_DRY=1 MODERN_RAISE_CLIENTS="$bg_home/clients.json" "$RAISE" "vivaldi-web.whatsapp.com__-Default" || true)"
+got_mail_id="$(MODERN_RAISE_DRY=1 MODERN_RAISE_CLIENTS="$bg_home/clients.json" "$RAISE" proton-mail || true)"
+rm -rf "$bg_home"
+if [[ "$got_mail_cls" == "0xmail" && "$got_cal_cls" == "0xcal" && "$got_wa_cls" == "0xwa" && "$got_mail_id" == "0xmail" ]]; then
+    ok "each background app raises its own window"
+else
+    err "background raise mixed the apps (mail=${got_mail_cls:-empty} cal=${got_cal_cls:-empty} wa=${got_wa_cls:-empty} id=${got_mail_id:-empty})"
+fi
 if command -v lua >/dev/null 2>&1; then
     if lua -e '
         package.path = "'"$ROOT"'/stow/hypr/.config/hypr/?.lua;" .. package.path
@@ -184,6 +197,8 @@ if grep -Fq 'move_to_background' "$SESSION" \
     && ! grep -Fq 'workspace.move' "$RAISE" \
     && grep -Fq 'window_fade_out' "$ROOT/scripts/background-move.sh" \
     && grep -Fq 'window_fade_prepare_in' "$ROOT/scripts/background-raise.sh" \
+    && grep -Fq '.activeWorkspace.id' "$ROOT/scripts/background-raise.sh" \
+    && grep -Fq 'mail.proton.me' "$ROOT/stow/shell/.config/quickshell/modern/Services/Notifications.qml" \
     && grep -Fq 'leaf = "fadeSwitch"' "$ROOT/stow/hypr/.config/hypr/modules/animations.lua" \
     && grep -Fq 'emphasizedAccelerate' "$ROOT/scripts/lib/window-fade.sh" \
     && grep -Fq 'durationMediumMs' "$ROOT/scripts/lib/window-fade.sh" \
@@ -261,7 +276,7 @@ OV_CARD="$ROOT/stow/shell/.config/quickshell/modern/Modules/Overview/WindowCard.
 OV_MOD="$ROOT/stow/shell/.config/quickshell/modern/Modules/Overview/Module.qml"
 OV_INPUT="$ROOT/stow/hypr/.config/hypr/modules/input.lua"
 if grep -Fq 'modern.overview' "$HYPR_WIN" \
-    && grep -Fq 'modern.settings' "$HYPR_WIN" \
+    && grep -Fq 'modern.settings' "$ROOT/stow/shell/.config/quickshell/modern/Services/shellWindows.js" \
     && grep -Fq '_overlayTitle' "$HYPR_WIN" \
     && grep -Fq 'ScreencopyView' "$OV_CARD" \
     && grep -Fq 'displayNameForHint' "$OV_CARD" \

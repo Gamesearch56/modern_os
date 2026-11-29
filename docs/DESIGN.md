@@ -45,6 +45,7 @@ string — always `Typography.family.ui` etc., sourced from
 `interface` is a reserved QML identifier, see docs/DECISIONS.md). Type scale follows MD3
 (`displayLarge`, `displayMedium`, `displaySmall`, `headlineLarge/Medium/Small`,
 `titleLarge/Medium/Small`, `bodyLarge/Medium/Small`, `labelLarge/Medium/Small`),
+plus `bodyDense` (bodySmall at 11px, for file-card dates),
 computed off a single `typography.scale` (0.8–1.4) so one slider resizes
 the whole UI coherently.
 

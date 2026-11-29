@@ -148,11 +148,11 @@ This page controls wallpaper, colors, fonts and windows. Colors and wallpapers a
 
 | Widget | Shows |
 |---|---|
-| Applications (Anwendungen) | Opens the launcher |
+| Launcher | Opens the launcher |
 | Assistant (Assistent) | Opens the AI chat |
 | Workspaces (Arbeitsbereiche) | Your workspaces |
 | Media (Medien) | What is playing |
-| Applications (taskbar) | Your open windows |
+| Applications (Anwendungen) | Your open windows |
 | Date and time (Datum und Uhrzeit) | The clock and calendar |
 | Weather (Wetter) | Current weather |
 | Network and Bluetooth (Netzwerk und Bluetooth) | Connection status |

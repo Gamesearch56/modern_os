@@ -1,5 +1,6 @@
 // Build one taskbar row per application (group windows; skip Wine helpers).
 .pragma library
+.import "shellWindows.js" as ShellWindows
 
 var SKIP_CLASS = {
     "conhost.exe": true,
@@ -101,16 +102,22 @@ function build(wins, trayOrphans, trayPidsOf, procs, resolveIcon) {
             continue;
         var ipc = t.lastIpcObject || ({});
         var cls = String(ipc.class || t.class || "");
-        if (skipWindowClass(cls))
+        var title = String(ipc.title || t.title || ipc.initialTitle || "");
+        if (ShellWindows.isChrome(cls, title))
             continue;
-        var key = groupKey(cls, "") || ("cls:" + normClass(cls));
+        if (!ShellWindows.isAppTitle(title) && skipWindowClass(cls))
+            continue;
+        var key = ShellWindows.isAppTitle(title)
+            ? ("title:" + title)
+            : (groupKey(cls, "") || ("cls:" + normClass(cls)));
         var g = ensure(key);
         var addr = String(t.address || ipc.address || "");
         if (addr.length && g.addresses.indexOf(addr) === -1)
             g.addresses.push(addr);
         if (!g.address.length)
             g.address = addr;
-        var title = String(t.title || ipc.class || cls);
+        if (!title.length)
+            title = String(t.title || ipc.class || cls);
         var wsId = t.workspace ? Number(t.workspace.id) : 0;
         var hidden = parkedWindow(t, ipc);
         var activated = t.activated === true;
@@ -119,7 +126,8 @@ function build(wins, trayOrphans, trayPidsOf, procs, resolveIcon) {
         if (!g.cls.length)
             g.cls = cls || "application-x-executable";
         if (!g.icon.length)
-            g.icon = resolveIcon(String(ipc.class || t.class || ipc.initialClass || ""));
+            g.icon = resolveIcon(ShellWindows.isAppTitle(title)
+                ? title : String(ipc.class || t.class || ipc.initialClass || ""));
         if (wsId > 0 && (activated || !g.wsId))
             g.wsId = wsId;
         if (!(wsId < 0 || hidden))

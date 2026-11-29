@@ -98,7 +98,7 @@ MPopup {
             window: "window-new", rename: "edit-rename", copy: "edit-copy",
             cut: "edit-cut", paste: "edit-paste", props: "document-properties",
             trash: "user-trash", delete: "edit-delete", restore: "edit-undo",
-            empty: "user-trash", connect: "network-connect", rescan: "view-refresh-symbolic", clearRecent: "edit-clear",
+            empty: "user-trash", connect: "network-connect", rescan: "view-refresh-symbolic", reload: "view-refresh-symbolic", clearRecent: "edit-clear",
             newFolder: "folder-new", newFile: "document-new", closeOthers: "window-close", eject: "media-eject"
         };
         return String(icons[id] || "");
@@ -129,6 +129,8 @@ MPopup {
             return rows;
         }
         if (kind === "blank") {
+            add("reload", "files.menu.reload", true, false);
+            sep();
             add("newFolder", "files.menu.newFolder", true, false);
             add("newFile", "files.menu.newFile", true, false);
             if (Files.clipboard.length > 0) {
@@ -201,7 +203,9 @@ MPopup {
         const dir = root._dir || !!(root._entry() && root._entry().dir);
         Files.menuOpen = false;
         root.open = false;
-        if (id === "newFolder")
+        if (id === "reload")
+            Files.refresh();
+        else if (id === "newFolder")
             Files.askName("dir");
         else if (id === "newFile")
             Files.askName("file");
@@ -258,10 +262,8 @@ MPopup {
             FilesPlaces.clearRecent();
         else if (id === "empty")
             Files.ask("empty");
-        else if (id === "eject") {
-            Files.menuOpen = false;
+        else if (id === "eject")
             Storage.askEject(Files.menuName, "", "files");
-        }
         else if (id === "restore")
             FilesTrash.restore(Files.menuName);
         else if (id === "openDisk")

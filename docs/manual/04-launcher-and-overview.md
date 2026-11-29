@@ -13,7 +13,7 @@ SUPER is the key with the Windows or logo symbol. Labels are given in English wi
 
 ## The launcher
 
-Press `SUPER + SPACE`, or click the grid icon at the far left of the bar, to open the launcher. Press `SUPER + SPACE` again, press Esc, or click anywhere outside the launcher to close it.
+Press `SUPER + SPACE`, or click Launcher at the far left of the bar, to open the launcher. Press `SUPER + SPACE` again, press Esc, or click anywhere outside the launcher to close it.
 
 The launcher has a search field in the middle of the screen with a list underneath.
 

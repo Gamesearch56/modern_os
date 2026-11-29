@@ -20,17 +20,15 @@ Out of the box the bar shows:
 
 | Where | Widgets, from left to right |
 |---|---|
-| Left | Applications (launcher button), Assistant, Workspaces, Media |
+| Left | Launcher, Assistant, Workspaces, Media |
 | Middle | Date and time |
-| Right | Weather, Network and Bluetooth, Volume, Applications (running apps), Battery, Control panel, Power |
-
-Two widgets are both called Applications (Anwendungen). The one on the far left, with a grid of squares, opens the app launcher. The one on the right, with a window symbol, lists the apps that are running right now.
+| Right | Weather, Network and Bluetooth, Volume, Applications (Anwendungen), Battery, Control panel, Power |
 
 You can move the bar to the bottom, left or right edge, change its height, let it hide itself, and add, remove or rearrange widgets in Settings → Bar (Leiste). In the Widgets Position (Widget-Position) board, drag a widget between the Left island, Middle island and Right island. Under Available widgets (Verfügbare Widgets), each widget has a switch. Weather, Date and time, Volume and Media have extra options. To open them, click the widget's name.
 
-### Applications (launcher button)
+### Launcher
 
-The grid icon at the far left opens the app launcher, the same as pressing `SUPER + SPACE`. While the launcher is open, the button stays highlighted. See [Launcher and Overview](04-launcher-and-overview.md).
+Launcher, the grid icon at the far left, opens the app launcher, the same as pressing `SUPER + SPACE`. While the launcher is open, the button stays highlighted. See [Launcher and Overview](04-launcher-and-overview.md).
 
 ### Assistant
 
@@ -96,7 +94,7 @@ This widget shows the speaker icon and the volume in percent.
 
 You can set the scroll steps in Settings → Bar by clicking Volume.
 
-### Applications (running apps)
+### Applications (Anwendungen)
 
 The window icon on the right opens a list of everything that is running. You can also press `SUPER + DELETE`. The list includes:
 

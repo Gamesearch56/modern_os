@@ -5,6 +5,9 @@
 
 const speeds = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 3, 4];
 const frameFallbackMs = 40;
+// A playing video, and hiding the cursor, report a still pointer as a
+// move of a few pixels. Fullscreen does this every frame.
+const idleSlop = 8;
 const zoomStep = 1.25;
 const maxZoom = 8;
 
@@ -122,6 +125,16 @@ function clampOffset(offset, z, view, a, b) {
     if (hi - lo <= view)
         return (view - lo - hi) / 2;
     return Math.max(view - hi, Math.min(-lo, offset));
+}
+
+// True when the pointer actually moved since `anchor`. A negative anchor
+// is "no sample yet", which always counts so the controls can appear.
+function idleMove(anchor, at) {
+    if (!anchor || !(anchor.x >= 0) || !at)
+        return true;
+    const dx = (Number(at.x) || 0) - anchor.x;
+    const dy = (Number(at.y) || 0) - anchor.y;
+    return dx * dx + dy * dy >= idleSlop * idleSlop;
 }
 
 // file:// URL that survives "#", "?", "%", and spaces in a name.
