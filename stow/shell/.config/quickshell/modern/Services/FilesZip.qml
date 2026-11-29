@@ -1,5 +1,6 @@
 pragma Singleton
-// Zip the current selection into this folder, or extract a zip beside itself.
+// Zip the current selection into this folder, or extract an archive
+// beside itself. Gzip and tar stay here; the desktop handler is Nautilus.
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -10,6 +11,8 @@ Singleton {
 
     property var _sources: []
     property string _out: ""
+    // The bar waits before it appears, so a small archive does not flash it.
+    readonly property bool busy: proc.running
 
     function ask() {
         const rows = Files.selected || [];
@@ -36,10 +39,26 @@ Singleton {
         root._run(["pack", dest].concat(root._sources));
     }
 
+    function _stem(base: string): string {
+        const name = base.toLowerCase();
+        const suffixes = [".tar.gz", ".tar.bz2", ".tar.xz", ".tgz", ".tbz2", ".txz", ".tar", ".zip", ".bz2", ".xz", ".gz"];
+        for (let i = 0; i < suffixes.length; i++) {
+            const suffix = suffixes[i];
+            if (name.endsWith(suffix) && base.length > suffix.length)
+                return base.slice(0, base.length - suffix.length);
+        }
+        return base;
+    }
+
     function isZip(entry: var): bool {
         if (!entry || entry.dir)
             return false;
-        return String(entry.name || entry.path || "").toLowerCase().endsWith(".zip");
+        const name = String(entry.name || entry.path || "").toLowerCase();
+        const suffixes = [".tar.gz", ".tar.bz2", ".tar.xz", ".tgz", ".tbz2", ".txz", ".tar", ".zip", ".bz2", ".xz", ".gz"];
+        for (let i = 0; i < suffixes.length; i++)
+            if (name.endsWith(suffixes[i]))
+                return true;
+        return false;
     }
 
     function openZip(entry: var): bool {
@@ -58,7 +77,7 @@ Singleton {
         const file = String(path || "");
         const slash = file.lastIndexOf("/");
         const base = slash >= 0 ? file.slice(slash + 1) : file;
-        const stem = base.toLowerCase().endsWith(".zip") ? base.slice(0, base.length - 4) : base;
+        const stem = root._stem(base);
         const parent = slash > 0 ? file.slice(0, slash) : "/";
         const leaf = stem.length ? stem : "archive";
         const dest = parent === "/" ? "/" + leaf : parent + "/" + leaf;

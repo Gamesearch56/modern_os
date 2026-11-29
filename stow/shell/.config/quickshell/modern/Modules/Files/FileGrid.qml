@@ -20,13 +20,8 @@ Item {
             return FilesPlaces.favoriteRows(Config.files.favorites);
         if (Files.place === "recent")
             return FilesPlaces.recent || [];
-        if (Files.place === "network") {
-            const nets = FilesPlaces.mounts || [];
-            const out = [];
-            for (let i = 0; i < nets.length; i++)
-                out.push({ name: nets[i].name || nets[i].path || nets[i].uri, path: nets[i].path || "", uri: nets[i].uri || "", dir: true, share: true, size: -1 });
-            return out;
-        }
+        if (Files.place === "network")
+            return FilesNet.rows();
         return Files.entries || [];
     }
 
@@ -271,6 +266,8 @@ Item {
             const path = String(entry.path || "");
             if (path.charAt(0) === "/")
                 Files.go(path, true);
+            else if (entry.shares)
+                FilesNet.server = String(entry.uri || "");
             else
                 FilesNet.connect(String(entry.uri || ""));
             return;

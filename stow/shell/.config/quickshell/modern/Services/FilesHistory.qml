@@ -92,6 +92,10 @@ Singleton {
     }
 
     function up() {
+        if (Files.place === "network" && String(FilesNet.server || "").length) {
+            FilesNet.server = "";
+            return;
+        }
         if (Files.place !== "folder" || Files.path === "/")
             return;
         const slash = Files.path.lastIndexOf("/");

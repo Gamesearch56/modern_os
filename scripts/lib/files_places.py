@@ -292,6 +292,50 @@ def _add_place(rows, seen, path, name, kind, uri):
     rows.append({"path": path, "name": name or path or uri, "kind": kind, "uri": uri})
 
 
+def _server_of(uri):
+    parts = urllib.parse.urlsplit(_norm_uri(uri))
+    if parts.scheme != "smb" or not parts.hostname:
+        return "", ""
+    server = urllib.parse.urlunsplit((parts.scheme, parts.hostname, "", "", ""))
+    share = (parts.path or "").strip("/").split("/")[0]
+    return server, share
+
+
+def _add_smb(rows, seen, path, name, uri):
+    # One server in the network list. Its shares open after a click,
+    # instead of every folder on that server sitting in the top list.
+    server, share = _server_of(uri)
+    if not server:
+        _add_place(rows, seen, path, name, "network", uri)
+        return
+    host = urllib.parse.urlsplit(server).hostname or server
+    row = next((item for item in rows if item.get("kind") == "server" and item.get("uri") == server), None)
+    if row is None:
+        before = len(rows)
+        _add_place(rows, seen, "", host, "server", server)
+        if len(rows) == before:
+            return
+        row = rows[-1]
+        row["shares"] = []
+    seen.add(server.casefold())
+    if not share:
+        return
+    full = server + "/" + share
+    folded = full.casefold()
+    seen.add(folded)
+    label = name if name and name != host else share
+    for item in row["shares"]:
+        if str(item.get("uri") or "").casefold() != folded:
+            continue
+        if path and not item.get("path"):
+            item["path"] = path
+        current = str(item.get("name") or "")
+        if current.casefold() == label.casefold() and current != label:
+            item["name"] = label
+        return
+    row["shares"].append({"name": label, "uri": full, "path": path or ""})
+
+
 def _gvfs_places(rows, seen):
     runtime = os.environ.get("XDG_RUNTIME_DIR") or ""
     if not runtime.startswith("/"):
@@ -306,7 +350,10 @@ def _gvfs_places(rows, seen):
         if not os.path.isdir(path):
             continue
         uri, label = _gvfs_uri(name)
-        _add_place(rows, seen, path, label, "gvfs", uri)
+        if str(uri).startswith("smb://"):
+            _add_smb(rows, seen, path, label, uri)
+        else:
+            _add_place(rows, seen, path, label, "gvfs", uri)
 
 
 def _network_places(rows, seen):
@@ -320,7 +367,10 @@ def _network_places(rows, seen):
         uri = _uri(line.strip())
         if not uri or _norm_uri(uri).casefold() in seen:
             continue
-        _add_place(rows, seen, "", _uri_label(uri), "network", uri)
+        if uri.startswith("smb://"):
+            _add_smb(rows, seen, "", _uri_label(uri), uri)
+        else:
+            _add_place(rows, seen, "", _uri_label(uri), "network", uri)
 
 
 def _ipv4(text):
@@ -378,10 +428,10 @@ def _add_shares(rows, seen, host):
     if shares is None:
         return False
     if not shares:
-        _add_place(rows, seen, "", host, "network", _norm_uri("smb://" + host))
+        _add_smb(rows, seen, "", host, "smb://" + host)
         return False
     for share in shares:
-        _add_place(rows, seen, "", share, "network", _norm_uri("smb://" + host + "/" + share))
+        _add_smb(rows, seen, "", share, "smb://" + host + "/" + share)
     return True
 
 

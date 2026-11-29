@@ -662,8 +662,8 @@ printf '%s\n' 'Disk|Media|'
 EOF
 chmod +x "$TMP/bin/findmnt" "$TMP/bin/gio" "$TMP/bin/nmblookup" "$TMP/bin/smbclient"
 listed="$(PATH="$TMP/bin:$PATH" XDG_RUNTIME_DIR="$TMP/runtime" "$PLACES" mounts)"
-if python3 -c 'import json,sys; rows=json.load(sys.stdin); paths={r["path"] for r in rows}; uris={r["uri"] for r in rows}; assert "/mnt/share" in paths and "/mnt/local" not in paths and any(r["path"].endswith("/gvfs/smb-share:server=nas,share=media") and r["uri"]=="smb://nas/media" for r in rows) and "sftp://desk" in uris and "smb://10.0.0.8/Media" in uris' <<<"$listed"; then
-    ok "network places list mounts, gvfs shares, and discovered servers"
+if python3 -c 'import json,sys; rows=json.load(sys.stdin); paths={r["path"] for r in rows}; uris={r["uri"] for r in rows}; by={r["uri"]: r for r in rows}; nas=by["smb://nas"]; found=by["smb://10.0.0.8"]; assert "/mnt/share" in paths and "/mnt/local" not in paths and "sftp://desk" in uris and "smb://nas/media" not in uris and "smb://10.0.0.8/Media" not in uris and any(s["uri"]=="smb://nas/media" and s["path"].endswith("/gvfs/smb-share:server=nas,share=media") for s in nas["shares"]) and any(s["name"]=="Media" and s["uri"]=="smb://10.0.0.8/Media" for s in found["shares"])' <<<"$listed"; then
+    ok "network places list servers, with their shares inside"
 else
     err "network places were incomplete"
     printf '%s\n' "$listed" >&2
@@ -714,6 +714,130 @@ elif [ ! -e "$TMP/escape.txt" ] && [ ! -e "$TMP/pack/escape.txt" ] && [ ! -e "$T
     ok "a zip cannot extract outside the new folder"
 else
     err "a rejected zip left extracted files behind"
+fi
+python3 - "$TMP/pack/bundle.tar.gz" <<'PY'
+import io, sys, tarfile
+with tarfile.open(sys.argv[1], "w:gz") as archive:
+    data = b"alpha\n"
+    info = tarfile.TarInfo("./")
+    info.type = tarfile.DIRTYPE
+    archive.addfile(info)
+    info = tarfile.TarInfo("./a.txt")
+    info.size = len(data)
+    archive.addfile(info, io.BytesIO(data))
+    nested = b"beta\n"
+    info = tarfile.TarInfo("./sub/b.txt")
+    info.size = len(nested)
+    archive.addfile(info, io.BytesIO(nested))
+PY
+if "$ZIP" unpack "$TMP/pack/bundle.tar.gz" "$TMP/pack/untar" >/dev/null \
+    && [ "$(cat "$TMP/pack/untar/a.txt")" = "alpha" ] && [ "$(cat "$TMP/pack/untar/sub/b.txt")" = "beta" ]; then
+    ok "a tar.gz extracts into a folder beside itself"
+else
+    err "tar.gz extract failed"
+fi
+python3 - "$TMP/pack/slip.tar.gz" "$TMP/pack/link.tar.gz" <<'PY'
+import io, sys, tarfile
+with tarfile.open(sys.argv[1], "w:gz") as archive:
+    data = b"pwned\n"
+    info = tarfile.TarInfo("../escape.txt")
+    info.size = len(data)
+    archive.addfile(info, io.BytesIO(data))
+with tarfile.open(sys.argv[2], "w:gz") as archive:
+    info = tarfile.TarInfo("link")
+    info.type = tarfile.SYMTYPE
+    info.linkname = "/etc/passwd"
+    archive.addfile(info)
+PY
+if "$ZIP" unpack "$TMP/pack/slip.tar.gz" "$TMP/pack/tarslip" >/dev/null 2>"$TMP/tarslip.err"; then
+    err "a tar.gz was allowed to write outside its folder"
+elif [ ! -e "$TMP/escape.txt" ] && [ ! -e "$TMP/pack/escape.txt" ] && [ ! -e "$TMP/pack/tarslip" ]; then
+    ok "a tar.gz cannot extract outside its folder"
+else
+    err "a rejected tar.gz left extracted files behind"
+fi
+if "$ZIP" unpack "$TMP/pack/link.tar.gz" "$TMP/pack/tarlink" >/dev/null 2>"$TMP/tarlink.err"; then
+    err "a tar.gz symlink was extracted"
+elif [ ! -e "$TMP/pack/tarlink" ] && [ ! -L "$TMP/pack/link" ]; then
+    ok "a tar.gz symlink is refused"
+else
+    err "a refused tar.gz symlink left a file behind"
+fi
+python3 - "$TMP/pack/inner.tar.gz" <<'PY'
+import io, sys, tarfile
+with tarfile.open(sys.argv[1], "w:gz") as archive:
+    data = b"license\n"
+    info = tarfile.TarInfo("java.base/LICENSE")
+    info.size = len(data)
+    archive.addfile(info, io.BytesIO(data))
+    info = tarfile.TarInfo("java.logging/LICENSE")
+    info.type = tarfile.SYMTYPE
+    info.linkname = "../java.base/LICENSE"
+    archive.addfile(info)
+PY
+if "$ZIP" unpack "$TMP/pack/inner.tar.gz" "$TMP/pack/inner" >/dev/null \
+    && [ "$(readlink "$TMP/pack/inner/java.logging/LICENSE")" = "../java.base/LICENSE" ] \
+    && [ "$(cat "$TMP/pack/inner/java.logging/LICENSE")" = "license" ]; then
+    ok "a tar.gz symlink that stays inside the folder is kept"
+else
+    err "an internal tar.gz symlink was dropped"
+fi
+python3 - "$TMP/pack/wrapped.tar.gz" "$TMP/pack/other.tar.gz" "$TMP/pack/wrapped.zip" <<'PY'
+import io, sys, tarfile, zipfile
+with tarfile.open(sys.argv[1], "w:gz") as archive:
+    data = b"app\n"
+    info = tarfile.TarInfo("tool/")
+    info.type = tarfile.DIRTYPE
+    archive.addfile(info)
+    info = tarfile.TarInfo("tool/bin/app")
+    info.size = len(data)
+    archive.addfile(info, io.BytesIO(data))
+with tarfile.open(sys.argv[2], "w:gz") as archive:
+    data = b"app\n"
+    info = tarfile.TarInfo("other/bin/app")
+    info.size = len(data)
+    archive.addfile(info, io.BytesIO(data))
+with zipfile.ZipFile(sys.argv[3], "w") as archive:
+    archive.writestr("ziptool/bin/app", "app\n")
+PY
+if "$ZIP" unpack "$TMP/pack/wrapped.tar.gz" "$TMP/pack/tool" >/dev/null \
+    && [ "$(cat "$TMP/pack/tool/bin/app")" = "app" ] && [ ! -e "$TMP/pack/tool/tool" ]; then
+    ok "a tar.gz does not nest its own folder a second time"
+else
+    err "a tar.gz nested its folder inside a folder of the same name"
+fi
+if "$ZIP" unpack "$TMP/pack/other.tar.gz" "$TMP/pack/tool2" >/dev/null \
+    && [ "$(cat "$TMP/pack/tool2/other/bin/app")" = "app" ]; then
+    ok "a tar.gz keeps a top folder that has a different name"
+else
+    err "a differently named top folder was removed"
+fi
+if "$ZIP" unpack "$TMP/pack/wrapped.zip" "$TMP/pack/ziptool" >/dev/null \
+    && [ "$(cat "$TMP/pack/ziptool/bin/app")" = "app" ] && [ ! -e "$TMP/pack/ziptool/ziptool" ]; then
+    ok "a zip does not nest its own folder a second time"
+else
+    err "a zip nested its folder inside a folder of the same name"
+fi
+python3 - "$TMP/pack/note.gz" <<'PY'
+import gzip, sys
+with gzip.open(sys.argv[1], "wb") as handle:
+    handle.write(b"hello\n")
+PY
+if "$ZIP" unpack "$TMP/pack/note.gz" "$TMP/pack/note" >/dev/null \
+    && [ "$(cat "$TMP/pack/note")" = "hello" ] && [ ! -d "$TMP/pack/note" ]; then
+    ok "a plain gz extracts to the file beside itself"
+else
+    err "plain gz extract failed"
+fi
+if grep -F '.tar.gz' "$ROOT/stow/shell/.config/quickshell/modern/Services/FilesZip.qml" >/dev/null \
+    && grep -F 'FilesZip.isZip' "$ROOT/stow/shell/.config/quickshell/modern/Modules/Files/ContextMenu.qml" >/dev/null \
+    && grep -F 'FilesZip.openZip' "$ROOT/stow/shell/.config/quickshell/modern/Modules/Files/FileGrid.qml" >/dev/null \
+    && grep -F 'FilesZip.busy' "$ROOT/stow/shell/.config/quickshell/modern/Modules/Files/Module.qml" >/dev/null \
+    && grep -F 'flickableDirection: Flickable.HorizontalFlick' "$ROOT/stow/shell/.config/quickshell/modern/Modules/Files/Breadcrumb.qml" >/dev/null \
+    && grep -F 'wheel.accepted = false' "$ROOT/stow/shell/.config/quickshell/modern/Modules/Files/Breadcrumb.qml" >/dev/null; then
+    ok "a double-click extracts a compressed archive in the file manager"
+else
+    err "compressed archives are still opened by another application"
 fi
 
 THUMBS="$ROOT/scripts/files-thumbs.sh"

@@ -165,7 +165,7 @@ MPopup {
         }
         const dir = root._dir || (root._entry() && root._entry().dir);
         const locked = root._locked();
-        const zip = !dir && path.toLowerCase().endsWith(".zip");
+        const zip = FilesZip.isZip({ dir: !!dir, path: path });
         add("open", "files.menu.open", !locked, false);
         if (zip)
             add("extract", "files.menu.extract", !locked, false);
@@ -206,9 +206,13 @@ MPopup {
         else if (id === "newFile")
             Files.askName("file");
         else if (id === "open") {
-            if (Files.menuKind === "share" && path.charAt(0) !== "/")
-                FilesNet.connect(Files.menuName);
-            else
+            if (Files.menuKind === "share" && path.charAt(0) !== "/") {
+                const uri = String(Files.menuName || "");
+                if (uri.startsWith("smb://") && uri.indexOf("/", 6) < 0)
+                    FilesNet.server = uri;
+                else
+                    FilesNet.connect(uri);
+            } else
                 Files.show(path);
         } else if (id === "connect") { Files.namingKind = "server"; Files.naming = true; }
         else if (id === "rescan") FilesPlaces.reload();
