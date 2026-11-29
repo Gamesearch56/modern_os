@@ -300,30 +300,50 @@ local function toggle_fullscreen(w)
     end)
 end
 
-local function set_opacity(w, value)
-    if not (w and hl.dsp and hl.dsp.window and hl.dsp.window.set_prop) then
-        return
+local function monitor_box(mon)
+    if not mon then
+        return nil
     end
-    local v = tostring(value)
-    pcall(function()
-        hl.dispatch(hl.dsp.window.set_prop({ prop = "opacity", value = v, window = w }))
+    local ok, box = pcall(function()
+        local x = tonumber(mon.x) or 0
+        local y = tonumber(mon.y) or 0
+        local w = tonumber(mon.width) or tonumber(mon.w) or 0
+        local h = tonumber(mon.height) or tonumber(mon.h) or 0
+        if w < 1 or h < 1 then
+            return nil
+        end
+        return { x = x, y = y, w = w, h = h }
     end)
-    pcall(function()
-        hl.dispatch(hl.dsp.window.set_prop({
-            prop = "opacity_inactive",
-            value = v,
-            window = w,
-        }))
-    end)
+    if ok then
+        return box
+    end
+    return nil
 end
 
--- The drag can park the invisible window on the other monitor's
--- workspace. Pull it back without following the view.
-local function hold_home(d)
-    if not (d and d.win and d.home and d.home > 0 and d.hidden) then
+-- Opacity overrides during an active SUPER+drag cancel that drag, so the
+-- release bind clears the hover before the badge can show. A 1x1 float
+-- at the pointer is invisible and keeps the grab.
+local function pin_hidden(d, p)
+    if not (d and d.win and d.hidden and p and hl.dsp and hl.dsp.window and hl.dsp.window.move) then
         return
     end
-    if ws_of(d.win) ~= d.home then
+    local mon = d.mon
+    local x = p.x
+    local y = p.y
+    if mon then
+        local pad = 2
+        x = math.min(math.max(x, mon.x + pad), mon.x + mon.w - pad - 1)
+        y = math.min(math.max(y, mon.y + pad), mon.y + mon.h - pad - 1)
+    end
+    pcall(function()
+        hl.dispatch(hl.dsp.window.move({
+            x = math.floor(x),
+            y = math.floor(y),
+            relative = false,
+            window = d.win,
+        }))
+    end)
+    if d.home and d.home > 0 and ws_of(d.win) ~= d.home then
         workspaces.transfer(d.win, d.home, 400)
     end
 end
@@ -336,29 +356,37 @@ local function hide(d)
     if size then
         d.w, d.h = size.w, size.h
     end
-    d.fullscreen = is_fullscreen(d.win)
-    if d.fullscreen then
-        toggle_fullscreen(d.win)
-    end
-    -- SUPER+drag already floats a tiled window. was_tiled is what matters
-    -- for the drop, not the floating state under the pointer.
-    if d.was_tiled or not is_floating(d.win) then
-        float_set(d.win, true)
+    -- Do not float/unfloat here: floatWindow ends an active mouse drag.
+    -- SUPER+drag already floated a tiled window; remember that for drop.
+    if d.was_tiled then
         d.did_float = true
     end
-    set_opacity(d.win, 0)
+    resize(d.win, 1, 1)
     d.hidden = true
 end
 
--- tile_fresh: the window is joining a workspace that already has one.
--- Restoring its old size would keep the whole area. Unset floating and
--- split the tile in half, the same way a newly opened window does.
--- A window that was already floating keeps floating and is centered.
-local function restore(d, tile_fresh)
+-- Leaving a drop chip (including the current workspace) must not unfloat.
+-- Unfloating ends the grab and tiles the window on whatever monitor the
+-- pointer crossed — often workspace 1 on the other screen.
+local function unhide(d)
     if not d or not d.hidden or not d.win then
         return
     end
-    set_opacity(d.win, 1)
+    if d.w and d.h then
+        resize(d.win, d.w, d.h)
+    end
+    d.hidden = false
+end
+
+-- After release only. tile_fresh: joining an occupied workspace splits
+-- in half. Otherwise restore the saved size and unfloat if we floated.
+local function restore(d, tile_fresh)
+    if not d or not d.win then
+        return
+    end
+    if d.hidden then
+        unhide(d)
+    end
     if d.did_float and tile_fresh then
         float_set(d.win, false)
         focus_win(d.win)
@@ -394,14 +422,14 @@ local function finish(drop_it)
     local occupied = windows_on(d.target) >= 1
     local back = (not follow and hl.get_active_window) and hl.get_active_window() or nil
     local tiled = occupied and d.was_tiled
-    -- dragEnd tiles the window back on whichever workspace the pointer
-    -- crossed. Keep it floating until it is on the drop target.
+    -- dragEnd has already run. Keep the window floating until it is on
+    -- the drop target so the tile opens at half, not the saved full size.
     if d.was_tiled then
         float_set(d.win, true)
         d.did_float = true
         if not d.hidden then
             d.hidden = true
-            set_opacity(d.win, 0)
+            resize(d.win, 1, 1)
         end
     end
     later(function()
@@ -455,7 +483,14 @@ local function step()
             if w and not shell_window(w) then
                 drag.win = w
                 drag.home = ws_of(w)
-                drag.was_tiled = not is_floating(w)
+                -- Prefer the press-time flag; Hyprland may already have floated.
+                if drag.was_tiled == nil then
+                    drag.was_tiled = true
+                end
+                local ok, mon = pcall(function()
+                    return w.monitor
+                end)
+                drag.mon = ok and monitor_box(mon) or nil
             end
         end
     end
@@ -467,11 +502,11 @@ local function step()
         if id > 0 then
             hide(drag)
         else
-            restore(drag)
+            unhide(drag)
         end
     end
     if drag.hidden then
-        hold_home(drag)
+        pin_hidden(drag, p)
     end
 end
 
@@ -481,12 +516,11 @@ local function pump()
     end
     scheduled = true
     hl.timer(function()
-        local ok = pcall(step)
-        if not ok then
-            finish(false)
-            return
+        -- A single bad tick must not clear the hover; keep polling until release.
+        pcall(step)
+        if drag then
+            pump()
         end
-        pump()
     end, { timeout = TICK_MS, type = "oneshot" })
 end
 
@@ -502,6 +536,13 @@ local function arm()
     -- it was always floating and restores the full size into a strip.
     local w = hl.get_active_window and hl.get_active_window()
     local win = (w and not shell_window(w)) and w or nil
+    local mon = nil
+    if win then
+        local ok, m = pcall(function()
+            return win.monitor
+        end)
+        mon = ok and monitor_box(m) or nil
+    end
     drag = {
         x0 = p.x,
         y0 = p.y,
@@ -510,6 +551,7 @@ local function arm()
         hidden = false,
         win = win,
         home = win and ws_of(win) or 0,
+        mon = mon,
         was_tiled = win and not is_floating(win) or false,
     }
     pump()
