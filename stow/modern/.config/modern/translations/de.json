@@ -1843,6 +1843,7 @@
       "selectAll": "Alles auswählen",
       "timeDate": "Uhrzeit/Datum",
       "wordWrap": "Zeilenumbruch",
+      "lineNumbers": "Zeilennummern",
       "monospace": "Schrift mit fester Breite",
       "statusBar": "Statusleiste",
       "zoomIn": "Vergrößern",
@@ -1865,6 +1866,7 @@
     "status": {
       "position": "Z. {line}, Sp. {column}",
       "characters": "{count} Zeichen",
+      "words": "{count} Wörter",
       "zoom": "{percent} %",
       "lineEnding": "Zeilenende",
       "encoding": "Kodierung"

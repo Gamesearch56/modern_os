@@ -1843,6 +1843,7 @@
       "selectAll": "Select all",
       "timeDate": "Time/Date",
       "wordWrap": "Word wrap",
+      "lineNumbers": "Line numbers",
       "monospace": "Monospace font",
       "statusBar": "Status bar",
       "zoomIn": "Zoom in",
@@ -1865,6 +1866,7 @@
     "status": {
       "position": "Ln {line}, Col {column}",
       "characters": "{count} characters",
+      "words": "{count} words",
       "zoom": "{percent} %",
       "lineEnding": "Line endings",
       "encoding": "Encoding"

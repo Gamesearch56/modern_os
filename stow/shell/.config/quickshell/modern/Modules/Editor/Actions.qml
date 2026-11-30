@@ -60,6 +60,8 @@ QtObject {
         default:
             if (id.indexOf("eol:") === 0)
                 return root._writable;
+            if (id.indexOf("recent:") === 0)
+                return !EditorDoc.busy;
             return true;
         }
     }
@@ -67,6 +69,8 @@ QtObject {
     function checked(id: string): bool {
         if (id === "wordWrap")
             return EditorPrefs.wordWrap;
+        if (id === "lineNumbers")
+            return EditorPrefs.lineNumbers;
         if (id === "monospace")
             return EditorPrefs.monospace;
         if (id === "statusBar")
@@ -103,6 +107,7 @@ QtObject {
         case "goTo": root.goTo.ask(); break;
         case "timeDate": root.pane.insertText(root._stamp()); break;
         case "wordWrap": EditorPrefs.setWordWrap(!EditorPrefs.wordWrap); break;
+        case "lineNumbers": EditorPrefs.setLineNumbers(!EditorPrefs.lineNumbers); break;
         case "monospace": EditorPrefs.setMonospace(!EditorPrefs.monospace); break;
         case "statusBar": EditorPrefs.setStatusBar(!EditorPrefs.statusBar); break;
         case "zoomIn": EditorPrefs.zoomBy(1); break;
@@ -111,6 +116,8 @@ QtObject {
         default:
             if (id.indexOf("eol:") === 0)
                 EditorDoc.setEol(id.slice(4));
+            else if (id.indexOf("recent:") === 0)
+                root.flow.openRecent((EditorPrefs.recent || [])[parseInt(id.slice(7), 10)] || "");
             break;
         }
         if (id !== "find" && id !== "replace" && id !== "goTo" && root.pane)

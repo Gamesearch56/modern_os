@@ -29,6 +29,7 @@ var list = [
     { id: "timeDate", key: "editor.actions.timeDate", icon: "view-calendar-day", keys: ["F5"], menu: "edit" },
 
     { id: "wordWrap", key: "editor.actions.wordWrap", icon: "text-wrap", keys: ["Alt+Z"], menu: "view", toggle: true },
+    { id: "lineNumbers", key: "editor.actions.lineNumbers", icon: "format-list-unordered", keys: [], menu: "view", toggle: true },
     { id: "monospace", key: "editor.actions.monospace", icon: "format-text-code", keys: [], menu: "view", toggle: true },
     { id: "statusBar", key: "editor.actions.statusBar", icon: "view-list-details", keys: [], menu: "view", toggle: true },
     { id: "zoomIn", key: "editor.actions.zoomIn", icon: "zoom-in", keys: ["Ctrl++", "Ctrl+="], menu: "view", divider: true },

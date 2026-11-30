@@ -46,6 +46,13 @@ Item {
         root.guard(() => root.module.quit());
     }
 
+    function openRecent(path: string) {
+        const wanted = String(path || "");
+        if (!wanted.length)
+            return;
+        root.guard(() => EditorDoc.open(wanted));
+    }
+
     function chooseFile() {
         root.guard(() => {
             root.module.chooser = true;
