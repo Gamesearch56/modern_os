@@ -95,9 +95,10 @@ if ! grep -q 'platform-acp.*es83' "$ACP" || ! grep -q 'api.alsa.soft-mixer = tru
     err "the ACP speaker still uses its noisy hardware volume"
 fi
 GAIN="$ROOT/scripts/acp-speaker-gain.sh"
-if ! grep -q 'Headphone Mixer Volume' "$GAIN" || ! grep -q 'LLIN Switch' "$GAIN" \
-    || ! grep -q 'acp-speaker-gain.sh' "$ROOT/stow/hypr/.config/hypr/modules/autostart.lua"; then
-    err "the ES8316 amplifier is not parked at 0 dB with the line inputs out"
+if ! grep -q 'apply_idle' "$GAIN" || ! grep -q 'LLIN Switch' "$GAIN" \
+    || ! grep -q 'acp-speaker-gain.sh' "$ROOT/stow/hypr/.config/hypr/modules/autostart.lua" \
+    || ! grep -Eq '^alsa-utils([[:space:]]|$)' "$ROOT/install/manifests/10-desktop.txt"; then
+    err "the ES8316 amplifier is not powered down when another device plays"
 fi
 BTA="$SVC/BluetoothAudio.qml"
 grep -q 'singleton BluetoothAudio 1.0 BluetoothAudio.qml' "$SVC/qmldir" || err "BluetoothAudio is not registered"
@@ -168,16 +169,29 @@ printf '%s\n' "$*" >>"${AMIXER_LOG:?}"
 exit 0
 EOF
 chmod +x "$gain_tmp/bin/amixer"
-if ACP_SPEAKER_ASOUND="$gain_tmp/asound" ACP_SPEAKER_SETTLE=0 \
-    PATH="$gain_tmp/bin:$PATH" AMIXER_LOG="$gain_tmp/log" \
-    "$GAIN" \
+run_gain() {
+    ACP_SPEAKER_ASOUND="$gain_tmp/asound" ACP_SPEAKER_ONCE="$1" \
+        PATH="$gain_tmp/bin:$PATH" AMIXER_LOG="$gain_tmp/log" \
+        "$GAIN"
+}
+: >"$gain_tmp/log"
+if run_gain idle \
     && grep -q -- '-c 2' "$gain_tmp/log" \
-    && grep -q 'Headphone Mixer Volume 11' "$gain_tmp/log" \
-    && grep -q 'LLIN Switch off' "$gain_tmp/log" \
+    && grep -q 'Headphone Mixer Volume 0' "$gain_tmp/log" \
+    && grep -q 'Speaker off' "$gain_tmp/log" \
     && ! grep -q -- '-c 0 ' "$gain_tmp/log"; then
     :
 else
-    err "acp-speaker-gain.sh skipped the amplifier or touched another card"
+    err "an idle ES8316 speaker is not muted, or another card was touched"
+fi
+: >"$gain_tmp/log"
+if run_gain active \
+    && grep -q 'Headphone Mixer Volume 11' "$gain_tmp/log" \
+    && grep -q 'LLIN Switch off' "$gain_tmp/log" \
+    && grep -q 'Speaker on' "$gain_tmp/log"; then
+    :
+else
+    err "the ES8316 speaker path is not opened when it is in use"
 fi
 rm -rf "$gain_tmp"
 
