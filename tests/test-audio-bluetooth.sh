@@ -94,6 +94,11 @@ ACP="$ROOT/stow/pipewire/.config/wireplumber/wireplumber.conf.d/52-acp-speaker.c
 if ! grep -q 'platform-acp.*es83' "$ACP" || ! grep -q 'api.alsa.soft-mixer = true' "$ACP"; then
     err "the ACP speaker still uses its noisy hardware volume"
 fi
+GAIN="$ROOT/scripts/acp-speaker-gain.sh"
+if ! grep -q 'Headphone Mixer Volume' "$GAIN" || ! grep -q 'LLIN Switch' "$GAIN" \
+    || ! grep -q 'acp-speaker-gain.sh' "$ROOT/stow/hypr/.config/hypr/modules/autostart.lua"; then
+    err "the ES8316 amplifier is not parked at 0 dB with the line inputs out"
+fi
 BTA="$SVC/BluetoothAudio.qml"
 grep -q 'singleton BluetoothAudio 1.0 BluetoothAudio.qml' "$SVC/qmldir" || err "BluetoothAudio is not registered"
 if ! grep -q 'BluetoothAudio.linked' "$LINK" || ! grep -q 'BluetoothAudio.linked' "$BTQML"; then
@@ -152,6 +157,29 @@ for lang in en de; do
             || err "settings.bluetooth.${key} missing in ${lang}"
     done
 done
+
+gain_tmp="$(mktemp -d)"
+mkdir -p "$gain_tmp/asound/card0" "$gain_tmp/asound/card2" "$gain_tmp/bin"
+printf 'PCH\n' >"$gain_tmp/asound/card0/id"
+printf 'acp3x-es83xx\n' >"$gain_tmp/asound/card2/id"
+cat >"$gain_tmp/bin/amixer" <<'EOF'
+#!/bin/sh
+printf '%s\n' "$*" >>"${AMIXER_LOG:?}"
+exit 0
+EOF
+chmod +x "$gain_tmp/bin/amixer"
+if ACP_SPEAKER_ASOUND="$gain_tmp/asound" ACP_SPEAKER_SETTLE=0 \
+    PATH="$gain_tmp/bin:$PATH" AMIXER_LOG="$gain_tmp/log" \
+    "$GAIN" \
+    && grep -q -- '-c 2' "$gain_tmp/log" \
+    && grep -q 'Headphone Mixer Volume 11' "$gain_tmp/log" \
+    && grep -q 'LLIN Switch off' "$gain_tmp/log" \
+    && ! grep -q -- '-c 0 ' "$gain_tmp/log"; then
+    :
+else
+    err "acp-speaker-gain.sh skipped the amplifier or touched another card"
+fi
+rm -rf "$gain_tmp"
 
 if [ "$FAIL" -ne 0 ]; then
     exit 1

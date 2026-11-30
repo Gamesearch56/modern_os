@@ -115,6 +115,27 @@ _collect_devices() {
             printf '\n'
         } >>"$OUT/audio.txt"
     fi
+    # The ES8316 hiss depends on the amplifier step and whether the
+    # line inputs are still summed in. The sink percentage does not show that.
+    if command -v amixer >/dev/null 2>&1; then
+        {
+            printf '$ amixer es83xx contents\n'
+            local id card_name
+            for id in /proc/asound/card[0-9]*; do
+                [ -r "$id/id" ] || continue
+                card_name="$(tr -d '\n' <"$id/id")"
+                case "$card_name" in
+                    *[Ee][Ss]83*) ;;
+                    *) continue ;;
+                esac
+                printf 'card %s (%s)\n' "${id##*/card}" "$card_name"
+                timeout "$BUG_REPORT_TIMEOUT" amixer -c "${id##*/card}" scontents 2>/dev/null \
+                    | grep -E "^Simple mixer control '(Headphone|DAC|Speaker|Left Headphone Mixer|Right Headphone Mixer)" \
+                    || true
+            done
+            printf '\n'
+        } >>"$OUT/audio.txt"
+    fi
     _grab bluetooth.txt bluetoothctl show
     _grab bluetooth.txt bluetoothctl devices Connected
     # Paired, trusted, bonded and the per-transport state show whether a
