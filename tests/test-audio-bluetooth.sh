@@ -173,6 +173,13 @@ esac
 exit 0
 EOF
 chmod +x "$gain_tmp/bin/amixer"
+# A runner without PulseAudio makes pactl exit 127. The mute must
+# still happen. Host pactl would also depend on this machine.
+cat >"$gain_tmp/bin/pactl" <<'EOF'
+#!/bin/sh
+exit 127
+EOF
+chmod +x "$gain_tmp/bin/pactl"
 run_gain() {
     ACP_SPEAKER_ASOUND="$gain_tmp/asound" ACP_SPEAKER_ONCE="$1" \
         ACP_SPEAKER_LOG="$gain_tmp/trace" \

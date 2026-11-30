@@ -87,7 +87,7 @@ apply_active() {
 # when the amplifier hisses. Open the path only while it is playing.
 speakers_wanted() {
     local state
-    state="$(pactl list sinks short 2>/dev/null | awk '/es83xx/ { print $NF; exit }')"
+    state="$(pactl list sinks short 2>/dev/null | awk '/es83xx/ { print $NF; exit }' || true)"
     case "$state" in
         RUNNING|IDLE) return 0 ;;
     esac
@@ -97,7 +97,7 @@ speakers_wanted() {
 last=""
 apply_now() {
     local want="idle" state
-    state="$(pactl list sinks short 2>/dev/null | awk '/es83xx/ { print $NF; exit }')"
+    state="$(pactl list sinks short 2>/dev/null | awk '/es83xx/ { print $NF; exit }' || true)"
     case "$state" in
         RUNNING|IDLE) want="active" ;;
     esac
