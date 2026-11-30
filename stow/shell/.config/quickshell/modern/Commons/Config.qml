@@ -211,6 +211,7 @@ Singleton {
                 property int repeatDelay: 600
                 property bool numlockOnBoot: false
                 property bool mouseSideButtons: true
+                property real mouseSensitivity: 0
             }
 
             property JsonObject launcher: JsonObject {

@@ -75,6 +75,27 @@ ColumnLayout {
         }
     }
 
+    MButton {
+        kind: "tonal"
+        key: "settings.openCheatsheet"
+        iconName: "input-keyboard"
+        onClicked: Cheatsheet.show()
+    }
+
+    MField {
+        labelKey: "settings.fields.mouseSensitivity"
+        Layout.topMargin: Tokens.spacing.xl
+        MSlider {
+            from: -1
+            to: 1
+            decimals: 1
+            value: Config.input.mouseSensitivity ?? 0
+            showValue: true
+            onMoved: (v) => Hypr.syncInput("input.mouseSensitivity", Math.round(v * 10) / 10)
+            onCommitted: (v) => ConfigWrite.set("input.mouseSensitivity", Math.round(v * 10) / 10)
+        }
+    }
+
     ColumnLayout {
         Layout.fillWidth: true
         spacing: Tokens.spacing.xs
@@ -96,12 +117,5 @@ ColumnLayout {
             key: "settings.hints.mouseSideButtons"
             Layout.fillWidth: true
         }
-    }
-
-    MButton {
-        kind: "tonal"
-        key: "settings.openCheatsheet"
-        iconName: "input-keyboard"
-        onClicked: Cheatsheet.show()
     }
 }

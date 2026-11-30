@@ -301,12 +301,17 @@ Singleton {
             root.keyword("input:repeat_delay", String(Math.round(Number(value ?? input.repeatDelay ?? 600))));
         else if (p === "input.numlockOnBoot")
             root.keyword("input:numlock_by_default", value ? "true" : "false");
+        else if (p === "input.mouseSensitivity") {
+            const n = Math.max(-1, Math.min(1, Number(value ?? input.mouseSensitivity ?? 0)));
+            root.keyword("input:sensitivity", n.toFixed(2));
+        }
     }
 
     function syncAppearance(path: string, value: var) {
         const p = String(path || "");
         if (p === "input.kbLayout" || p === "input.kbVariant" || p === "input.repeatRate"
-                || p === "input.repeatDelay" || p === "input.numlockOnBoot") {
+                || p === "input.repeatDelay" || p === "input.numlockOnBoot"
+                || p === "input.mouseSensitivity") {
             root.syncInput(p, value);
             return;
         }

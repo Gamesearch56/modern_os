@@ -214,6 +214,15 @@ if grep -q 'ConfigWrite.set("input.mouseSideButtons"' "$QS/Modules/Settings/sect
 else
     err "Keyboard section needs the side-button switch"
 fi
+if [ "$(jq -r '.input.mouseSensitivity' "$DEFAULT")" = "0" ] \
+    && grep -q 'property real mouseSensitivity: 0' "$QS/Commons/Config.qml" \
+    && grep -q 'input.mouseSensitivity' "$HYPR/modules/input.lua" \
+    && grep -q 'input:sensitivity' "$QS/Services/Hypr.qml" \
+    && grep -q 'settings.fields.mouseSensitivity' "$QS/Modules/Settings/sections/keyboard/Section.qml"; then
+    ok "pointer speed is a setting"
+else
+    err "pointer speed must be stored and applied from Keyboard & Mouse"
+fi
 if grep -q 'onMiddleClicked: item.clickClose()' "$QS/Modules/Bar/widgets/taskbar/Entry.qml"; then
     ok "middle click closes from Applications"
 else
@@ -225,7 +234,7 @@ for f in "$EN" "$DE"; do
         cheatsheet.action.mouseMoveSide cheatsheet.action.mouseResizeSide \
         cheatsheet.action.mouseCloseSide cheatsheet.action.mouseCloseApp \
         cheatsheet.action.mouseFloatSide cheatsheet.action.mouseFullscreenSide \
-        cheatsheet.mouseHint; do
+        cheatsheet.mouseHint settings.fields.mouseSensitivity; do
         [ "$(jq -r ".$k // empty" "$f")" != "" ] || err "$(basename "$f") missing $k"
     done
 done
