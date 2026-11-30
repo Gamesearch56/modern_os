@@ -50,8 +50,8 @@ hl.on("hyprland.start", function()
         .. "timeout 3 systemctl --user restart phylax || true) &'")
 
     hl.exec_cmd("sh -lc '" .. paths.scripts .. "/hypridle-apply.sh'")
-    -- ES8316 sums unused line inputs into the speaker amp. The amp only
-    -- stays quiet on a legal 0 dB step, which the volume slider must not move.
+    -- The ES8316 speaker amp hisses whenever its node is not playing,
+    -- including with nothing else connected, and that hides the audio.
     hl.exec_cmd("sh -lc '" .. paths.scripts .. "/acp-speaker-gain.sh >/dev/null 2>&1 &'")
     -- logind HandleLidSwitch/HandlePowerKey would steal Energy actions.
     hl.exec_cmd("sh -lc '" .. paths.scripts .. "/logind-handles.sh &'")
