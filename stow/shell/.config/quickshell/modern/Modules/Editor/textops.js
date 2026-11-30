@@ -75,6 +75,13 @@ function lineCol(text, pos) {
     return { line: line, column: at - start + 1 };
 }
 
+function wordCount(text) {
+    const body = String(text || "").trim();
+    if (!body.length)
+        return 0;
+    return body.split(/\s+/).length;
+}
+
 function lineCount(text) {
     const body = String(text || "");
     let n = 1;

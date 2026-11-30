@@ -67,10 +67,10 @@ Rectangle {
 
             MIconButton {
                 Layout.leftMargin: Tokens.spacing.md
-                iconName: PlayerPrefs.muted || PlayerPrefs.volume === 0 ? "audio-volume-muted" : root._icon("volumeUp")
+                iconName: !root.playback || root.playback.quiet || root.playback.level === 0 ? "audio-volume-muted" : root._icon("volumeUp")
                 key: "player.actions.mute"
                 tip: true
-                checked: PlayerPrefs.muted
+                checked: !!root.playback && root.playback.quiet
                 acceptWheel: true
                 onClicked: root.actions.run("mute")
                 onWheel: (steps) => root.actions.run(steps > 0 ? "volumeUp" : "volumeDown")
@@ -80,11 +80,11 @@ Rectangle {
                 Layout.preferredWidth: Tokens.spacing.xxl * 3
                 from: 0
                 to: 1
-                value: PlayerPrefs.muted ? 0 : PlayerPrefs.volume
+                value: !root.playback || root.playback.quiet ? 0 : root.playback.level
                 wheel: true
                 wheelStep: PlayerPrefs.volumeStep
                 Accessible.name: I18n.t("player.a11y.volume")
-                onMoved: (v) => PlayerPrefs.setVolume(v)
+                onMoved: (v) => { if (root.playback) root.playback.setLevel(v); }
             }
 
             Item {
@@ -102,6 +102,7 @@ Rectangle {
 
                 MActionMenu {
                     id: speedMenu
+                    stayOpen: true
                     actions: root.actions
                     items: root.actions ? root.actions.speedItems() : []
                 }
@@ -118,6 +119,7 @@ Rectangle {
 
                 MActionMenu {
                     id: subtitleMenu
+                    stayOpen: true
                     actions: root.actions
                     items: root.actions && subtitleMenu.open ? root.actions.subtitleItems() : []
                 }
@@ -133,6 +135,7 @@ Rectangle {
 
                 MActionMenu {
                     id: audioMenu
+                    stayOpen: true
                     actions: root.actions
                     items: root.actions && audioMenu.open ? root.actions.audioItems() : []
                 }

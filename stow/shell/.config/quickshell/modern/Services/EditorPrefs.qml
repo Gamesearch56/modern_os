@@ -17,6 +17,19 @@ Singleton {
     property bool wordWrap: Config.editor.wordWrap !== false
     property bool statusBar: Config.editor.statusBar !== false
     property bool monospace: Config.editor.monospace !== false
+    property bool lineNumbers: Config.editor.lineNumbers !== false
+    readonly property var recent: {
+        void Config.generation;
+        const list = Config.editor.recent;
+        const out = [];
+        const n = list && list.length ? list.length : 0;
+        for (let i = 0; i < n; i++) {
+            const path = String(list[i] || "");
+            if (path.charAt(0) === "/")
+                out.push(path);
+        }
+        return out;
+    }
     property int zoom: root._clamp(Config.editor.zoom ?? 100)
 
     property var _pending: ({})
@@ -46,6 +59,25 @@ Singleton {
     function setMonospace(on: bool) {
         root.monospace = on;
         root._keep("monospace", on);
+    }
+
+    function setLineNumbers(on: bool) {
+        root.lineNumbers = on;
+        root._keep("lineNumbers", on);
+    }
+
+    // The File menu shows the last few files. Newest first, no duplicates.
+    function remember(path: string) {
+        const nextPath = String(path || "");
+        if (nextPath.charAt(0) !== "/")
+            return;
+        const next = [nextPath];
+        const cur = root._pending.recent || root.recent || [];
+        for (let i = 0; i < cur.length && next.length < 8; i++) {
+            if (cur[i] !== nextPath)
+                next.push(cur[i]);
+        }
+        root._keep("recent", next);
     }
 
     function setZoom(value: real) {

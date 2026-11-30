@@ -76,7 +76,8 @@ def test_list(tmp):
 def test_info(tmp):
     path = os.path.join(tmp, "clip.mp4")
     code, out = io("info", path)
-    check(code == 0 and out.get("kind") == "video" and out.get("size") == 1, "facts match the file")
+    check(code == 0 and out.get("kind") == "video" and out.get("size") == 1
+          and str(out.get("mtime") or "").isdigit(), "facts match the file")
     check(io("info", tmp)[1].get("error") == "directory", "a folder has no media facts")
 
 

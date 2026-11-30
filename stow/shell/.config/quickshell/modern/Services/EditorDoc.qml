@@ -110,6 +110,7 @@ Singleton {
                     root.reset();
                     root.path = wanted;
                     root._claim();
+                    EditorPrefs.remember(root.path);
                     root.opened();
                     return;
                 }
@@ -126,6 +127,7 @@ Singleton {
             root.clearNotice();
             root._show(String(out.text || ""));
             root._claim();
+            EditorPrefs.remember(root.path);
             root.opened();
         });
     }
@@ -178,6 +180,7 @@ Singleton {
             root.mtime = String(out.mtime || "");
             root.dirty = false;
             root.clearNotice();
+            EditorPrefs.remember(root.path);
             root.saved();
             finish(true);
         });

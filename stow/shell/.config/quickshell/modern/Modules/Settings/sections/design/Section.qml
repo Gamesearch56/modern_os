@@ -47,11 +47,12 @@ ColumnLayout {
             to: 2
             decimals: 1
             showValue: true
-            value: Config.design.surfaceTint ?? 1
+            value: Config.design.surfaceTint ?? 0.7
+            onMoved: (v) => { Config.design.surfaceTint = Math.round(v * 10) / 10; }
             onCommitted: (v) => {
                 const t = Math.round(v * 10) / 10;
+                Config.design.surfaceTint = t;
                 ConfigWrite.set("design.surfaceTint", t);
-                Theme.applyTint(t);
             }
         }
     }

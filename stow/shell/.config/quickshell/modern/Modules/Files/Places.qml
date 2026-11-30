@@ -246,7 +246,7 @@ Flickable {
             Files.showPlace(kind);
             if (kind === "recent") FilesPlaces.reloadRecent();
             else if (kind === "trash") FilesTrash.refresh();
-            else if (kind === "network") FilesPlaces.reload();
+            else if (kind === "network") { FilesNet.server = ""; FilesPlaces.reload(); }
             return;
         }
         if (row.path)

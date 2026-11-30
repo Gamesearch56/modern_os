@@ -368,6 +368,31 @@ local function apply_fixed(boot)
     M.pin_background()
 end
 
+-- A drop onto another monitor's workspace. adopt_if_stray would see the
+-- window still reported on the monitor it came from and pull it back
+-- onto that monitor's workspace (often workspace 1), which also leaves
+-- a piece of it drawn on the other screen.
+function M.transfer(win, n, hold_ms)
+    if not win or not n or not hl.dsp.window or not hl.dsp.window.move then
+        return
+    end
+    adopting = true
+    pcall(function()
+        hl.dispatch(hl.dsp.window.move({ workspace = n, follow = false, window = win }))
+    end)
+    local hold = tonumber(hold_ms) or 250
+    if hold < 50 then
+        hold = 50
+    end
+    if hl.timer then
+        hl.timer(function()
+            adopting = false
+        end, { timeout = hold, type = "oneshot" })
+    else
+        adopting = false
+    end
+end
+
 function M.focus(n)
     apply_fixed()
     if layout.fixed() then

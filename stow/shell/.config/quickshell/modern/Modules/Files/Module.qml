@@ -9,6 +9,8 @@ import "../../Services"
 Scope {
     id: mod
     property var _fileBus: FilesBus
+    // Keeps the FilesWatch singleton alive while the window is open.
+    readonly property bool _folderWatch: FilesWatch.active
     // A fast folder should not flash a bar. Show it only once the work
     // has already outlasted a normal listing.
     property bool _slow: false
@@ -111,7 +113,7 @@ Scope {
                                 key: Files.place === "network" ? "files.networkEmpty" : Files.place === "favorites" ? "files.favoritesEmpty" : Files.place === "recent" ? "files.recentEmpty" : "files.emptyDir"
                                 visible: !Files.busy && !FilesSearch.running && !FilesSearch.active && (
                                     (Files.place === "folder" && (Files.entries || []).length === 0)
-                                    || (Files.place === "network" && (FilesPlaces.mounts || []).length === 0)
+                                    || (Files.place === "network" && FilesNet.rows().length === 0)
                                     || (Files.place === "favorites" && FilesPlaces.favoriteRows(Config.files.favorites).length === 0)
                                     || (Files.place === "recent" && (FilesPlaces.recent || []).length === 0)
                                 )
@@ -156,7 +158,7 @@ Scope {
     }
 
     function _pending(): bool {
-        return Files.busy || FilesSearch.running || FilesSizes.running;
+        return Files.busy || FilesSearch.running || FilesSizes.running || FilesZip.busy;
     }
 
     function _watch() {
@@ -259,6 +261,11 @@ Scope {
     Connections {
         target: FilesSearch
         function onRunningChanged() { mod._watch(); }
+    }
+
+    Connections {
+        target: FilesZip
+        function onBusyChanged() { mod._watch(); }
     }
 
     Connections {

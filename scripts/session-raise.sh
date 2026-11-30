@@ -23,7 +23,10 @@ fi
 # "org.gnome.Nautilus", and contains() would also grab the previewer.
 exacts=("$raw")
 base="${raw##*.}"
-if [[ "$base" != "$raw" && ${#base} -ge 5 ]]; then
+# org.gnome.Nautilus → nautilus. A Chromium profile tail (me__-Default)
+# is on every --app window, so it must not count as the class: the first
+# background app in the list (often Calendar) would open instead of Mail.
+if [[ "$base" != "$raw" && ${#base} -ge 5 && "$base" != *__* ]]; then
     exacts+=("$base")
 fi
 
@@ -48,10 +51,17 @@ unset IFS
 
 needles=("$stem")
 case "$stem" in
-    *protonmail*) needles+=("mailproton" "mail.proton" "mailprotonme" "vivaldi-mail.proton") ;;
-    *protoncalendar*) needles+=("calendarproton" "calendar.proton" "calendarprotonme" "vivaldi-calendar.proton") ;;
+    *protonmail*|*vivaldimailproton*) needles+=("mailproton" "mail.proton" "mailprotonme" "vivaldi-mail.proton") ;;
+    *protoncalendar*|*vivaldicalendarproton*) needles+=("calendarproton" "calendar.proton" "calendarprotonme" "vivaldi-calendar.proton") ;;
     *whatsapp*) needles+=("web.whatsapp" "webwhatsapp" "vivaldi-web.whatsapp") ;;
 esac
+# The notification names the window class, not the desktop file.
+if [[ "$raw" =~ ^vivaldi-(.+)__- ]]; then
+    host="${BASH_REMATCH[1]}"
+    if [[ ${#host} -ge 5 ]]; then
+        needles+=("$host")
+    fi
+fi
 
 clients_json() {
     if [[ -n "${MODERN_RAISE_CLIENTS:-}" && -f "$MODERN_RAISE_CLIENTS" ]]; then

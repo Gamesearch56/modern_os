@@ -5,7 +5,8 @@ import "../../Services"
 import "../../Widgets"
 import "viewops.js" as Ops
 
-// Facts about the shown picture, beside it rather than over it.
+// Facts about the shown picture, floating over it so opening the
+// card does not shrink the picture.
 Rectangle {
     id: root
 
@@ -70,5 +71,11 @@ Rectangle {
                 }
             }
         }
+    }
+
+    // A drag on the card must not pan the picture underneath.
+    MouseArea {
+        anchors.fill: parent
+        onPressed: (mouse) => mouse.accepted = true
     }
 }

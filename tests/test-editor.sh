@@ -86,6 +86,7 @@ assert(count("aaaa", "aa", true) === 2, "matches do not overlap");
 const lc = lineCol("ab\ncd", 4);
 assert(lc.line === 2 && lc.column === 2, "line and column are 1-based");
 assert(lineCount("a\nb\n") === 3 && lineStart("a\nbb\nc", 3) === 5, "line helpers agree");
+assert(wordCount("") === 0 && wordCount("  one   two\nthree ") === 3, "words are split on whitespace");
 JS
     } >"$TMP/textops.js"
     if node "$TMP/textops.js"; then ok "text search and replace helpers"; else err "textops"; fi

@@ -19,7 +19,7 @@ command -v jq >/dev/null 2>&1 || { echo "jq required" >&2; exit 1; }
 LUA="$(command -v lua5.4 || command -v lua || true)"
 [ -n "$LUA" ] || { echo "lua required" >&2; exit 1; }
 
-for f in mouse_windows game_match games; do
+for f in mouse_windows game_match games workspace_drop; do
     if "$LUA" -e "assert(loadfile('$HYPR/modules/$f.lua'))"; then
         ok "$f.lua parses"
     else
@@ -80,6 +80,10 @@ end
 package.preload["modules.game_match"] = function()
     return { is_game = function(w) return w.class == "wow" end }
 end
+local drop_rebinds = 0
+package.loaded["modules.workspace_drop"] = {
+    rebind_side = function() drop_rebinds = drop_rebinds + 1 end,
+}
 dofile(root .. "/stow/hypr/.config/hypr/modules/mouse_windows.lua")
 
 local function fire(key, kind)
@@ -150,6 +154,7 @@ print("windowed binds " .. #binds)
 active = { class = "wow", title = "World of Warcraft", fullscreen = 0, at = { x = 0, y = 0 }, size = { x = 800, y = 600 } }
 handlers["window.active"](active)
 print("game binds " .. #binds .. " consuming=" .. consuming())
+print("drop-rebinds " .. drop_rebinds)
 LUA
 )" || { err "mock run failed"; printf '%s\n' "$out" >&2; }
 
@@ -177,6 +182,7 @@ expect "fullscreen-forward-middle dispatch:fullscreen" "forward + middle leaves 
 expect "fullscreen-forward " "in fullscreen a forward click is not replayed twice"
 expect "windowed binds 8" "leaving fullscreen binds the side buttons again"
 expect "game binds 4 consuming=0" "game windows get the side buttons untouched"
+expect "drop-rebinds 4" "fullscreen restores the workspace drop on the side button"
 
 set +e
 "$ROOT/scripts/mouse-replay" 272 2>/dev/null; rc_bad=$?
@@ -238,5 +244,120 @@ if grep -q 'g.side && !side' "$QS/Services/CheatsheetModel.qml"; then
 else
     err "cheatsheet must hide side rows when off"
 fi
+
+drop_rt="$(mktemp -d)"
+drop_out="$(
+cd "$HYPR" || exit 1
+export XDG_RUNTIME_DIR="$drop_rt"
+"$LUA" - "$drop_rt" <<'LUA'
+local runtime = arg[1]
+local queue, binds, ops = {}, {}, {}
+local cursor = { x = 10, y = 400 }
+local win = {
+    class = "firefox", title = "Page", floating = true, mapped = true,
+    fullscreen = 0, workspace = { id = 1 }, size = { x = 800, y = 600 },
+    monitor = { x = 0, y = 0, width = 1920, height = 1080 },
+}
+local function tag(op)
+    return { op = op }
+end
+hl = {
+    dsp = {
+        window = {
+            center = function() return tag("center") end,
+            float = function() return tag("float") end,
+            resize = function() return tag("resize") end,
+            move = function() return tag("move") end,
+            fullscreen = function() return tag("fullscreen") end,
+        },
+        focus = function() return tag("focus") end,
+        layout = function() return tag("layout") end,
+    },
+    timer = function(fn) queue[#queue + 1] = fn end,
+    bind = function(key, fn, opts)
+        binds[#binds + 1] = { key = key, fn = fn, release = opts and opts.release }
+    end,
+    dispatch = function(d)
+        if type(d) == "table" and d.op then ops[#ops + 1] = d.op end
+    end,
+    get_cursor_pos = function() return cursor end,
+    get_active_window = function() return win end,
+    get_windows = function() return { win } end,
+}
+package.preload["modules.config"] = function()
+    return { value = function(_, fallback) return fallback end }
+end
+package.preload["modules.windows"] = function()
+    return { app_title = function() return false end }
+end
+package.preload["modules.workspaces"] = function()
+    return { transfer = function() ops[#ops + 1] = "transfer" end }
+end
+package.preload["modules.motion_tokens"] = function()
+    return { durationLongMs = 400 }
+end
+require("modules.workspace_drop")
+local press, release
+for _, b in ipairs(binds) do
+    if b.key == "SUPER + mouse:272" and b.release then release = b.fn
+    elseif b.key == "SUPER + mouse:272" then press = b.fn end
+end
+local function drain()
+    local guard = 0
+    while #queue > 0 and guard < 30 do
+        guard = guard + 1
+        local fn = table.remove(queue, 1)
+        fn()
+    end
+end
+local function centers()
+    local n = 0
+    for _, op in ipairs(ops) do if op == "center" then n = n + 1 end end
+    return n
+end
+local function transfers()
+    local n = 0
+    for _, op in ipairs(ops) do if op == "transfer" then n = n + 1 end end
+    return n
+end
+assert(press and release, "drag binds missing")
+local chips = io.open(runtime .. "/modern-workspace-chips", "w")
+chips:write("1 40 4 36 36 1 0\n2 120 4 36 36 0 0\n6 400 4 36 36 1 0\n")
+chips:close()
+press()
+cursor = { x = 80, y = 400 }
+release()
+drain()
+assert(centers() == 0, "floating drag centered without a workspace drop")
+assert(transfers() == 0, "floating drag moved workspace without a drop")
+ops = {}
+press()
+cursor = { x = 130, y = 20 }
+release()
+drain()
+assert(transfers() == 1, "drop on another workspace did not move the window")
+assert(centers() == 1, "drop on another workspace did not center the floating window")
+ops = {}
+press()
+cursor = { x = 50, y = 20 }
+release()
+drain()
+assert(transfers() == 0, "drop on the window's own workspace moved it")
+ops = {}
+press()
+cursor = { x = 410, y = 20 }
+release()
+drain()
+assert(transfers() == 1, "the other screen's active workspace was not a drop target")
+assert(centers() == 1, "a drop on the other screen did not center the floating window")
+print("ok")
+LUA
+)"
+if [ "$drop_out" = "ok" ]; then
+    ok "a floating window is centered only when dropped on another workspace"
+else
+    err "workspace drop centering: ${drop_out:-no result}"
+fi
+rm -rf "$drop_rt"
 
 exit "$FAIL"

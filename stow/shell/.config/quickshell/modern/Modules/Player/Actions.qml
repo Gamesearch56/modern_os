@@ -48,6 +48,7 @@ QtObject {
         case "leave":
         case "loop":
         case "mute":
+        case "startMuted":
         case "volumeUp":
         case "volumeDown":
             return true;
@@ -56,6 +57,7 @@ QtObject {
             return PlayerDoc.count > 1;
         case "reveal":
         case "copyPath":
+        case "info":
             return !PlayerDoc.empty;
         case "screenshot":
             return root._loaded && root.playback.hasVideo && !PlayerDoc.busy;
@@ -78,10 +80,14 @@ QtObject {
             if (c.group === "subtitles")
                 return root.playback.activeSubtitle === c.value;
         }
+        if (id === "info")
+            return PlayerPrefs.info;
         if (id === "loop")
             return PlayerPrefs.loop;
-        if (id === "mute")
+        if (id === "startMuted")
             return PlayerPrefs.muted;
+        if (id === "mute")
+            return !!root.playback && root.playback.quiet;
         if (id === "fullscreen")
             return !!root.window && root.window.fullscreen;
         return false;
@@ -98,10 +104,13 @@ QtObject {
     }
 
     function _volume() {
-        if (PlayerPrefs.muted)
+        const s = root.playback;
+        if (!s)
+            return;
+        if (s.quiet)
             root._say("player.osd.muted", null);
         else
-            root._say("player.osd.volume", { percent: Ops.percent(PlayerPrefs.volume) });
+            root._say("player.osd.volume", { percent: Ops.percent(s.level) });
     }
 
     function _seek(seconds: int) {
@@ -162,12 +171,17 @@ QtObject {
             PlayerPrefs.setLoop(!PlayerPrefs.loop);
             root._say(PlayerPrefs.loop ? "player.osd.loopOn" : "player.osd.loopOff", null);
             break;
+        case "info": PlayerPrefs.setInfo(!PlayerPrefs.info); break;
         case "faster": root._speed(Ops.stepSpeed(s.rate, 1)); break;
         case "slower": root._speed(Ops.stepSpeed(s.rate, -1)); break;
         case "normalSpeed": root._speed(1); break;
-        case "volumeUp": PlayerPrefs.nudgeVolume(1); root._volume(); break;
-        case "volumeDown": PlayerPrefs.nudgeVolume(-1); root._volume(); break;
-        case "mute": PlayerPrefs.setMuted(!PlayerPrefs.muted); root._volume(); break;
+        case "volumeUp": if (s) { s.nudgeLevel(1); root._volume(); } break;
+        case "volumeDown": if (s) { s.nudgeLevel(-1); root._volume(); } break;
+        case "mute": if (s) { s.setQuiet(!s.quiet); root._volume(); } break;
+        case "startMuted":
+            PlayerPrefs.setMuted(!PlayerPrefs.muted);
+            root._say(PlayerPrefs.muted ? "player.osd.startMuted" : "player.osd.startHeard", null);
+            break;
         case "subtitles": root._subtitle(Ops.cycleTrack(s.activeSubtitle, s.subtitleTracks.length, true)); break;
         case "audioTrack": root._audio(Ops.cycleTrack(s.activeAudio, s.audioTracks.length, false)); break;
         case "fullscreen": PlayerDoc.toggleFullscreen(); break;

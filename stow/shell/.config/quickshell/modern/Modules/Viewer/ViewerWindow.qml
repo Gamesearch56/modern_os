@@ -65,11 +65,7 @@ FloatingWindow {
 
         Stage {
             id: stage
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.right: info.visible ? info.left : parent.right
-            anchors.rightMargin: info.visible ? Tokens.spacing.md : 0
+            anchors.fill: parent
             visible: !ViewerDoc.empty
         }
 
@@ -140,7 +136,7 @@ FloatingWindow {
 
             MIconButton {
                 anchors.right: parent.right
-                anchors.rightMargin: info.visible ? info.width + Tokens.spacing.md * 2 : Tokens.spacing.md
+                anchors.rightMargin: Tokens.spacing.md
                 anchors.verticalCenter: parent.verticalCenter
                 visible: ViewerDoc.count > 1
                 iconName: "go-next"

@@ -7,7 +7,7 @@ Labels are given in English with the German label in parentheses the first time.
 ## Opening the assistant
 
 - Press **SUPER + A**, or
-- click **Assistant** (Assistent) in the bar. It is the robot icon on the left, next to the launcher button.
+- click **Assistant** (Assistent) in the bar. It is the robot icon on the left, next to Launcher.
 
 The chat panel opens on the screen you are working on. It also appears on top of fullscreen games and videos.
 

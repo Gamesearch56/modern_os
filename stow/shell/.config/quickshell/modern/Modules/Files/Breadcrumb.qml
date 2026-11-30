@@ -6,6 +6,15 @@ import "../../Services"
 Item {
     id: root
 
+    clip: true
+    // A long path used to paint past the window. The row is wider than
+    // the bar; the scroller moves it instead of growing the window.
+    property bool _pin: true
+
+    function _showTail() {
+        scroller.contentX = Math.max(0, scroller.contentWidth - scroller.width);
+    }
+
     MTextField {
         id: location
         anchors.left: parent.left
@@ -28,10 +37,29 @@ Item {
         anchors.fill: parent
         visible: !Files.locationOpen
         clip: true
-        contentWidth: trail.implicitWidth
         contentHeight: height
         boundsBehavior: Flickable.StopAtBounds
         flickableDirection: Flickable.HorizontalFlick
+        interactive: contentWidth > width
+        // Row.implicitWidth stays at the bar width here, so the tail is
+        // drawn outside the window and there is nothing to scroll.
+        contentWidth: {
+            const kids = trail.children;
+            let span = 0;
+            let count = 0;
+            for (let i = 0; i < kids.length; i++) {
+                const w = kids[i].width;
+                if (w <= 0)
+                    continue;
+                span += w;
+                count++;
+            }
+            if (count > 1)
+                span += trail.spacing * (count - 1);
+            return span;
+        }
+        onMovementStarted: root._pin = false
+        onContentWidthChanged: if (root._pin) Qt.callLater(root._showTail)
 
         Row {
             id: trail
@@ -108,10 +136,17 @@ Item {
                             hoverEnabled: true
                             cursorShape: segment.index === root._crumbs.length - 1 ? Qt.ArrowCursor : Qt.PointingHandCursor
                             focus: true
+                            // The crumb would otherwise keep the wheel, so a
+                            // long path cannot be scrolled.
+                            onWheel: (wheel) => { wheel.accepted = false; }
                             onPressed: forceActiveFocus()
                             onClicked: {
                                 if (segment.index === root._crumbs.length - 1)
                                     return;
+                                if (Files.place === "network") {
+                                    FilesNet.server = "";
+                                    return;
+                                }
                                 const dest = String(segment.modelData.path || "");
                                 const child = root._child(dest);
                                 Files.go(dest, true, child.length ? [child] : []);
@@ -151,7 +186,8 @@ Item {
     Connections {
         target: Files
         function onPathChanged() {
-            Qt.callLater(() => scroller.contentX = Math.max(0, scroller.contentWidth - scroller.width));
+            root._pin = true;
+            Qt.callLater(root._showTail);
         }
     }
 
@@ -162,8 +198,13 @@ Item {
             return [];
         if (Files.place === "favorites")
             return [{ key: "files.places.favorites", label: "", path: "", root: false }];
-        if (Files.place === "network")
-            return [{ key: "files.places.network", label: "", path: "", root: false }];
+        if (Files.place === "network") {
+            const rows = [{ key: "files.places.network", label: "", path: "", root: false }];
+            const host = String(FilesNet.server || "").replace(/^smb:\/\//, "");
+            if (host.length)
+                rows.push({ key: "", label: host, path: "", root: false });
+            return rows;
+        }
         const path = Files.path || "/";
         const parts = path.split("/").filter(part => part.length > 0);
         const rows = [{ key: "files.path.root", label: "", path: "/", root: true }];

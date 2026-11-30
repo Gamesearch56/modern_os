@@ -3,6 +3,7 @@ import "../../Commons"
 import "../../Widgets"
 import "../../Services"
 import "actions.js" as ActionList
+import "textops.js" as TextOps
 
 // The page. Wrap, font, and zoom follow EditorPrefs. The text is only
 // replaced when EditorDoc.serial moves (a load, New, or a restore after
@@ -81,10 +82,29 @@ Item {
         font: input.font
     }
 
-    Flickable {
-        id: flick
+    Item {
+        id: page
         anchors.fill: parent
         anchors.margins: Tokens.spacing.md
+
+        LineGutter {
+            id: gutter
+            anchors.left: parent.left
+            anchors.top: parent.top
+            anchors.bottom: parent.bottom
+            edit: input
+            flick: flick
+            metrics: metrics
+            onJump: (line) => root.moveTo(TextOps.lineStart(input.text, line))
+        }
+
+    Flickable {
+        id: flick
+        anchors.left: gutter.right
+        anchors.leftMargin: gutter.shown ? Tokens.spacing.sm : 0
+        anchors.top: parent.top
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
         clip: true
         boundsBehavior: Flickable.StopAtBounds
         contentWidth: input.width
@@ -99,6 +119,15 @@ Item {
                 contentX = r.x;
             else if (contentX + width < r.x + r.width)
                 contentX = r.x + r.width - width;
+        }
+
+        Rectangle {
+            visible: EditorPrefs.lineNumbers
+            z: -1
+            y: input.cursorRectangle.y
+            width: Math.max(input.width, flick.width)
+            height: Math.max(input.cursorRectangle.height, metrics.lineSpacing)
+            color: Colors.color.surfaceContainerHighest
         }
 
         TextEdit {
@@ -162,6 +191,7 @@ Item {
                 drop.accept();
             }
         }
+    }
     }
 
     MActionMenu {

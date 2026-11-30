@@ -90,6 +90,10 @@ if ! grep -q 'bluez5.auto-connect = \[ \]' "$WP" \
     || ! grep -q 'dummy-avrcp-player = false' "$WP"; then
     err "wireplumber still pages headsets and holds the headset profile"
 fi
+ACP="$ROOT/stow/pipewire/.config/wireplumber/wireplumber.conf.d/52-acp-speaker.conf"
+if ! grep -q 'platform-acp.*es83' "$ACP" || ! grep -q 'api.alsa.soft-mixer = true' "$ACP"; then
+    err "the ACP speaker still uses its noisy hardware volume"
+fi
 BTA="$SVC/BluetoothAudio.qml"
 grep -q 'singleton BluetoothAudio 1.0 BluetoothAudio.qml' "$SVC/qmldir" || err "BluetoothAudio is not registered"
 if ! grep -q 'BluetoothAudio.linked' "$LINK" || ! grep -q 'BluetoothAudio.linked' "$BTQML"; then

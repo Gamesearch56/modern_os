@@ -19,6 +19,7 @@ Singleton {
     property int index: -1
     property string notice: ""
     property var noticeParams: ({})
+    property var info: ({})
 
     readonly property int count: root.items.length
     readonly property bool empty: root.count === 0
@@ -60,10 +61,23 @@ Singleton {
     function _go(i: int) {
         if (!root.count) {
             root.index = -1;
+            root.info = ({});
             return;
         }
         root.index = ((i % root.count) + root.count) % root.count;
+        root._facts();
         root.shown();
+    }
+
+    function _facts() {
+        const wanted = root.path;
+        root.info = ({});
+        if (!wanted.length)
+            return;
+        PlayerIo.run(["info", wanted], (out) => {
+            if (out.ok && root.path === wanted)
+                root.info = out;
+        });
     }
 
     function next() { root._go(root.index + 1); }

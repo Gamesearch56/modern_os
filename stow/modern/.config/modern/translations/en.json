@@ -1,6 +1,6 @@
 {
   "bar": {
-    "launcher": "Applications",
+    "launcher": "Launcher",
     "workspaces": "Workspaces",
     "tray": "Tray",
     "calendar": "Calendar",
@@ -36,7 +36,9 @@
     "close": "Close",
     "audio": "Volume",
     "clock": "Date and time",
-    "workspaceAdd": "Next workspace"
+    "workspaceAdd": "Next workspace",
+    "workspaceDrop": "Drop to workspace {id}",
+    "workspaceDropAdd": "Drop to next workspace"
   },
   "audio": {
     "output": "Speaker",
@@ -1763,6 +1765,7 @@
       "found": "{count} found"
     },
     "menu": {
+      "reload": "Reload",
       "newFolder": "New folder",
       "newFile": "New file",
       "open": "Open",
@@ -1840,6 +1843,7 @@
       "selectAll": "Select all",
       "timeDate": "Time/Date",
       "wordWrap": "Word wrap",
+      "lineNumbers": "Line numbers",
       "monospace": "Monospace font",
       "statusBar": "Status bar",
       "zoomIn": "Zoom in",
@@ -1862,6 +1866,7 @@
     "status": {
       "position": "Ln {line}, Col {column}",
       "characters": "{count} characters",
+      "words": "{count} words",
       "zoom": "{percent} %",
       "lineEnding": "Line endings",
       "encoding": "Encoding"
@@ -2061,12 +2066,14 @@
       "volumeUp": "Louder",
       "volumeDown": "Quieter",
       "mute": "Mute",
+      "startMuted": "New windows start muted",
       "next": "Next file",
       "previous": "Previous file",
       "loop": "Repeat",
       "subtitles": "Next subtitles",
       "audioTrack": "Next audio track",
       "screenshot": "Save frame as picture",
+      "info": "Details",
       "fullscreen": "Fullscreen",
       "leave": "Leave fullscreen"
     },
@@ -2081,6 +2088,8 @@
     "osd": {
       "volume": "Volume {percent} %",
       "muted": "Muted",
+      "startMuted": "New windows start muted",
+      "startHeard": "New windows start with sound",
       "loopOn": "Repeat on",
       "loopOff": "Repeat off",
       "subtitles": "Subtitles: {name}",
@@ -2102,6 +2111,23 @@
     },
     "notice": {
       "title": "Mediaplayer"
+    },
+    "info": {
+      "title": "Details",
+      "dimensions": "Dimensions",
+      "pixels": "{width} × {height} px",
+      "duration": "Duration",
+      "size": "File size",
+      "type": "Type",
+      "modified": "Modified",
+      "folder": "Folder"
+    },
+    "units": {
+      "byte": "{value} bytes",
+      "kb": "{value} KB",
+      "mb": "{value} MB",
+      "gb": "{value} GB",
+      "tb": "{value} TB"
     },
     "errors": {
       "missing": "“{name}” no longer exists.",

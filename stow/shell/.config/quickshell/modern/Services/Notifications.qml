@@ -488,22 +488,54 @@ Singleton {
         return m[1].toLowerCase().replace(/:\d+$/, "");
     }
 
-    // Chromium puts the site on the first line, or in a class-shaped
-    // desktop entry (vivaldi-mail.proton.me__-Default). The browser's
-    // own desktop id is the http handler, and raising that opens http://-.
+    // Mail, Calendar, and WhatsApp are the same browser with different
+    // classes. A link in the message body is not which app sent it.
+    function _knownBackground(host: string): string {
+        const h = String(host || "").toLowerCase();
+        if (h === "mail.proton.me")
+            return "proton-mail";
+        if (h === "calendar.proton.me")
+            return "proton-calendar";
+        if (h === "web.whatsapp.com")
+            return "whatsapp";
+        return "";
+    }
+
+    function _hostIn(text: string): string {
+        const low = String(text || "").toLowerCase();
+        if (low.indexOf("mail.proton.me") !== -1)
+            return "mail.proton.me";
+        if (low.indexOf("calendar.proton.me") !== -1)
+            return "calendar.proton.me";
+        if (low.indexOf("web.whatsapp.com") !== -1)
+            return "web.whatsapp.com";
+        return "";
+    }
+
+    // Chromium puts the site in a class-shaped desktop entry
+    // (vivaldi-mail.proton.me__-Default). The browser's own desktop id
+    // is the http handler, and raising that opens http://-.
     function _originHost(live: var): string {
-        const body = root._str(live.body);
-        const linked = body.match(/https?:\/\/[^\/"'<>\s]+/i);
-        if (linked)
-            return root._hostOf(linked[0]);
         const d = root._str(live.desktopEntry);
         const cls = d.match(/^(?:vivaldi|chrome|chromium|brave)-(.+?)__-/i);
-        return cls ? cls[1].toLowerCase() : "";
+        if (cls)
+            return cls[1].toLowerCase();
+        const bits = [d, live.appIcon, live.image, live.appName, live.summary, live.body];
+        for (let i = 0; i < bits.length; i++) {
+            const host = root._hostIn(root._str(bits[i]));
+            if (host.length)
+                return host;
+        }
+        const linked = root._str(live.body).match(/https?:\/\/[^\/"'<>\s]+/i);
+        return linked ? root._hostOf(linked[0]) : "";
     }
 
     function _desktopForHost(host: string): string {
         if (!host.length)
             return "";
+        const known = root._knownBackground(host);
+        if (known.length)
+            return known;
         const entries = DesktopEntries.applications.values;
         for (let i = 0; i < entries.length; i++) {
             const e = entries[i];

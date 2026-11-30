@@ -20,13 +20,8 @@ Item {
             return FilesPlaces.favoriteRows(Config.files.favorites);
         if (Files.place === "recent")
             return FilesPlaces.recent || [];
-        if (Files.place === "network") {
-            const nets = FilesPlaces.mounts || [];
-            const out = [];
-            for (let i = 0; i < nets.length; i++)
-                out.push({ name: nets[i].name || nets[i].path || nets[i].uri, path: nets[i].path || "", uri: nets[i].uri || "", dir: true, share: true, size: -1 });
-            return out;
-        }
+        if (Files.place === "network")
+            return FilesNet.rows();
         return Files.entries || [];
     }
 
@@ -90,7 +85,7 @@ Item {
                     readonly property string dates: facts.gridDates(modelData)
                     readonly property string meta: facts.gridMeta(modelData)
                     readonly property string factsText: dates.length && meta.length ? dates + "\n" + meta : (dates || meta)
-                    readonly property int factLines: factsText.length > 0 ? factsText.split("\n").length : 0
+                    readonly property int factLines: facts.wrappedLines(factsText, width - Tokens.spacing.sm * 2)
                     readonly property bool _locked: modelData.readable === false || modelData.canRead === false
                     readonly property bool _picked: !_locked && Files.selected.indexOf(modelData.path || modelData.uri) >= 0
                     readonly property bool _cut: Files.clipboardMode === "cut" && (Files.clipboard || []).indexOf(modelData.path) >= 0
@@ -169,11 +164,11 @@ Item {
                             Layout.fillWidth: true
                             visible: cell.factsText.length > 0 && Files.renaming !== cell.modelData.path
                             horizontalAlignment: Text.AlignHCenter
-                            styleName: "bodySmall"
+                            styleName: "bodyDense"
                             color: cell._picked ? Chrome.navSelected.fg : Colors.color.onSurfaceVariant
-                            wrapMode: Text.NoWrap
-                            maximumLineCount: cell.factLines
-                            elide: Text.ElideRight
+                            wrapMode: Text.WordWrap
+                            maximumLineCount: Math.max(1, cell.factLines)
+                            elide: Text.ElideNone
                             text: cell.factsText
                         }
                         MTextField {
@@ -271,6 +266,8 @@ Item {
             const path = String(entry.path || "");
             if (path.charAt(0) === "/")
                 Files.go(path, true);
+            else if (entry.shares)
+                FilesNet.server = String(entry.uri || "");
             else
                 FilesNet.connect(String(entry.uri || ""));
             return;

@@ -18,6 +18,7 @@ pacman-contrib          # paccache, checkupdates — used by Settings > Update
 reflector               # mirrorlist refresh, see Settings > Update
 openssh                 # remote access / git over ssh
 unzip                   # unpacking release archives (OptiScaler, fonts)
+7zip                    # unpacking .7z archives in the file manager
 zip                     # export/import of config.json and backups
 zram-generator          # swap-on-zram; provision-iso.sh installs the config that turns it on
 ufw                     # firewall — see docs/SECURITY.md and the KDE Connect port rule

@@ -1,6 +1,6 @@
 {
   "bar": {
-    "launcher": "Anwendungen",
+    "launcher": "Launcher",
     "workspaces": "Arbeitsbereiche",
     "tray": "Ablage",
     "calendar": "Kalender",
@@ -36,7 +36,9 @@
     "close": "Schließen",
     "audio": "Lautstärke",
     "clock": "Datum und Uhrzeit",
-    "workspaceAdd": "Nächster Arbeitsbereich"
+    "workspaceAdd": "Nächster Arbeitsbereich",
+    "workspaceDrop": "Auf Arbeitsbereich {id} ablegen",
+    "workspaceDropAdd": "Auf nächsten Arbeitsbereich ablegen"
   },
   "audio": {
     "output": "Lautsprecher",
@@ -1763,6 +1765,7 @@
       "found": "{count} gefunden"
     },
     "menu": {
+      "reload": "Neu laden",
       "newFolder": "Neuer Ordner",
       "newFile": "Neue Datei",
       "open": "Öffnen",
@@ -1840,6 +1843,7 @@
       "selectAll": "Alles auswählen",
       "timeDate": "Uhrzeit/Datum",
       "wordWrap": "Zeilenumbruch",
+      "lineNumbers": "Zeilennummern",
       "monospace": "Schrift mit fester Breite",
       "statusBar": "Statusleiste",
       "zoomIn": "Vergrößern",
@@ -1862,6 +1866,7 @@
     "status": {
       "position": "Z. {line}, Sp. {column}",
       "characters": "{count} Zeichen",
+      "words": "{count} Wörter",
       "zoom": "{percent} %",
       "lineEnding": "Zeilenende",
       "encoding": "Kodierung"
@@ -2061,12 +2066,14 @@
       "volumeUp": "Lauter",
       "volumeDown": "Leiser",
       "mute": "Stumm",
+      "startMuted": "Neue Fenster starten stumm",
       "next": "Nächste Datei",
       "previous": "Vorherige Datei",
       "loop": "Wiederholen",
       "subtitles": "Nächste Untertitel",
       "audioTrack": "Nächste Tonspur",
       "screenshot": "Bild als Foto speichern",
+      "info": "Details",
       "fullscreen": "Vollbild",
       "leave": "Vollbild verlassen"
     },
@@ -2081,6 +2088,8 @@
     "osd": {
       "volume": "Lautstärke {percent} %",
       "muted": "Stumm",
+      "startMuted": "Neue Fenster starten stumm",
+      "startHeard": "Neue Fenster starten mit Ton",
       "loopOn": "Wiederholen an",
       "loopOff": "Wiederholen aus",
       "subtitles": "Untertitel: {name}",
@@ -2102,6 +2111,23 @@
     },
     "notice": {
       "title": "Mediaplayer"
+    },
+    "info": {
+      "title": "Details",
+      "dimensions": "Abmessungen",
+      "pixels": "{width} × {height} px",
+      "duration": "Dauer",
+      "size": "Dateigröße",
+      "type": "Typ",
+      "modified": "Geändert",
+      "folder": "Ordner"
+    },
+    "units": {
+      "byte": "{value} Bytes",
+      "kb": "{value} KB",
+      "mb": "{value} MB",
+      "gb": "{value} GB",
+      "tb": "{value} TB"
     },
     "errors": {
       "missing": "„{name}“ gibt es nicht mehr.",

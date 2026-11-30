@@ -80,6 +80,96 @@ Item {
         return 0;
     }
 
+    function _screenKey(): string {
+        const mon = Hypr.monitorForScreen(root.barScreen);
+        return mon && mon.name ? String(mon.name) : "";
+    }
+
+    function _local(item: var): point {
+        let x = 0;
+        let y = 0;
+        let it = item;
+        const win = item && item.Window ? item.Window.window : null;
+        const stop = win ? win.contentItem : null;
+        while (it && it !== stop) {
+            x += it.x;
+            y += it.y;
+            it = it.parent;
+        }
+        const mon = Hypr.monitorForScreen(root.barScreen);
+        const edge = BarLayout.position;
+        const sw = root.barScreen ? root.barScreen.width : 0;
+        const sh = root.barScreen ? root.barScreen.height : 0;
+        const ww = win ? win.width : 0;
+        const wh = win ? win.height : 0;
+        if (edge === "bottom")
+            y += Math.max(0, sh - wh);
+        else if (edge === "right")
+            x += Math.max(0, sw - ww);
+        return Qt.point((mon ? mon.x : 0) + x, (mon ? mon.y : 0) + y);
+    }
+
+    function _publish() {
+        const out = [];
+        for (let i = 0; i < chips.count; i++) {
+            const item = chips.itemAt(i);
+            if (!item || item.width <= 0)
+                continue;
+            const p = root._local(item);
+            out.push({
+                id: item.wsId, x: p.x, y: p.y, w: item.width, h: item.height,
+                current: item.current, add: false
+            });
+        }
+        const add = addChip.itemAt(0);
+        if (add && root.nextId > 0 && add.width > 0) {
+            const p = root._local(add);
+            out.push({
+                id: root.nextId, x: p.x, y: p.y, w: add.width, h: add.height,
+                current: false, add: true
+            });
+        }
+        WorkspaceDrop.publish(root._screenKey(), out);
+    }
+
+    function _publishSoon() {
+        publishSoon.restart();
+    }
+
+    readonly property bool _dropHere: {
+        const mon = Hypr.monitorForScreen(root.barScreen);
+        if (!mon || WorkspaceDrop.hoverId <= 0)
+            return false;
+        return WorkspaceDrop.hoverX >= mon.x && WorkspaceDrop.hoverY >= mon.y
+            && WorkspaceDrop.hoverX < mon.x + mon.width
+            && WorkspaceDrop.hoverY < mon.y + mon.height;
+    }
+
+    readonly property string _layoutSig: BarLayout.position + ":" + BarLayout.height
+        + ":" + BarLayout.edgeGap + ":" + root.activeId + ":" + root.nextId + ":" + root._n
+        + ":" + (Hypr.monitorForScreen(root.barScreen)?.x || 0) + ":" + (Hypr.monitorForScreen(root.barScreen)?.y || 0)
+    on_LayoutSigChanged: root._publishSoon()
+    onWidthChanged: root._publishSoon()
+    onHeightChanged: root._publishSoon()
+    onBarScreenChanged: root._publishSoon()
+    Component.onCompleted: root._publishSoon()
+    Component.onDestruction: WorkspaceDrop.publish(root._screenKey(), [])
+
+    Timer {
+        id: publishSoon
+        interval: Motion.shortMs
+        onTriggered: root._publish()
+    }
+
+    Loader {
+        active: WorkspaceDrop.hoverId > 0
+        source: Qt.resolvedUrl("DropBadge.qml")
+        onLoaded: {
+            if (item)
+                item.barScreen = Qt.binding(() => root.barScreen);
+        }
+    }
+
     readonly property bool canAdd: {
         void Hypr.toplevelList;
         void Hypr.workspaces;
@@ -105,6 +195,7 @@ Item {
         verticalItemAlignment: Grid.AlignVCenter
 
         Repeater {
+            id: chips
             model: root.ids.length
 
             Item {
@@ -114,6 +205,7 @@ Item {
                 readonly property var ws: Hypr.workspaceById(chip.wsId)
                 readonly property bool current: Hypr.isActiveOnScreen(root.barScreen, chip.wsId)
                 readonly property bool urgent: !!(chip.ws && chip.ws.urgent)
+                readonly property bool dropHere: root._dropHere && !WorkspaceDrop.hoverAdd && WorkspaceDrop.hoverId === chip.wsId
 
                 width: root._chip
                 height: root._chip
@@ -122,6 +214,8 @@ Item {
                     anchors.fill: parent
                     radius: Tokens.radius.full
                     color: {
+                        if (chip.dropHere)
+                            return Colors.color.primary;
                         if (chip.current)
                             return Chrome.navSelected.bg;
                         if (chip.urgent)
@@ -149,6 +243,8 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     verticalAlignment: Text.AlignVCenter
                     color: {
+                        if (chip.dropHere)
+                            return Colors.color.onPrimary;
                         if (chip.current)
                             return Chrome.navSelected.fg;
                         if (chip.urgent)
@@ -175,6 +271,7 @@ Item {
         }
 
         Repeater {
+            id: addChip
             model: root.canAdd ? 1 : 0
             MIconButton {
                 tabFocus: false
@@ -182,7 +279,7 @@ Item {
                 key: "bar.workspaceAdd"
                 size: root._addSize
                 iconSize: Tokens.icon.sm - Tokens.spacing.xxs
-                checked: false
+                checked: root._dropHere && WorkspaceDrop.hoverAdd
                 onClicked: {
                     if (root.nextId > 0)
                         Hypr.focusWorkspace(root.nextId);

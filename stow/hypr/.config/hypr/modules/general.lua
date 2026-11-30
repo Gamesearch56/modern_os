@@ -174,6 +174,8 @@ hl.config({
         -- An update reloads the shell; a reload or crash while locked
         -- must let the new shell take the lock back (Services/Session).
         allow_session_lock_restore = true,
+        -- Selecting text must not become a paste on the next middle click.
+        middle_click_paste = false,
     },
     -- A system update that ships a newer Hyprland otherwise opens
     -- hyprland-update-screen ("Hyprland has been updated").

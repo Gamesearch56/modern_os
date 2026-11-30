@@ -98,7 +98,7 @@ MPopup {
             window: "window-new", rename: "edit-rename", copy: "edit-copy",
             cut: "edit-cut", paste: "edit-paste", props: "document-properties",
             trash: "user-trash", delete: "edit-delete", restore: "edit-undo",
-            empty: "user-trash", connect: "network-connect", rescan: "view-refresh-symbolic", clearRecent: "edit-clear",
+            empty: "user-trash", connect: "network-connect", rescan: "view-refresh-symbolic", reload: "view-refresh-symbolic", clearRecent: "edit-clear",
             newFolder: "folder-new", newFile: "document-new", closeOthers: "window-close", eject: "media-eject"
         };
         return String(icons[id] || "");
@@ -129,6 +129,8 @@ MPopup {
             return rows;
         }
         if (kind === "blank") {
+            add("reload", "files.menu.reload", true, false);
+            sep();
             add("newFolder", "files.menu.newFolder", true, false);
             add("newFile", "files.menu.newFile", true, false);
             if (Files.clipboard.length > 0) {
@@ -165,7 +167,7 @@ MPopup {
         }
         const dir = root._dir || (root._entry() && root._entry().dir);
         const locked = root._locked();
-        const zip = !dir && path.toLowerCase().endsWith(".zip");
+        const zip = FilesZip.isZip({ dir: !!dir, path: path });
         add("open", "files.menu.open", !locked, false);
         if (zip)
             add("extract", "files.menu.extract", !locked, false);
@@ -201,14 +203,20 @@ MPopup {
         const dir = root._dir || !!(root._entry() && root._entry().dir);
         Files.menuOpen = false;
         root.open = false;
-        if (id === "newFolder")
+        if (id === "reload")
+            Files.refresh();
+        else if (id === "newFolder")
             Files.askName("dir");
         else if (id === "newFile")
             Files.askName("file");
         else if (id === "open") {
-            if (Files.menuKind === "share" && path.charAt(0) !== "/")
-                FilesNet.connect(Files.menuName);
-            else
+            if (Files.menuKind === "share" && path.charAt(0) !== "/") {
+                const uri = String(Files.menuName || "");
+                if (uri.startsWith("smb://") && uri.indexOf("/", 6) < 0)
+                    FilesNet.server = uri;
+                else
+                    FilesNet.connect(uri);
+            } else
                 Files.show(path);
         } else if (id === "connect") { Files.namingKind = "server"; Files.naming = true; }
         else if (id === "rescan") FilesPlaces.reload();
@@ -254,10 +262,8 @@ MPopup {
             FilesPlaces.clearRecent();
         else if (id === "empty")
             Files.ask("empty");
-        else if (id === "eject") {
-            Files.menuOpen = false;
+        else if (id === "eject")
             Storage.askEject(Files.menuName, "", "files");
-        }
         else if (id === "restore")
             FilesTrash.restore(Files.menuName);
         else if (id === "openDisk")

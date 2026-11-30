@@ -3,6 +3,16 @@ import "../../Commons"
 import "../../Services"
 
 QtObject {
+    // Word wrap on the card is measured with the same type the card uses,
+    // so a time that does not fit stays on the card instead of being cut off.
+    // QtObject has no default property, so the metrics live on this one.
+    property FontMetrics factsFont: FontMetrics {
+        font.family: Typography.family.ui
+        font.pixelSize: Typography.style("bodyDense").pixelSize
+        font.letterSpacing: Typography.style("bodyDense").letterSpacing
+        font.weight: Typography.style("bodyDense").weight
+    }
+
     readonly property real colSize: Tokens.spacing.xxl * 3
     readonly property real colDate: Tokens.spacing.xxl * 5
     readonly property real colType: Tokens.spacing.xxl * 3
@@ -37,7 +47,9 @@ QtObject {
         const n = Number(sec) || 0;
         if (!n)
             return I18n.t("files.details.none");
-        return Qt.formatDate(new Date(n * 1000), Qt.locale().dateFormat(Locale.ShortFormat));
+        const d = new Date(n * 1000);
+        return Qt.formatDate(d, Qt.locale().dateFormat(Locale.ShortFormat)) + " "
+            + DateTime.formatTime(d, Config.language.timeFormat || "HH:mm", false);
     }
 
     function kindText(entry) {
@@ -50,6 +62,17 @@ QtObject {
         if (!entry.kind || entry.kind === "file")
             return I18n.t("files.details.file");
         return String(entry.kind);
+    }
+
+    function wrappedLines(text, width) {
+        if (!text)
+            return 0;
+        const room = Math.max(1, width);
+        const rows = String(text).split("\n");
+        let lines = 0;
+        for (let i = 0; i < rows.length; i++)
+            lines += Math.max(1, Math.ceil(factsFont.boundingRect(rows[i]).width / room));
+        return lines;
     }
 
     function gridDates(entry) {

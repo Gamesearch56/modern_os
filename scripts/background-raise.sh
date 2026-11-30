@@ -18,7 +18,10 @@ fi
 
 ws="${2:-}"
 if [[ -z "$ws" ]]; then
-    ws="$(hyprctl -j activeworkspace 2>/dev/null | jq -r '.id // empty')"
+    # activeworkspace is special:background while that view is open, and
+    # its id is empty. The monitor's workspace underneath is the one the
+    # click is looking at.
+    ws="$(hyprctl monitors -j 2>/dev/null | jq -r 'first(.[] | select(.focused == true) | .activeWorkspace.id // empty)' || true)"
 fi
 if [[ -z "$ws" || "$ws" == "null" || "$ws" -le 0 ]]; then
     exit 1

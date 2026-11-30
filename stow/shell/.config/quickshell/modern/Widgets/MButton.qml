@@ -106,6 +106,20 @@ Item {
     Rectangle {
         anchors.fill: parent
         radius: Tokens.radius.full
+        color: root.kind === "filled" ? Colors.color.inverseSurface : Colors.color.primary
+        opacity: root.kind === "destructive" ? 0 : Tokens.chromaWash * (root.kind === "filled" ? 0.45 : 0.9)
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: Tokens.radius.full
+        color: Colors.color.scrim
+        opacity: root.kind === "destructive" ? 0 : Tokens.chromaDim * 0.55
+    }
+
+    Rectangle {
+        anchors.fill: parent
+        radius: Tokens.radius.full
         color: {
             if (root.kind === "destructive")
                 return Colors.color.onError;

@@ -148,7 +148,9 @@ Item {
         source: root._symbolicFile ? dye : (root._file ? fileImg : img)
         colorization: root._symbolicFile ? 0 : 1
         colorizationColor: root._ink
-        brightness: 0
+        // Light glyphs are already near the role. Dark status icons
+        // pick up the wallpaper as the color-brightness slider rises.
+        brightness: Math.min(0.35, Tokens.chromaWash * (Colors.mode === "light" ? 0.35 : 0.9))
         saturation: 0
         maskEnabled: root._symbolicFile
         maskSource: root._file ? fileImg : img

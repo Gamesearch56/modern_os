@@ -1,5 +1,5 @@
-// Indeterminate bar. The window shows it only after a listing or a
-// search has already been running for a while.
+// Indeterminate bar. The window shows it only after a listing, a search,
+// or an archive extract has already been running for a while.
 import QtQuick
 import "../../Commons"
 

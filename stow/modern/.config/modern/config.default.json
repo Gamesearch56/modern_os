@@ -292,8 +292,10 @@
     "wordWrap": true,
     "statusBar": true,
     "monospace": true,
+    "lineNumbers": true,
     "zoom": 100,
-    "maxMegabytes": 8
+    "maxMegabytes": 8,
+    "recent": []
   },
   "viewer": {
     "scaling": "shrink",
@@ -305,7 +307,8 @@
     "muted": true,
     "loop": true,
     "seekSeconds": 5,
-    "jumpSeconds": 60
+    "jumpSeconds": 60,
+    "info": false
   },
   "backup": {
     "snapperEnabled": false,

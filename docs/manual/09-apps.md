@@ -6,7 +6,7 @@ Labels are given in English with the German label in parentheses the first time.
 
 ## Opening apps
 
-- Press **SUPER** or click **Applications** (Anwendungen) in the bar to open the launcher, then type the app's name.
+- Press **SUPER** or click **Launcher** in the bar to open the launcher, then type the app's name.
 - Pinned apps in the dock start with one click (the dock is turned on in Settings > **Dock**).
 - Many apps have their own shortcut, listed below and in [Keyboard shortcuts](06-keyboard-shortcuts.md).
 

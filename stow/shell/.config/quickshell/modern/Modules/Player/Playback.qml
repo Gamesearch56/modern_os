@@ -21,17 +21,31 @@ FocusScope {
     readonly property real aspect: view.aspect
     readonly property real position: media.position
     readonly property real duration: media.duration
+    readonly property real frameWidth: (media.mediaStatus, root._frame().w)
+    readonly property real frameHeight: (media.mediaStatus, root._frame().h)
     readonly property bool seekable: media.seekable
     readonly property real rate: media.playbackRate
     readonly property int activeAudio: media.activeAudioTrack
     readonly property int activeSubtitle: media.activeSubtitleTrack
     readonly property var audioTracks: root._labels(media.audioTracks)
     readonly property var subtitleTracks: root._labels(media.subtitleTracks)
+    // This window's sound. The options switch only decides the next window.
+    property real level: 1
+    property bool quiet: true
+    property bool _soundReady: false
 
     signal tapped()
     signal doubleTapped()
     signal wheeled(real steps)
     signal zoomed(real zoom)
+
+    function _frame(): var {
+        const box = media.metaData.value(MediaMetaData.Resolution);
+        if (box && box.width > 0 && box.height > 0)
+            return { w: box.width, h: box.height };
+        const match = String(box || "").match(/(\d+)\s*[x×]\s*(\d+)/i);
+        return match ? { w: Number(match[1]), h: Number(match[2]) } : { w: 0, h: 0 };
+    }
 
     function _labels(tracks: var): var {
         return (tracks || []).map(t => ({
@@ -78,12 +92,48 @@ FocusScope {
         return t && t.label.length ? t.label : I18n.t("player.menu.track", { number: i + 1 });
     }
 
+    function _applySound() {
+        speaker.volume = Ops.gain(root.level);
+        speaker.muted = root.quiet;
+    }
+
+    // Once, after the saved choice has loaded. A later change of that
+    // choice is for the next window, not this one.
+    function _takeStart() {
+        if (root._soundReady || !Config.loaded)
+            return;
+        root._soundReady = true;
+        root.level = PlayerPrefs.volume;
+        root.quiet = PlayerPrefs.muted;
+        root._applySound();
+    }
+
+    function setLevel(value: real) {
+        const next = Math.round(Math.max(0, Math.min(1, Number(value) || 0)) * 100) / 100;
+        root.level = next;
+        if (root.quiet && next > 0)
+            root.quiet = false;
+        root._applySound();
+        PlayerPrefs.rememberVolume(root.level);
+    }
+
+    function nudgeLevel(steps: int) {
+        root.setLevel(root.level + steps * PlayerPrefs.volumeStep);
+    }
+
+    function setQuiet(on: bool) {
+        root.quiet = on;
+        speaker.muted = root.quiet;
+    }
+
     function _load() {
         const rate = media.playbackRate;
         view.reset();
         media.source = Ops.fileUrl(PlayerDoc.path);
         media.playbackRate = rate;
         media.play();
+        // The sink appears with playback and drops the mute it was given.
+        root._applySound();
     }
 
     Accessible.role: Accessible.Animation
@@ -94,15 +144,24 @@ FocusScope {
         id: media
         videoOutput: view.output
         audioOutput: AudioOutput {
-            volume: Ops.gain(PlayerPrefs.volume)
-            muted: PlayerPrefs.muted
+            id: speaker
+            volume: Ops.gain(root.level)
+            muted: root.quiet
         }
         loops: PlayerPrefs.loop ? MediaPlayer.Infinite : 1
         onMediaStatusChanged: {
+            root._applySound();
             if (media.mediaStatus === MediaPlayer.EndOfMedia && !PlayerPrefs.loop
                     && PlayerDoc.index < PlayerDoc.count - 1)
                 PlayerDoc.next();
         }
+    }
+
+    Component.onCompleted: root._takeStart()
+
+    Connections {
+        target: Config
+        function onLoadedChanged() { root._takeStart(); }
     }
 
     Connections {

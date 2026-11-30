@@ -1,20 +1,26 @@
 // Snapper list JSON / table rows. Host is the Snapshots singleton.
 import QtQuick
 import "../Commons"
+import "snapshotOrder.js" as SnapshotOrder
 
 QtObject {
     id: root
 
     function parseList(text: string): var {
         const t = String(text || "").trim();
+        let rows = [];
+        let parsed = false;
         if (t.charAt(0) === "[" || t.charAt(0) === "{") {
             try {
-                return root._fromJson(JSON.parse(t));
+                rows = root._fromJson(JSON.parse(t));
+                parsed = true;
             } catch (e) {
                 Logger.warn("Snapshots", String(e));
             }
         }
-        return root._fromTable(t);
+        if (!parsed)
+            rows = root._fromTable(t);
+        return SnapshotOrder.newestFirst(rows);
     }
 
     function _fromJson(j: var): var {

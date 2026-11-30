@@ -164,6 +164,8 @@ RowLayout {
         if (hover.length && !FilesHistory.pinHover) return hover;
         if (Files.selected.length === 1) return String(Files.selected[0] || "");
         const place = Files.place;
+        if (place === "network" && String(FilesNet.server || "").length)
+            return String(FilesNet.server);
         if (place === "recent" || place === "favorites" || place === "network" || place === "trash")
             return I18n.t("files.places." + place);
         return Files.path || "";

@@ -305,8 +305,10 @@ Singleton {
                 property bool wordWrap: true
                 property bool statusBar: true
                 property bool monospace: true
+                property bool lineNumbers: true
                 property int zoom: 100
                 property int maxMegabytes: 8
+                property var recent: []
             }
 
             property JsonObject viewer: JsonObject {
@@ -321,6 +323,7 @@ Singleton {
                 property bool loop: true
                 property int seekSeconds: 5
                 property int jumpSeconds: 60
+                property bool info: false
             }
 
             property JsonObject backup: JsonObject {
