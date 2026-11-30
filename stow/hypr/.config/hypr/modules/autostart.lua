@@ -50,8 +50,8 @@ hl.on("hyprland.start", function()
         .. "timeout 3 systemctl --user restart phylax || true) &'")
 
     hl.exec_cmd("sh -lc '" .. paths.scripts .. "/hypridle-apply.sh'")
-    -- The ES8316 speaker amp stays on after its node suspends, so the
-    -- laptop hisses while audio plays on HDMI, Bluetooth or a headset.
+    -- The ES8316 speaker amp hisses whenever its node is not playing,
+    -- including with nothing else connected, and that hides the audio.
     hl.exec_cmd("sh -lc '" .. paths.scripts .. "/acp-speaker-gain.sh >/dev/null 2>&1 &'")
     -- logind HandleLidSwitch/HandlePowerKey would steal Energy actions.
     hl.exec_cmd("sh -lc '" .. paths.scripts .. "/logind-handles.sh &'")

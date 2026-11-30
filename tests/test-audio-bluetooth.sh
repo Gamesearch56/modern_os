@@ -96,6 +96,7 @@ if ! grep -q 'platform-acp.*es83' "$ACP" || ! grep -q 'api.alsa.soft-mixer = tru
 fi
 GAIN="$ROOT/scripts/acp-speaker-gain.sh"
 if ! grep -q 'apply_idle' "$GAIN" || ! grep -q 'LLIN Switch' "$GAIN" \
+    || ! grep -q 'acp-speaker.log' "$ROOT/scripts/lib/bug-report-devices.sh" \
     || ! grep -q 'acp-speaker-gain.sh' "$ROOT/stow/hypr/.config/hypr/modules/autostart.lua" \
     || ! grep -Eq '^alsa-utils([[:space:]]|$)' "$ROOT/install/manifests/10-desktop.txt"; then
     err "the ES8316 amplifier is not powered down when another device plays"
@@ -166,11 +167,15 @@ printf 'acp3x-es83xx\n' >"$gain_tmp/asound/card2/id"
 cat >"$gain_tmp/bin/amixer" <<'EOF'
 #!/bin/sh
 printf '%s\n' "$*" >>"${AMIXER_LOG:?}"
+case "$*" in
+    *"Speaker Switch"*) echo 'Unable to find simple control' >&2; exit 1 ;;
+esac
 exit 0
 EOF
 chmod +x "$gain_tmp/bin/amixer"
 run_gain() {
     ACP_SPEAKER_ASOUND="$gain_tmp/asound" ACP_SPEAKER_ONCE="$1" \
+        ACP_SPEAKER_LOG="$gain_tmp/trace" \
         PATH="$gain_tmp/bin:$PATH" AMIXER_LOG="$gain_tmp/log" \
         "$GAIN"
 }
@@ -178,7 +183,8 @@ run_gain() {
 if run_gain idle \
     && grep -q -- '-c 2' "$gain_tmp/log" \
     && grep -q 'Headphone Mixer Volume 0' "$gain_tmp/log" \
-    && grep -q 'Speaker off' "$gain_tmp/log" \
+    && grep -q 'sset Speaker off' "$gain_tmp/log" \
+    && grep -q 'idle card=2 sink=none failed=Speaker Switch' "$gain_tmp/trace" \
     && ! grep -q -- '-c 0 ' "$gain_tmp/log"; then
     :
 else
@@ -192,6 +198,25 @@ if run_gain active \
     :
 else
     err "the ES8316 speaker path is not opened when it is in use"
+fi
+cat >"$gain_tmp/bin/pactl" <<'EOF'
+#!/bin/sh
+case "$1" in
+    list) printf '%s\n' "${PULSE_SINKS:-}" ;;
+esac
+exit 0
+EOF
+chmod +x "$gain_tmp/bin/pactl"
+decide() {
+    ACP_SPEAKER_ASOUND="$gain_tmp/asound" ACP_SPEAKER_DECIDE=1 \
+        ACP_SPEAKER_LOG="$gain_tmp/trace" \
+        PATH="$gain_tmp/bin:$PATH" PULSE_SINKS="$1" "$GAIN"
+}
+if [ "$(decide '54 alsa_output.pci-es83xx.HiFi__Speaker__sink PipeWire s32le 2ch 48000Hz SUSPENDED')" = idle ] \
+    && [ "$(decide '54 alsa_output.pci-es83xx.HiFi__Speaker__sink PipeWire s32le 2ch 48000Hz RUNNING')" = active ]; then
+    :
+else
+    err "a suspended laptop speaker is not treated as idle"
 fi
 rm -rf "$gain_tmp"
 

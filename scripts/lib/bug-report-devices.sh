@@ -136,6 +136,18 @@ _collect_devices() {
             printf '\n'
         } >>"$OUT/audio.txt"
     fi
+    # The amplifier script records each idle/active change and any mixer
+    # control it could not find. The user journal on these laptops is empty.
+    _copy audio.txt "${XDG_STATE_HOME:-$HOME/.local/state}/modern/acp-speaker.log" 200
+    if command -v journalctl >/dev/null 2>&1; then
+        {
+            printf '$ journalctl -k es8316 speaker gpio\n'
+            timeout "$BUG_REPORT_TIMEOUT" journalctl -k -b --no-pager -o short-iso 2>/dev/null \
+                | grep -E 'es8316|acp3x-es83|speaker gpio|headphone gpio' \
+                | tail -n 40 || true
+            printf '\n'
+        } >>"$OUT/audio.txt"
+    fi
     _grab bluetooth.txt bluetoothctl show
     _grab bluetooth.txt bluetoothctl devices Connected
     # Paired, trusted, bonded and the per-transport state show whether a
