@@ -1,7 +1,4 @@
--- Keyboard/mouse/touchpad input, sourced from config.json's future
--- Settings > Keyboard section (layout/variant/repeat rate — see
--- docs/ARCHITECTURE.md). Ships sane defaults so a fresh install doesn't
--- need to touch this file before Settings > Keyboard exists.
+-- Keyboard and pointer input from config.json (Settings > Keyboard & Mouse).
 
 local config = require("modules.config")
 
@@ -13,7 +10,7 @@ hl.config({
         repeat_delay = config.value("input.repeatDelay", 600),
         numlock_by_default = config.value("input.numlockOnBoot", false),
         follow_mouse = 1,
-        sensitivity = 0,
+        sensitivity = math.max(-1, math.min(1, tonumber(config.value("input.mouseSensitivity", 0)) or 0)),
         touchpad = {
             natural_scroll = true,
             scroll_factor = 1.0,

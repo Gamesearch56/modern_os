@@ -138,7 +138,8 @@
     "repeatRate": 25,
     "repeatDelay": 600,
     "numlockOnBoot": false,
-    "mouseSideButtons": true
+    "mouseSideButtons": true,
+    "mouseSensitivity": 0
   },
   "monitors": {
     "profiles": {},
