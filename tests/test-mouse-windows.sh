@@ -316,7 +316,7 @@ local function transfers()
 end
 assert(press and release, "drag binds missing")
 local chips = io.open(runtime .. "/modern-workspace-chips", "w")
-chips:write("1 40 4 36 36 1 0\n2 120 4 36 36 0 0\n")
+chips:write("1 40 4 36 36 1 0\n2 120 4 36 36 0 0\n6 400 4 36 36 1 0\n")
 chips:close()
 press()
 cursor = { x = 80, y = 400 }
@@ -331,6 +331,19 @@ release()
 drain()
 assert(transfers() == 1, "drop on another workspace did not move the window")
 assert(centers() == 1, "drop on another workspace did not center the floating window")
+ops = {}
+press()
+cursor = { x = 50, y = 20 }
+release()
+drain()
+assert(transfers() == 0, "drop on the window's own workspace moved it")
+ops = {}
+press()
+cursor = { x = 410, y = 20 }
+release()
+drain()
+assert(transfers() == 1, "the other screen's active workspace was not a drop target")
+assert(centers() == 1, "a drop on the other screen did not center the floating window")
 print("ok")
 LUA
 )"

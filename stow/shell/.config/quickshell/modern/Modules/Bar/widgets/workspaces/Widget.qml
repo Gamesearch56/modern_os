@@ -147,6 +147,7 @@ Item {
 
     readonly property string _layoutSig: BarLayout.position + ":" + BarLayout.height
         + ":" + BarLayout.edgeGap + ":" + root.activeId + ":" + root.nextId + ":" + root._n
+        + ":" + (Hypr.monitorForScreen(root.barScreen)?.x || 0) + ":" + (Hypr.monitorForScreen(root.barScreen)?.y || 0)
     on_LayoutSigChanged: root._publishSoon()
     onWidthChanged: root._publishSoon()
     onHeightChanged: root._publishSoon()
@@ -204,8 +205,7 @@ Item {
                 readonly property var ws: Hypr.workspaceById(chip.wsId)
                 readonly property bool current: Hypr.isActiveOnScreen(root.barScreen, chip.wsId)
                 readonly property bool urgent: !!(chip.ws && chip.ws.urgent)
-                readonly property bool dropHere: root._dropHere && !chip.current && !WorkspaceDrop.hoverAdd
-                    && WorkspaceDrop.hoverId === chip.wsId
+                readonly property bool dropHere: root._dropHere && !WorkspaceDrop.hoverAdd && WorkspaceDrop.hoverId === chip.wsId
 
                 width: root._chip
                 height: root._chip

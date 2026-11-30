@@ -73,9 +73,13 @@ local function hit_chip(p)
     if not p then
         return nil
     end
+    -- "current" in the chip file means active on that screen. The other
+    -- monitor's active workspace is still a real drop target. Skip only
+    -- the workspace the window already lives on.
+    local home = drag and tonumber(drag.home) or 0
     local best = nil
     for _, c in ipairs(read_chips()) do
-        if c.id > 0 and not c.current and p.x >= c.x - HIT_PAD and p.y >= c.y - HIT_PAD
+        if c.id > 0 and c.id ~= home and p.x >= c.x - HIT_PAD and p.y >= c.y - HIT_PAD
             and p.x < c.x + c.w + HIT_PAD and p.y < c.y + c.h + HIT_PAD then
             best = c
         end
@@ -92,15 +96,16 @@ local function write_hover(hit)
     if line == last_line then
         return
     end
-    last_line = line
-    local tmp = drop_path .. ".tmp"
-    local f = io.open(tmp, "w")
+    -- Replace in place. A rename gives the file a new inode, and the
+    -- shell's watcher stays on the old one, so the badge never appears
+    -- again until the UI is reloaded.
+    local f = io.open(drop_path, "w")
     if not f then
         return
     end
     f:write(line)
     f:close()
-    os.rename(tmp, drop_path)
+    last_line = line
 end
 
 local function window_title(w)
@@ -321,25 +326,6 @@ local function monitor_box(mon)
     return nil
 end
 
--- Pixel moves during SUPER+drag end that drag, so the release bind
--- fires early or not at all and the chip under the cursor is missed.
--- Hyprland already slides the 1x1 with the pointer. Only pull the window
--- back if the drag itself changed its workspace, and only once per drift.
-local function hold_home(d)
-    if not (d and d.win and d.hidden and d.home and d.home > 0) then
-        return
-    end
-    if ws_of(d.win) == d.home then
-        d.held = false
-        return
-    end
-    if d.held then
-        return
-    end
-    d.held = true
-    workspaces.transfer(d.win, d.home, 400)
-end
-
 local function hide(d)
     if d.hidden or not d.win then
         return
@@ -487,11 +473,6 @@ local function aim(p)
     if id ~= drag.target then
         drag.target = id
         write_hover(hit)
-        if id > 0 then
-            hide(drag)
-        else
-            unhide(drag)
-        end
     end
 end
 
@@ -500,10 +481,9 @@ local function step()
     if not drag then
         return
     end
+    -- Do not resize or move here. Either call ends the Super+drag, and a
+    -- Lua error in that call used to leave the gesture stuck until reload.
     aim(cursor())
-    if drag and drag.hidden then
-        hold_home(drag)
-    end
 end
 
 local function pump()
@@ -570,10 +550,16 @@ if hl.timer and hl.bind and hl.get_cursor_pos then
         finishing = true
         -- The timer only samples every few dozen milliseconds. The cursor
         -- at release is the drop, including when that timer never fired.
-        aim(cursor())
-        local drop_it = drag and drag.moved and drag.target > 0 and drag.target ~= drag.home
-        finish(drop_it)
+        local ok = pcall(function()
+            aim(cursor())
+            local drop_it = drag and drag.moved and drag.target > 0 and drag.target ~= drag.home
+            finish(drop_it)
+        end)
         finishing = false
+        if not ok and drag then
+            drag = nil
+            write_hover(nil)
+        end
     end
     hl.bind(SUPER_DRAG, press, { non_consuming = true })
     hl.bind(SUPER_DRAG, release, { release = true, non_consuming = true })

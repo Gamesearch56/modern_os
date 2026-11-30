@@ -17,6 +17,7 @@ Singleton {
     readonly property string _dropPath: root._dir.length ? root._dir + "/modern-workspace-drop" : ""
 
     property var _byScreen: ({})
+    property int _dropMisses: 0
     property int hoverId: 0
     property bool hoverAdd: false
     property real hoverX: 0
@@ -82,7 +83,18 @@ Singleton {
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onLoaded: root._applyDrop(text())
-        onLoadFailed: root._applyDrop("")
+        onLoaded: {
+            root._dropMisses = 0;
+            root._applyDrop(text());
+        }
+        onLoadFailed: (error) => {
+            // Atomic replace reports the file missing between unlink and rename.
+            if (error === FileViewError.FileNotFound && root._dropMisses < 8) {
+                root._dropMisses++;
+                Qt.callLater(() => dropFile.reload());
+                return;
+            }
+            root._applyDrop("");
+        }
     }
 }
