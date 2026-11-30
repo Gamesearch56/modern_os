@@ -29,11 +29,11 @@ FloatingWindow {
 
     // The bar's hover flag sticks once the video surface takes the pointer
     // in fullscreen, so the point is tested against the controls themselves.
-    function _over(item: var, at: point): bool
+    function _over(item: var, at: point): bool {
         if (!item || !item.visible || item.width <= 0 || item.height <= 0 || !at)
             return false;
         const local = item.mapFromItem(surface, at.x, at.y);
-        return item.contains(local.x, local.y);
+        return item.contains(local);
     }
 
     function _wake(at: point, force: bool) {
