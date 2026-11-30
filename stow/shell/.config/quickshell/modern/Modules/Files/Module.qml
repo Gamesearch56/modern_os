@@ -9,6 +9,8 @@ import "../../Services"
 Scope {
     id: mod
     property var _fileBus: FilesBus
+    // Keeps the FilesWatch singleton alive while the window is open.
+    readonly property bool _folderWatch: FilesWatch.active
     // A fast folder should not flash a bar. Show it only once the work
     // has already outlasted a normal listing.
     property bool _slow: false

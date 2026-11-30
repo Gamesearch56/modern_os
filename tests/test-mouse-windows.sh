@@ -239,4 +239,106 @@ else
     err "cheatsheet must hide side rows when off"
 fi
 
+drop_rt="$(mktemp -d)"
+drop_out="$(
+cd "$HYPR" || exit 1
+export XDG_RUNTIME_DIR="$drop_rt"
+"$LUA" - "$drop_rt" <<'LUA'
+local runtime = arg[1]
+local queue, binds, ops = {}, {}, {}
+local cursor = { x = 10, y = 400 }
+local win = {
+    class = "firefox", title = "Page", floating = true, mapped = true,
+    fullscreen = 0, workspace = { id = 1 }, size = { x = 800, y = 600 },
+    monitor = { x = 0, y = 0, width = 1920, height = 1080 },
+}
+local function tag(op)
+    return { op = op }
+end
+hl = {
+    dsp = {
+        window = {
+            center = function() return tag("center") end,
+            float = function() return tag("float") end,
+            resize = function() return tag("resize") end,
+            move = function() return tag("move") end,
+            fullscreen = function() return tag("fullscreen") end,
+        },
+        focus = function() return tag("focus") end,
+        layout = function() return tag("layout") end,
+    },
+    timer = function(fn) queue[#queue + 1] = fn end,
+    bind = function(key, fn, opts)
+        binds[#binds + 1] = { key = key, fn = fn, release = opts and opts.release }
+    end,
+    dispatch = function(d)
+        if type(d) == "table" and d.op then ops[#ops + 1] = d.op end
+    end,
+    get_cursor_pos = function() return cursor end,
+    get_active_window = function() return win end,
+    get_windows = function() return { win } end,
+}
+package.preload["modules.config"] = function()
+    return { value = function(_, fallback) return fallback end }
+end
+package.preload["modules.windows"] = function()
+    return { app_title = function() return false end }
+end
+package.preload["modules.workspaces"] = function()
+    return { transfer = function() ops[#ops + 1] = "transfer" end }
+end
+package.preload["modules.motion_tokens"] = function()
+    return { durationLongMs = 400 }
+end
+require("modules.workspace_drop")
+local press, release
+for _, b in ipairs(binds) do
+    if b.key == "SUPER + mouse:272" and b.release then release = b.fn
+    elseif b.key == "SUPER + mouse:272" then press = b.fn end
+end
+local function drain()
+    local guard = 0
+    while #queue > 0 and guard < 30 do
+        guard = guard + 1
+        local fn = table.remove(queue, 1)
+        fn()
+    end
+end
+local function centers()
+    local n = 0
+    for _, op in ipairs(ops) do if op == "center" then n = n + 1 end end
+    return n
+end
+local function transfers()
+    local n = 0
+    for _, op in ipairs(ops) do if op == "transfer" then n = n + 1 end end
+    return n
+end
+assert(press and release, "drag binds missing")
+local chips = io.open(runtime .. "/modern-workspace-chips", "w")
+chips:write("1 40 4 36 36 1 0\n2 120 4 36 36 0 0\n")
+chips:close()
+press()
+cursor = { x = 80, y = 400 }
+release()
+drain()
+assert(centers() == 0, "floating drag centered without a workspace drop")
+assert(transfers() == 0, "floating drag moved workspace without a drop")
+ops = {}
+press()
+cursor = { x = 130, y = 20 }
+release()
+drain()
+assert(transfers() == 1, "drop on another workspace did not move the window")
+assert(centers() == 1, "drop on another workspace did not center the floating window")
+print("ok")
+LUA
+)"
+if [ "$drop_out" = "ok" ]; then
+    ok "a floating window is centered only when dropped on another workspace"
+else
+    err "workspace drop centering: ${drop_out:-no result}"
+fi
+rm -rf "$drop_rt"
+
 exit "$FAIL"

@@ -1,6 +1,6 @@
 pragma Singleton
 // Zip the current selection into this folder, or extract an archive
-// beside itself. Gzip and tar stay here; the desktop handler is Nautilus.
+// beside itself (zip, tar, gzip, bz2, xz, 7z). Never hand off to Nautilus.
 import Quickshell
 import Quickshell.Io
 import QtQuick
@@ -41,7 +41,7 @@ Singleton {
 
     function _stem(base: string): string {
         const name = base.toLowerCase();
-        const suffixes = [".tar.gz", ".tar.bz2", ".tar.xz", ".tgz", ".tbz2", ".txz", ".tar", ".zip", ".bz2", ".xz", ".gz"];
+        const suffixes = [".tar.gz", ".tar.bz2", ".tar.xz", ".tgz", ".tbz2", ".txz", ".tar", ".zip", ".7z", ".bz2", ".xz", ".gz"];
         for (let i = 0; i < suffixes.length; i++) {
             const suffix = suffixes[i];
             if (name.endsWith(suffix) && base.length > suffix.length)
@@ -54,7 +54,7 @@ Singleton {
         if (!entry || entry.dir)
             return false;
         const name = String(entry.name || entry.path || "").toLowerCase();
-        const suffixes = [".tar.gz", ".tar.bz2", ".tar.xz", ".tgz", ".tbz2", ".txz", ".tar", ".zip", ".bz2", ".xz", ".gz"];
+        const suffixes = [".tar.gz", ".tar.bz2", ".tar.xz", ".tgz", ".tbz2", ".txz", ".tar", ".zip", ".7z", ".bz2", ".xz", ".gz"];
         for (let i = 0; i < suffixes.length; i++)
             if (name.endsWith(suffixes[i]))
                 return true;

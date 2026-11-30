@@ -127,6 +127,7 @@ singleton FilesUndo 1.0 FilesUndo.qml
 singleton FilesConflict 1.0 FilesConflict.qml
 singleton FilesSelect 1.0 FilesSelect.qml
 singleton FilesZip 1.0 FilesZip.qml
+singleton FilesWatch 1.0 FilesWatch.qml
 singleton FilesPlaces 1.0 FilesPlaces.qml
 singleton FilesNet 1.0 FilesNet.qml
 singleton FilesAccess 1.0 FilesAccess.qml

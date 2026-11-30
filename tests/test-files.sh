@@ -829,10 +829,37 @@ if "$ZIP" unpack "$TMP/pack/note.gz" "$TMP/pack/note" >/dev/null \
 else
     err "plain gz extract failed"
 fi
-if grep -F '.tar.gz' "$ROOT/stow/shell/.config/quickshell/modern/Services/FilesZip.qml" >/dev/null \
+if command -v 7z >/dev/null 2>&1 || command -v 7za >/dev/null 2>&1; then
+    seven="$(command -v 7z || command -v 7za)"
+    mkdir -p "$TMP/pack/7src/Opti/bin" "$TMP/pack/7src/other7/bin"
+    printf 'app\n' > "$TMP/pack/7src/Opti/bin/app"
+    printf 'app\n' > "$TMP/pack/7src/other7/bin/app"
+    (cd "$TMP/pack/7src" && "$seven" a -bd -y "$TMP/pack/Opti.7z" Opti >/dev/null \
+        && "$seven" a -bd -y "$TMP/pack/other7.7z" other7 >/dev/null)
+    if "$ZIP" unpack "$TMP/pack/Opti.7z" "$TMP/pack/Opti" >/dev/null \
+        && [ "$(cat "$TMP/pack/Opti/bin/app")" = "app" ] \
+        && [ ! -e "$TMP/pack/Opti/Opti" ]; then
+        ok "a 7z does not nest its own folder a second time"
+    else
+        err "7z nested its folder inside a folder of the same name"
+    fi
+    if "$ZIP" unpack "$TMP/pack/other7.7z" "$TMP/pack/tool7" >/dev/null \
+        && [ "$(cat "$TMP/pack/tool7/other7/bin/app")" = "app" ]; then
+        ok "a 7z keeps a top folder that has a different name"
+    else
+        err "a differently named 7z top folder was removed"
+    fi
+else
+    ok "7z tool missing; skipping 7z extract check"
+fi
+if grep -F '.7z' "$ROOT/stow/shell/.config/quickshell/modern/Services/FilesZip.qml" >/dev/null \
+    && grep -F '.tar.gz' "$ROOT/stow/shell/.config/quickshell/modern/Services/FilesZip.qml" >/dev/null \
     && grep -F 'FilesZip.isZip' "$ROOT/stow/shell/.config/quickshell/modern/Modules/Files/ContextMenu.qml" >/dev/null \
     && grep -F 'FilesZip.openZip' "$ROOT/stow/shell/.config/quickshell/modern/Modules/Files/FileGrid.qml" >/dev/null \
     && grep -F 'FilesZip.busy' "$ROOT/stow/shell/.config/quickshell/modern/Modules/Files/Module.qml" >/dev/null \
+    && grep -F 'FilesWatch.active' "$ROOT/stow/shell/.config/quickshell/modern/Modules/Files/Module.qml" >/dev/null \
+    && grep -F 'singleton FilesWatch' "$ROOT/stow/shell/.config/quickshell/modern/Services/qmldir" >/dev/null \
+    && grep -F 'inotifywait' "$ROOT/stow/shell/.config/quickshell/modern/Services/FilesWatch.qml" >/dev/null \
     && grep -F 'flickableDirection: Flickable.HorizontalFlick' "$ROOT/stow/shell/.config/quickshell/modern/Modules/Files/Breadcrumb.qml" >/dev/null \
     && grep -F 'wheel.accepted = false' "$ROOT/stow/shell/.config/quickshell/modern/Modules/Files/Breadcrumb.qml" >/dev/null; then
     ok "a double-click extracts a compressed archive in the file manager"

@@ -29,6 +29,7 @@ local SIDE_DRAG = "mouse:275"
 local drag = nil
 local last_line = ""
 local scheduled = false
+local finishing = false
 
 local function cursor()
     local p = hl.get_cursor_pos and hl.get_cursor_pos()
@@ -320,32 +321,23 @@ local function monitor_box(mon)
     return nil
 end
 
--- Opacity overrides during an active SUPER+drag cancel that drag, so the
--- release bind clears the hover before the badge can show. A 1x1 float
--- at the pointer is invisible and keeps the grab.
-local function pin_hidden(d, p)
-    if not (d and d.win and d.hidden and p and hl.dsp and hl.dsp.window and hl.dsp.window.move) then
+-- Pixel moves during SUPER+drag end that drag, so the release bind
+-- fires early or not at all and the chip under the cursor is missed.
+-- Hyprland already slides the 1x1 with the pointer. Only pull the window
+-- back if the drag itself changed its workspace, and only once per drift.
+local function hold_home(d)
+    if not (d and d.win and d.hidden and d.home and d.home > 0) then
         return
     end
-    local mon = d.mon
-    local x = p.x
-    local y = p.y
-    if mon then
-        local pad = 2
-        x = math.min(math.max(x, mon.x + pad), mon.x + mon.w - pad - 1)
-        y = math.min(math.max(y, mon.y + pad), mon.y + mon.h - pad - 1)
+    if ws_of(d.win) == d.home then
+        d.held = false
+        return
     end
-    pcall(function()
-        hl.dispatch(hl.dsp.window.move({
-            x = math.floor(x),
-            y = math.floor(y),
-            relative = false,
-            window = d.win,
-        }))
-    end)
-    if d.home and d.home > 0 and ws_of(d.win) ~= d.home then
-        workspaces.transfer(d.win, d.home, 400)
+    if d.held then
+        return
     end
+    d.held = true
+    workspaces.transfer(d.win, d.home, 400)
 end
 
 local function hide(d)
@@ -380,7 +372,8 @@ end
 
 -- After release only. tile_fresh: joining an occupied workspace splits
 -- in half. Otherwise restore the saved size and unfloat if we floated.
-local function restore(d, tile_fresh)
+-- center: a floating window landed on another workspace.
+local function restore(d, tile_fresh, center)
     if not d or not d.win then
         return
     end
@@ -397,7 +390,7 @@ local function restore(d, tile_fresh)
         end
         if d.did_float then
             float_set(d.win, false)
-        else
+        elseif center and d.target and d.home and d.target ~= d.home then
             center_win(d.win)
         end
         if d.fullscreen then
@@ -445,7 +438,7 @@ local function finish(drop_it)
             end, slide_ms())
             return
         end
-        restore(d, occupied and d.was_tiled)
+        restore(d, occupied and d.was_tiled, true)
         if not tiled then
             if follow then
                 focus_ws(d.target)
@@ -462,13 +455,8 @@ local function finish(drop_it)
     end)
 end
 
-local function step()
-    scheduled = false
-    if not drag then
-        return
-    end
-    local p = cursor()
-    if not p then
+local function aim(p)
+    if not drag or not p then
         return
     end
     if not drag.moved then
@@ -505,8 +493,16 @@ local function step()
             unhide(drag)
         end
     end
-    if drag.hidden then
-        pin_hidden(drag, p)
+end
+
+local function step()
+    scheduled = false
+    if not drag then
+        return
+    end
+    aim(cursor())
+    if drag and drag.hidden then
+        hold_home(drag)
     end
 end
 
@@ -560,11 +556,24 @@ end
 if hl.timer and hl.bind and hl.get_cursor_pos then
 
     local function press()
+        -- A missed release leaves the gesture armed, and the next press
+        -- would ignore the chip under the cursor.
+        if drag then
+            finish(false)
+        end
         arm()
     end
     local function release()
-        local drop_it = drag and drag.moved and drag.target > 0
+        if finishing or not drag then
+            return
+        end
+        finishing = true
+        -- The timer only samples every few dozen milliseconds. The cursor
+        -- at release is the drop, including when that timer never fired.
+        aim(cursor())
+        local drop_it = drag and drag.moved and drag.target > 0 and drag.target ~= drag.home
         finish(drop_it)
+        finishing = false
     end
     hl.bind(SUPER_DRAG, press, { non_consuming = true })
     hl.bind(SUPER_DRAG, release, { release = true, non_consuming = true })

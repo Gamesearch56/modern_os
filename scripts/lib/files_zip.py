@@ -1,7 +1,7 @@
 """Zip a selection, or extract an archive beside itself.
 
-Nautilus is the desktop handler for gzip and tar, so a double-click
-used to leave this window. Extraction stays here. Members cannot escape.
+Archives open here — zip, tar, gzip, bz2, xz, and 7z — so a double-click
+never leaves this window. Members cannot escape.
 """
 
 import bz2
@@ -10,6 +10,7 @@ import lzma
 import os
 import shutil
 import stat
+import subprocess
 import sys
 import tarfile
 import zipfile
@@ -268,6 +269,115 @@ def _unpack_single(src, dest):
         raise
 
 
+def _7z_bin():
+    return shutil.which("7z") or shutil.which("7za")
+
+
+def _7z_members(src):
+    binary = _7z_bin()
+    if not binary:
+        raise safe.Refuse("refused")
+    try:
+        proc = subprocess.run(
+            [binary, "l", "-slt", "--", src],
+            capture_output=True,
+            text=True,
+            timeout=120,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        raise safe.Refuse("refused") from None
+    if proc.returncode != 0:
+        raise safe.Refuse("refused")
+    src_real = os.path.realpath(src)
+    blocks = []
+    current = {}
+    for line in proc.stdout.splitlines():
+        if not line:
+            if "Path" in current:
+                blocks.append(current)
+            current = {}
+            continue
+        if " = " not in line:
+            continue
+        key, value = line.split(" = ", 1)
+        current[key] = value
+    if "Path" in current:
+        blocks.append(current)
+    members = []
+    for block in blocks:
+        path = str(block.get("Path") or "")
+        if not path:
+            continue
+        if path == src or (os.path.isabs(path) and os.path.realpath(path) == src_real):
+            continue
+        # Refuse absolute members and path climbs before 7z writes anything.
+        parts = _member_parts(path)
+        if not parts:
+            continue
+        attrs = str(block.get("Attributes") or "")
+        is_dir = attrs[:1] == "D" or path.endswith("/") or path.endswith("\\")
+        members.append((path.replace("\\", "/"), is_dir))
+    return members
+
+
+def _flatten_wrapper(dest, wrapper):
+    if not wrapper:
+        return
+    nested = os.path.join(dest, wrapper)
+    if not os.path.isdir(nested) or os.path.islink(nested):
+        return
+    for name in os.listdir(nested):
+        os.rename(os.path.join(nested, name), os.path.join(dest, name))
+    shutil.rmtree(nested)
+
+
+def _assert_tree(dest):
+    for dirpath, dirnames, filenames in os.walk(dest, followlinks=False):
+        if not _inside(dest, dirpath):
+            raise safe.Refuse("refused")
+        for name in dirnames + filenames:
+            full = os.path.join(dirpath, name)
+            if os.path.islink(full):
+                link = os.readlink(full)
+                parent = os.path.dirname(full)
+                landing = os.path.normpath(
+                    link if os.path.isabs(link) else os.path.join(parent, link)
+                )
+                if not _lexical_inside(dest, landing):
+                    raise safe.Refuse("refused")
+            elif not _inside(dest, full):
+                raise safe.Refuse("refused")
+
+
+def _unpack_7z(src, dest):
+    binary = _7z_bin()
+    if not binary:
+        raise safe.Refuse("refused")
+    members = _7z_members(src)
+    wrapper = _wrapper(members, dest)
+    os.mkdir(dest, 0o755)
+    try:
+        try:
+            proc = subprocess.run(
+                [binary, "x", "-y", f"-o{dest}", "-bso0", "-bsp0", "--", src],
+                capture_output=True,
+                text=True,
+                timeout=600,
+                check=False,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            raise safe.Refuse("refused") from None
+        if proc.returncode != 0:
+            raise safe.Refuse("refused")
+        _assert_tree(dest)
+        _flatten_wrapper(dest, wrapper)
+        _assert_tree(dest)
+    except Exception:
+        shutil.rmtree(dest, ignore_errors=True)
+        raise
+
+
 def cmd_unpack(args):
     if len(args) != 2:
         files_ops.fail("usage")
@@ -275,10 +385,13 @@ def cmd_unpack(args):
     dest = safe.ensure_mutable(safe.clean(args[1]))
     if os.path.lexists(dest):
         files_ops.fail("taken")
+    low = os.path.basename(src).lower()
     if zipfile.is_zipfile(src):
         _unpack_zip(src, dest)
     elif tarfile.is_tarfile(src):
         _unpack_tar(src, dest)
+    elif low.endswith(".7z"):
+        _unpack_7z(src, dest)
     elif _single_open(src) is not None:
         _unpack_single(src, dest)
     else:
