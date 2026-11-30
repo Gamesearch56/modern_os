@@ -6,10 +6,11 @@ import "../Commons"
 
 // Mediaplayer preferences in config.json → player. Volume and repeat
 // follow the last window and are written after a short pause, like
-// ViewerPrefs. Mute is written at once: the switch is the saved choice,
-// so the next start is still muted. The file arrives after the first
-// paint, and a nested bool may not signal, so the saved mute is applied
-// again once the file has loaded. The seek steps are only read.
+// ViewerPrefs. The mute switch is only whether a new window starts
+// muted; it is written at once. An open window keeps its own sound.
+// The file arrives after the first paint, and a nested bool may not
+// signal, so the saved mute is read again once the file has loaded.
+// The seek steps are only read.
 Singleton {
     id: root
 
@@ -18,6 +19,7 @@ Singleton {
     property real volume: root._clamp(Config.player.volume, 0, 1, 1)
     property bool muted: true
     property bool loop: Config.player.loop !== false
+    property bool info: Config.player.info === true
     readonly property int seekSeconds: Math.round(root._clamp(Config.player.seekSeconds, 1, 60, 5))
     readonly property int jumpSeconds: Math.round(root._clamp(Config.player.jumpSeconds, 5, 600, 60))
 
@@ -45,13 +47,14 @@ Singleton {
         root.muted = Config.player.muted !== false;
     }
 
-    function setVolume(value: real) {
+    function rememberVolume(value: real) {
         const next = Math.round(root._clamp(value, 0, 1, root.volume) * 100) / 100;
-        const changed = Math.abs(next - root.volume) > 0.001;
         root.volume = next;
         root._keep("volume", root.volume);
-        if (changed && root.muted && root.volume > 0)
-            root.setMuted(false);
+    }
+
+    function setVolume(value: real) {
+        root.rememberVolume(value);
     }
 
     function nudgeVolume(steps: int) {
@@ -68,6 +71,11 @@ Singleton {
     function setLoop(on: bool) {
         root.loop = on;
         root._keep("loop", on);
+    }
+
+    function setInfo(on: bool) {
+        root.info = on;
+        root._keep("info", on);
     }
 
     function flush() {

@@ -12,6 +12,9 @@ MPopup {
 
     property var actions: null
     property var items: []
+    // The player and the image viewer keep the menu up so the next choice
+    // is one click, not another opening of the menu.
+    property bool stayOpen: false
     property bool atPointer: false
     property real pointX: 0
     property real pointY: 0
@@ -80,7 +83,8 @@ MPopup {
                     enabled: root.actions ? root.actions.enabled(entry.modelData.id) : false
                     selected: !entry.modelData.icon && root.actions ? root.actions.checked(entry.modelData.id) : false
                     onClicked: {
-                        root.open = false;
+                        if (!root.stayOpen)
+                            root.open = false;
                         root.actions.run(entry.modelData.id);
                     }
 
@@ -90,7 +94,8 @@ MPopup {
                         nameKey: entry.modelData.key
                         checked: root.actions ? root.actions.checked(entry.modelData.id) : false
                         onToggled: {
-                            root.open = false;
+                            if (!root.stayOpen)
+                                root.open = false;
                             root.actions.run(entry.modelData.id);
                         }
                     }

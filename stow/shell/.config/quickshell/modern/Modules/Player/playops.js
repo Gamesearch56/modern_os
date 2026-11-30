@@ -12,6 +12,31 @@ const zoomStep = 1.25;
 const maxZoom = 8;
 
 // "1:05", "12:30", "1:02:03": hours only when there are any.
+// Bytes as a value and a unit key ("byte", "kb", ... under player.units).
+function sizeParts(bytes) {
+    const v = Number(bytes);
+    if (!isFinite(v) || v < 0)
+        return null;
+    if (v < 1024)
+        return { value: v, unit: "byte" };
+    const units = ["kb", "mb", "gb", "tb"];
+    let value = v / 1024;
+    let at = 0;
+    while (value >= 1024 && at < units.length - 1) {
+        value /= 1024;
+        at++;
+    }
+    return { value: value >= 10 ? Math.round(value) : Math.round(value * 10) / 10, unit: units[at] };
+}
+
+// "1795284061415438585" (ns, as player-io sends it) → a Date.
+function mtimeDate(ns) {
+    const s = String(ns || "");
+    if (!/^\d+$/.test(s) || s.length < 7)
+        return null;
+    return new Date(Number(s.slice(0, -6)));
+}
+
 function clock(ms) {
     const total = Math.max(0, Math.floor((Number(ms) || 0) / 1000));
     const h = Math.floor(total / 3600);

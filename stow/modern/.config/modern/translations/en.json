@@ -2064,12 +2064,14 @@
       "volumeUp": "Louder",
       "volumeDown": "Quieter",
       "mute": "Mute",
+      "startMuted": "New windows start muted",
       "next": "Next file",
       "previous": "Previous file",
       "loop": "Repeat",
       "subtitles": "Next subtitles",
       "audioTrack": "Next audio track",
       "screenshot": "Save frame as picture",
+      "info": "Details",
       "fullscreen": "Fullscreen",
       "leave": "Leave fullscreen"
     },
@@ -2084,6 +2086,8 @@
     "osd": {
       "volume": "Volume {percent} %",
       "muted": "Muted",
+      "startMuted": "New windows start muted",
+      "startHeard": "New windows start with sound",
       "loopOn": "Repeat on",
       "loopOff": "Repeat off",
       "subtitles": "Subtitles: {name}",
@@ -2105,6 +2109,23 @@
     },
     "notice": {
       "title": "Mediaplayer"
+    },
+    "info": {
+      "title": "Details",
+      "dimensions": "Dimensions",
+      "pixels": "{width} × {height} px",
+      "duration": "Duration",
+      "size": "File size",
+      "type": "Type",
+      "modified": "Modified",
+      "folder": "Folder"
+    },
+    "units": {
+      "byte": "{value} bytes",
+      "kb": "{value} KB",
+      "mb": "{value} MB",
+      "gb": "{value} GB",
+      "tb": "{value} TB"
     },
     "errors": {
       "missing": "“{name}” no longer exists.",

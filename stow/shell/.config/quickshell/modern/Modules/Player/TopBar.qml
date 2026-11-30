@@ -5,7 +5,7 @@ import "../../Services"
 import "../../Widgets"
 
 // The floating strip over the video: what is playing, where it is in the
-// list, the full menu behind "more", and close.
+// list, the details card, the full menu behind "more", and close.
 Rectangle {
     id: root
 
@@ -43,6 +43,17 @@ Rectangle {
         }
 
         MIconButton {
+            visible: !PlayerDoc.empty
+            readonly property var _info: root.actions ? root.actions.def("info") : null
+            iconName: _info ? _info.icon : ""
+            key: _info ? _info.key : ""
+            tip: true
+            enabled: !!root.actions && root.actions.enabled("info")
+            checked: !!root.actions && root.actions.checked("info")
+            onClicked: root.actions.run("info")
+        }
+
+        MIconButton {
             iconName: "view-more"
             key: "player.more"
             tip: true
@@ -51,6 +62,7 @@ Rectangle {
 
             MActionMenu {
                 id: more
+                stayOpen: true
                 actions: root.actions
                 items: root.actions ? root.actions.menuItems() : []
             }

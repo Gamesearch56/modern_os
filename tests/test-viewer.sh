@@ -48,6 +48,7 @@ has '"imageViewer": "modern.imageviewer.desktop"' "$ROOT/stow/modern/.config/mod
 has 'property string imageViewer: "modern.imageviewer.desktop"' "$QS/Commons/Config.qml" "Config falls back to the viewer"
 has '^qt6-imageformats ' "$ROOT/install/manifests/20-theming.txt" "WebP, TIFF and TGA decoding is installed"
 has 'modern-imageviewer-no-blur' "$ROOT/stow/hypr/.config/hypr/modules/windowrules.lua" "the opaque viewer skips blur"
+has 'stayOpen: true' "$QS/Modules/Viewer/TopBar.qml" "the viewer menu stays open after a choice"
 if grep -q 'modern.imageviewer\|modern-imageviewer' "$ROOT/stow/hypr/.config/hypr/modules/windows.lua"; then
     err "windows.lua floats the viewer; it must tile like any window"
 else

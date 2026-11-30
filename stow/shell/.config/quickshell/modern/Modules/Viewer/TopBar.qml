@@ -76,6 +76,7 @@ Rectangle {
 
             MActionMenu {
                 id: more
+                stayOpen: true
                 actions: root.actions
                 items: root.actions ? root.actions.menuItems() : []
             }

@@ -11,6 +11,7 @@ const list = [
     { id: "reveal", key: "player.actions.reveal", icon: "folder-open", keys: ["Ctrl+E"], menu: "file" },
     { id: "copyPath", key: "player.actions.copyPath", icon: "edit-copy", keys: ["Ctrl+Shift+C"], menu: "file" },
     { id: "screenshot", key: "player.actions.screenshot", icon: "camera-photo", keys: ["S"], menu: "file", divider: true },
+    { id: "info", key: "player.actions.info", icon: "dialog-information", keys: ["D", "Ctrl+I"], menu: "file", toggle: true },
     { id: "close", key: "player.actions.close", icon: "window-close", keys: ["Q", "Ctrl+W"], menu: "file", divider: true },
 
     { id: "playPause", key: "player.actions.pause", icon: "media-playback-pause", keys: ["Space", "K", "P"], menu: "" },
@@ -29,7 +30,8 @@ const list = [
     { id: "normalSpeed", key: "player.actions.normalSpeed", icon: "", keys: ["Backspace"], menu: "sound" },
     { id: "volumeUp", key: "player.actions.volumeUp", icon: "audio-volume-high", keys: ["0", "*", "Ctrl+Up"], menu: "sound", divider: true },
     { id: "volumeDown", key: "player.actions.volumeDown", icon: "audio-volume-low", keys: ["9", "/", "Ctrl+Down"], menu: "sound" },
-    { id: "mute", key: "player.actions.mute", icon: "audio-volume-muted", keys: ["M"], menu: "sound", toggle: true },
+    { id: "startMuted", key: "player.actions.startMuted", icon: "audio-volume-muted", keys: [], menu: "sound", toggle: true },
+    { id: "mute", key: "player.actions.mute", icon: "audio-volume-muted", keys: ["M"], menu: "" },
     { id: "subtitles", key: "player.actions.subtitles", icon: "media-view-subtitles", keys: ["J", "V"], menu: "sound", divider: true },
     { id: "audioTrack", key: "player.actions.audioTrack", icon: "audio-x-generic", keys: ["#"], menu: "sound" },
     { id: "fullscreen", key: "player.actions.fullscreen", icon: "view-fullscreen", keys: ["F", "F11"], menu: "sound", divider: true },

@@ -305,7 +305,8 @@
     "muted": true,
     "loop": true,
     "seekSeconds": 5,
-    "jumpSeconds": 60
+    "jumpSeconds": 60,
+    "info": false
   },
   "backup": {
     "snapperEnabled": false,

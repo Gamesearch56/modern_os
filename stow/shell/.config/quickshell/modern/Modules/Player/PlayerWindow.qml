@@ -92,6 +92,19 @@ FloatingWindow {
             onZoomed: (zoom) => osd.show(I18n.t("player.osd.zoom", { percent: Math.round(zoom * 100) }))
         }
 
+        InfoPanel {
+            id: info
+            visible: PlayerPrefs.info && !PlayerDoc.empty
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.margins: Tokens.spacing.md
+            anchors.topMargin: top.height + Tokens.spacing.md * 2
+            pixelWidth: playback.frameWidth
+            pixelHeight: playback.frameHeight
+            length: playback.duration
+            z: 2
+        }
+
         MEmptyState {
             anchors.fill: parent
             visible: PlayerDoc.empty

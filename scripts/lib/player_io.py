@@ -2,7 +2,7 @@
 
   list PATH...                  what to play: one video opens the videos in
                                 its folder (one song, the songs), starting there
-  info PATH                     size, type, kind (video/audio)
+  info PATH                     size, mtime, type, kind (video/audio)
   frame PATH MILLISECONDS DIR   save the frame at that time as a PNG in DIR
   copy-path PATH                the path to the clipboard
 
@@ -33,7 +33,14 @@ def cmd_list(args):
 def cmd_info(args):
     path = mf.abs_path(args[0] if args else "")
     st = mf.stat_file(path)
-    return {"ok": True, "path": path, "size": st.st_size, "mime": formats.mime(path), "kind": formats.kind(path)}
+    return {
+        "ok": True,
+        "path": path,
+        "size": st.st_size,
+        "mtime": str(st.st_mtime_ns),
+        "mime": formats.mime(path),
+        "kind": formats.kind(path),
+    }
 
 
 def _clock(ms):

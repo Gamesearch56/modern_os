@@ -321,6 +321,7 @@ Singleton {
                 property bool loop: true
                 property int seekSeconds: 5
                 property int jumpSeconds: 60
+                property bool info: false
             }
 
             property JsonObject backup: JsonObject {
