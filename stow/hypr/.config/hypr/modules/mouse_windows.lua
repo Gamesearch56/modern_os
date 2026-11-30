@@ -182,6 +182,13 @@ local function set_mode(want)
         track(BACK, false)
         track(FORWARD, false)
     end
+    -- clear() unbinds every callback on the side button, including the
+    -- workspace-chip drop. Put that one back or a fullscreen app leaves
+    -- the drop dead until the compositor is reloaded.
+    local drop = package.loaded["modules.workspace_drop"]
+    if type(drop) == "table" and drop.rebind_side then
+        pcall(drop.rebind_side)
+    end
 end
 
 local function native(w)

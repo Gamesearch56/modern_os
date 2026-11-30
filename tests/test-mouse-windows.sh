@@ -80,6 +80,10 @@ end
 package.preload["modules.game_match"] = function()
     return { is_game = function(w) return w.class == "wow" end }
 end
+local drop_rebinds = 0
+package.loaded["modules.workspace_drop"] = {
+    rebind_side = function() drop_rebinds = drop_rebinds + 1 end,
+}
 dofile(root .. "/stow/hypr/.config/hypr/modules/mouse_windows.lua")
 
 local function fire(key, kind)
@@ -150,6 +154,7 @@ print("windowed binds " .. #binds)
 active = { class = "wow", title = "World of Warcraft", fullscreen = 0, at = { x = 0, y = 0 }, size = { x = 800, y = 600 } }
 handlers["window.active"](active)
 print("game binds " .. #binds .. " consuming=" .. consuming())
+print("drop-rebinds " .. drop_rebinds)
 LUA
 )" || { err "mock run failed"; printf '%s\n' "$out" >&2; }
 
@@ -177,6 +182,7 @@ expect "fullscreen-forward-middle dispatch:fullscreen" "forward + middle leaves 
 expect "fullscreen-forward " "in fullscreen a forward click is not replayed twice"
 expect "windowed binds 8" "leaving fullscreen binds the side buttons again"
 expect "game binds 4 consuming=0" "game windows get the side buttons untouched"
+expect "drop-rebinds 4" "fullscreen restores the workspace drop on the side button"
 
 set +e
 "$ROOT/scripts/mouse-replay" 272 2>/dev/null; rc_bad=$?

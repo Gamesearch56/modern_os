@@ -16,6 +16,7 @@ if not runtime or runtime == "" then
 end
 local chips_path = runtime .. "/modern-workspace-chips"
 local drop_path = runtime .. "/modern-workspace-drop"
+local log_path = runtime .. "/modern-workspace-drop.log"
 
 -- Over a chip the window would cover the bar. Hide it; the badge names
 -- the workspace. Hyprland's drag still holds the pointer.
@@ -30,6 +31,23 @@ local drag = nil
 local last_line = ""
 local scheduled = false
 local finishing = false
+
+local function log(msg)
+    local f = io.open(log_path, "a")
+    if not f then
+        return
+    end
+    if f:seek("end") > 262144 then
+        f:close()
+        os.rename(log_path, log_path .. ".1")
+        f = io.open(log_path, "a")
+        if not f then
+            return
+        end
+    end
+    f:write(os.date("%H:%M:%S "), tostring(msg), "\n")
+    f:close()
+end
 
 local function cursor()
     local p = hl.get_cursor_pos and hl.get_cursor_pos()
@@ -473,6 +491,8 @@ local function aim(p)
     if id ~= drag.target then
         drag.target = id
         write_hover(hit)
+        log(string.format("hover id=%s cursor=%d,%d chips=%d home=%s",
+            tostring(id), math.floor(p.x), math.floor(p.y), #read_chips(), tostring(drag.home)))
     end
 end
 
@@ -535,36 +555,62 @@ end
 
 if hl.timer and hl.bind and hl.get_cursor_pos then
 
-    local function press()
+    local press
+    local release
+    local function bind_side()
+        if config.value("input.mouseSideButtons", true) == false or not hl.bind then
+            return
+        end
+        hl.bind(SIDE_DRAG, press, { non_consuming = true })
+        hl.bind(SIDE_DRAG, release, { release = true, non_consuming = true })
+        log("side binds restored")
+    end
+
+    press = function()
         -- A missed release leaves the gesture armed, and the next press
         -- would ignore the chip under the cursor.
+        local stuck = drag ~= nil
         if drag then
             finish(false)
         end
         arm()
+        local p = cursor()
+        log(string.format("press stuck=%s armed=%s cursor=%s home=%s",
+            tostring(stuck), tostring(drag ~= nil),
+            p and (math.floor(p.x) .. "," .. math.floor(p.y)) or "nil",
+            drag and tostring(drag.home) or "-"))
     end
-    local function release()
+    release = function()
         if finishing or not drag then
+            log("release ignored finishing=" .. tostring(finishing) .. " drag=" .. tostring(drag ~= nil))
             return
         end
         finishing = true
         -- The timer only samples every few dozen milliseconds. The cursor
         -- at release is the drop, including when that timer never fired.
-        local ok = pcall(function()
+        local ok, err = pcall(function()
             aim(cursor())
             local drop_it = drag and drag.moved and drag.target > 0 and drag.target ~= drag.home
+            local p = cursor()
+            log(string.format("release drop=%s moved=%s target=%s home=%s cursor=%s chips=%d",
+                tostring(drop_it), tostring(drag and drag.moved),
+                tostring(drag and drag.target), tostring(drag and drag.home),
+                p and (math.floor(p.x) .. "," .. math.floor(p.y)) or "nil",
+                #read_chips()))
             finish(drop_it)
         end)
         finishing = false
-        if not ok and drag then
-            drag = nil
-            write_hover(nil)
+        if not ok then
+            log("release error " .. tostring(err))
+            if drag then
+                drag = nil
+                write_hover(nil)
+            end
         end
     end
     hl.bind(SUPER_DRAG, press, { non_consuming = true })
     hl.bind(SUPER_DRAG, release, { release = true, non_consuming = true })
-    if config.value("input.mouseSideButtons", true) ~= false then
-        hl.bind(SIDE_DRAG, press, { non_consuming = true })
-        hl.bind(SIDE_DRAG, release, { release = true, non_consuming = true })
-    end
+    bind_side()
+    log("drop binds installed")
+    return { rebind_side = bind_side }
 end
