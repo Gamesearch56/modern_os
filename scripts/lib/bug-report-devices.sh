@@ -109,9 +109,9 @@ _collect_devices() {
     _grab audio.txt pw-metadata -n settings
     if command -v pactl >/dev/null 2>&1; then
         {
-            printf '$ pactl list cards (Bluetooth profile and codec)\n'
+            printf '$ pactl list cards (profile, ports, Bluetooth codec)\n'
             timeout "$BUG_REPORT_TIMEOUT" pactl list cards 2>/dev/null \
-                | grep -E '^Card|Name: bluez|Active Profile|api\.bluez5\.(codec|profile|transport)' || true
+                | grep -E '^Card |^[[:space:]]+Name:|^[[:space:]]+Active Profile:|^[[:space:]]+Profiles:|^[[:space:]]+[A-Za-z0-9].*: .*priority|^[[:space:]]+Ports:|^[[:space:]]+[A-Za-z].*: availability|api\.bluez5\.(codec|profile|transport)' || true
             printf '\n'
         } >>"$OUT/audio.txt"
     fi

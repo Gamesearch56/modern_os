@@ -57,6 +57,20 @@ Singleton {
         }
         return out;
     }
+    readonly property string _endpointLog: {
+        const sinks = root.sinks;
+        const sources = root.sources;
+        let line = "default=" + root.nodeLabel(root.sink);
+        line += " sinks=" + sinks.length;
+        for (let i = 0; i < sinks.length; i++)
+            line += " [" + root.nodeLabel(sinks[i]) + "]";
+        line += " sources=" + sources.length;
+        for (let j = 0; j < sources.length; j++)
+            line += " [" + root.nodeLabel(sources[j]) + "]";
+        return line;
+    }
+    on_EndpointLogChanged: Logger.info("Audio", root._endpointLog)
+
     readonly property list<PwNode> streams: {
         const vals = root.nodes.values;
         const out = [];
