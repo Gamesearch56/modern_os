@@ -334,7 +334,15 @@ fi
 if ! grep -Fq 'window.open_early' "$GAMES" \
     && ! grep -Eq 'hl\.on\("window\.[a-z_]+", consider\)' "$GAMES" \
     && grep -Fq 'hl.on("window.open", later)' "$GAMES" \
-    && grep -Fq 'has_fullscreen' "$GAMES"; then
+    && grep -Fq 'has_fullscreen' "$GAMES" \
+    && grep -Fq 'layout_aware = false' "$GAMES" \
+    && grep -Fq 'released[addr] = true' "$GAMES" \
+    && grep -Fq 'games.toggle_fullscreen' \
+        "$ROOT/stow/hypr/.config/hypr/modules/keybinds.lua" \
+    && grep -Fq 'client_requested_fs_uses_layout_handler = false' \
+        "$ROOT/stow/hypr/.config/hypr/modules/general.lua" \
+    && grep -Fq 'xrandr --output' \
+        "$ROOT/stow/hypr/.config/hypr/modules/monitors.lua"; then
     ok "game auto-fullscreen runs after the map and leaves a fullscreen game alone"
 else
     err "games.lua must not dispatch fullscreen inside mapWindow (crashes Hyprland 0.57)"

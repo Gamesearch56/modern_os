@@ -149,10 +149,15 @@ native titles such as Project Zomboid (`ProjectZomboid*`, window title
   game only asks to be maximized, so the bar stays up; that one is
   covered without telling the client it entered exclusive mode, which
   would drop it back to a tile. A game that is still tiled gets
-  exclusive fullscreen. The check repeats for a few seconds, because
+  fullscreen. The client is told it is borderless, not exclusive:
+  exclusive fullscreen on X11 maps the cursor across every monitor, so
+  clicks miss the buttons. The check repeats for a few seconds, because
   Proton and native launchers often set the video mode after the
-  window maps. Static `fullscreen` rules stay
-  off so `SUPER+F` can leave it. Client maximize is honored for games;
+  window maps. The window is sized to the monitor
+  (`layout_aware = false`). XWayland's primary output is that same
+  monitor. The game's own fullscreen request is suppressed, so
+  `SUPER+F` can leave and the window does not flip back on the next
+  frame. Client maximize is honored for games;
   browsers still ignore the maximize echo that stuck them fullscreen
   (`windowrules.lua`). Java/LWJGL titles (Project Zomboid) often map
   tiled first and rename after boot. Listeners re-read

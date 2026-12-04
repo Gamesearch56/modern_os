@@ -841,7 +841,7 @@
       "chatgptAccount": "API-Schlüssel von der OpenAI-Plattform einfügen. Antworten nutzen das API-Guthaben dieses Kontos.",
       "chatgptModel": "Nutzt der Leisten-Assistent, wenn ChatGPT gewählt ist.",
       "windowRulesJson": "JSON-Array der Hyprland-Fensterregeln. Speichern prüft vor dem Schreiben.",
-      "gameFullscreen": "Erzwingt exklusives Vollbild, sobald das Spielfenster erscheint, statt auf die Anfrage der Engine zu warten.",
+      "gameFullscreen": "Deckt den Bildschirm ab, sobald das Spielfenster erscheint. Das Spiel bleibt im Randlos-Modus, damit der Zeiger die Schaltflächen trifft.",
       "gameHdr": "Spiele können HDR nutzen, der restliche Bildschirm bleibt normal. HDR zuerst unter Anzeigen einschalten. Battle.net-Spiele übernehmen es beim nächsten Start. Bei einem Steam-Spiel gehört es in die Startoptionen dieses Spiels.",
       "gameMode": "Hält die Sitzung wach, solange ein Spiel offen ist, und kennzeichnet dieses Fenster als Spiel.",
       "lightEffects": "Transparenz ist aus, solange „Effekte für Tempo weglassen“ unter Spiele eingeschaltet ist.",

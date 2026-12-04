@@ -159,6 +159,10 @@ hl.config({
         -- Focusing the normal workspace dismisses special:background.
         -- The parked windows stay on it.
         hide_special_on_workspace_change = true,
+        -- The layout handler keeps a game's previous size. A 1440p
+        -- frame then sits in a 1080p box and the rest of the picture
+        -- is clipped. The default handler sizes to the monitor.
+        client_requested_fs_uses_layout_handler = false,
     },
     -- Opening the background workspace must not warp the pointer onto
     -- another monitor before the matching toggle closes it.

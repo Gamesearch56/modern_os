@@ -841,7 +841,7 @@
       "chatgptAccount": "Paste an API key from the OpenAI platform. Replies use API credits on that account.",
       "chatgptModel": "Used by the bar assistant when ChatGPT is selected.",
       "windowRulesJson": "JSON array of Hyprland window rules. Save validates before writing.",
-      "gameFullscreen": "Forces exclusive fullscreen as soon as the game window appears, instead of waiting for the engine to request it.",
+      "gameFullscreen": "Covers the screen with the game as soon as its window appears. The game stays borderless, so the cursor still lands on its buttons.",
       "gameHdr": "Games can use HDR, and the rest of the screen stays as it is. Turn HDR on under Displays first. Battle.net games pick it up the next time they start. A Steam game needs it in that game's own launch options.",
       "gameMode": "Keeps the session awake while a game is open and marks that window as a game.",
       "lightEffects": "Transparency is off while \"Drop effects for speed\" is on under Gaming.",

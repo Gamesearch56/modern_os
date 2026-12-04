@@ -12,6 +12,7 @@
 local config = require("modules.config")
 local paths = require("modules.paths")
 local xkb = require("modules.xkb")
+local games = require("modules.games")
 
 local function combo(action)
     return config.value("keybinds." .. action, nil)
@@ -127,7 +128,9 @@ local bindings = {
     -- Same grab bypass as HUDs: Super+Q must still run while a
     -- HyprlandFocusGrab (bar panel, launcher) owns the keyboard.
     closeWindow = have_modern and hl.dsp.exec_cmd(modern .. " window close") or hl.dsp.window.close(),
-    fullscreen = hl.dsp.window.fullscreen(),
+    -- games.toggle_fullscreen remembers a leave, so auto-fullscreen
+    -- cannot put the window straight back.
+    fullscreen = type(games) == "table" and games.toggle_fullscreen or hl.dsp.window.fullscreen(),
     toggleFloating = hl.dsp.window.float({ action = "toggle" }),
     pseudoTile = hl.dsp.window.pseudo(),
     toggleSplit = hl.dsp.layout("togglesplit"),

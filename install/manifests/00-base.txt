@@ -33,6 +33,7 @@ polkit                  # pkexec prompts (Store, Update, Firewall)
 python                  # scripts/ JSON helpers (python3)
 xdg-utils               # xdg-open / xdg-mime for default apps
 xorg-xwayland           # X11 apps under Hyprland, Steam included
+xorg-xrandr             # XWayland primary output, so games fullscreen at the right resolution
 wpa_supplicant          # NetworkManager's wifi backend
 wireless-regdb          # wifi regulatory domain
 less                    # pager for man-db and git

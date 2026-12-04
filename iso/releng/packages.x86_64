@@ -67,6 +67,7 @@ phylax-git
 kcrash
 cage
 xorg-xwayland
+xorg-xrandr
 xorg-xhost
 xorg-setxkbmap
 xorg-xkbcomp
