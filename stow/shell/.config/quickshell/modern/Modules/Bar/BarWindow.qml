@@ -12,9 +12,8 @@ PanelWindow {
     readonly property real _edge: BarLayout.edge
     readonly property real _end: BarLayout.endGap ?? Tokens.spacing.sm
     readonly property bool _auto: !!(BarLayout.autoHide)
-    // A few pixels at the screen edge is easy to miss. This band is the
-    // only input while the bar is tucked away.
-    readonly property real _hot: Tokens.spacing.lg
+    // Only the bezel. A wider band steals clicks from the window behind it.
+    readonly property real _hot: Tokens.spacing.xs
     readonly property bool _edgeOnly: root._auto && !root._shown && !root._slidingOut
     readonly property bool _hold: Popups.openCount > 0
     readonly property bool _cover: Hypr.focusedFullscreen
