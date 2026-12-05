@@ -348,6 +348,28 @@ else
     err "games.lua must not dispatch fullscreen inside mapWindow (crashes Hyprland 0.57)"
 fi
 
+MATCH_QML="$ROOT/stow/shell/.config/quickshell/modern/Commons/GameMatch.qml"
+if grep -Fq 'proton-game' "$GAME_MATCH" \
+    && grep -Fq 'proton-game' "$MATCH_QML" \
+    && grep -Fq 'Minecraft.*' "$GAME_MATCH" \
+    && grep -Fq 'xdg_tag' "$GAME_MATCH" \
+    && grep -Fq 'extraClasses' "$GAME_MATCH" \
+    && grep -Fq 'xdg_tag' "$GAMES" \
+    && grep -Fq 'force_rgbx' "$GAMES" \
+    && grep -Fq 'no_vrr' "$GAMES" \
+    && grep -Fq 'persistent_size' "$GAMES" \
+    && ! grep -Fq 'fullscreen_state = "2 2"' "$GAMES" \
+    && grep -Fq 'GameSession.playing' \
+        "$ROOT/stow/shell/.config/quickshell/modern/shell.qml" \
+    && grep -Fq 'powerprofilesctl' \
+        "$ROOT/stow/shell/.config/quickshell/modern/Services/GameSession.qml" \
+    && grep -Fq 'GameMatch.openName' \
+        "$ROOT/stow/shell/.config/quickshell/modern/Services/GamesLibrary.qml"; then
+    ok "one game check covers Proton, Minecraft, open now, and the performance profile"
+else
+    err "game detection must be shared by Hyprland and the settings list"
+fi
+
 if grep -Fq 'virtual_gpu' "$ROOT/stow/hypr/.config/hypr/modules/general.lua" \
     && grep -Fq '0x1af4' "$ROOT/stow/hypr/.config/hypr/modules/general.lua" \
     && grep -Fq 'hypervisor' "$ROOT/stow/hypr/.config/hypr/modules/general.lua" \

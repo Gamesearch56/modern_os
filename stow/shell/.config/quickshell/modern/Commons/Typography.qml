@@ -10,7 +10,30 @@ import QtQuick
 Singleton {
     id: root
 
-    readonly property real scale: Config.typography.scale ?? 1.0
+    // Same rule as Tokens.liveSurfaceTint: a direct write to
+    // Config.typography.scale is wiped back to 1.0 on the next reload.
+    property real liveScale: -1
+    property real _seenScale: -1
+    property int _scaleGen: Config.generation
+    on_ScaleGenChanged: Qt.callLater(root._settleScale)
+    Component.onCompleted: root._seenScale = Number(Config.typography.scale ?? 1)
+
+    function _settleScale() {
+        const saved = Number(Config.typography.scale ?? 1);
+        if (root.liveScale >= 0 && root._seenScale >= 0
+                && (Math.abs(root.liveScale - saved) < 0.001
+                    || Math.abs(saved - root._seenScale) > 0.001))
+            root.liveScale = -1;
+        root._seenScale = saved;
+    }
+
+    readonly property real scale: {
+        void Config.generation;
+        const saved = Number(Config.typography.scale ?? 1);
+        if (root.liveScale >= 0 && Math.abs(root.liveScale - saved) > 0.001)
+            return root.liveScale;
+        return saved;
+    }
 
     readonly property QtObject family: QtObject {
         readonly property string ui: Config.typography.ui ?? "Inter"

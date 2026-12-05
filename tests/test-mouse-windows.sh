@@ -209,6 +209,11 @@ if grep -q 'job.path === "input.mouseSideButtons"' "$QS/Services/ConfigWrite.qml
 else
     err "ConfigWrite must reload Hyprland for input.mouseSideButtons"
 fi
+if grep -q 'job.path === "input.mouseSensitivity"' "$QS/Services/ConfigWrite.qml"; then
+    ok "pointer speed reloads Hyprland"
+else
+    err "ConfigWrite must reload Hyprland for input.mouseSensitivity"
+fi
 if grep -q 'ConfigWrite.set("input.mouseSideButtons"' "$QS/Modules/Settings/sections/keyboard/Section.qml"; then
     ok "Settings switch"
 else

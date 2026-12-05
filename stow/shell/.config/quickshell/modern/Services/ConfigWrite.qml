@@ -32,7 +32,9 @@ Singleton {
     property bool _drain: false
     readonly property bool writing: proc.running || writeSoon.running
         || ((root._queue || []).length > 0)
+    property var _pendingRestore: []
     readonly property bool pending: writing || restoreProc.running || follow.busy
+        || (root._pendingRestore || []).length > 0
 
     signal finished(bool ok)
 
@@ -90,10 +92,12 @@ Singleton {
         root._lastValue = job.value;
         root._patchChrome = paths.chromePath(job.path);
         root._applyMime = paths.mimePath(job.path);
+        // Runtime hl.config stores sensitivity but does not move the pointer.
         root._reloadHypr = job.path === "monitors" || job.path.indexOf("monitors.") === 0
             || job.path === "windowRules"
             || job.path === "motion.scale" || job.path === "motion"
-            || job.path === "gaming" || job.path.indexOf("gaming.") === 0 || job.path === "input.mouseSideButtons";
+            || job.path === "gaming" || job.path.indexOf("gaming.") === 0
+            || job.path === "input.mouseSideButtons" || job.path === "input.mouseSensitivity";
         root._patchMonitors = job.path === "monitors" || job.path.indexOf("monitors.") === 0;
         root._patchKeyboard = job.path === "input" || job.path === "input.kbLayout"
             || job.path === "input.kbVariant";
@@ -128,33 +132,25 @@ Singleton {
         const items = list || [];
         if (items.length === 0)
             return;
+        // A slider commit still in the queue would write the old value
+        // back after Restore and the control would jump off the default.
+        root._queue = paths.keepQueue(root._queue, items);
+        root._pendingRestore = items;
+        root._continueRestore();
+    }
+
+    function _continueRestore() {
+        const items = root._pendingRestore || [];
+        if (items.length === 0 || proc.running || restoreProc.running)
+            return;
+        if ((root._queue || []).length > 0)
+            return;
         root.lastError = "";
-        root._restoreReloadHypr = false;
-        root._restoreChrome = false;
-        root._restoreMonitors = false;
-        root._restoreKeyboard = false;
-        root._restoreSessionChrome = false;
-        root._restoreCursor = false;
-        root._restoreMime = false;
-        const cmd = [Paths.modern, "config", "restore"];
-        for (let i = 0; i < items.length; i++) {
-            const p = String(items[i]);
-            cmd.push(p);
-            if (paths.hyprPath(p))
-                root._restoreReloadHypr = true;
-            if (p === "monitors" || p.indexOf("monitors.") === 0)
-                root._restoreMonitors = true;
-            if (p === "input" || p === "input.kbLayout" || p === "input.kbVariant")
-                root._restoreKeyboard = true;
-            if (p === "language" || p.indexOf("language.") === 0)
-                root._restoreSessionChrome = true;
-            if (paths.chromePath(p) || p === "design")
-                root._restoreChrome = true;
-            if (paths.cursorPath(p))
-                root._restoreCursor = true;
-            if (paths.mimePath(p))
-                root._restoreMime = true;
-        }
+        // Clear first: a throw in applyFlags used to leave this set and
+        // the save spinner never stopped.
+        root._pendingRestore = [];
+        const cmd = [Paths.modern, "config", "restore"].concat(paths.applyFlags(root, items));
+        paths.dropPreviews();
         restoreProc.command = cmd;
         restoreProc.running = true;
         Logger.debug("ConfigWrite", "restore " + items.join(" "));
@@ -215,6 +211,7 @@ Singleton {
                     follow.enqueue([Paths.script("mime-defaults.sh")]);
             }
             root._afterWrite();
+            root._continueRestore();
         }
     }
 
@@ -259,6 +256,8 @@ Singleton {
                 Hypr.setCursor(Config.design.cursorTheme ?? "", Config.design.cursorSize ?? 24);
             if (exitCode === 0 && root._restoreMime)
                 follow.enqueue([Paths.script("mime-defaults.sh")]);
+            if (exitCode === 0)
+                paths.dropPreviews();
             root.finished(exitCode === 0);
             follow.kick();
         }

@@ -1,10 +1,13 @@
 // Path classifiers for ConfigWrite. Kept out of the singleton so
 // ConfigWrite.qml stays under the lint-layers line cap.
 import QtQuick
+import "../Commons"
 
 QtObject {
+    id: root
+
     function hyprPath(path: string): bool {
-        const roots = ["input", "keybinds", "windows", "windowRules", "design", "monitors", "gaming"];
+        const roots = ["input", "keybinds", "windows", "windowRules", "design", "monitors", "gaming", "motion"];
         for (let i = 0; i < roots.length; i++) {
             const r = roots[i];
             if (path === r || path.indexOf(r + ".") === 0)
@@ -42,5 +45,77 @@ QtObject {
             || path.indexOf("apps.defaults.fileManager") === 0
             || path.indexOf("apps.defaults.mail") === 0
             || path.indexOf("apps.defaults.browser") === 0;
+    }
+
+    function applyFlags(target, items) {
+        target._restoreReloadHypr = false;
+        target._restoreChrome = false;
+        target._restoreMonitors = false;
+        target._restoreKeyboard = false;
+        target._restoreSessionChrome = false;
+        target._restoreCursor = false;
+        target._restoreMime = false;
+        const out = [];
+        const list = items || [];
+        for (let i = 0; i < list.length; i++) {
+            const p = String(list[i]);
+            out.push(p);
+            if (root.hyprPath(p))
+                target._restoreReloadHypr = true;
+            if (p === "monitors" || p.indexOf("monitors.") === 0)
+                target._restoreMonitors = true;
+            if (p === "input.kbLayout" || p === "input.kbVariant")
+                target._restoreKeyboard = true;
+            if (p.indexOf("language.") === 0)
+                target._restoreSessionChrome = true;
+            if (root.chromePath(p) || p === "design" || p === "typography")
+                target._restoreChrome = true;
+            if (root.cursorPath(p))
+                target._restoreCursor = true;
+            if (root.mimePath(p))
+                target._restoreMime = true;
+        }
+        return out;
+    }
+
+    function covers(items, path) {
+        const list = items || [];
+        const p = String(path || "");
+        for (let i = 0; i < list.length; i++) {
+            const r = String(list[i]);
+            if (p === r || p.indexOf(r + ".") === 0 || r.indexOf(p + ".") === 0)
+                return true;
+        }
+        return false;
+    }
+
+    function keepQueue(queue, items) {
+        const next = [];
+        const q = queue || [];
+        for (let i = 0; i < q.length; i++) {
+            if (!root.covers(items, q[i].path))
+                next.push(q[i]);
+        }
+        return next;
+    }
+
+    // A drag preview must not outlive Restore. The file is the default
+    // again; these sentinels make the bar, dock, type and tint follow it.
+    function dropPreviews() {
+        Tokens.liveSurfaceTint = -1;
+        Typography.liveScale = -1;
+        BarLayout.liveHeight = -1;
+        BarLayout.liveEdge = -1;
+        BarLayout.liveEnd = -1;
+        BarLayout.livePosition = "";
+        BarLayout.liveAutoHide = -1;
+        DockLayout.liveIconSize = -1;
+        DockLayout.livePad = -1;
+        DockLayout.liveGap = -1;
+        DockLayout.liveEnabled = -1;
+        DockLayout.liveAutoHide = -1;
+        DockLayout.liveShowNames = -1;
+        DockLayout.liveTheme = "";
+        DockLayout.liveHover = "";
     }
 }

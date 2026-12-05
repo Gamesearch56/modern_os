@@ -20,16 +20,24 @@ M.toggle_fullscreen = dispatch_toggle
 local auto_fs = on("gaming.autoFullscreen", true)
 local auto_opt = on("gaming.autoOptimize", false)
 local game_mode = config.value("gaming.mode", false) == true
-if not auto_fs and not auto_opt and not game_mode then
-    return M
-end
 
 local game_match = require("modules.game_match")
 local class, title = game_match.class, game_match.title
 local excluded, is_game = game_match.excluded, game_match.is_game
 
 local function effects(name, match)
-    local rule = { name = name, match = match }
+    local rule = {
+        name = name,
+        match = match,
+        -- Opaque RGB and a fixed buffer. A game window does not need the
+        -- desktop border, radius, dim, or glow.
+        force_rgbx = true,
+        persistent_size = true,
+        border_size = 0,
+        rounding = 0,
+        no_dim = true,
+        no_glow = true,
+    }
     if auto_opt or game_mode then
         rule.content = "game"
         rule.idle_inhibit = "fullscreen"
@@ -41,6 +49,9 @@ local function effects(name, match)
         rule.no_anim = true
         rule.no_wobble = true
         rule.opaque = true
+        -- Tearing and variable refresh fight on the same window. The
+        -- other monitors keep their own refresh.
+        rule.no_vrr = true
     end
     return rule
 end
@@ -55,15 +66,30 @@ local function suppress_fs(name, match)
     hl.window_rule(rule)
 end
 
+local function arm(name, match)
+    hl.window_rule(effects(name, match))
+    if auto_fs then
+        suppress_fs(name .. "-no-client-fs", match)
+    end
+end
+
 if type(class) == "string" and class ~= "" then
-    hl.window_rule(effects("modern-game-class", { class = class }))
-    hl.window_rule(effects("modern-game-initial-class", { initial_class = class }))
-    suppress_fs("modern-game-no-client-fs", { class = class })
-    suppress_fs("modern-game-no-client-fs-initial", { initial_class = class })
+    arm("modern-game-class", { class = class })
+    arm("modern-game-initial-class", { initial_class = class })
 end
 if type(title) == "string" and title ~= "" then
-    hl.window_rule(effects("modern-game-title", { title = title }))
-    suppress_fs("modern-game-no-client-fs-title", { title = title })
+    arm("modern-game-title", { title = title })
+end
+if type(game_match.xdg_tag) == "string" and game_match.xdg_tag ~= "" then
+    arm("modern-game-xdg", { xdg_tag = game_match.xdg_tag })
+end
+if type(game_match.extra_pattern) == "string" and game_match.extra_pattern ~= "" then
+    arm("modern-game-extra", { class = game_match.extra_pattern })
+    arm("modern-game-extra-initial", { initial_class = game_match.extra_pattern })
+end
+
+if not auto_fs and not auto_opt and not game_mode then
+    return M
 end
 
 local fs_on = true

@@ -21,27 +21,27 @@ ColumnLayout {
         labelKey: "settings.fields.transparency"
         MSlider {
             enabled: !Chrome.lightEffects
-            from: 0.4
-            to: 1
-            decimals: 2
+            from: 40
+            to: 100
             showValue: true
-            value: Config.design.transparency
-            onCommitted: (v) => ConfigWrite.set("design.transparency", Math.round(v * 100) / 100)
+            suffix: "%"
+            value: Math.round((Config.design.transparency ?? 0.85) * 100)
+            onCommitted: (v) => ConfigWrite.set("design.transparency", Math.round(v) / 100)
         }
     }
     MField {
         labelKey: "settings.fields.cornerRounding"
         MSlider {
-            from: 0.5
-            to: 1.5
-            decimals: 2
+            from: 50
+            to: 150
             showValue: true
-            value: Config.design.cornerRounding
+            suffix: "%"
+            value: Math.round((Config.design.cornerRounding ?? 1) * 100)
             onMoved: (v) => {
-                const n = Math.round(v * 100) / 100;
+                const n = Math.round(v) / 100;
                 Hypr.keyword("decoration:rounding", String(Math.floor(16 * n)));
             }
-            onCommitted: (v) => ConfigWrite.set("design.cornerRounding", Math.round(v * 100) / 100)
+            onCommitted: (v) => ConfigWrite.set("design.cornerRounding", Math.round(v) / 100)
         }
     }
 
@@ -51,6 +51,7 @@ ColumnLayout {
         MSlider {
             from: 0
             to: 24
+            decimals: 0
             value: Config.windows?.gapsIn ?? 5
             showValue: true
             onMoved: (v) => Hypr.keyword("general:gaps_in", String(Math.round(v)))
@@ -62,6 +63,7 @@ ColumnLayout {
         MSlider {
             from: 0
             to: 40
+            decimals: 0
             value: Config.windows?.gapsOut ?? 10
             showValue: true
             onMoved: (v) => Hypr.keyword("general:gaps_out", String(Math.round(v)))

@@ -15,5 +15,6 @@ libva-utils               # VA-API diagnostics for hardware video decode
 neovim                    # $EDITOR
 btop                      # terminal system monitor, complements the bar's performance widget
 gamemode                  # CPU governor while a game runs
+power-profiles-daemon     # performance profile while a game window is open
 gamescope                 # per-game resolution and upscaling
 umu-launcher              # Proton outside Steam: modern battlenet runs and installs Battle.net with it

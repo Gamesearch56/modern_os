@@ -5,9 +5,15 @@
 local config = require("modules.config")
 
 local class = config.value("gaming.matchClass",
-    "steam_app_.*|gamescope|.*\\.exe|ProjectZomboid.*|projectzomboid|LWJGL|lwjgl|wow|Wow|Warcraft.*")
+    "steam_app_.*|gamescope|.*\\.exe|ProjectZomboid.*|projectzomboid|LWJGL|lwjgl|wow|Wow|Warcraft.*|Minecraft.*")
 local title = config.value("gaming.matchTitle",
     ".*\\.exe|Project Zomboid|World of Warcraft|Warcraft III|Warcraft 3|Diablo.*|Overwatch.*|Hearthstone|StarCraft.*|Call of Duty.*")
+local xdg_tag = config.value("gaming.matchXdgTag", "proton-game")
+-- An older config.json already has matchClass and will not grow the new
+-- Minecraft alternative on its own. Commons/GameMatch.qml does the same.
+if type(class) == "string" and not class:find("Minecraft", 1, true) then
+    class = class .. "|Minecraft.*"
+end
 
 local MAX_ID = 240
 
@@ -103,6 +109,7 @@ end
 
 local class_pats = compile_spec(class)
 local title_pats = compile_spec(title)
+local xdg_pats = compile_spec(xdg_tag)
 
 local function ident(v)
     if type(v) ~= "string" or #v > MAX_ID then
@@ -114,7 +121,13 @@ end
 local function excluded(w)
     local c = ident(w.class or w.initial_class)
     local t = ident(w.title or w.initial_title)
-    if c == "steam" or c == "lutris" or c == "zenity" then
+    if c == "steam" or c == "lutris" or c == "zenity" or c == "org.quickshell" then
+        return true
+    end
+    if c:find("quickshell", 1, true) or c:find("prismlauncher", 1, true) then
+        return true
+    end
+    if c:find("minecraft launcher", 1, true) or t:find("minecraft launcher", 1, true) then
         return true
     end
     if c:find("heroic", 1, true) or c:find("steamwebhelper", 1, true) then
@@ -157,9 +170,44 @@ local function excluded(w)
     return false
 end
 
+local function extra_hit(w)
+    local list = config.value("gaming.extraClasses", {})
+    if type(list) ~= "table" then
+        return false
+    end
+    local c = w.class or ""
+    local ic = w.initial_class or ""
+    for i = 1, #list do
+        local name = list[i]
+        if type(name) == "string" and name ~= "" and (name == c or name == ic) then
+            return true
+        end
+    end
+    return false
+end
+
+local function xdg_hit(w)
+    if matches_compiled(w.xdg_tag, xdg_pats) then
+        return true
+    end
+    local tags = w.tags
+    if type(tags) ~= "table" then
+        return false
+    end
+    for i = 1, #tags do
+        if matches_compiled(tags[i], xdg_pats) then
+            return true
+        end
+    end
+    return false
+end
+
 local function is_game(w)
     if not w or excluded(w) then
         return false
+    end
+    if extra_hit(w) or xdg_hit(w) then
+        return true
     end
     if matches_compiled(w.class, class_pats) or matches_compiled(w.initial_class, class_pats) then
         return true
@@ -170,9 +218,35 @@ local function is_game(w)
     return false
 end
 
+-- Hyprland's matcher is RE2. A remembered class is an exact name, so
+-- dots in it must not become "any character".
+local function escape_re(s)
+    return (s:gsub("([%^%$%(%)%.%[%]%*%+%-%?|\\])", "\\%1"))
+end
+
+local function extra_pattern()
+    local list = config.value("gaming.extraClasses", {})
+    if type(list) ~= "table" then
+        return ""
+    end
+    local alts = {}
+    for i = 1, #list do
+        local name = list[i]
+        if type(name) == "string" and name ~= "" then
+            alts[#alts + 1] = escape_re(name)
+        end
+    end
+    if #alts == 0 then
+        return ""
+    end
+    return "^(" .. table.concat(alts, "|") .. ")$"
+end
+
 return {
     class = class,
     title = title,
+    xdg_tag = xdg_tag,
+    extra_pattern = extra_pattern(),
     excluded = excluded,
     is_game = is_game,
 }

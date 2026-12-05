@@ -106,6 +106,7 @@ ColumnLayout {
         MSlider {
             from: Tokens.icon.md
             to: Tokens.spacing.xxl * 3
+            decimals: 0
             value: DockLayout.iconSize
             showValue: true
             onMoved: (v) => { DockLayout.liveIconSize = Math.round(v); }
@@ -118,6 +119,7 @@ ColumnLayout {
         MSlider {
             from: 0
             to: Tokens.spacing.xxl
+            decimals: 0
             value: DockLayout.pad
             showValue: true
             onMoved: (v) => { DockLayout.livePad = Math.round(v); }
@@ -130,6 +132,7 @@ ColumnLayout {
         MSlider {
             from: 0
             to: Tokens.spacing.xxl
+            decimals: 0
             value: DockLayout.gap
             showValue: true
             onMoved: (v) => { DockLayout.liveGap = Math.round(v); }

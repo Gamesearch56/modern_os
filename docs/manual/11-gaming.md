@@ -33,15 +33,18 @@ The top of the page shows tiles about the games on this computer:
 | **Hours played** (**Spielzeit**) | Your total play time |
 | **Installed** (**Installiert**) | How many games are installed |
 | **Library** (**Bibliothek**) | How much disk space your games use |
-| **Open now** (**Gerade offen**) | A game that is running right now |
+| **Open now** (**Gerade offen**) | A game that is running right now, including Proton, Minecraft, and a class you remembered |
 
 The numbers come from Steam, Lutris, Heroic and Battle.net on this
 computer. Nothing is looked up online.
 
 ### Play
 
-- **Gaming mode** (**Spielmodus**) keeps the session awake while a game
-  is open and marks that window as a game.
+- **Gaming mode** (**Spielmodus**): while a game is open, the processor
+  uses its performance profile and notifications stay quiet. Both go
+  back when the last game closes.
+- **Open windows** (**Offene Fenster**) can remember a window that was
+  not recognized. That class is then treated as a game.
 - **Fullscreen games automatically** (**Spiele automatisch im Vollbild**)
   puts a game into fullscreen as soon as its window appears, instead of
   waiting for the game to ask for it. This is on by default.

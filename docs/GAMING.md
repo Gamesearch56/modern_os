@@ -139,10 +139,14 @@ scripts/game-profile.sh --gamemode --gamescope --mangohud
 
 ## Automatic fullscreen and per-window optimize
 
-Hyprland matches Steam (`steam_app_*`), `gamescope`, Wine `*.exe`, and
-native titles such as Project Zomboid (`ProjectZomboid*`, window title
-`Project Zomboid`) — see `gaming.matchClass` / `gaming.matchTitle` in
-`config.json`. Launchers stay windowed. Those game windows get:
+Hyprland matches Steam (`steam_app_*`), `gamescope`, Wine `*.exe`,
+Minecraft, Proton’s `proton-game` window tag, and native titles such as
+Project Zomboid (`ProjectZomboid*`, window title `Project Zomboid`) —
+see `gaming.matchClass`, `gaming.matchTitle`, and `gaming.matchXdgTag`
+in `config.json`. The class the window had when it opened counts too.
+Settings → Gaming → Open windows can remember another class
+(`gaming.extraClasses`). Launchers stay windowed. The same test fills
+**Open now**. Those game windows get:
 
 - **Fullscreen once it can be identified.** A game that already
   covers the screen (exclusive) is left alone. A windowed-fullscreen
@@ -166,9 +170,16 @@ native titles such as Project Zomboid (`ProjectZomboid*`, window title
   exclusive fullscreen; HUD binds and `SUPER+F` set `dont_inhibit` and
   `allow_input_capture` so the game cannot swallow them.
 - **Tearing** (`immediate`) — only that window, and only while it is
-  exclusive fullscreen. Other clients stay vsync.
+  exclusive fullscreen. Variable refresh turns off on that window only;
+  other monitors keep it. Other clients stay vsync.
 - **No blur / no shadow / opaque / content: game** on the game surface
-  (no compositor titlebar)
+  (no compositor titlebar). The game is drawn as opaque RGB, at a fixed
+  size, without the desktop border, corner radius, dim, or glow.
+
+While any of those windows is open, the processor uses its performance
+profile (`power-profiles-daemon`) and notifications stay quiet. Both
+return when the last one closes. GameMode still applies on top for
+titles that ask for it.
 
 `general.allow_tearing` is the master switch; it does not tear browsers
 or terminals. Blur and animations stay on for everything else.

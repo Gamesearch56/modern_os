@@ -13,6 +13,9 @@ Rectangle {
     property real percent: 0
     property bool showTrack: true
 
+    // A taller neighbour in the same grid row stretches this card. The
+    // label stays in the middle instead of sticking to the top.
+    Layout.fillHeight: true
     implicitHeight: col.implicitHeight + Tokens.spacing.md * 2
     implicitWidth: Tokens.spacing.xxl * 6
     radius: Tokens.radius.small
@@ -20,8 +23,11 @@ Rectangle {
 
     ColumnLayout {
         id: col
-        anchors.fill: parent
-        anchors.margins: Tokens.spacing.md
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.leftMargin: Tokens.spacing.md
+        anchors.rightMargin: Tokens.spacing.md
         spacing: Tokens.spacing.sm
 
         RowLayout {
@@ -45,7 +51,7 @@ Rectangle {
             Layout.fillWidth: true
             value: root.detailText
             styleName: "bodyMedium"
-            wrapMode: Text.WordWrap
+            wrapMode: Text.WrapAtWordBoundaryOrAnywhere
             elide: Text.ElideNone
         }
 

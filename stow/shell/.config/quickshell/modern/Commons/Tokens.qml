@@ -47,11 +47,31 @@ Singleton {
     // on the background", level5 is the highest (e.g. a modal dialog).
     // Applied via MCard's background — no other component draws its own
     // shadow (docs/DESIGN.md).
+    // Preview while the slider moves. Writing Config.design.surfaceTint
+    // itself makes the next file reload restore the QML default (0.7).
+    property real liveSurfaceTint: -1
+    property real _seenTint: -1
+    property int _tintGen: Config.generation
+    on_TintGenChanged: Qt.callLater(root._settleTint)
+    Component.onCompleted: root._seenTint = Number(Config.design.surfaceTint ?? 0.7)
+
+    function _settleTint() {
+        const saved = Number(Config.design.surfaceTint ?? 0.7);
+        if (root.liveSurfaceTint >= 0 && root._seenTint >= 0
+                && (Math.abs(root.liveSurfaceTint - saved) < 0.001
+                    || Math.abs(saved - root._seenTint) > 0.001))
+            root.liveSurfaceTint = -1;
+        root._seenTint = saved;
+    }
+
     // A file reload does not always notify a nested real, so generation
     // is part of the binding. 0.7 is the shipped resting strength.
     readonly property real surfaceTint: {
         void Config.generation;
-        return Number(Config.design.surfaceTint ?? 0.7);
+        const saved = Number(Config.design.surfaceTint ?? 0.7);
+        if (root.liveSurfaceTint >= 0 && Math.abs(root.liveSurfaceTint - saved) > 0.001)
+            return root.liveSurfaceTint;
+        return saved;
     }
     // Window and bar chrome had no wallpaper wash, so the resting
     // slider leaves them as they are. Above 0.7 the wallpaper color

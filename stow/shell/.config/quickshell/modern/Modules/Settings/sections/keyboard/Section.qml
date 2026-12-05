@@ -91,7 +91,6 @@ ColumnLayout {
             decimals: 1
             value: Config.input.mouseSensitivity ?? 0
             showValue: true
-            onMoved: (v) => Hypr.syncInput("input.mouseSensitivity", Math.round(v * 10) / 10)
             onCommitted: (v) => ConfigWrite.set("input.mouseSensitivity", Math.round(v * 10) / 10)
         }
     }
