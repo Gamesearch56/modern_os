@@ -134,7 +134,6 @@ This page controls wallpaper, colors, fonts and windows. Colors and wallpapers a
 - **Corner rounding** (Eckenrundung): rounder or squarer corners everywhere.
 - **Window gaps** (Fensterabstände): **Inner gaps** (Innere Abstände) between windows and **Outer gaps** (Äußere Abstände) between windows and the screen edge.
 - **Window opacity** (Fensterdeckkraft): how solid app windows are. 100 percent is fully solid.
-- **Window rules** (Fensterregeln): an advanced text box for special per-app window rules. Press **Save** (Speichern) to apply or **Cancel** (Abbrechen) to discard. The text is checked before it is saved, so a typo does not break anything.
 
 ### Bar (Leiste)
 
@@ -225,11 +224,12 @@ Take screenshots and recordings with the keyboard: **Print** for an area, **Shif
 
 ### Gaming (Spiele)
 
-At the top you see tiles for **Last played** (Zuletzt gespielt), **Hours played** (Spielzeit), **Installed** (Installiert), **Library** (Bibliothek, in GB) and **Open now** (Gerade offen), plus **Now playing** (Läuft gerade) while a game runs.
+At the top you see tiles for **Last played** (Zuletzt gespielt), **Hours played** (Spielzeit), **Installed** (Installiert), **Library** (Bibliothek, in GB) and **Open now** (Gerade offen). A running game's name wraps inside Open now, including a very long title. Steam, Proton, gamescope, Wine, Minecraft, and a class you have remembered all count.
 
 **Play** (Spielen)
 
-- **Gaming mode** (Spielmodus): keeps the computer awake and gives the game window special treatment while you play.
+- **Gaming mode** (Spielmodus): while a game is open, the processor uses its performance profile and notifications stay quiet. Both go back when the last game closes.
+- **Open windows** (Offene Fenster): **Remember** (Merken) saves that window's class as a game. **Remove** (Entfernen) forgets it.
 - **Fullscreen games automatically** (Spiele automatisch im Vollbild): on by default.
 - **HDR for games** (HDR für Spiele): needs an HDR screen with HDR turned on under **Display** first.
 

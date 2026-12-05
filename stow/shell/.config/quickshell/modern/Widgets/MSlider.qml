@@ -151,7 +151,7 @@ Item {
             value: root._format(root._shown) + root.suffix
             styleName: "labelMedium"
             color: Colors.color.onSurfaceVariant
-            Layout.preferredWidth: root.decimals > 0
+            Layout.preferredWidth: root.decimals > 0 || root.suffix.length > 0
                 ? Tokens.spacing.xxl + Tokens.spacing.lg
                 : Tokens.spacing.xxl + Tokens.spacing.sm
         }
@@ -168,19 +168,24 @@ Item {
         }
     }
 
-    function _format(n: real): string {
-        const d = Math.max(0, root.decimals);
+    function _snap(n: real): real {
+        const d = Math.max(0, root.decimals | 0);
         const f = Math.pow(10, d);
-        const r = Math.round(Number(n) * f) / f;
+        return Math.round(Number(n) * f) / f;
+    }
+
+    function _format(n: real): string {
+        const d = Math.max(0, root.decimals | 0);
+        const r = root._snap(n);
         return d === 0 ? String(Math.round(r)) : r.toFixed(d);
     }
 
     function _emit(v: real, commit: bool) {
-        root._live = v;
+        root._live = root._snap(v);
         root._hold = true;
-        root.moved(v);
+        root.moved(root._live);
         if (commit)
-            root.committed(v);
+            root.committed(root._live);
     }
 
     function _commitIfChanged() {

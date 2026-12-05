@@ -208,9 +208,10 @@ Singleton {
             return;
         }
         root.playing = true;
-        proc.command = [Paths.script("files-ops.sh"), "apply", JSON.stringify({ side: side, entry: root._entry })];
-        proc.running = true;
+        run.start(JSON.stringify({ side: side, entry: root._entry }));
     }
+
+    FilesUndoRun { id: run; undo: root }
 
     function _keep() {
         const stack = (root._side === "undo" ? root.undoStack : root.redoStack).slice();
@@ -268,23 +269,4 @@ Singleton {
         }
     }
 
-    Process {
-        id: proc
-        running: false
-        stdout: StdioCollector { id: outBuf }
-        stderr: StdioCollector { id: errBuf }
-        onExited: (code) => {
-            const side = root._side;
-            root.playing = false;
-            if (code !== 0) {
-                root._keep();
-                Files.failed(String(errBuf.text || "").trim() || "refused");
-                return;
-            }
-            let entry = root._entry;
-            try { entry = JSON.parse(String(outBuf.text || "")); } catch (e) { entry = root._entry; }
-            root._side = side;
-            root._done(entry);
-        }
-    }
 }

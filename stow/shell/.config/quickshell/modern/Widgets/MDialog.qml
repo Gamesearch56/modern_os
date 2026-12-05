@@ -252,14 +252,9 @@ FocusScope {
     }
 
     Keys.onEscapePressed: root.cancelled()
-    Keys.onReturnPressed: {
-        if (root.open && root.confirmEnabled)
-            root.confirmed();
-    }
-    Keys.onEnterPressed: {
-        if (root.open && root.confirmEnabled)
-            root.confirmed();
-    }
+    // Confirm is a focused MButton that already handles Return/Enter.
+    // A second Keys handler here double-fired confirmed() and left a
+    // pending ConfigWrite.restore that wiped the next saved setting.
     Keys.onPressed: (event) => {
         if (event.key === Qt.Key_Down)
             root.arrowMove(0, 1);

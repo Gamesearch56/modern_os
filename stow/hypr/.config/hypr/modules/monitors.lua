@@ -65,3 +65,34 @@ end
 -- Catch-all: SDR. HDR auto-mapping on first boot is what made the
 -- shipped wallpaper look too bright/saturated on HDR panels.
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1, cm = "srgb" })
+
+-- Proton reads XWayland's primary output and fullscreens at that
+-- mode. Hyprland has no primary, so a game on the larger screen
+-- renders at the smaller one's resolution: the picture stays in the
+-- corner and the rest of the frame is cut off. The connector comes
+-- from the live monitor (description match), never a stored name,
+-- and is put back after sleep because X drops it with the output.
+local layout = require("modules.workspaces_layout")
+
+local function xwayland_primary()
+    if not hl.exec_cmd then
+        return
+    end
+    local mon = layout.primary()
+    local name = mon and mon.name
+    if type(name) ~= "string" or not name:match("^[%w%-]+$") then
+        return
+    end
+    hl.exec_cmd("sh -c 'command -v xrandr >/dev/null 2>&1 && xrandr --output "
+        .. name .. " --primary'")
+end
+
+xwayland_primary()
+if hl.timer then
+    hl.timer(xwayland_primary, { timeout = 500, type = "oneshot" })
+end
+if hl.on then
+    hl.on("hyprland.start", xwayland_primary)
+    hl.on("monitor.added", xwayland_primary)
+    hl.on("monitor.layout_changed", xwayland_primary)
+end

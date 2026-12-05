@@ -6,6 +6,8 @@ import os
 import pwd
 import stat
 
+import files_progress as progress
+
 PROTECTED = (
     "/",
     "/boot",
@@ -369,6 +371,7 @@ def _inside(dest_dir, src):
 
 
 def _copy_reg(src_dir, src, dst_dir, dst, st):
+    progress.check()
     sfd = os.open(src, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=src_dir)
     try:
         dfd = os.open(
@@ -378,23 +381,40 @@ def _copy_reg(src_dir, src, dst_dir, dst, st):
             dir_fd=dst_dir,
         )
         try:
-            copied = False
             try:
                 while True:
+                    progress.check()
                     n = os.copy_file_range(sfd, dfd, 8 * 1024 * 1024)
                     if not n:
                         break
-                    copied = True
+                    progress.add(n)
             except OSError:
-                if copied:
-                    raise
+                # copy_file_range can move some bytes and then refuse the
+                # rest (two filesystems). The offsets are already there,
+                # so the plain copy finishes the file.
                 while True:
+                    progress.check()
                     buf = os.read(sfd, 1024 * 1024)
                     if not buf:
                         break
                     os.write(dfd, buf)
-            os.fchmod(dfd, stat.S_IMODE(st.st_mode) & 0o777)
-            os.utime(dfd, ns=(st.st_atime_ns, st.st_mtime_ns))
+                    progress.add(len(buf))
+            # FAT and exFAT reject mode and time changes. The bytes are
+            # already in the destination.
+            for act in (
+                lambda: os.fchmod(dfd, stat.S_IMODE(st.st_mode) & 0o777),
+                lambda: os.utime(dfd, ns=(st.st_atime_ns, st.st_mtime_ns)),
+            ):
+                try:
+                    act()
+                except OSError as exc:
+                    if exc.errno not in (
+                        errno.EPERM,
+                        errno.ENOTSUP,
+                        errno.EOPNOTSUPP,
+                        errno.EINVAL,
+                    ):
+                        raise
         finally:
             os.close(dfd)
     finally:
@@ -414,6 +434,7 @@ def _copy_name(src_dir, name, dst_dir, dest_name):
             with os.scandir(sfd) as scan:
                 kids = [item.name for item in scan]
             for child in kids:
+                progress.check()
                 _copy_name(sfd, child, dfd, child)
         finally:
             os.close(sfd)
@@ -450,10 +471,13 @@ def copy_named(src, dest_dir, leaf):
     target = os.path.join(dest_dir, leaf)
     if os.path.lexists(target):
         raise FileExistsError(target)
+    progress.note(src, dest_dir, True)
     src_dir, src_name = open_parent(src, write=False)
     dst_dir, dst_name = open_parent(target)
     try:
+        progress.partial(target)
         _copy_name(src_dir, src_name, dst_dir, dst_name)
+        progress.commit_copy(target)
     finally:
         os.close(src_dir)
         os.close(dst_dir)
@@ -467,12 +491,23 @@ def copy_into(src, dest_dir):
         raise Refuse("refused")
     if not os.path.lexists(src):
         raise FileNotFoundError(src)
+    progress.note(src, dest_dir, True)
     src_dir, src_name = open_parent(src, write=False)
     dst_dir = open_dir(dest_dir, True)
     try:
         # A paste keeps both copies. The next free name is used so the
         # file already in the folder is never replaced.
-        made = _free_name(dst_dir, src_name, lambda cand: _copy_name(src_dir, src_name, dst_dir, cand))
+        def occupy(cand):
+            landed = os.path.join(dest_dir, cand)
+            progress.partial(landed)
+            try:
+                _copy_name(src_dir, src_name, dst_dir, cand)
+            except FileExistsError:
+                progress.partial(None)
+                raise
+            progress.commit_copy(landed)
+
+        made = _free_name(dst_dir, src_name, occupy)
     finally:
         os.close(src_dir)
         os.close(dst_dir)
@@ -529,6 +564,7 @@ def move_exact(src, dest):
     try:
         try:
             rename_noreplace(src_dir, src_name, dst_dir, dst_name)
+            progress.commit_move(src, dest)
             return dest
         except OSError as exc:
             if exc.errno != errno.EXDEV:
@@ -536,13 +572,18 @@ def move_exact(src, dest):
     finally:
         os.close(src_dir)
         os.close(dst_dir)
+    progress.begin("move", [src], parent)
     src_dir, src_name = open_parent(src, write=False)
     dst_dir, dst_name = open_parent(dest)
     try:
+        progress.partial(dest)
         _copy_name(src_dir, src_name, dst_dir, dst_name)
+        progress.commit_copy(dest)
     finally:
         os.close(src_dir)
         os.close(dst_dir)
+    progress.promote_move(src, dest)
+    progress.check()
     remove_path(src)
     return dest
 
@@ -561,11 +602,15 @@ def move_into(src, dest_dir):
                 src_name,
                 lambda cand: rename_noreplace(src_dir, src_name, dst_dir, cand),
             )
-            return os.path.join(dest_dir, made)
+            landed = os.path.join(dest_dir, made)
+            progress.commit_move(src, landed)
+            return landed
         except OSError as exc:
             if exc.errno != errno.EXDEV:
                 raise
         made = copy_into(src, dest_dir)
+        progress.promote_move(src, made)
+        progress.check()
         remove_path(src)
         return made
     finally:

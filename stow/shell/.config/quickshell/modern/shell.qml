@@ -25,6 +25,9 @@ import "Modules/Files" as FilesMod
 import "Modules/BugReport" as BugReportMod
 
 ShellRoot {
+    // Instantiates the session that tracks an open game.
+    readonly property bool gameSession: GameSession.playing
+
     Bar.Module {}
     DockMod.Module {}
     LauncherMod.Module {}

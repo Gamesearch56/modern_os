@@ -10,6 +10,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 import files_places as places  # noqa: E402
+import files_progress as progress  # noqa: E402
 import files_safe as safe  # noqa: E402
 import files_size_cache as size_cache  # noqa: E402
 
@@ -228,6 +229,7 @@ def _all(paths, fn, after=None):
     reason = None
     made = []
     for path in paths:
+        progress.check()
         try:
             result = fn(path)
         except safe.Refuse as exc:
@@ -338,7 +340,8 @@ def _drop_sizes(paths):
 def cmd_copy(args):
     if len(args) < 2:
         fail("usage")
-    dest = args[0]
+    dest = safe.landing_dir(args[0])
+    progress.begin("copy", args[1:], dest)
     _drop_sizes([dest])
     _all(args[1:], lambda src: safe.copy_into(src, dest))
 
@@ -346,7 +349,8 @@ def cmd_copy(args):
 def cmd_move(args):
     if len(args) < 2:
         fail("usage")
-    dest = args[0]
+    dest = safe.landing_dir(args[0])
+    progress.begin("move", args[1:], dest)
     _drop_sizes([dest] + args[1:])
     _all(args[1:], lambda src: safe.move_into(src, dest), lambda src, landed: places.shift_move([src], [landed]) if landed else None)
 
@@ -421,7 +425,12 @@ def _replace_name(src, dest):
     if not os.path.lexists(target) or _same_file(src, target):
         return ""
     import files_trash
-    stored = files_trash.trash_one(target)
+    # Replacing a name must not reset the copy this job is already reporting.
+    progress.suspend()
+    try:
+        stored = files_trash.trash_one(target)
+    finally:
+        progress.resume()
     places.shift_drop([target])
     return {"path": target, "name": stored}
 
@@ -452,6 +461,7 @@ def cmd_place(args):
     replaced = []
     covered = []
     moving = plan["op"] == "move"
+    progress.begin("move" if moving else "copy", sources, dest)
     for item in items:
         src = item.get("src")
         if item["mode"] == "replace":
@@ -508,6 +518,9 @@ def main(argv):
         fail("usage")
     try:
         COMMANDS[argv[1]](argv[2:])
+    except progress.Cancelled:
+        progress.rollback()
+        emit({"ok": False, "cancelled": True})
     except safe.Refuse as exc:
         fail(exc.reason)
     except FileExistsError:

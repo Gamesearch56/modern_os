@@ -17,6 +17,71 @@ Singleton {
     property real liveEnd: -1
     property string livePosition: ""
     property int liveAutoHide: -1
+    // Last saved numbers this generation saw. A preview stays only while
+    // the file still has that value (the write has not landed). When the
+    // file moves — the write catching up, or Restore — the preview drops.
+    property real _seenHeight: -1
+    property real _seenEdge: -1
+    property real _seenEnd: -1
+    property string _seenPosition: ""
+    property int _seenAutoHide: -1
+
+    property int _generation: Config.generation
+    on_GenerationChanged: Qt.callLater(root._settle)
+    Component.onCompleted: root._capture()
+
+    function _capture() {
+        const height = Number(Config.bar.height || 36);
+        const edge = Number(Config.bar.edgeGap ?? 8);
+        const end = Number(Config.bar.endGap ?? 8);
+        const pos = String(Config.bar.position || "top");
+        const hide = Config.bar.autoHide === true ? 1 : 0;
+        if (root.liveHeight >= 0 && Math.round(root.liveHeight) !== Math.round(height))
+            root.liveHeight = -1;
+        if (root.liveEdge >= 0 && Math.round(root.liveEdge) !== Math.round(edge))
+            root.liveEdge = -1;
+        if (root.liveEnd >= 0 && Math.round(root.liveEnd) !== Math.round(end))
+            root.liveEnd = -1;
+        if (root.livePosition.length > 0 && root.livePosition !== pos)
+            root.livePosition = "";
+        if (root.liveAutoHide >= 0 && root.liveAutoHide !== hide)
+            root.liveAutoHide = -1;
+        root._seenHeight = height;
+        root._seenEdge = edge;
+        root._seenEnd = end;
+        root._seenPosition = pos;
+        root._seenAutoHide = hide;
+    }
+
+    function _dropNum(live, saved, seen) {
+        if (live < 0 || seen < 0)
+            return live;
+        if (Math.round(live) === Math.round(saved) || Math.round(saved) !== Math.round(seen))
+            return -1;
+        return live;
+    }
+
+    function _settle() {
+        const height = Number(Config.bar.height || 36);
+        const edge = Number(Config.bar.edgeGap ?? 8);
+        const end = Number(Config.bar.endGap ?? 8);
+        const pos = String(Config.bar.position || "top");
+        const hide = Config.bar.autoHide === true ? 1 : 0;
+        root.liveHeight = root._dropNum(root.liveHeight, height, root._seenHeight);
+        root.liveEdge = root._dropNum(root.liveEdge, edge, root._seenEdge);
+        root.liveEnd = root._dropNum(root.liveEnd, end, root._seenEnd);
+        if (root.livePosition.length > 0 && root._seenPosition.length > 0
+                && (root.livePosition === pos || pos !== root._seenPosition))
+            root.livePosition = "";
+        if (root.liveAutoHide >= 0 && root._seenAutoHide >= 0
+                && ((root.liveAutoHide === 1) === (hide === 1) || hide !== root._seenAutoHide))
+            root.liveAutoHide = -1;
+        root._seenHeight = height;
+        root._seenEdge = edge;
+        root._seenEnd = end;
+        root._seenPosition = pos;
+        root._seenAutoHide = hide;
+    }
 
     readonly property real height: {
         void Config.generation;

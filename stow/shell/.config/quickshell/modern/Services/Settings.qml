@@ -61,6 +61,9 @@ Singleton {
     }
 
     function close() {
+        // Live slider previews are not queued until release; commit them
+        // so a close or reboot cannot drop an unsaved dock/bar/design drag.
+        ConfigWrite.commitLive();
         ConfigWrite.flush();
         root.open = false;
     }

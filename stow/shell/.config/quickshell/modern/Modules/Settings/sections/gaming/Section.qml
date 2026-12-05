@@ -45,22 +45,12 @@ ColumnLayout {
         MPercentTile { Layout.fillWidth: true; showTrack: false; titleKey: "settings.gaming.hours"; valueText: root._hours() }
         MPercentTile { Layout.fillWidth: true; showTrack: false; titleKey: "settings.gaming.installed"; valueText: root._count(GamesLibrary.installed) }
         MPercentTile { Layout.fillWidth: true; showTrack: false; titleKey: "settings.gaming.disk"; valueText: root._disk() }
-        MPercentTile { Layout.fillWidth: true; showTrack: false; titleKey: "settings.gaming.running"; valueText: root._play() }
-    }
-
-    RowLayout {
-        visible: GamesLibrary.playing.length > 0
-        Layout.fillWidth: true
-        spacing: Tokens.spacing.md
-        MText {
-            key: "settings.gaming.now"
-            styleName: "bodyMedium"
-            color: Colors.color.onSurfaceVariant
-        }
-        MText {
+        MPercentTile {
             Layout.fillWidth: true
-            elide: Text.ElideRight
-            value: GamesLibrary.playing
+            showTrack: false
+            titleKey: "settings.gaming.running"
+            valueText: GamesLibrary.playing.length ? "" : root._none()
+            detailText: GamesLibrary.playing
         }
     }
 
@@ -108,6 +98,8 @@ ColumnLayout {
     }
     MHint { key: "settings.hints.easePc"; Layout.fillWidth: true }
 
+    Mark {}
+
     function _none(): string { return I18n.t("settings.gaming.none"); }
     function _hours(): string {
         if (!GamesLibrary.ready) return root._none();
@@ -132,8 +124,5 @@ ColumnLayout {
     function _lastName(): string {
         if (!GamesLibrary.ready || !GamesLibrary.last) return "";
         return GamesLibrary.lastName || "";
-    }
-    function _play(): string {
-        return GamesLibrary.playing.length ? GamesLibrary.playing : root._none();
     }
 }

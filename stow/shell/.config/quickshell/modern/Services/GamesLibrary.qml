@@ -18,33 +18,27 @@ Singleton {
 
     readonly property string playing: {
         void Hypr.toplevelList;
+        void Config.generation;
+        const focused = root._open(Hypr.focusedToplevel);
+        if (focused.length)
+            return focused;
         const list = Hypr.toplevelList || [];
         for (let i = 0; i < list.length; i++) {
-            const name = root._title(list[i]);
+            const name = root._open(list[i]);
             if (name.length)
                 return name;
         }
         return "";
     }
 
+    function _open(win: var): string {
+        const name = GameMatch.openName(win);
+        return name ? String(name) : "";
+    }
+
     function refresh() {
         proc.running = false;
         Qt.callLater(() => { proc.running = true; });
-    }
-
-    function _title(win: var): string {
-        if (!win)
-            return "";
-        const ipc = win.lastIpcObject || ({});
-        const cls = String(ipc.class || win.class || ipc.initialClass || "");
-        const title = String(win.title || ipc.title || ipc.initialTitle || "");
-        if (/^steam$|steamwebhelper|battlenet/i.test(cls))
-            return "";
-        if (/steam_app_|gamescope|\.exe$|ProjectZomboid|projectzomboid|^wow$|Warcraft/i.test(cls))
-            return title.length ? title : cls;
-        if (/\.exe|Project Zomboid|World of Warcraft|Warcraft|Diablo|Overwatch|Hearthstone|StarCraft|Call of Duty/i.test(title))
-            return title;
-        return "";
     }
 
     function _take(text: string) {

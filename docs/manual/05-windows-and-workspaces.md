@@ -150,4 +150,4 @@ Most of these windows dim the rest of the screen while they are open. Files and 
 
 The Imageviewer and Mediaplayer tile like normal apps. Games are detected separately and go fullscreen on their own. See [Settings](07-settings.md) for the Gaming page.
 
-You can change any window with `SUPER + V`, or with SUPER + drag once it floats. Advanced users can add their own rules under Window rules (Fensterregeln) in Settings → Design. See [Appearance](08-appearance.md).
+You can change any window with `SUPER + V`, or with SUPER + drag once it floats.

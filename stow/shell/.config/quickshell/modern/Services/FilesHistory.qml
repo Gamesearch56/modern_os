@@ -81,6 +81,28 @@ Singleton {
             FilesUndo.noteRoute(spot, Files._spot());
     }
 
+    // Tab switches restore a sidebar place without adding a back step.
+    function openSaved(token: string) {
+        const raw = String(token || "");
+        if (raw.indexOf("place:") === 0) {
+            const kind = raw.slice(6);
+            if (!kind.length || kind === "folder" || Files.place === kind)
+                return;
+            Files._arrive(kind, Files.path, []);
+            if (kind === "recent")
+                FilesPlaces.reloadRecent();
+            else if (kind === "trash")
+                FilesTrash.refresh();
+            else if (kind === "network") {
+                FilesNet.server = "";
+                FilesPlaces.reload();
+            }
+            return;
+        }
+        if (raw.charAt(0) === "/" && (Files.place !== "folder" || Files.path !== raw))
+            Files.go(raw, false);
+    }
+
     function openPlace(kind: string) {
         const next = String(kind || "");
         if (!next.length || next === "folder" || next === Files.place)

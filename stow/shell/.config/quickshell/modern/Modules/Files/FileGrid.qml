@@ -273,7 +273,7 @@ Item {
             return;
         }
         if (Files.place === "trash") {
-            FilesTrash.restore(entry.name);
+            FilesTrash.restore(String(entry.path || entry.name || ""));
             return;
         }
         if (entry.dir)

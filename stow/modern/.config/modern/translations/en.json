@@ -511,7 +511,6 @@
       "firstDayOfWeek": "First day of week",
       "keybinds": "Keyboard shortcuts",
       "monitors": "Monitor profiles",
-      "windowRules": "Window rules",
       "masterVolumeLimit": "Master volume limit",
       "autoSwitchBluetooth": "Connect Bluetooth headphones",
       "dns": "Network / DNS",
@@ -819,10 +818,6 @@
     "empty": {
       "autostart": "No autostart apps"
     },
-    "windows": {
-      "rulesNotArray": "Window rules must be a JSON array.",
-      "rulesInvalid": "That JSON is not valid."
-    },
     "hints": {
       "animations": "How long menus, the bar, and windows take to move. Off is instant.",
       "wallpaperProvider": "The site opened from the wallpaper picker to fetch new pictures. Downloads from that site are added to your wallpapers.",
@@ -840,10 +835,10 @@
       "geminiModel": "Used by the bar assistant when Gemini is selected.",
       "chatgptAccount": "Paste an API key from the OpenAI platform. Replies use API credits on that account.",
       "chatgptModel": "Used by the bar assistant when ChatGPT is selected.",
-      "windowRulesJson": "JSON array of Hyprland window rules. Save validates before writing.",
-      "gameFullscreen": "Forces exclusive fullscreen as soon as the game window appears, instead of waiting for the engine to request it.",
+      "gameFullscreen": "Covers the screen with the game as soon as its window appears. The game stays borderless, so the cursor still lands on its buttons.",
       "gameHdr": "Games can use HDR, and the rest of the screen stays as it is. Turn HDR on under Displays first. Battle.net games pick it up the next time they start. A Steam game needs it in that game's own launch options.",
-      "gameMode": "Keeps the session awake while a game is open and marks that window as a game.",
+      "gameMode": "While a game is open, the processor uses its performance profile and notifications stay quiet. Both go back when the last game closes.",
+      "gameRemember": "Saves that window's class as a game. Open now, fullscreen, and the performance profile then treat it as one.",
       "lightEffects": "Transparency is off while \"Drop effects for speed\" is on under Gaming.",
       "easePc": "For slow PCs and laptops. Turns off blur, shadows and the wobble when moving windows across the whole desktop, and makes panels and windows opaque. Games show their frames directly, and the browser runs lighter once it has been restarted.",
       "gameHdrOff": "No HDR display is connected.",
@@ -932,13 +927,18 @@
     "gaming": {
       "play": "Play",
       "ease": "Performance",
-      "now": "Now playing",
       "hours": "Hours played",
       "installed": "Installed",
       "last": "Last played",
       "disk": "Library",
       "running": "Open now",
       "none": "None",
+      "rememberTitle": "Open windows",
+      "remember": "Remember",
+      "forget": "Remove",
+      "rememberSearch": "Search windows",
+      "remembered": "Remembered",
+      "rememberNone": "No matching window",
       "hoursValue": "{n} h",
       "diskValue": "{n} GB",
       "countValue": "{n}"
@@ -1672,6 +1672,12 @@
     "name": "Name",
     "create": "Create",
     "cancel": "Cancel",
+    "progress": {
+      "seconds": "About {n} s left",
+      "minutes": "About {n} min left",
+      "hours": "About {n} h left",
+      "close": "Close"
+    },
     "delete": "Delete",
     "empty": "Empty",
     "confirmDelete": "Delete permanently?",
@@ -1770,6 +1776,7 @@
       "newFolder": "New folder",
       "newFile": "New file",
       "open": "Open",
+      "storage": "Storage settings",
       "openLocation": "Open location",
       "openTab": "Open in new tab",
       "openWindow": "Open in new window",

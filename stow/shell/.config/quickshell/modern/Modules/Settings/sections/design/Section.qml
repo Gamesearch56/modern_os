@@ -43,17 +43,13 @@ ColumnLayout {
         labelKey: "settings.fields.wallpaperColor"
         hintKey: "settings.hints.wallpaperColor"
         MSlider {
-            from: 0.5
-            to: 2
-            decimals: 1
+            from: 50
+            to: 200
             showValue: true
-            value: Config.design.surfaceTint ?? 0.7
-            onMoved: (v) => { Config.design.surfaceTint = Math.round(v * 10) / 10; }
-            onCommitted: (v) => {
-                const t = Math.round(v * 10) / 10;
-                Config.design.surfaceTint = t;
-                ConfigWrite.set("design.surfaceTint", t);
-            }
+            suffix: "%"
+            value: Math.round((Config.design.surfaceTint ?? 0.7) * 100)
+            onMoved: (v) => { Tokens.liveSurfaceTint = Math.round(v) / 100; }
+            onCommitted: (v) => ConfigWrite.set("design.surfaceTint", Math.round(v) / 100)
         }
     }
 
@@ -105,13 +101,13 @@ ColumnLayout {
     }
     MSlider {
         Layout.fillWidth: true
-        from: 0.8
-        to: 1.4
-        decimals: 2
-        value: Config.typography.scale
+        from: 80
+        to: 140
+        value: Math.round((Config.typography.scale ?? 1) * 100)
         showValue: true
-        onMoved: (v) => { Config.typography.scale = Math.round(v * 100) / 100; }
-        onCommitted: (v) => ConfigWrite.set("typography.scale", Math.round(v * 100) / 100)
+        suffix: "%"
+        onMoved: (v) => { Typography.liveScale = Math.round(v) / 100; }
+        onCommitted: (v) => ConfigWrite.set("typography.scale", Math.round(v) / 100)
     }
 
     MSectionHeader {

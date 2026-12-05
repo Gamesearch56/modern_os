@@ -72,15 +72,17 @@ apply({
     no_initial_focus = true,
 })
 
--- Chromium/Vivaldi (and other Electron shells): after HTML5 video
--- fullscreen, the client echoes set_maximized because Hyprland advertised
--- MAXIMIZED at map time to hide CSD. Honoring that enters fullscreen
--- mode 1 and covers every other tile (hyprwm/Hyprland #13322).
--- Games use that same maximize for borderless fullscreen, so the
--- suppress stays on browser classes only.
+-- Chromium/Vivaldi: after HTML5 video fullscreen, the client echoes
+-- set_maximized because Hyprland advertised MAXIMIZED at map time to
+-- hide CSD. Honoring that enters fullscreen mode 1 and covers every
+-- other tile (hyprwm/Hyprland #13322). The fullscreen request itself
+-- is not suppressed, so the video button still fills the screen.
+-- Matching is the whole class, so the pattern has to cover
+-- vivaldi-stable and the --app profile suffix. Games keep maximize:
+-- that is their borderless fullscreen.
 apply({
     name = "suppress-client-maximize",
-    match = { class = "([Cc]hromium|[Vv]ivaldi|[Cc]hrome|[Bb]rave|[Ee]lectron|[Ee]dge|steamwebhelper)" },
+    match = { class = "^([Cc]hromium|[Vv]ivaldi|[Cc]hrome|[Bb]rave|[Ee]lectron|[Mm]icrosoft-[Ee]dge|steamwebhelper).*" },
     suppress_event = "maximize",
 })
 

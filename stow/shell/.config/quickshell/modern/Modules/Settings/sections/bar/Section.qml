@@ -129,6 +129,7 @@ ColumnLayout {
         MSlider {
             from: 28
             to: 56
+            decimals: 0
             value: Config.bar.height
             showValue: true
             onMoved: (v) => { BarLayout.liveHeight = Math.round(v); }
@@ -138,13 +139,13 @@ ColumnLayout {
     MField {
         labelKey: "settings.fields.typeScale"
         MSlider {
-            from: 0.8
-            to: 1.4
-            decimals: 2
-            value: Config.typography.scale
+            from: 80
+            to: 140
+            value: Math.round((Config.typography.scale ?? 1) * 100)
             showValue: true
-            onMoved: (v) => { Config.typography.scale = Math.round(v * 100) / 100; }
-            onCommitted: (v) => ConfigWrite.set("typography.scale", Math.round(v * 100) / 100)
+            suffix: "%"
+            onMoved: (v) => { Typography.liveScale = Math.round(v) / 100; }
+            onCommitted: (v) => ConfigWrite.set("typography.scale", Math.round(v) / 100)
         }
     }
     MField {
@@ -152,6 +153,7 @@ ColumnLayout {
         MSlider {
             from: 0
             to: 24
+            decimals: 0
             value: Config.bar.edgeGap ?? 8
             showValue: true
             onMoved: (v) => { BarLayout.liveEdge = Math.round(v); }
@@ -163,6 +165,7 @@ ColumnLayout {
         MSlider {
             from: 0
             to: 24
+            decimals: 0
             value: Config.bar.endGap ?? 8
             showValue: true
             onMoved: (v) => { BarLayout.liveEnd = Math.round(v); }

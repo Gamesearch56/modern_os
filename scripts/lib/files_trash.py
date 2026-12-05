@@ -3,6 +3,7 @@
 import errno
 import json
 import os
+import pwd
 import stat
 import sys
 import time
@@ -11,6 +12,7 @@ import urllib.parse
 sys.path.insert(0, os.path.dirname(__file__))
 import files_ops  # noqa: E402
 import files_places as places  # noqa: E402
+import files_progress as progress  # noqa: E402
 import files_safe as safe  # noqa: E402
 
 
@@ -40,6 +42,81 @@ def trash_root():
     _real_dir(os.path.join(root, "files"))
     _real_dir(os.path.join(root, "info"))
     return root
+
+
+def _mounts():
+    points = []
+    try:
+        lines = open("/proc/self/mountinfo", encoding="utf-8", errors="replace")
+    except OSError:
+        return points
+    with lines:
+        for line in lines:
+            parts = line.split()
+            if len(parts) < 5:
+                continue
+            points.append(parts[4].replace("\\040", " ").replace("\\011", "\t"))
+    return points
+
+
+def _dir_id(path):
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return None
+    if stat.S_ISLNK(st.st_mode) or not stat.S_ISDIR(st.st_mode):
+        return None
+    if st.st_uid != os.getuid():
+        return None
+    return (st.st_dev, st.st_ino)
+
+
+def _fixture():
+    # A test points the data directory outside the account home. Emptying
+    # trash there must not wipe the disks on the machine running the test.
+    try:
+        home = os.path.realpath(pwd.getpwuid(os.getuid()).pw_dir)
+    except KeyError:
+        return False
+    data = os.environ.get("XDG_DATA_HOME") or os.path.join(
+        os.environ.get("HOME") or home, ".local", "share"
+    )
+    data = os.path.realpath(data)
+    return data != home and not data.startswith(home + os.sep)
+
+
+def trash_roots():
+    # Home trash plus each disk's own trash. A rename onto the same
+    # disk never shows up in the home trash, so the list has to read both.
+    roots = []
+    seen = set()
+
+    def add(root):
+        ident = _dir_id(root)
+        if ident is None or ident in seen:
+            return
+        if not _dir_id(os.path.join(root, "files")) or not _dir_id(os.path.join(root, "info")):
+            return
+        seen.add(ident)
+        roots.append(root)
+
+    add(trash_root())
+    if _fixture():
+        return roots
+    uid = str(os.getuid())
+    for point in _mounts():
+        if safe.protected(point):
+            continue
+        add(os.path.join(point, ".Trash-" + uid))
+        sticky = os.path.join(point, ".Trash")
+        try:
+            st = os.lstat(sticky)
+        except OSError:
+            continue
+        if stat.S_ISLNK(st.st_mode) or not stat.S_ISDIR(st.st_mode) or not st.st_mode & stat.S_ISVTX:
+            continue
+        add(os.path.join(sticky, uid))
+    return roots
 
 
 def mount_of(path):
@@ -83,8 +160,17 @@ def trash_for(src):
         return home
     if stat.S_ISLNK(st.st_mode) or not stat.S_ISDIR(st.st_mode):
         return home
-    if st.st_uid != os.getuid() or (st.st_mode & 0o022):
+    if st.st_uid != os.getuid():
         return home
+    # A removable disk mounted 0777 cannot store a private mode. Copying
+    # a large file home instead fills this disk and then reports failure
+    # after the bytes have already moved. A rename on the volume is the
+    # trash.
+    if st.st_mode & 0o022:
+        try:
+            os.chmod(root, 0o700)
+        except OSError:
+            pass
     try:
         for sub in ("files", "info"):
             _real_dir(os.path.join(root, sub))
@@ -121,6 +207,8 @@ def trash_one(src):
     if not os.path.lexists(src):
         raise FileNotFoundError(src)
     root = trash_for(src)
+    progress.note(src, os.path.join(root, "files"))
+    progress.check()
     src_dir, src_name = safe.open_parent(src)
     dst_dir = safe.open_dir(os.path.join(root, "files"), True)
     info_dir = safe.open_dir(os.path.join(root, "info"), True)
@@ -128,6 +216,7 @@ def trash_one(src):
         base = safe.leaf_name(src_name)
         stem, ext = os.path.splitext(base)
         stored = None
+        copied_across = False
         for n in range(0, 1000):
             cand = base if n == 0 else f"{stem} {n + 1}{ext}"
             try:
@@ -139,13 +228,23 @@ def trash_one(src):
             except OSError as exc:
                 if exc.errno != errno.EXDEV:
                     raise
-                copied = safe.copy_into(src, os.path.join(root, "files"))
-                safe.remove_path(src)
-                stored = os.path.basename(copied)
+                # Hold the copy so it stays a partial until the info exists.
+                # Cancel then removes that copy and leaves the original.
+                progress.hold(True)
+                try:
+                    copied = safe.copy_into(src, os.path.join(root, "files"))
+                    stored = os.path.basename(copied)
+                    copied_across = True
+                finally:
+                    progress.hold(False)
                 break
         if stored is None:
             raise FileExistsError(base)
         _write_info(info_dir, stored, src)
+        progress.commit_trash(src, stored, root)
+        if copied_across:
+            progress.check()
+            safe.remove_path(src)
     finally:
         os.close(src_dir)
         os.close(dst_dir)
@@ -153,16 +252,31 @@ def trash_one(src):
     return stored
 
 
+def _needs_copy(src):
+    root = trash_for(src)
+    files = os.path.join(root, "files")
+    try:
+        return os.lstat(src).st_dev != os.lstat(files).st_dev
+    except OSError:
+        return False
+
+
 def cmd_move(args):
     if not args:
         fail("usage")
+    cross = [src for src in args if _needs_copy(src)]
+    if cross:
+        progress.begin("trash", cross, os.path.join(trash_for(cross[0]), "files"), True)
     reason = None
     count = 0
     items = []
     for src in args:
         try:
             stored = trash_one(src)
-            places.shift_drop([src])
+            try:
+                places.shift_drop([src])
+            except OSError:
+                pass
             items.append({"path": src, "name": stored})
             count += 1
         except safe.Refuse as exc:
@@ -190,11 +304,14 @@ def read_info(path):
     return original, when
 
 
-def cmd_list(_args):
-    root = trash_root()
+def _rows(root):
     rows = []
     info_dir = os.path.join(root, "info")
-    for name in sorted(os.listdir(info_dir)):
+    try:
+        names = sorted(os.listdir(info_dir))
+    except OSError:
+        return rows
+    for name in names:
         if not name.endswith(".trashinfo"):
             continue
         key = name[: -len(".trashinfo")]
@@ -215,17 +332,55 @@ def cmd_list(_args):
         row["original"] = original
         row["when"] = when
         rows.append(row)
+    return rows
+
+
+def cmd_list(_args):
+    rows = []
+    for root in trash_roots():
+        rows.extend(_rows(root))
     emit(rows)
 
 
-def restore_one(key):
-    if not key or "/" in key or "\0" in key or "\n" in key or key in (".", ".."):
-        raise safe.Refuse("bad-path")
-    root = trash_root()
+def _bad_leaf(key):
+    return not key or "/" in key or "\0" in key or "\n" in key or key in (".", "..")
+
+
+def _restore_from(root, key):
     stored = os.path.join(root, "files", key)
     info = os.path.join(root, "info", key + ".trashinfo")
     if not os.path.lexists(stored) or os.path.islink(info) or not os.path.isfile(info):
         fail("missing")
+    return stored, info
+
+
+def restore_one(key):
+    key = key or ""
+    if key.startswith("/"):
+        leaf = os.path.basename(key.rstrip("/"))
+        if _bad_leaf(leaf):
+            raise safe.Refuse("bad-path")
+        parent = os.path.dirname(os.path.abspath(key))
+        if os.path.basename(parent) != "files":
+            raise safe.Refuse("bad-path")
+        root = os.path.dirname(parent)
+        known = {ident for ident in (_dir_id(item) for item in trash_roots()) if ident}
+        if _dir_id(root) not in known:
+            raise safe.Refuse("refused")
+        stored, info = _restore_from(root, leaf)
+    else:
+        if _bad_leaf(key):
+            raise safe.Refuse("bad-path")
+        found = []
+        for root in trash_roots():
+            info = os.path.join(root, "info", key + ".trashinfo")
+            stored = os.path.join(root, "files", key)
+            if os.path.lexists(stored) and os.path.isfile(info) and not os.path.islink(info):
+                found.append((root, stored, info))
+        if not found:
+            fail("missing")
+        found.sort(key=lambda item: os.lstat(item[2]).st_mtime, reverse=True)
+        stored, info = found[0][1], found[0][2]
     original, _when = read_info(info)
     dest = safe.ensure_mutable(safe.clean(original))
     parent = safe.parent_of(dest)
@@ -254,13 +409,17 @@ def cmd_restore(args):
 
 
 def cmd_empty(_args):
-    root = trash_root()
-    for folder in ("files", "info"):
-        path = os.path.join(root, folder)
-        for name in os.listdir(path):
-            if name in (".", ".."):
+    for root in trash_roots():
+        for folder in ("files", "info"):
+            path = os.path.join(root, folder)
+            try:
+                names = os.listdir(path)
+            except OSError:
                 continue
-            safe.remove_path(os.path.join(path, name))
+            for name in names:
+                if name in (".", ".."):
+                    continue
+                safe.remove_path(os.path.join(path, name))
     emit({"ok": True})
 
 
@@ -270,6 +429,9 @@ def main(argv):
         fail("usage")
     try:
         commands[argv[1]](argv[2:])
+    except progress.Cancelled:
+        progress.rollback()
+        emit({"ok": False, "cancelled": True})
     except safe.Refuse as exc:
         fail(exc.reason)
     except FileExistsError:

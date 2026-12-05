@@ -511,7 +511,6 @@
       "firstDayOfWeek": "Erster Wochentag",
       "keybinds": "Tastenkombinationen",
       "monitors": "Monitorprofile",
-      "windowRules": "Fensterregeln",
       "masterVolumeLimit": "Lautstärkegrenze",
       "autoSwitchBluetooth": "Bluetooth-Kopfhörer verbinden",
       "dns": "Netzwerk / DNS",
@@ -819,10 +818,6 @@
     "empty": {
       "autostart": "Keine Autostart-Apps"
     },
-    "windows": {
-      "rulesNotArray": "Fensterregeln müssen ein JSON-Array sein.",
-      "rulesInvalid": "Dieses JSON ist ungültig."
-    },
     "hints": {
       "animations": "Wie lange Menüs, die Leiste und Fenster brauchen. Aus ist sofort.",
       "wallpaperProvider": "Die Seite, die aus der Hintergrundauswahl zum Holen neuer Bilder geöffnet wird. Heruntergeladene Bilder landen bei den eigenen Hintergründen.",
@@ -840,10 +835,10 @@
       "geminiModel": "Nutzt der Leisten-Assistent, wenn Gemini gewählt ist.",
       "chatgptAccount": "API-Schlüssel von der OpenAI-Plattform einfügen. Antworten nutzen das API-Guthaben dieses Kontos.",
       "chatgptModel": "Nutzt der Leisten-Assistent, wenn ChatGPT gewählt ist.",
-      "windowRulesJson": "JSON-Array der Hyprland-Fensterregeln. Speichern prüft vor dem Schreiben.",
-      "gameFullscreen": "Erzwingt exklusives Vollbild, sobald das Spielfenster erscheint, statt auf die Anfrage der Engine zu warten.",
+      "gameFullscreen": "Deckt den Bildschirm ab, sobald das Spielfenster erscheint. Das Spiel bleibt im Randlos-Modus, damit der Zeiger die Schaltflächen trifft.",
       "gameHdr": "Spiele können HDR nutzen, der restliche Bildschirm bleibt normal. HDR zuerst unter Anzeigen einschalten. Battle.net-Spiele übernehmen es beim nächsten Start. Bei einem Steam-Spiel gehört es in die Startoptionen dieses Spiels.",
-      "gameMode": "Hält die Sitzung wach, solange ein Spiel offen ist, und kennzeichnet dieses Fenster als Spiel.",
+      "gameMode": "Solange ein Spiel offen ist, nutzt der Prozessor das Leistungsprofil und Benachrichtigungen bleiben still. Beides kehrt zurück, wenn das letzte Spiel schließt.",
+      "gameRemember": "Speichert die Klasse dieses Fensters als Spiel. Gerade offen, Vollbild und das Leistungsprofil behandeln es danach als eines.",
       "lightEffects": "Transparenz ist aus, solange „Effekte für Tempo weglassen“ unter Spiele eingeschaltet ist.",
       "easePc": "Für langsame PCs und Laptops. Schaltet Weichzeichner, Schatten und das Nachfedern beim Verschieben auf dem ganzen Desktop aus und macht Leisten und Fenster deckend. Spiele zeigen ihre Bilder direkt an, und der Browser läuft sparsamer, sobald er einmal neu gestartet wurde.",
       "gameHdrOff": "Kein HDR-Bildschirm ist angeschlossen.",
@@ -932,13 +927,18 @@
     "gaming": {
       "play": "Spielen",
       "ease": "Leistung",
-      "now": "Läuft gerade",
       "hours": "Spielzeit",
       "installed": "Installiert",
       "last": "Zuletzt gespielt",
       "disk": "Bibliothek",
       "running": "Gerade offen",
       "none": "Keine",
+      "rememberTitle": "Offene Fenster",
+      "remember": "Merken",
+      "forget": "Entfernen",
+      "rememberSearch": "Fenster suchen",
+      "remembered": "Gemerkt",
+      "rememberNone": "Kein passendes Fenster",
       "hoursValue": "{n} h",
       "diskValue": "{n} GB",
       "countValue": "{n}"
@@ -1672,6 +1672,12 @@
     "name": "Name",
     "create": "Erstellen",
     "cancel": "Abbrechen",
+    "progress": {
+      "seconds": "Noch etwa {n} s",
+      "minutes": "Noch etwa {n} min",
+      "hours": "Noch etwa {n} h",
+      "close": "Schließen"
+    },
     "delete": "Löschen",
     "empty": "Leeren",
     "confirmDelete": "Endgültig löschen?",
@@ -1770,6 +1776,7 @@
       "newFolder": "Neuer Ordner",
       "newFile": "Neue Datei",
       "open": "Öffnen",
+      "storage": "Speichereinstellungen",
       "openLocation": "Speicherort öffnen",
       "openTab": "In neuem Tab öffnen",
       "openWindow": "In neuem Fenster öffnen",

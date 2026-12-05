@@ -18,34 +18,107 @@ Singleton {
     property string liveTheme: ""
     property string liveHover: ""
 
-    // Drop a preview only after the saved value has caught up. Clearing it
-    // on every reload snapped the dock off before that write was visible.
+    // A preview stays only while the file still has the value from the
+    // previous load (the write has not landed). When the file moves —
+    // the write catching up, or Restore — the preview drops. Clearing on
+    // every reload snapped the dock off before that write was visible.
+    property real _seenIcon: -1
+    property real _seenPad: -1
+    property real _seenGap: -1
+    property int _seenEnabled: -1
+    property int _seenAutoHide: -1
+    property int _seenNames: -1
+    property string _seenTheme: ""
+    property string _seenHover: ""
     property int _generation: Config.generation
     on_GenerationChanged: Qt.callLater(root._settle)
+    Component.onCompleted: root._capture()
+
+    function _capture() {
+        const node = Config.dock || {};
+        const enabled = node.enabled === true ? 1 : 0;
+        const autoHide = node.autoHide === true ? 1 : 0;
+        const names = node.showNames === true ? 1 : 0;
+        const theme = String(node.theme || "floating");
+        const hover = String(node.hover || "zoom");
+        const size = Number(node.iconSize);
+        const pad = Number(node.pad);
+        const gap = Number(node.gap);
+        if (root.liveEnabled >= 0 && root.liveEnabled !== enabled)
+            root.liveEnabled = -1;
+        if (root.liveAutoHide >= 0 && root.liveAutoHide !== autoHide)
+            root.liveAutoHide = -1;
+        if (root.liveShowNames >= 0 && root.liveShowNames !== names)
+            root.liveShowNames = -1;
+        if (root.liveTheme.length > 0 && root.liveTheme !== theme)
+            root.liveTheme = "";
+        if (root.liveHover.length > 0 && root.liveHover !== hover)
+            root.liveHover = "";
+        if (root.liveIconSize >= 0 && Math.round(root.liveIconSize) !== Math.round(size))
+            root.liveIconSize = -1;
+        if (root.livePad >= 0 && Math.round(root.livePad) !== Math.round(pad))
+            root.livePad = -1;
+        if (root.liveGap >= 0 && Math.round(root.liveGap) !== Math.round(gap))
+            root.liveGap = -1;
+        root._seenEnabled = enabled;
+        root._seenAutoHide = autoHide;
+        root._seenNames = names;
+        root._seenTheme = theme;
+        root._seenHover = hover;
+        root._seenIcon = size;
+        root._seenPad = pad;
+        root._seenGap = gap;
+    }
+
+    function _dropNum(live, saved, seen) {
+        if (live < 0 || seen < 0)
+            return live;
+        if (Math.round(live) === Math.round(saved) || Math.round(saved) !== Math.round(seen))
+            return -1;
+        return live;
+    }
+
+    function _dropFlag(live, savedOn, seen) {
+        if (live < 0 || seen < 0)
+            return live;
+        const on = live === 1;
+        if (on === savedOn || (savedOn ? 1 : 0) !== seen)
+            return -1;
+        return live;
+    }
 
     function _settle() {
         const node = Config.dock;
         if (!node)
             return;
-        if (root.liveEnabled >= 0 && (root.liveEnabled === 1) === (node.enabled === true))
-            root.liveEnabled = -1;
-        if (root.liveAutoHide >= 0 && (root.liveAutoHide === 1) === (node.autoHide === true))
-            root.liveAutoHide = -1;
-        if (root.liveShowNames >= 0 && (root.liveShowNames === 1) === (node.showNames === true))
-            root.liveShowNames = -1;
-        if (root.liveTheme.length > 0 && root.liveTheme === String(node.theme || "floating"))
-            root.liveTheme = "";
-        if (root.liveHover.length > 0 && root.liveHover === String(node.hover || "zoom"))
-            root.liveHover = "";
+        const enabled = node.enabled === true;
+        const autoHide = node.autoHide === true;
+        const names = node.showNames === true;
+        const theme = String(node.theme || "floating");
+        const hover = String(node.hover || "zoom");
         const size = Number(node.iconSize);
-        if (root.liveIconSize >= 0 && Math.round(root.liveIconSize) === Math.round(size))
-            root.liveIconSize = -1;
         const pad = Number(node.pad);
-        if (root.livePad >= 0 && Math.round(root.livePad) === Math.round(pad))
-            root.livePad = -1;
         const gap = Number(node.gap);
-        if (root.liveGap >= 0 && Math.round(root.liveGap) === Math.round(gap))
-            root.liveGap = -1;
+        root.liveEnabled = root._dropFlag(root.liveEnabled, enabled, root._seenEnabled);
+        root.liveAutoHide = root._dropFlag(root.liveAutoHide, autoHide, root._seenAutoHide);
+        root.liveShowNames = root._dropFlag(root.liveShowNames, names, root._seenNames);
+        if (root.liveTheme.length > 0 && root._seenTheme.length > 0
+                && (root.liveTheme === theme || theme !== root._seenTheme))
+            root.liveTheme = "";
+        if (root.liveHover.length > 0 && root._seenHover.length > 0
+                && (root.liveHover === hover || hover !== root._seenHover))
+            root.liveHover = "";
+        root.liveIconSize = root._dropNum(root.liveIconSize, size, root._seenIcon);
+        root.livePad = root._dropNum(root.livePad, pad, root._seenPad);
+        root.liveGap = root._dropNum(root.liveGap, gap, root._seenGap);
+        root._seenEnabled = enabled ? 1 : 0;
+        root._seenAutoHide = autoHide ? 1 : 0;
+        root._seenNames = names ? 1 : 0;
+        root._seenTheme = theme;
+        root._seenHover = hover;
+        root._seenIcon = size;
+        root._seenPad = pad;
+        root._seenGap = gap;
     }
 
     function opposite(edge: string): string {

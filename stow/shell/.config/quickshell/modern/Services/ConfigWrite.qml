@@ -1,7 +1,4 @@
-// The only writer of ~/.config/modern/config.json from the shell.
-// Commons/Config is read-only by design (docs/DECISIONS.md #3); Modules
-// cannot spawn processes, so this Service shells out to `modern config
-// set` (scripts/config-set.sh) which jq-merges a single dotted path.
+// Only writer of ~/.config/modern/config.json (docs/DECISIONS.md #3).
 pragma Singleton
 
 import Quickshell
@@ -32,8 +29,10 @@ Singleton {
     property bool _drain: false
     readonly property bool writing: proc.running || writeSoon.running
         || ((root._queue || []).length > 0)
+    property var _pendingRestore: []
+    property var _restored: []
     readonly property bool pending: writing || restoreProc.running || follow.busy
-
+        || (root._pendingRestore || []).length > 0
     signal finished(bool ok)
 
     ConfigWritePaths {
@@ -76,10 +75,14 @@ Singleton {
         root._kick();
     }
 
+    function commitLive() {
+        paths.commitLive(root);
+    }
+
     function _kick() {
-        // Do not SIGTERM an in-flight write: a slider drag would kill
-        // `mv` mid-rename (exit 15) and toast a Shell error.
-        if (proc.running)
+        // Do not kill an in-flight write (slider → exit 15). Wait out
+        // restore too so a parallel set cannot lose to Restore.
+        if (proc.running || restoreProc.running)
             return;
         const q = root._queue || [];
         if (q.length === 0)
@@ -88,16 +91,7 @@ Singleton {
         root._queue = q.slice(1);
         root._lastPath = job.path;
         root._lastValue = job.value;
-        root._patchChrome = paths.chromePath(job.path);
-        root._applyMime = paths.mimePath(job.path);
-        root._reloadHypr = job.path === "monitors" || job.path.indexOf("monitors.") === 0
-            || job.path === "windowRules"
-            || job.path === "motion.scale" || job.path === "motion"
-            || job.path === "gaming" || job.path.indexOf("gaming.") === 0 || job.path === "input.mouseSideButtons";
-        root._patchMonitors = job.path === "monitors" || job.path.indexOf("monitors.") === 0;
-        root._patchKeyboard = job.path === "input" || job.path === "input.kbLayout"
-            || job.path === "input.kbVariant";
-        root._patchSessionChrome = job.path === "language" || job.path.indexOf("language.") === 0;
+        paths.applyWriteFlags(root, job.path);
         proc.command = [Paths.modern, "config", "set", job.path, job.encoded];
         proc.running = true;
     }
@@ -128,33 +122,28 @@ Singleton {
         const items = list || [];
         if (items.length === 0)
             return;
+        // A double confirmed() used to stash a second pending restore;
+        // the next set() then re-ran it and wiped the saved value.
+        if (restoreProc.running || (root._pendingRestore || []).length > 0)
+            return;
+        root._queue = paths.keepQueue(root._queue, items);
+        root._pendingRestore = items;
+        root._continueRestore();
+    }
+
+    function _continueRestore() {
+        const items = root._pendingRestore || [];
+        if (items.length === 0 || proc.running || restoreProc.running)
+            return;
+        if ((root._queue || []).length > 0)
+            return;
         root.lastError = "";
-        root._restoreReloadHypr = false;
-        root._restoreChrome = false;
-        root._restoreMonitors = false;
-        root._restoreKeyboard = false;
-        root._restoreSessionChrome = false;
-        root._restoreCursor = false;
-        root._restoreMime = false;
-        const cmd = [Paths.modern, "config", "restore"];
-        for (let i = 0; i < items.length; i++) {
-            const p = String(items[i]);
-            cmd.push(p);
-            if (paths.hyprPath(p))
-                root._restoreReloadHypr = true;
-            if (p === "monitors" || p.indexOf("monitors.") === 0)
-                root._restoreMonitors = true;
-            if (p === "input" || p === "input.kbLayout" || p === "input.kbVariant")
-                root._restoreKeyboard = true;
-            if (p === "language" || p.indexOf("language.") === 0)
-                root._restoreSessionChrome = true;
-            if (paths.chromePath(p) || p === "design")
-                root._restoreChrome = true;
-            if (paths.cursorPath(p))
-                root._restoreCursor = true;
-            if (paths.mimePath(p))
-                root._restoreMime = true;
-        }
+        // Clear first: a throw in applyFlags used to leave this set and
+        // the save spinner never stopped.
+        root._pendingRestore = [];
+        root._restored = items.slice();
+        const cmd = [Paths.modern, "config", "restore"].concat(paths.applyFlags(root, items));
+        paths.dropPreviews(items);
         restoreProc.command = cmd;
         restoreProc.running = true;
         Logger.debug("ConfigWrite", "restore " + items.join(" "));
@@ -215,6 +204,7 @@ Singleton {
                     follow.enqueue([Paths.script("mime-defaults.sh")]);
             }
             root._afterWrite();
+            root._continueRestore();
         }
     }
 
@@ -259,8 +249,11 @@ Singleton {
                 Hypr.setCursor(Config.design.cursorTheme ?? "", Config.design.cursorSize ?? 24);
             if (exitCode === 0 && root._restoreMime)
                 follow.enqueue([Paths.script("mime-defaults.sh")]);
+            if (exitCode === 0)
+                paths.dropPreviews(root._restored || []);
             root.finished(exitCode === 0);
             follow.kick();
+            root._afterWrite();
         }
     }
 
@@ -281,6 +274,7 @@ Singleton {
             if (restoreProc.running)
                 restoreProc.running = false;
             root._queue = [];
+            root._pendingRestore = [];
             root._drain = false;
             follow._abortHang();
             root.lastError = "config write timed out";

@@ -47,7 +47,6 @@ MPopup {
             }
         }
     }
-
     readonly property Item _host: Window.window ? Window.window.contentItem : null
     readonly property bool _dir: Files.menuKind === "folder" || Files.menuKind === "favorite" || Files.menuKind === "place" || Files.menuKind === "share"
     readonly property bool _edit: {
@@ -55,14 +54,12 @@ MPopup {
         return !row || row.editable !== false;
     }
     readonly property var rows: root._build()
-
     function _fit(raw: real, size: real, hostSize: real): real {
         const pad = Tokens.spacing.md;
         if (hostSize <= size + pad * 2)
             return pad;
         return Math.min(Math.max(pad, raw), hostSize - size - pad);
     }
-
     function _removable(): bool {
         const rows = Storage.external || [];
         for (let i = 0; i < rows.length; i++) {
@@ -93,12 +90,11 @@ MPopup {
         if (id === "favorite")
             return FilesPlaces.favorite(Files.menuPath) ? "starred" : "non-starred";
         const icons = {
-            open: "document-open", openDisk: "document-open", extract: "archive-extract",
-            zip: "archive-insert", location: "folder-open", tab: "tab-new",
-            window: "window-new", rename: "edit-rename", copy: "edit-copy",
-            cut: "edit-cut", paste: "edit-paste", props: "document-properties",
-            trash: "user-trash", delete: "edit-delete", restore: "edit-undo",
-            empty: "user-trash", connect: "network-connect", rescan: "view-refresh-symbolic", reload: "view-refresh-symbolic", clearRecent: "edit-clear",
+            open: "document-open", openDisk: "document-open", storage: "drive-harddisk", extract: "archive-extract",
+            zip: "archive-insert", location: "folder-open", tab: "tab-new", window: "window-new",
+            rename: "edit-rename", copy: "edit-copy", cut: "edit-cut", paste: "edit-paste", props: "document-properties",
+            trash: "user-trash", delete: "edit-delete", restore: "edit-undo", empty: "user-trash",
+            connect: "network-connect", rescan: "view-refresh-symbolic", reload: "view-refresh-symbolic", clearRecent: "edit-clear",
             newFolder: "folder-new", newFile: "document-new", closeOthers: "window-close", eject: "media-eject"
         };
         return String(icons[id] || "");
@@ -159,6 +155,8 @@ MPopup {
         }
         if (kind === "disk") {
             add("openDisk", "files.menu.open", path.length > 0, false);
+            add("tab", "files.menu.openTab", path.length > 0, false);
+            add("storage", "files.menu.storage", true, false);
             if (root._removable()) {
                 sep();
                 add("eject", "files.menu.eject", true, false);
@@ -265,14 +263,16 @@ MPopup {
         else if (id === "eject")
             Storage.askEject(Files.menuName, "", "files");
         else if (id === "restore")
-            FilesTrash.restore(Files.menuName);
+            FilesTrash.restore(String(Files.menuPath || Files.menuName || ""));
         else if (id === "openDisk")
             Files.go(path, true);
+        else if (id === "storage")
+            Settings.openAt("storage", String(Files.menuName || ""));
         else if (id === "closeOthers") {
             const kept = String(Files.menuPath || "");
             FilesTabs.keep(kept);
-            if (kept.length && Files.path !== kept)
-                Files.go(kept, false);
+            if (kept.length)
+                FilesHistory.openSaved(kept);
         }
     }
 

@@ -11,6 +11,8 @@ Singleton {
 
     property var items: []
     property bool busy: false
+    // Move, restore, and empty. Listing the trash is not one of these.
+    readonly property bool working: !!(root._job && root._job.kind === "mutate")
     property var _queue: []
     property string _out: ""
 
@@ -55,39 +57,69 @@ Singleton {
         root._queue = q;
         root._job = job;
         root._out = "";
+        root._err = "";
         root.busy = true;
         proc.command = [Paths.script("files-trash.sh")].concat(job.args);
         proc.running = true;
     }
 
     property var _job: null
+    property string _err: ""
 
     Process {
         id: proc
         running: false
         stdout: StdioCollector {
+            id: outBuf
             onStreamFinished: root._out = String(this.text || "")
+        }
+        stderr: SplitParser {
+            onRead: (line) => { root._err = FilesProgress.take("trash", line, root._err); }
         }
         onExited: (code) => {
             const job = root._job;
+            const kind = job ? job.kind : "";
             root._job = null;
             root.busy = false;
-            if (code !== 0)
-                root.failed("refused");
+            const out = String(outBuf.text || root._out || "");
+            const halted = FilesProgress.stopped(out);
+            if (kind === "mutate")
+                FilesProgress.finish("trash");
+            let info = null;
+            try { info = JSON.parse(out || ""); } catch (e) { info = null; }
+            if (halted) {
+                root.refresh();
+                Files.refresh();
+                root._pump();
+                return;
+            }
+            const moved = !!(info && (info.ok === true || info.path));
+            if (code !== 0 && !moved) {
+                const why = String(root._err || "").trim();
+                root.failed(why || "refused");
+            }
             if (job && job.kind === "list" && code === 0) {
                 try {
-                    root.items = JSON.parse(root._out || "[]");
+                    root.items = JSON.parse(out || "[]");
                 } catch (e) {
                     root.items = [];
                 }
-            } else if (job && job.kind === "mutate") {
+            } else if (job && job.kind === "mutate" && (code === 0 || moved)) {
                 if (job.args && String(job.args[0] || "") === "move")
                     FilesPlaces.drop(job.args.slice(1));
-                FilesUndo.noteTrash(job.args, root._out);
+                FilesUndo.noteTrash(job.args, out);
                 root.changed();
                 root.refresh();
             }
             root._pump();
+        }
+    }
+
+    Connections {
+        target: FilesProgress
+        function onCancel(who: string) {
+            if (who === "trash")
+                FilesProgress.stop(proc);
         }
     }
 }

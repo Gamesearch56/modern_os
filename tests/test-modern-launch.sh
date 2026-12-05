@@ -325,6 +325,9 @@ if grep -Fq 'nautilus' "$GAME_MATCH" \
     && grep -Fq 'window.fullscreen' "$GAMES" \
     && ! grep -Fq 're2_alt' "$GAME_MATCH" "$GAMES" \
     && grep -Fq 'suppress-client-maximize' "$ROOT/stow/hypr/.config/hypr/modules/windowrules.lua" \
+    && grep -Fq 'vivaldi-stable' "$ROOT/stow/hypr/.config/hypr/modules/windowrules.lua" \
+    && grep -Fq 'browser_class' "$GAMES" \
+    && grep -Fq 'vivaldi' "$GAME_MATCH" \
     && grep -Fq 'steamwebhelper' "$ROOT/stow/hypr/.config/hypr/modules/windowrules.lua"; then
     ok "file manager titles stay out of the game matcher"
 else
@@ -334,10 +337,40 @@ fi
 if ! grep -Fq 'window.open_early' "$GAMES" \
     && ! grep -Eq 'hl\.on\("window\.[a-z_]+", consider\)' "$GAMES" \
     && grep -Fq 'hl.on("window.open", later)' "$GAMES" \
-    && grep -Fq 'has_fullscreen' "$GAMES"; then
+    && grep -Fq 'has_fullscreen' "$GAMES" \
+    && grep -Fq 'layout_aware = false' "$GAMES" \
+    && grep -Fq 'released[addr] = true' "$GAMES" \
+    && grep -Fq 'games.toggle_fullscreen' \
+        "$ROOT/stow/hypr/.config/hypr/modules/keybinds.lua" \
+    && grep -Fq 'client_requested_fs_uses_layout_handler = false' \
+        "$ROOT/stow/hypr/.config/hypr/modules/general.lua" \
+    && grep -Fq 'xrandr --output' \
+        "$ROOT/stow/hypr/.config/hypr/modules/monitors.lua"; then
     ok "game auto-fullscreen runs after the map and leaves a fullscreen game alone"
 else
     err "games.lua must not dispatch fullscreen inside mapWindow (crashes Hyprland 0.57)"
+fi
+
+MATCH_QML="$ROOT/stow/shell/.config/quickshell/modern/Commons/GameMatch.qml"
+if grep -Fq 'proton-game' "$GAME_MATCH" \
+    && grep -Fq 'proton-game' "$MATCH_QML" \
+    && grep -Fq 'Minecraft.*' "$GAME_MATCH" \
+    && grep -Fq 'xdg_tag' "$GAME_MATCH" \
+    && grep -Fq 'extraClasses' "$GAME_MATCH" \
+    && grep -Fq 'xdg_tag' "$GAMES" \
+    && grep -Fq 'force_rgbx' "$GAMES" \
+    && grep -Fq 'no_vrr' "$GAMES" \
+    && grep -Fq 'persistent_size' "$GAMES" \
+    && ! grep -Fq 'fullscreen_state = "2 2"' "$GAMES" \
+    && grep -Fq 'GameSession.playing' \
+        "$ROOT/stow/shell/.config/quickshell/modern/shell.qml" \
+    && grep -Fq 'powerprofilesctl' \
+        "$ROOT/stow/shell/.config/quickshell/modern/Services/GameSession.qml" \
+    && grep -Fq 'GameMatch.openName' \
+        "$ROOT/stow/shell/.config/quickshell/modern/Services/GamesLibrary.qml"; then
+    ok "one game check covers Proton, Minecraft, open now, and the performance profile"
+else
+    err "game detection must be shared by Hyprland and the settings list"
 fi
 
 if grep -Fq 'virtual_gpu' "$ROOT/stow/hypr/.config/hypr/modules/general.lua" \

@@ -44,6 +44,7 @@ Singleton {
     property bool locationOpen: false
     property bool typing: false
     property bool busy: false
+    readonly property bool working: ops.mutating
     property string error: ""
     property string kept: ""
     property bool _holdOpen: false
@@ -214,8 +215,15 @@ Singleton {
         if (kind === "mutate") root._cmd = args;
         root.busy = true; ops.enqueue(args, kind);
     }
+    function _cancelled(out: string): bool {
+        return FilesProgress.stopped(out);
+    }
     function _finish(kind: string, code: int, out: string, err: string) {
         root.busy = false;
+        if (kind === "mutate" && root._cancelled(out)) {
+            root.refresh();
+            return;
+        }
         if (code !== 0) {
             root._holdOpen = false;
             root.error = err || "refused";
@@ -244,28 +252,8 @@ Singleton {
             root._opened(out);
         else if (kind === "mutate") { FilesPlaces.retarget(root._cmd, out); root._pick(out); FilesUndo.note(root._cmd, out); FilesConflict.done(root._cmd, out); root.refresh(); }
     }
-    function _opened(text: string) {
-        let info = null;
-        try { info = JSON.parse(text || "{}"); } catch (e) { root._holdOpen = false; return; }
-        if (!info || !info.path)
-            return;
-        const hold = root._holdOpen;
-        root._holdOpen = false;
-        if (info.dir && !info.link) {
-            if (root.path !== info.path || root.place !== "folder")
-                root.go(info.path, true);
-            return;
-        }
-        const slash = info.path.lastIndexOf("/");
-        const parent = slash > 0 ? info.path.slice(0, slash) : "/";
-        if (root.path !== parent || root.place !== "folder")
-            root.go(parent, true);
-        root.selected = [info.path];
-        if (hold || !info.canRead)
-            return;
-        Quickshell.execDetached([Paths.script("files-open.sh"), info.path]);
-        root.openedFile(info.path);
-    }
+    function _opened(text: string) { opener.take(text); }
+    FilesOpen { id: opener }
     FileView {
         id: placeFile
         blockLoading: true

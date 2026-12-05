@@ -120,8 +120,8 @@ Item {
         }
         FilesTabs.closeAt(FilesTabs.index);
         const next = FilesTabs.paths[FilesTabs.index];
-        if (next && Files.path !== next)
-            Files.go(next, false);
+        if (next)
+            FilesHistory.openSaved(next);
     }
 
     function stepTab(delta: int) {
@@ -131,7 +131,7 @@ Item {
         const at = (FilesTabs.index + delta + n) % n;
         FilesTabs.pick(at);
         const next = FilesTabs.paths[at];
-        if (next && Files.path !== next)
-            Files.go(next, false);
+        if (next)
+            FilesHistory.openSaved(next);
     }
 }

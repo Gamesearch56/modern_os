@@ -139,20 +139,29 @@ scripts/game-profile.sh --gamemode --gamescope --mangohud
 
 ## Automatic fullscreen and per-window optimize
 
-Hyprland matches Steam (`steam_app_*`), `gamescope`, Wine `*.exe`, and
-native titles such as Project Zomboid (`ProjectZomboid*`, window title
-`Project Zomboid`) — see `gaming.matchClass` / `gaming.matchTitle` in
-`config.json`. Launchers stay windowed. Those game windows get:
+Hyprland matches Steam (`steam_app_*`), `gamescope`, Wine `*.exe`,
+Minecraft, Proton’s `proton-game` window tag, and native titles such as
+Project Zomboid (`ProjectZomboid*`, window title `Project Zomboid`) —
+see `gaming.matchClass`, `gaming.matchTitle`, and `gaming.matchXdgTag`
+in `config.json`. The class the window had when it opened counts too.
+Settings → Gaming → Open windows can remember another class
+(`gaming.extraClasses`). Launchers stay windowed. The same test fills
+**Open now**. Those game windows get:
 
 - **Fullscreen once it can be identified.** A game that already
   covers the screen (exclusive) is left alone. A windowed-fullscreen
   game only asks to be maximized, so the bar stays up; that one is
   covered without telling the client it entered exclusive mode, which
   would drop it back to a tile. A game that is still tiled gets
-  exclusive fullscreen. The check repeats for a few seconds, because
+  fullscreen. The client is told it is borderless, not exclusive:
+  exclusive fullscreen on X11 maps the cursor across every monitor, so
+  clicks miss the buttons. The check repeats for a few seconds, because
   Proton and native launchers often set the video mode after the
-  window maps. Static `fullscreen` rules stay
-  off so `SUPER+F` can leave it. Client maximize is honored for games;
+  window maps. The window is sized to the monitor
+  (`layout_aware = false`). XWayland's primary output is that same
+  monitor. The game's own fullscreen request is suppressed, so
+  `SUPER+F` can leave and the window does not flip back on the next
+  frame. Client maximize is honored for games;
   browsers still ignore the maximize echo that stuck them fullscreen
   (`windowrules.lua`). Java/LWJGL titles (Project Zomboid) often map
   tiled first and rename after boot. Listeners re-read
@@ -161,9 +170,16 @@ native titles such as Project Zomboid (`ProjectZomboid*`, window title
   exclusive fullscreen; HUD binds and `SUPER+F` set `dont_inhibit` and
   `allow_input_capture` so the game cannot swallow them.
 - **Tearing** (`immediate`) — only that window, and only while it is
-  exclusive fullscreen. Other clients stay vsync.
+  exclusive fullscreen. Variable refresh turns off on that window only;
+  other monitors keep it. Other clients stay vsync.
 - **No blur / no shadow / opaque / content: game** on the game surface
-  (no compositor titlebar)
+  (no compositor titlebar). The game is drawn as opaque RGB, at a fixed
+  size, without the desktop border, corner radius, dim, or glow.
+
+While any of those windows is open, the processor uses its performance
+profile (`power-profiles-daemon`) and notifications stay quiet. Both
+return when the last one closes. GameMode still applies on top for
+titles that ask for it.
 
 `general.allow_tearing` is the master switch; it does not tear browsers
 or terminals. Blur and animations stay on for everything else.

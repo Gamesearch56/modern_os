@@ -65,15 +65,24 @@ Singleton {
         return kept;
     }
 
-    function desktopId(role: string): string {
+    // An empty string is "no app". A missing key still uses the fallback.
+    function _none(role: string): bool {
         const d = root.defaults || ({});
-        const cur = String(d[role] || "");
+        return d[role] === "";
+    }
+
+    function desktopId(role: string): string {
+        if (root._none(role))
+            return "";
+        const cur = String((root.defaults || ({}))[role] || "");
         if (cur.length)
             return cur;
         return DefaultApps.desktop(role);
     }
 
     function entryFor(role: string): var {
+        if (root._none(role))
+            return null;
         const configured = root._entryById(root.desktopId(role));
         if (configured)
             return configured;
@@ -81,6 +90,8 @@ Singleton {
     }
 
     function displayName(role: string): string {
+        if (root._none(role))
+            return "";
         const e = root.entryFor(role);
         if (e && e.name)
             return String(e.name);
@@ -114,6 +125,8 @@ Singleton {
     function displayNameForHint(hint: string): string { return icons.nameForHint(hint); }
 
     function launch(role: string): bool {
+        if (root._none(role))
+            return false;
         try {
             const e = root.entryFor(role);
             const id = String((e && (e.id || e.name)) || root.desktopId(role) || "");

@@ -14,8 +14,8 @@ PanelWindow {
     readonly property bool _hold: Launcher.open
     readonly property bool _shown: DockLayout.enabled && !root._cover && (!root._auto || root._peek || root._hold)
     readonly property real _full: DockLayout.cross
-    // Wide enough that the pointer can catch a tucked-away dock.
-    readonly property real _hot: Tokens.spacing.lg
+    // Only the bezel. A wider band steals clicks from the window behind it.
+    readonly property real _hot: Tokens.spacing.xs
     readonly property bool _edgeOnly: root._auto && !root._shown && !root._slidingOut
     readonly property string _screenKey: root.screen ? String(root.screen.name) : ""
 

@@ -267,7 +267,7 @@ Flickable {
             if (path.charAt(0) === "/") Files.go(path, true);
             else if (entry.shares) FilesNet.server = String(entry.uri || "");
             else FilesNet.connect(String(entry.uri || ""));
-        } else if (Files.place === "trash") FilesTrash.restore(entry.name);
+        } else if (Files.place === "trash") FilesTrash.restore(String(entry.path || entry.name || ""));
         else if (entry.dir) Files.go(entry.path, true);
         else if (!FilesZip.openZip(entry)) Files.show(entry.path);
     }

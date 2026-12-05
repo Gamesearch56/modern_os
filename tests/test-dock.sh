@@ -96,6 +96,22 @@ else
     err "dock restore must reset each setting except dock.enabled and dock.apps, and drop the live preview"
 fi
 
+WRITE="$ROOT/stow/shell/.config/quickshell/modern/Services/ConfigWrite.qml"
+PATHS="$ROOT/stow/shell/.config/quickshell/modern/Services/ConfigWritePaths.qml"
+SETTINGS="$ROOT/stow/shell/.config/quickshell/modern/Services/Settings.qml"
+DIALOG="$ROOT/stow/shell/.config/quickshell/modern/Widgets/MDialog.qml"
+HEADER="$ROOT/stow/shell/.config/quickshell/modern/Modules/Settings/PageHeader.qml"
+if grep -Fq 'function commitLive(writer)' "$PATHS" \
+    && grep -Fq 'DockLayout.liveIconSize' "$PATHS" \
+    && grep -Fq 'ConfigWrite.commitLive()' "$SETTINGS" \
+    && grep -Fq 'restoreProc.running || (root._pendingRestore' "$WRITE" \
+    && ! grep -Fq 'Keys.onReturnPressed' "$DIALOG" \
+    && grep -Fq 'root._awaiting || ConfigWrite.pending' "$HEADER"; then
+    ok "dock live previews commit on close and Restore cannot wipe the next save"
+else
+    err "Settings must commit live dock/bar/design previews and ignore a double Restore"
+fi
+
 SCROLL="$ROOT/stow/shell/.config/quickshell/modern/Modules/Dock/DockScroller.qml"
 OVERFLOW="$ROOT/stow/shell/.config/quickshell/modern/Modules/Dock/DockOverflow.qml"
 if grep -Fq 'FrameAnimation' "$SCROLL" && grep -Fq 'id: glide' "$SCROLL" \

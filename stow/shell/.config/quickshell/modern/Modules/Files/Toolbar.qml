@@ -14,7 +14,13 @@ RowLayout {
     MIconButton { iconName: "go-previous"; key: "files.toolbar.back"; tip: true; enabled: FilesHistory.back.length > 0; onClicked: Files.back() }
     MIconButton { iconName: "go-next"; key: "files.toolbar.forward"; tip: true; enabled: FilesHistory.forward.length > 0; onClicked: Files.forward() }
     MIconButton { iconName: "go-up"; key: "files.toolbar.up"; tip: true; onClicked: Files.up() }
-    MIconButton { iconName: "view-refresh-symbolic"; key: "files.network.rescan"; tip: true; visible: Files.place === "network"; onClicked: FilesPlaces.reload() }
+    MIconButton {
+        iconName: "view-refresh-symbolic"
+        key: Files.place === "network" ? "files.network.rescan" : "files.menu.reload"
+        tip: true
+        enabled: Files.place === "network" || Files.path.length > 0
+        onClicked: Files.place === "network" ? FilesPlaces.reload() : Files.refresh()
+    }
 
     MTextField {
         id: search
@@ -212,14 +218,10 @@ RowLayout {
         const rows = root.suggestions;
         if (!rows.length)
             return;
-        let at = root._index;
-        if (at < 0)
-            at = delta < 0 ? rows.length - 1 : 0;
-        else
-            at = Math.max(0, Math.min(rows.length - 1, at + delta));
+        const at = root._index < 0 ? (delta < 0 ? rows.length - 1 : 0)
+            : Math.max(0, Math.min(rows.length - 1, root._index + delta));
         root._index = at;
-        FilesSearch.popup = true;
-        suggest.open = true;
+        FilesSearch.popup = true; suggest.open = true;
     }
 
     function _accept() {
@@ -275,9 +277,7 @@ RowLayout {
     function _sync() {
         const show = !root._quiet && search.focused && root.suggestions.length > 0;
         if (!show) {
-            reveal.stop();
-            suggest.open = false;
-            FilesSearch.popup = false;
+            reveal.stop(); suggest.open = false; FilesSearch.popup = false;
         } else if (!suggest.open && !reveal.running)
             reveal.start();
     }
