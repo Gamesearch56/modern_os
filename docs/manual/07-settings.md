@@ -134,7 +134,6 @@ This page controls wallpaper, colors, fonts and windows. Colors and wallpapers a
 - **Corner rounding** (Eckenrundung): rounder or squarer corners everywhere.
 - **Window gaps** (Fensterabstände): **Inner gaps** (Innere Abstände) between windows and **Outer gaps** (Äußere Abstände) between windows and the screen edge.
 - **Window opacity** (Fensterdeckkraft): how solid app windows are. 100 percent is fully solid.
-- **Window rules** (Fensterregeln): an advanced text box for special per-app window rules. Press **Save** (Speichern) to apply or **Cancel** (Abbrechen) to discard. The text is checked before it is saved, so a typo does not break anything.
 
 ### Bar (Leiste)
 

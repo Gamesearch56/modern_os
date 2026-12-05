@@ -9,9 +9,6 @@ ColumnLayout {
     id: root
     spacing: Tokens.spacing.md
 
-    property string draftRules: JSON.stringify(Config.windowRules || [], null, 2)
-    property string rulesError: ""
-
     MHint {
         visible: Chrome.lightEffects
         key: "settings.hints.lightEffects"
@@ -81,51 +78,6 @@ ColumnLayout {
             suffix: "%"
             onMoved: (v) => Hypr.setWindowOpacity(Math.round(v) / 100)
             onCommitted: (v) => ConfigWrite.set("windows.opacity", Math.round(v) / 100)
-        }
-    }
-
-    MSectionHeader { key: "settings.fields.windowRules" }
-    MTextArea {
-        Layout.fillWidth: true
-        expanded: true
-        text: root.draftRules
-        placeholderKey: "settings.hints.windowRulesJson"
-        onTextEdited: root.draftRules = text
-    }
-    MText {
-        visible: root.rulesError.length > 0
-        value: root.rulesError
-        styleName: "bodySmall"
-        color: Colors.color.error
-        Layout.fillWidth: true
-        wrapMode: Text.WordWrap
-    }
-    RowLayout {
-        MButton {
-            kind: "filled"
-            key: "settings.save"
-            onClicked: {
-                try {
-                    const parsed = JSON.parse(root.draftRules);
-                    if (!Array.isArray(parsed)) {
-                        root.rulesError = I18n.t("settings.windows.rulesNotArray");
-                        return;
-                    }
-                    ConfigWrite.set("windowRules", parsed);
-                    root.rulesError = "";
-                } catch (e) {
-                    root.rulesError = I18n.t("settings.windows.rulesInvalid");
-                    Logger.error("Windows", I18n.t("settings.windows.rulesInvalid"));
-                }
-            }
-        }
-        MButton {
-            kind: "tonal"
-            key: "settings.cancel"
-            onClicked: {
-                root.draftRules = JSON.stringify(Config.windowRules || [], null, 2);
-                root.rulesError = "";
-            }
         }
     }
 }

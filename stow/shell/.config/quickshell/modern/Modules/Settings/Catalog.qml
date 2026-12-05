@@ -86,7 +86,7 @@ QtObject {
         users: { icon: "user-identity", order: 12, group: "general", keywords: ["accounts", "passwd", "autologin", "groups"] },
         privacy: { icon: "security-high", order: 14, group: "general", keywords: ["dnd", "kdeconnect", "quiet", "notifications"], restore: ["general.dndSchedule", "general.notificationTimeoutMs", "kdeconnect", "census"] },
         power: { icon: "battery", order: 16, group: "general", keywords: ["lid", "suspend", "energy", "idle", "battery", "charge", "remaining", "health"], restore: ["power", "general.idleTimings"] },
-        design: { icon: "preferences-desktop-theme", order: 20, group: "appearance", keywords: ["theme", "motion", "wallpaper", "windows", "gaps", "cursor", "4k", "provider", "palette"], restore: ["design", "typography", "motion", "windows", "windowRules"] },
+        design: { icon: "preferences-desktop-theme", order: 20, group: "appearance", keywords: ["theme", "motion", "wallpaper", "windows", "gaps", "cursor", "4k", "provider", "palette"], restore: ["design", "typography", "motion", "windows"] },
         bar: { icon: "cs-panel", order: 22, group: "appearance", keywords: ["widgets", "layout", "topbar", "clock", "calendar", "date"], restore: ["bar", "widgets", "typography"] },
         // The enable switch and the pinned apps stay out of this list,
         // so Restore cannot replace either.

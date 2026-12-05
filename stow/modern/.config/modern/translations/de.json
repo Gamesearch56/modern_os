@@ -511,7 +511,6 @@
       "firstDayOfWeek": "Erster Wochentag",
       "keybinds": "Tastenkombinationen",
       "monitors": "Monitorprofile",
-      "windowRules": "Fensterregeln",
       "masterVolumeLimit": "Lautstärkegrenze",
       "autoSwitchBluetooth": "Bluetooth-Kopfhörer verbinden",
       "dns": "Netzwerk / DNS",
@@ -819,10 +818,6 @@
     "empty": {
       "autostart": "Keine Autostart-Apps"
     },
-    "windows": {
-      "rulesNotArray": "Fensterregeln müssen ein JSON-Array sein.",
-      "rulesInvalid": "Dieses JSON ist ungültig."
-    },
     "hints": {
       "animations": "Wie lange Menüs, die Leiste und Fenster brauchen. Aus ist sofort.",
       "wallpaperProvider": "Die Seite, die aus der Hintergrundauswahl zum Holen neuer Bilder geöffnet wird. Heruntergeladene Bilder landen bei den eigenen Hintergründen.",
@@ -840,7 +835,6 @@
       "geminiModel": "Nutzt der Leisten-Assistent, wenn Gemini gewählt ist.",
       "chatgptAccount": "API-Schlüssel von der OpenAI-Plattform einfügen. Antworten nutzen das API-Guthaben dieses Kontos.",
       "chatgptModel": "Nutzt der Leisten-Assistent, wenn ChatGPT gewählt ist.",
-      "windowRulesJson": "JSON-Array der Hyprland-Fensterregeln. Speichern prüft vor dem Schreiben.",
       "gameFullscreen": "Deckt den Bildschirm ab, sobald das Spielfenster erscheint. Das Spiel bleibt im Randlos-Modus, damit der Zeiger die Schaltflächen trifft.",
       "gameHdr": "Spiele können HDR nutzen, der restliche Bildschirm bleibt normal. HDR zuerst unter Anzeigen einschalten. Battle.net-Spiele übernehmen es beim nächsten Start. Bei einem Steam-Spiel gehört es in die Startoptionen dieses Spiels.",
       "gameMode": "Solange ein Spiel offen ist, nutzt der Prozessor das Leistungsprofil und Benachrichtigungen bleiben still. Beides kehrt zurück, wenn das letzte Spiel schließt.",

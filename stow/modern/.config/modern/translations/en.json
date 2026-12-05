@@ -511,7 +511,6 @@
       "firstDayOfWeek": "First day of week",
       "keybinds": "Keyboard shortcuts",
       "monitors": "Monitor profiles",
-      "windowRules": "Window rules",
       "masterVolumeLimit": "Master volume limit",
       "autoSwitchBluetooth": "Connect Bluetooth headphones",
       "dns": "Network / DNS",
@@ -819,10 +818,6 @@
     "empty": {
       "autostart": "No autostart apps"
     },
-    "windows": {
-      "rulesNotArray": "Window rules must be a JSON array.",
-      "rulesInvalid": "That JSON is not valid."
-    },
     "hints": {
       "animations": "How long menus, the bar, and windows take to move. Off is instant.",
       "wallpaperProvider": "The site opened from the wallpaper picker to fetch new pictures. Downloads from that site are added to your wallpapers.",
@@ -840,7 +835,6 @@
       "geminiModel": "Used by the bar assistant when Gemini is selected.",
       "chatgptAccount": "Paste an API key from the OpenAI platform. Replies use API credits on that account.",
       "chatgptModel": "Used by the bar assistant when ChatGPT is selected.",
-      "windowRulesJson": "JSON array of Hyprland window rules. Save validates before writing.",
       "gameFullscreen": "Covers the screen with the game as soon as its window appears. The game stays borderless, so the cursor still lands on its buttons.",
       "gameHdr": "Games can use HDR, and the rest of the screen stays as it is. Turn HDR on under Displays first. Battle.net games pick it up the next time they start. A Steam game needs it in that game's own launch options.",
       "gameMode": "While a game is open, the processor uses its performance profile and notifications stay quiet. Both go back when the last game closes.",
