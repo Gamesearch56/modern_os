@@ -99,6 +99,8 @@ Item {
         bodyKey: "settings.restoreBody"
         confirmKey: "settings.restore"
         onConfirmed: {
+            if (root._awaiting || ConfigWrite.pending)
+                return;
             root.restoreOpen = false;
             root._awaiting = true;
             ConfigWrite.restore(root._paths);

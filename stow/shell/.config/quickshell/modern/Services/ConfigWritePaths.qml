@@ -4,7 +4,7 @@ import QtQuick
 import "../Commons"
 
 QtObject {
-    id: root
+    id: self
 
     function hyprPath(path: string): bool {
         const roots = ["input", "keybinds", "windows", "windowRules", "design", "monitors", "gaming", "motion"];
@@ -47,6 +47,21 @@ QtObject {
             || path.indexOf("apps.defaults.browser") === 0;
     }
 
+    function applyWriteFlags(target: var, path: string) {
+        target._patchChrome = self.chromePath(path);
+        target._applyMime = self.mimePath(path);
+        // Runtime hl.config stores sensitivity but does not move the pointer.
+        target._reloadHypr = path === "monitors" || path.indexOf("monitors.") === 0
+            || path === "windowRules"
+            || path === "motion.scale" || path === "motion"
+            || path === "gaming" || path.indexOf("gaming.") === 0
+            || path === "input.mouseSideButtons" || path === "input.mouseSensitivity";
+        target._patchMonitors = path === "monitors" || path.indexOf("monitors.") === 0;
+        target._patchKeyboard = path === "input" || path === "input.kbLayout"
+            || path === "input.kbVariant";
+        target._patchSessionChrome = path === "language" || path.indexOf("language.") === 0;
+    }
+
     function applyFlags(target, items) {
         target._restoreReloadHypr = false;
         target._restoreChrome = false;
@@ -60,7 +75,7 @@ QtObject {
         for (let i = 0; i < list.length; i++) {
             const p = String(list[i]);
             out.push(p);
-            if (root.hyprPath(p))
+            if (self.hyprPath(p))
                 target._restoreReloadHypr = true;
             if (p === "monitors" || p.indexOf("monitors.") === 0)
                 target._restoreMonitors = true;
@@ -68,11 +83,11 @@ QtObject {
                 target._restoreKeyboard = true;
             if (p.indexOf("language.") === 0)
                 target._restoreSessionChrome = true;
-            if (root.chromePath(p) || p === "design" || p === "typography")
+            if (self.chromePath(p) || p === "design" || p === "typography")
                 target._restoreChrome = true;
-            if (root.cursorPath(p))
+            if (self.cursorPath(p))
                 target._restoreCursor = true;
-            if (root.mimePath(p))
+            if (self.mimePath(p))
                 target._restoreMime = true;
         }
         return out;
@@ -93,7 +108,7 @@ QtObject {
         const next = [];
         const q = queue || [];
         for (let i = 0; i < q.length; i++) {
-            if (!root.covers(items, q[i].path))
+            if (!self.covers(items, q[i].path))
                 next.push(q[i]);
         }
         return next;
@@ -105,35 +120,72 @@ QtObject {
         const list = items || [];
         if (!list.length)
             return;
-        if (root.covers(list, "design.surfaceTint"))
+        if (self.covers(list, "design.surfaceTint"))
             Tokens.liveSurfaceTint = -1;
-        if (root.covers(list, "typography.scale"))
+        if (self.covers(list, "typography.scale"))
             Typography.liveScale = -1;
-        if (root.covers(list, "bar.height"))
+        if (self.covers(list, "bar.height"))
             BarLayout.liveHeight = -1;
-        if (root.covers(list, "bar.edgeGap"))
+        if (self.covers(list, "bar.edgeGap"))
             BarLayout.liveEdge = -1;
-        if (root.covers(list, "bar.endGap"))
+        if (self.covers(list, "bar.endGap"))
             BarLayout.liveEnd = -1;
-        if (root.covers(list, "bar.position"))
+        if (self.covers(list, "bar.position"))
             BarLayout.livePosition = "";
-        if (root.covers(list, "bar.autoHide"))
+        if (self.covers(list, "bar.autoHide"))
             BarLayout.liveAutoHide = -1;
-        if (root.covers(list, "dock.iconSize"))
+        if (self.covers(list, "dock.iconSize"))
             DockLayout.liveIconSize = -1;
-        if (root.covers(list, "dock.pad"))
+        if (self.covers(list, "dock.pad"))
             DockLayout.livePad = -1;
-        if (root.covers(list, "dock.gap"))
+        if (self.covers(list, "dock.gap"))
             DockLayout.liveGap = -1;
-        if (root.covers(list, "dock.enabled"))
+        if (self.covers(list, "dock.enabled"))
             DockLayout.liveEnabled = -1;
-        if (root.covers(list, "dock.autoHide"))
+        if (self.covers(list, "dock.autoHide"))
             DockLayout.liveAutoHide = -1;
-        if (root.covers(list, "dock.showNames"))
+        if (self.covers(list, "dock.showNames"))
             DockLayout.liveShowNames = -1;
-        if (root.covers(list, "dock.theme"))
+        if (self.covers(list, "dock.theme"))
             DockLayout.liveTheme = "";
-        if (root.covers(list, "dock.hover"))
+        if (self.covers(list, "dock.hover"))
             DockLayout.liveHover = "";
+    }
+
+    // Slider drags only call set() on release. Closing Settings (or a
+    // reboot) while a live preview is still held used to drop the value.
+    function commitLive(writer) {
+        if (!writer || typeof writer.set !== "function")
+            return;
+        if (Tokens.liveSurfaceTint >= 0)
+            writer.set("design.surfaceTint", Tokens.liveSurfaceTint);
+        if (Typography.liveScale >= 0)
+            writer.set("typography.scale", Typography.liveScale);
+        if (BarLayout.liveHeight >= 0)
+            writer.set("bar.height", Math.round(BarLayout.liveHeight));
+        if (BarLayout.liveEdge >= 0)
+            writer.set("bar.edgeGap", Math.round(BarLayout.liveEdge));
+        if (BarLayout.liveEnd >= 0)
+            writer.set("bar.endGap", Math.round(BarLayout.liveEnd));
+        if (BarLayout.livePosition.length > 0)
+            writer.set("bar.position", BarLayout.livePosition);
+        if (BarLayout.liveAutoHide >= 0)
+            writer.set("bar.autoHide", BarLayout.liveAutoHide === 1);
+        if (DockLayout.liveIconSize >= 0)
+            writer.set("dock.iconSize", Math.round(DockLayout.liveIconSize));
+        if (DockLayout.livePad >= 0)
+            writer.set("dock.pad", Math.round(DockLayout.livePad));
+        if (DockLayout.liveGap >= 0)
+            writer.set("dock.gap", Math.round(DockLayout.liveGap));
+        if (DockLayout.liveEnabled >= 0)
+            writer.set("dock.enabled", DockLayout.liveEnabled === 1);
+        if (DockLayout.liveAutoHide >= 0)
+            writer.set("dock.autoHide", DockLayout.liveAutoHide === 1);
+        if (DockLayout.liveShowNames >= 0)
+            writer.set("dock.showNames", DockLayout.liveShowNames === 1);
+        if (DockLayout.liveTheme.length > 0)
+            writer.set("dock.theme", DockLayout.liveTheme);
+        if (DockLayout.liveHover.length > 0)
+            writer.set("dock.hover", DockLayout.liveHover);
     }
 }

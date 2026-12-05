@@ -204,12 +204,12 @@ if grep -q 'property bool mouseSideButtons: true' "$QS/Commons/Config.qml"; then
 else
     err "Config.qml needs input.mouseSideButtons"
 fi
-if grep -q 'job.path === "input.mouseSideButtons"' "$QS/Services/ConfigWrite.qml"; then
+if grep -q 'path === "input.mouseSideButtons"' "$QS/Services/ConfigWritePaths.qml"; then
     ok "toggling reloads Hyprland"
 else
     err "ConfigWrite must reload Hyprland for input.mouseSideButtons"
 fi
-if grep -q 'job.path === "input.mouseSensitivity"' "$QS/Services/ConfigWrite.qml"; then
+if grep -q 'path === "input.mouseSensitivity"' "$QS/Services/ConfigWritePaths.qml"; then
     ok "pointer speed reloads Hyprland"
 else
     err "ConfigWrite must reload Hyprland for input.mouseSensitivity"
