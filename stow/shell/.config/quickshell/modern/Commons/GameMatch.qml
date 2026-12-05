@@ -66,6 +66,12 @@ Singleton {
         const f = root.fields(win);
         const c = root._ident(f.cls || f.initial);
         const t = root._ident(f.title || f.initialTitle);
+        // The page title is the window title. A video named like a game
+        // must not take the browser's fullscreen button.
+        if (c.indexOf("vivaldi") >= 0 || c.indexOf("chromium") >= 0 || c.indexOf("chrome") >= 0
+                || c.indexOf("brave") >= 0 || c.indexOf("firefox") >= 0 || c.indexOf("librewolf") >= 0
+                || c.indexOf("microsoft-edge") >= 0)
+            return true;
         if (c === "steam" || c === "lutris" || c === "zenity" || c === "org.quickshell")
             return true;
         if (c.indexOf("quickshell") >= 0 || c.indexOf("heroic") >= 0

@@ -75,10 +75,13 @@ Item {
                         glyphColor: tab._land ? Colors.color.onPrimaryContainer
                             : tab.index === FilesTabs.index ? Chrome.navSelected.fg : Colors.color.onSurface
                         onClicked: {
+                            const closing = tab.index === FilesTabs.index;
                             FilesTabs.closeAt(tab.index);
+                            if (!closing)
+                                return;
                             const next = FilesTabs.paths[FilesTabs.index];
-                            if (next && Files.path !== next)
-                                Files.go(next, false);
+                            if (next)
+                                FilesHistory.openSaved(next);
                         }
                     }
                 }
@@ -94,8 +97,8 @@ Item {
                         }
                         FilesTabs.pick(tab.index);
                         const next = FilesTabs.paths[tab.index];
-                        if (next && Files.path !== next)
-                            Files.go(next, false);
+                        if (next)
+                            FilesHistory.openSaved(next);
                     }
 
                     DropArea {
@@ -134,6 +137,13 @@ Item {
     }
 
     function labelOf(path: string): string {
+        if (String(path || "").indexOf("place:") === 0) {
+            const kind = path.slice(6);
+            const key = kind === "favorites" || kind === "recent" || kind === "trash" || kind === "network"
+                ? "files.places." + kind : "";
+            if (key.length)
+                return I18n.t(key);
+        }
         if (path === "/")
             return I18n.t("files.path.root");
         const parts = String(path || "").split("/");

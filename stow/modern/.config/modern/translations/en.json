@@ -1672,6 +1672,12 @@
     "name": "Name",
     "create": "Create",
     "cancel": "Cancel",
+    "progress": {
+      "seconds": "About {n} s left",
+      "minutes": "About {n} min left",
+      "hours": "About {n} h left",
+      "close": "Close"
+    },
     "delete": "Delete",
     "empty": "Empty",
     "confirmDelete": "Delete permanently?",
@@ -1770,6 +1776,7 @@
       "newFolder": "New folder",
       "newFile": "New file",
       "open": "Open",
+      "storage": "Storage settings",
       "openLocation": "Open location",
       "openTab": "Open in new tab",
       "openWindow": "Open in new window",

@@ -1672,6 +1672,12 @@
     "name": "Name",
     "create": "Erstellen",
     "cancel": "Abbrechen",
+    "progress": {
+      "seconds": "Noch etwa {n} s",
+      "minutes": "Noch etwa {n} min",
+      "hours": "Noch etwa {n} h",
+      "close": "Schließen"
+    },
     "delete": "Löschen",
     "empty": "Leeren",
     "confirmDelete": "Endgültig löschen?",
@@ -1770,6 +1776,7 @@
       "newFolder": "Neuer Ordner",
       "newFile": "Neue Datei",
       "open": "Öffnen",
+      "storage": "Speichereinstellungen",
       "openLocation": "Speicherort öffnen",
       "openTab": "In neuem Tab öffnen",
       "openWindow": "In neuem Fenster öffnen",

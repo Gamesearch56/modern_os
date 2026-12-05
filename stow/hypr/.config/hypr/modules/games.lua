@@ -78,7 +78,7 @@ if type(class) == "string" and class ~= "" then
     arm("modern-game-initial-class", { initial_class = class })
 end
 if type(title) == "string" and title ~= "" then
-    arm("modern-game-title", { title = title })
+    arm("modern-game-title", { title = title, class = game_match.browser_class })
 end
 if type(game_match.xdg_tag) == "string" and game_match.xdg_tag ~= "" then
     arm("modern-game-xdg", { xdg_tag = game_match.xdg_tag })

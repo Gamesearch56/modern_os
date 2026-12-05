@@ -325,6 +325,9 @@ if grep -Fq 'nautilus' "$GAME_MATCH" \
     && grep -Fq 'window.fullscreen' "$GAMES" \
     && ! grep -Fq 're2_alt' "$GAME_MATCH" "$GAMES" \
     && grep -Fq 'suppress-client-maximize' "$ROOT/stow/hypr/.config/hypr/modules/windowrules.lua" \
+    && grep -Fq 'vivaldi-stable' "$ROOT/stow/hypr/.config/hypr/modules/windowrules.lua" \
+    && grep -Fq 'browser_class' "$GAMES" \
+    && grep -Fq 'vivaldi' "$GAME_MATCH" \
     && grep -Fq 'steamwebhelper' "$ROOT/stow/hypr/.config/hypr/modules/windowrules.lua"; then
     ok "file manager titles stay out of the game matcher"
 else

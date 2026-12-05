@@ -856,7 +856,7 @@ if grep -F '.7z' "$ROOT/stow/shell/.config/quickshell/modern/Services/FilesZip.q
     && grep -F '.tar.gz' "$ROOT/stow/shell/.config/quickshell/modern/Services/FilesZip.qml" >/dev/null \
     && grep -F 'FilesZip.isZip' "$ROOT/stow/shell/.config/quickshell/modern/Modules/Files/ContextMenu.qml" >/dev/null \
     && grep -F 'FilesZip.openZip' "$ROOT/stow/shell/.config/quickshell/modern/Modules/Files/FileGrid.qml" >/dev/null \
-    && grep -F 'FilesZip.busy' "$ROOT/stow/shell/.config/quickshell/modern/Modules/Files/Module.qml" >/dev/null \
+    && grep -F 'FilesZip.busy' "$ROOT/stow/shell/.config/quickshell/modern/Modules/Files/Activity.qml" >/dev/null \
     && grep -F 'FilesWatch.active' "$ROOT/stow/shell/.config/quickshell/modern/Modules/Files/Module.qml" >/dev/null \
     && grep -F 'singleton FilesWatch' "$ROOT/stow/shell/.config/quickshell/modern/Services/qmldir" >/dev/null \
     && grep -F 'inotifywait' "$ROOT/stow/shell/.config/quickshell/modern/Services/FilesWatch.qml" >/dev/null \
@@ -963,6 +963,48 @@ if [ "$got" = "-c|modern|ipc|call|files|open|/mnt/My Drive|" ]; then
     ok "modern-files hands one path to the shell"
 else
     err "modern-files passed: $got"
+fi
+
+mkdir -p "$TMP/box/paced"
+if "$OPS" copy "$TMP/box/paced" "$TMP/box/a" >"$TMP/pace.out" 2>"$TMP/pace.err"; then
+    if grep -q '^@ ' "$TMP/pace.err" && [ -f "$TMP/box/paced/a" ]; then
+        ok "a copy reports how far it has got"
+    else
+        err "a copy did not report progress"
+    fi
+else
+    err "paced copy failed"
+fi
+if python3 - <<PY
+import os, sys
+sys.path.insert(0, "$ROOT/scripts/lib")
+import files_progress as progress
+import files_safe as safe
+src = "$TMP/pace-src"
+dest = "$TMP/pace-dest"
+os.makedirs(dest, exist_ok=True)
+with open(src, "wb") as fh:
+    fh.write(b"x" * (20 * 1024 * 1024))
+real = progress.add
+def add(n):
+    real(n)
+    progress._flag = True
+progress.add = add
+try:
+    safe.copy_into(src, dest)
+except progress.Cancelled:
+    progress.rollback()
+else:
+    sys.exit("copy ignored cancel")
+if os.listdir(dest):
+    sys.exit("partial copy was left behind")
+if not os.path.isfile(src):
+    sys.exit("cancel removed the original")
+PY
+then
+    ok "cancelling a copy removes what was written and keeps the original"
+else
+    err "cancel did not put the copy back"
 fi
 
 [ "$FAIL" -eq 0 ]

@@ -118,9 +118,22 @@ local function ident(v)
     return string.lower(v)
 end
 
+-- A video's name is the browser window's title. Matching it as a game
+-- installs suppress_event fullscreen, and the page's own fullscreen
+-- button then does nothing.
+local function browser(c)
+    return c:find("vivaldi", 1, true) or c:find("chromium", 1, true)
+        or c:find("chrome", 1, true) or c:find("brave", 1, true)
+        or c:find("firefox", 1, true) or c:find("librewolf", 1, true)
+        or c:find("microsoft-edge", 1, true)
+end
+
 local function excluded(w)
     local c = ident(w.class or w.initial_class)
     local t = ident(w.title or w.initial_title)
+    if browser(c) then
+        return true
+    end
     if c == "steam" or c == "lutris" or c == "zenity" or c == "org.quickshell" then
         return true
     end
@@ -247,6 +260,9 @@ return {
     title = title,
     xdg_tag = xdg_tag,
     extra_pattern = extra_pattern(),
+    -- Full-string RE2. negative: keeps a matching title from catching the
+    -- browser that is showing it.
+    browser_class = "negative:^([Vv]ivaldi|[Cc]hromium|[Cc]hrome|[Bb]rave|[Ff]irefox|[Ll]ibrewolf|[Mm]icrosoft-[Ee]dge).*",
     excluded = excluded,
     is_game = is_game,
 }
