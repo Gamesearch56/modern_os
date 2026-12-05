@@ -33,9 +33,9 @@ Singleton {
     readonly property bool writing: proc.running || writeSoon.running
         || ((root._queue || []).length > 0)
     property var _pendingRestore: []
+    property var _restored: []
     readonly property bool pending: writing || restoreProc.running || follow.busy
         || (root._pendingRestore || []).length > 0
-
     signal finished(bool ok)
 
     ConfigWritePaths {
@@ -149,8 +149,9 @@ Singleton {
         // Clear first: a throw in applyFlags used to leave this set and
         // the save spinner never stopped.
         root._pendingRestore = [];
+        root._restored = items.slice();
         const cmd = [Paths.modern, "config", "restore"].concat(paths.applyFlags(root, items));
-        paths.dropPreviews();
+        paths.dropPreviews(items);
         restoreProc.command = cmd;
         restoreProc.running = true;
         Logger.debug("ConfigWrite", "restore " + items.join(" "));
@@ -257,7 +258,7 @@ Singleton {
             if (exitCode === 0 && root._restoreMime)
                 follow.enqueue([Paths.script("mime-defaults.sh")]);
             if (exitCode === 0)
-                paths.dropPreviews();
+                paths.dropPreviews(root._restored || []);
             root.finished(exitCode === 0);
             follow.kick();
         }

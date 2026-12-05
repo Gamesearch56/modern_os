@@ -99,23 +99,41 @@ QtObject {
         return next;
     }
 
-    // A drag preview must not outlive Restore. The file is the default
-    // again; these sentinels make the bar, dock, type and tint follow it.
-    function dropPreviews() {
-        Tokens.liveSurfaceTint = -1;
-        Typography.liveScale = -1;
-        BarLayout.liveHeight = -1;
-        BarLayout.liveEdge = -1;
-        BarLayout.liveEnd = -1;
-        BarLayout.livePosition = "";
-        BarLayout.liveAutoHide = -1;
-        DockLayout.liveIconSize = -1;
-        DockLayout.livePad = -1;
-        DockLayout.liveGap = -1;
-        DockLayout.liveEnabled = -1;
-        DockLayout.liveAutoHide = -1;
-        DockLayout.liveShowNames = -1;
-        DockLayout.liveTheme = "";
-        DockLayout.liveHover = "";
+    // Only the page being restored. Clearing every preview made a launcher
+    // reset snap the bar, dock and design back to the file as well.
+    function dropPreviews(items: var) {
+        const list = items || [];
+        if (!list.length)
+            return;
+        if (root.covers(list, "design.surfaceTint"))
+            Tokens.liveSurfaceTint = -1;
+        if (root.covers(list, "typography.scale"))
+            Typography.liveScale = -1;
+        if (root.covers(list, "bar.height"))
+            BarLayout.liveHeight = -1;
+        if (root.covers(list, "bar.edgeGap"))
+            BarLayout.liveEdge = -1;
+        if (root.covers(list, "bar.endGap"))
+            BarLayout.liveEnd = -1;
+        if (root.covers(list, "bar.position"))
+            BarLayout.livePosition = "";
+        if (root.covers(list, "bar.autoHide"))
+            BarLayout.liveAutoHide = -1;
+        if (root.covers(list, "dock.iconSize"))
+            DockLayout.liveIconSize = -1;
+        if (root.covers(list, "dock.pad"))
+            DockLayout.livePad = -1;
+        if (root.covers(list, "dock.gap"))
+            DockLayout.liveGap = -1;
+        if (root.covers(list, "dock.enabled"))
+            DockLayout.liveEnabled = -1;
+        if (root.covers(list, "dock.autoHide"))
+            DockLayout.liveAutoHide = -1;
+        if (root.covers(list, "dock.showNames"))
+            DockLayout.liveShowNames = -1;
+        if (root.covers(list, "dock.theme"))
+            DockLayout.liveTheme = "";
+        if (root.covers(list, "dock.hover"))
+            DockLayout.liveHover = "";
     }
 }

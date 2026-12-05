@@ -91,7 +91,7 @@ QtObject {
         // The enable switch and the pinned apps stay out of this list,
         // so Restore cannot replace either.
         dock: { icon: "view-bottom-pane-symbolic", order: 23, group: "appearance", keywords: ["icons", "pins", "theme", "autohide", "applications"], restore: ["dock.autoHide", "dock.iconSize", "dock.showNames", "dock.pad", "dock.gap", "dock.theme", "dock.hover"] },
-        launcher: { icon: "view-app-grid-symbolic", order: 24, group: "appearance", keywords: ["frecency", "icons", "results", "search"], restore: ["launcher"] },
+        launcher: { icon: "view-app-grid-symbolic", order: 24, group: "appearance", keywords: ["frecency", "icons", "results", "search"], restore: ["launcher.frecencyEnabled", "launcher.showIcons", "launcher.showDescriptions", "launcher.resultCount", "launcher.mostUsedGridSize"] },
         applications: { icon: "applications-other", order: 30, group: "apps", keywords: ["autostart", "browser", "calendar", "mail", "messenger", "video", "image", "text", "editor"], restore: ["apps.defaults", "general.autostart"] },
         screenshots: { icon: "video-x-generic", order: 32, group: "apps", keywords: ["capture", "grim", "png", "jpeg", "webp", "clipboard", "video", "mp4", "wf-recorder"], restore: ["screenshots"] },
         gaming: { icon: "input-gaming", order: 33, group: "apps", keywords: ["game", "steam", "proton", "fullscreen", "gamescope", "wine", "tearing", "gamemode", "performance", "library", "shader", "browser", "vivaldi"], restore: ["gaming.mode", "gaming.autoFullscreen", "gaming.autoOptimize", "gaming.hdrSession", "gaming.browserLight"] },
