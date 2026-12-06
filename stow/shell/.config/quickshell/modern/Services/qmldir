@@ -136,6 +136,7 @@ singleton FilesPlaces 1.0 FilesPlaces.qml
 singleton FilesNet 1.0 FilesNet.qml
 singleton FilesAccess 1.0 FilesAccess.qml
 singleton FilesInfo 1.0 FilesInfo.qml
+singleton AppLaunch 1.0 AppLaunch.qml
 singleton FilesTabs 1.0 FilesTabs.qml
 singleton FilesExtra 1.0 FilesExtra.qml
 singleton FilesBus 1.0 FilesBus.qml

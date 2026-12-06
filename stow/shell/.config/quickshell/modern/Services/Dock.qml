@@ -55,6 +55,24 @@ Singleton {
         return Apps.iconForId(id);
     }
 
+    // A window of this pin's program is open (any workspace).
+    function isRunning(id: string): bool {
+        const key = String(id || "");
+        if (!key.length || key.indexOf("shell:") === 0)
+            return false;
+        const list = Hypr.toplevelList;
+        for (let i = 0; i < list.length; i++) {
+            if (Hypr.matchesDesktopClass(list[i], key))
+                return true;
+        }
+        return false;
+    }
+
+    function isPinned(id: string): bool {
+        const stem = String(id || "").replace(/\.desktop$/i, "");
+        return root.apps().some(a => a.replace(/\.desktop$/i, "") === stem);
+    }
+
     function launch(id: string) {
         const key = String(id || "");
         if (!key.length)
@@ -75,6 +93,7 @@ Singleton {
             return;
         }
         Launcher.record(key);
+        AppLaunch.note(key, "dock");
         if (DesktopShortcuts.spawnId(key)) {
             Launcher.hide();
             return;

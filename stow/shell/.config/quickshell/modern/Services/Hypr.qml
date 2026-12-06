@@ -237,6 +237,8 @@ Singleton {
     }
 
     function isAutostartWindow(toplevel: var): bool { return wins.isAutostartWindow(toplevel); }
+    function matchesDesktop(toplevel: var, desktopId: string): bool { return wins.autostart.matchesDesktop(toplevel, desktopId); }
+    function matchesDesktopClass(toplevel: var, desktopId: string): bool { return wins.autostart.matchesDesktopClass(toplevel, desktopId); }
     function windowOnScreen(toplevel: var, screen: var): bool { return wins.windowOnScreen(toplevel, screen); }
     function toggleFloating(address: string) { wins.toggleFloating(address); }
     function toggleFullscreen(address: string) { wins.toggleFullscreen(address); }

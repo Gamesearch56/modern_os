@@ -4,6 +4,11 @@
 # can hold one shape above those images. That is the global pointer.
 # The theme swap below is the fallback when that plugin cannot load.
 # XCURSOR_THEME is left alone so the new process still starts with the arrow.
+#
+# Usage: cursor-busy.sh start [--for DESKTOP_ID] | watch GEN | restore
+# With --for the watch ends only when that program's window opens (its
+# id, StartupWMClass or program name in the window class); another
+# program's window no longer ends it. restore puts the arrow back now.
 set -euo pipefail
 
 # shellcheck source=lib/ensure-dir.sh
@@ -202,6 +207,31 @@ cmd_restore() {
     rm -f -- "$rt/gen" "$rt/mode"
 }
 
+# Window classes that count as DESKTOP_ID opening, one per line, lower case.
+launch_hints() {
+    local id="${1%.desktop}" dir file line exe
+    [[ -n "$id" ]] || return 0
+    printf '%s\n' "${id,,}" "${id##*.}" | tr '[:upper:]' '[:lower:]'
+    local IFS=:
+    for dir in ${XDG_DATA_HOME:-$HOME/.local/share} ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
+        file="$dir/applications/$id.desktop"
+        [[ -f "$file" ]] || continue
+        unset IFS
+        while IFS= read -r line; do
+            case "$line" in
+                StartupWMClass=*) printf '%s\n' "${line#StartupWMClass=}" | tr '[:upper:]' '[:lower:]' ;;
+                Exec=*)
+                    exe="${line#Exec=}"
+                    exe="${exe%% *}"
+                    exe="${exe##*/}"
+                    [[ -n "$exe" && "$exe" != env && "$exe" != flatpak ]] && printf '%s\n' "${exe,,}"
+                    ;;
+            esac
+        done <"$file"
+        return 0
+    done
+}
+
 cmd_watch() {
     local gen="${1:-}" rt sock status=0
     [[ -n "$gen" ]] || return 0
@@ -224,8 +254,19 @@ cmd_watch() {
         MODERN_CURSOR_GEN_FILE="$rt/gen" \
         MODERN_CURSOR_GEN="$gen" \
         MODERN_CURSOR_BUSY_TIMEOUT="$timeout_s" \
+        MODERN_CURSOR_HINTS="$(cat "$rt/hints" 2>/dev/null || true)" \
         python3 - <<'PY'
 import os, select, socket, time
+
+hints = [h for h in os.environ.get("MODERN_CURSOR_HINTS", "").split("\n") if h]
+
+
+def ours(cls):
+    """A window of the program being started (any window when unknown)."""
+    if not hints:
+        return True
+    cls = cls.lower()
+    return any(h == cls or (len(h) >= 3 and len(cls) >= 3 and (h in cls or cls in h)) for h in hints)
 
 gen_file = os.environ["MODERN_CURSOR_GEN_FILE"]
 gen = os.environ["MODERN_CURSOR_GEN"]
@@ -258,7 +299,9 @@ while time.monotonic() < deadline:
         # launchers) move focus before any window exists; ending there
         # put the arrow back while the app was still starting.
         if line.startswith("openwindow>>"):
-            raise SystemExit(2)
+            parts = line[len("openwindow>>"):].split(",", 3)
+            if ours(parts[2] if len(parts) > 2 else ""):
+                raise SystemExit(2)
 raise SystemExit(2)
 PY
     status=$?
@@ -271,7 +314,10 @@ PY
 }
 
 cmd_start() {
-    local src dest root rt gen addr="" shape=""
+    local src dest root rt gen addr="" shape="" for_id=""
+    if [[ "${1:-}" == "--for" ]]; then
+        for_id="${2:-}"
+    fi
     read_theme
     if [[ -n "${MODERN_CURSOR_THEME_DIR:-}" ]]; then
         src=$MODERN_CURSOR_THEME_DIR
@@ -286,6 +332,7 @@ cmd_start() {
     printf '%s\n' "$size" >"$rt/size"
     gen=$(od -An -N8 -tu8 /dev/urandom | tr -d '[:space:]')
     printf '%s\n' "$gen" >"$rt/gen"
+    launch_hints "$for_id" | awk 'NF && !seen[$0]++' >"$rt/hints" || true
     if [[ -n "$shape" ]] && plugin_begin "$shape"; then
         printf 'override\n' >"$rt/mode"
         shell_busy begin
@@ -318,11 +365,11 @@ cmd_start() {
 }
 
 case "${1:-}" in
-    start) cmd_start ;;
+    start) cmd_start "${2:-}" "${3:-}" ;;
     watch) cmd_watch "${2:-}" ;;
     restore) cmd_restore ;;
     *)
-        echo "usage: cursor-busy.sh start|watch GEN|restore" >&2
+        echo "usage: cursor-busy.sh start [--for DESKTOP_ID]|watch GEN|restore" >&2
         exit 2
         ;;
 esac

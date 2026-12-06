@@ -103,14 +103,37 @@ for name, p in pairs(tokens.bezier) do
     hl.curve(name, { type = "bezier", points = { { p[1], p[2] }, { p[3], p[4] } } })
 end
 
-hl.animation({ leaf = "windowsIn", enabled = true, speed = speed(tokens.durationMediumMs), bezier = "emphasizedDecelerate", style = "popin 92%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = speed(tokens.durationMediumMs), bezier = "emphasizedAccelerate", style = "popin 92%" })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = speed(tokens.durationMediumMs), bezier = "emphasizedDecelerate", style = "popin 85%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = speed(tokens.durationMediumMs), bezier = "emphasizedAccelerate", style = "popin 88%" })
 hl.animation({ leaf = "fade", enabled = true, speed = speed(tokens.durationMediumMs), bezier = "emphasized" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = speed(tokens.durationLongMs), bezier = "emphasizedDecelerate", style = "slide" })
 hl.animation({ leaf = "border", enabled = true, speed = speed(tokens.durationShortMs), bezier = "standard" })
 ```
 
-`popin 92%` is the same closed floor as `Motion.overlayScale(false)`.
+Windows open from 85% and close to 88%: a deeper zoom than shell
+overlays (`Motion.overlayScale(false)`, 92%), so a program that has
+finished opening clearly arrives.
+
+### Opening a program
+
+Every start reports to `Services/AppLaunch.qml` (dock, launcher and
+shell buttons directly; shortcuts, Files and notifications through
+`modern-launch`, which calls `qs ipc call launching begin ID`). While a
+program opens:
+
+- its dock pin grows (`Motion.dockLaunchGrow`) and hops away from the
+  screen edge by `Motion.dockHop` of the icon size, `Motion.dockHopMs`
+  up and down; once its window is there the pin pops to
+  `Motion.dockLand` and settles;
+- a program that is not on a visible dock gets a pill at the screen edge
+  across from the bar (`Modules/LaunchFeedback`): icon, "Opening
+  {name}…" and an `MSpinner`; after `Motion.launchSlowMs` it says the
+  program is taking longer, after `Motion.launchGiveUpMs` it gives up;
+- the busy cursor stays until that program's own window opens.
+
+A primary-colored dot under a pin marks a program with an open window;
+it breathes while the program opens. `motion.scale 0` keeps the dot and
+the pill but drops every hop, pop and spin.
 `motion.scale <= 0` disables the `global` leaf instead of animating at
 zero speed.
 

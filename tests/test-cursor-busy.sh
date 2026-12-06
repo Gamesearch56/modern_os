@@ -144,6 +144,77 @@ else
 fi
 wait || true
 
+# --for: the hints name the program being started, from its desktop file.
+mkdir -p "$work/data/applications" "$work/run6"
+printf '[Desktop Entry]\nType=Application\nName=Steam\nExec=/usr/bin/steam-runtime %%U\nStartupWMClass=Steam\n' \
+    >"$work/data/applications/steam.desktop"
+MODERN_CURSOR_BUSY_DRY=1 \
+    MODERN_CURSOR_BUSY_RUNTIME="$work/run6" \
+    MODERN_CURSOR_THEME=TestTheme MODERN_CURSOR_SIZE=24 \
+    MODERN_CURSOR_THEME_DIR="$work/theme" \
+    MODERN_CURSOR_ICON_ROOT="$work/icons" \
+    XDG_DATA_HOME="$work/data" XDG_DATA_DIRS="$work/none" \
+    "$BUSY" start --for steam >/dev/null
+if [[ "$(sort "$work/run6/hints" | tr '\n' ' ')" == "steam steam-runtime " ]]; then
+    ok "the busy cursor knows which program it waits for"
+else
+    err "hints for steam: $(tr '\n' ' ' <"$work/run6/hints" 2>/dev/null)"
+fi
+
+# Another program's window does not end the wait; that program's does.
+serve_hold() {
+    local path="$1" payload="$2"
+    python3 - "$path" "$payload" <<'PY' &
+import os, socket, sys, time
+path, payload = sys.argv[1], sys.argv[2]
+os.makedirs(os.path.dirname(path), exist_ok=True)
+try:
+    os.unlink(path)
+except FileNotFoundError:
+    pass
+sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+sock.bind(path)
+sock.listen(1)
+sock.settimeout(3)
+try:
+    conn, _ = sock.accept()
+except socket.timeout:
+    raise SystemExit(0)
+conn.sendall(payload.encode())
+time.sleep(2)
+conn.close()
+PY
+    local n=0
+    while [[ "$n" -lt 10 ]]; do
+        [[ -S "$path" ]] && return 0
+        n=$((n + 1))
+        sleep 0.05
+    done
+    return 1
+}
+waited() {
+    local start end
+    printf 'g6\n' >"$work/run6/gen"
+    start=$(date +%s%N)
+    MODERN_CURSOR_BUSY_DRY=1 MODERN_CURSOR_BUSY_TIMEOUT=1 \
+        MODERN_CURSOR_BUSY_RUNTIME="$work/run6" \
+        HYPRLAND_INSTANCE_SIGNATURE=testsig XDG_RUNTIME_DIR="$work" \
+        "$BUSY" watch g6 >/dev/null
+    end=$(date +%s%N)
+    echo $(((end - start) / 1000000))
+}
+serve_hold "$sock" $'openwindow>>a1,1,kitty,Terminal\n'
+other=$(waited)
+wait || true
+serve_hold "$sock" $'openwindow>>a1,1,kitty,Terminal\nopenwindow>>b2,1,steam,Steam\n'
+own=$(waited)
+wait || true
+if [[ "$other" -ge 900 && "$own" -lt 700 ]]; then
+    ok "only the started program's window ends the busy cursor"
+else
+    err "busy cursor ended after ${other} ms (other window) and ${own} ms (own window)"
+fi
+
 mkdir -p "$work/run5"
 printf 'TestTheme\n' >"$work/run5/theme"
 printf '32\n' >"$work/run5/size"

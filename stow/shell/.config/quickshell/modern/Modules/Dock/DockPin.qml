@@ -42,7 +42,7 @@ Item {
             return Motion.dockPress;
         if (root._hot && root._motion && (root._hover === "zoom" || root._hover === "bounce"))
             return Motion.dockPop;
-        return 1;
+        return launch.iconScale;
     }
     property bool _pressing: false
 
@@ -125,7 +125,7 @@ Item {
             const nudge = root.edge === "bottom" ? -root._nudge : root.edge === "top" ? root._nudge : 0;
             return Math.round(base + nudge);
         }
-        transform: Scale {
+        transform: [Translate { x: launch.hopX; y: launch.hopY }, Scale {
             origin.x: iconBox.width / 2
             origin.y: iconBox.height / 2
             xScale: root._scale
@@ -142,7 +142,7 @@ Item {
                     damping: root._hover === "bounce" ? Motion.springBouncy.damping : Motion.springGentle.damping
                 }
             }
-        }
+        }]
         Behavior on x {
             NumberAnimation {
                 duration: Motion.shortMs
@@ -173,7 +173,7 @@ Item {
             preferSymbolic: false
             // The spring scales this texture. It has to be the icon's
             // 2x pixmap, or the zoom enlarges a resting-size picture.
-            layer.enabled: root._hover === "zoom" || root._hover === "bounce"
+            layer.enabled: root._hover === "zoom" || root._hover === "bounce" || launch.opening
             layer.smooth: true
             layer.mipmap: true
             layer.textureSize: Qt.size(glyph._raster, glyph._raster)
@@ -211,6 +211,15 @@ Item {
             y: root.edge === "top" ? Tokens.spacing.xxs
                 : (root.edge === "bottom" ? parent.height - height - Tokens.spacing.xxs : (parent.height - height) / 2)
         }
+    }
+
+    DockPinLaunch {
+        id: launch
+        anchors.fill: parent
+        appId: root.appId
+        edge: root.edge
+        iconSize: root._icon
+        iconBox: iconBox
     }
 
     Timer {

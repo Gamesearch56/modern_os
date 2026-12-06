@@ -81,9 +81,9 @@ Item {
 
         MouseArea {
             anchors.fill: parent
-            cursorShape: LaunchCursor.busy ? Qt.BusyCursor : Qt.PointingHandCursor
+            cursorShape: LaunchCursor.busy || AppLaunch.busy ? Qt.BusyCursor : Qt.PointingHandCursor
             HoverHandler {
-                cursorShape: LaunchCursor.busy ? Qt.BusyCursor : Qt.PointingHandCursor
+                cursorShape: LaunchCursor.busy || AppLaunch.busy ? Qt.BusyCursor : Qt.PointingHandCursor
             }
             onClicked: root.closed()
         }

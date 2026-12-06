@@ -2445,5 +2445,9 @@
     "onThisPage": "On this page",
     "chapter": "{number}. {title}",
     "link": "Link: {name}. Press Enter to open it."
+  },
+  "launch": {
+    "opening": "Opening {name}…",
+    "slow": "{name} is taking longer than usual…"
   }
 }

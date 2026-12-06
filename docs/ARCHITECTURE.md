@@ -51,7 +51,7 @@ Services/  Hypr Audio Network Bluetooth Brightness Power Notifications Media
 
 Widgets/   MButton MIconButton MSwitch MSlider MCard MChip MListItem
            MTextField MPopup MIcon MText MDialog MTooltip MOverlay
-           MLinearProgress MSlotBoard MWindowShell …
+           MLinearProgress MSpinner MSlotBoard MWindowShell …
            — MD3 primitives. Stateless, token-driven, zero system access.
 
 Modules/   Bar/ Launcher/ Dock/ PowerMenu/ Notifications/ Wallpaper/

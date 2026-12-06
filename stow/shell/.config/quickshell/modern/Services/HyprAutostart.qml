@@ -71,6 +71,14 @@ QtObject {
         return false;
     }
 
+    // Class fields only: a browser tab titled "Steam" is not Steam.
+    function matchesDesktopClass(toplevel: var, desktopId: string): bool {
+        if (!toplevel || !String(desktopId || "").length)
+            return false;
+        const fields = root._fields(toplevel).slice(0, 4);
+        return fields.some(f => root._fieldMatches(f, desktopId));
+    }
+
     function isAutostartDesktop(desktopId: string): bool {
         const list = Config.general.autostart || [];
         const want = root._norm(desktopId);
