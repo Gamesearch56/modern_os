@@ -16,12 +16,12 @@ FloatingWindow {
     id: win
 
     property var module: null
-    readonly property bool _dialog: dialog.open
+    readonly property bool _dialog: dialog.open || editDialog.open
     readonly property bool fullscreen: !!win.screen && win.width >= win.screen.width && win.height >= win.screen.height
     readonly property bool _song: playback.ready && !playback.hasVideo
     readonly property bool _onControls: win._over(top, hover.point.position) || win._over(bar, hover.point.position)
     readonly property bool _keyed: top.activeFocus || bar.activeFocus
-    readonly property bool chromeShown: PlayerDoc.empty || playback.failed || win._song
+    readonly property bool chromeShown: PlayerDoc.empty || playback.failed || win._song || PlayerEdit.active
         || (hover.hovered && (!win._resting || win._onControls))
         || win._keyed || top.menuOpen || bar.menuOpen || win._dialog
     property bool _resting: false
@@ -150,6 +150,16 @@ FloatingWindow {
             }
         }
 
+        EditBar {
+            id: editBar
+            visible: PlayerEdit.active
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: bar.height + Tokens.spacing.md * 2
+            dialog: editDialog
+            playback: playback
+        }
+
         Osd {
             id: osd
             anchors.horizontalCenter: parent.horizontalCenter
@@ -159,6 +169,7 @@ FloatingWindow {
 
         DropArea {
             anchors.fill: parent
+            enabled: !PlayerEdit.active
             keys: ["text/uri-list"]
             onDropped: (drop) => {
                 if (drop.hasUrls) {
@@ -180,6 +191,16 @@ FloatingWindow {
             onConfirmed: dialog.open = false
             onCancelled: dialog.open = false
         }
+
+        EditDialog {
+            id: editDialog
+            onAgreed: (kind) => {
+                if (kind === "overwrite")
+                    editBar.overwrite();
+                else
+                    PlayerEdit.stop();
+            }
+        }
     }
 
     Connections {
@@ -196,6 +217,16 @@ FloatingWindow {
         }
     }
 
+    // The saved video plays next: the copy (on the clipboard as a file),
+    // or the rewritten video itself.
+    Connections {
+        target: PlayerEdit
+        function onSaved(path, mode) {
+            osd.show(I18n.t(mode === "copy" ? "player.edit.savedCopy" : "player.edit.savedOver"));
+            PlayerDoc.open([path]);
+        }
+    }
+
     Actions {
         id: actions
         playback: playback
@@ -206,6 +237,12 @@ FloatingWindow {
     MActionKeys {
         model: ActionList.bindable()
         actions: actions
-        armed: !win._dialog
+        armed: !win._dialog && !PlayerEdit.active
+    }
+
+    EditKeys {
+        armed: PlayerEdit.active && !win._dialog
+        bar: editBar
+        playback: playback
     }
 }

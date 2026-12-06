@@ -8,7 +8,7 @@ Scope {
         target: Screenshot
         function onCaptured(path) {
             const copied = Config.screenshots.copyToClipboard ?? true;
-            Notifications.toast(
+            Notifications.toastEdit(
                 I18n.t("screenshot.saved"),
                 copied ? I18n.t("screenshot.copied") : I18n.t("screenshot.savedHint"),
                 path
@@ -19,7 +19,7 @@ Scope {
     Connections {
         target: Recording
         function onSaved(path) {
-            Notifications.toast(
+            Notifications.toastEdit(
                 I18n.t("recording.saved"),
                 I18n.t("recording.savedHint"),
                 path

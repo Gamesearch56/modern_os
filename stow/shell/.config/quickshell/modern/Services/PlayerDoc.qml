@@ -13,7 +13,7 @@ Singleton {
     id: root
 
     readonly property var _knownErrors: ["missing", "directory", "special", "empty", "denied", "readOnlyFs",
-        "full", "badName", "unsupported", "tooLarge"]
+        "full", "badName", "unsupported", "tooLarge", "changed", "protected"]
 
     property var items: []
     property int index: -1
@@ -36,6 +36,10 @@ Singleton {
     function _say(error: string) {
         root.noticeParams = { name: root.name };
         root.notice = "player.errors." + (root._knownErrors.indexOf(error) >= 0 ? error : "failed");
+    }
+
+    function say(error: string) {
+        root._say(error);
     }
 
     function clearNotice() {

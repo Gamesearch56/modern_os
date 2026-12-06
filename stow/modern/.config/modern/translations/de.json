@@ -1777,6 +1777,7 @@
       "newFolder": "Neuer Ordner",
       "newFile": "Neue Datei",
       "open": "Öffnen",
+      "edit": "Bearbeiten",
       "storage": "Speichereinstellungen",
       "openLocation": "Speicherort öffnen",
       "openTab": "In neuem Tab öffnen",
@@ -1955,6 +1956,33 @@
       "busy": "Die letzte Aktion läuft noch. Versuch es gleich noch einmal."
     }
   },
+  "marks": {
+    "tools": {
+      "pen": "Stift",
+      "highlight": "Textmarker",
+      "rect": "Rechteck",
+      "ellipse": "Ellipse",
+      "arrow": "Pfeil",
+      "text": "Text",
+      "pixelate": "Verpixeln",
+      "crop": "Zuschneiden"
+    },
+    "colors": {
+      "0": "Rot",
+      "1": "Orange",
+      "2": "Gelb",
+      "3": "Grün",
+      "4": "Blau",
+      "5": "Lila",
+      "6": "Schwarz",
+      "7": "Weiß"
+    },
+    "sizes": {
+      "0": "Dünn",
+      "1": "Mittel",
+      "2": "Dick"
+    }
+  },
   "viewer": {
     "launcherName": "Imageviewer",
     "windowTitle": "{name} – Imageviewer",
@@ -1970,6 +1998,7 @@
       "reveal": "In Dateien zeigen",
       "copy": "Bild kopieren",
       "copyPath": "Pfad kopieren",
+      "edit": "Bearbeiten",
       "saveRotation": "Drehung speichern",
       "remove": "Aus der Liste nehmen",
       "trash": "In den Papierkorb",
@@ -2028,6 +2057,24 @@
     "notice": {
       "title": "Imageviewer"
     },
+    "edit": {
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "cancel": "Abbrechen",
+      "overwrite": "Überschreiben",
+      "save": "Kopie speichern",
+      "copyName": "{name} (bearbeitet)",
+      "discard": {
+        "title": "Änderungen verwerfen?",
+        "body": "Deine Markierungen auf „{name}“ gehen verloren.",
+        "confirm": "Verwerfen"
+      },
+      "replace": {
+        "title": "Bild überschreiben?",
+        "body": "„{name}“ wird durch das bearbeitete Bild ersetzt. Das lässt sich nicht rückgängig machen.",
+        "confirm": "Überschreiben"
+      }
+    },
     "errors": {
       "missing": "„{name}“ gibt es nicht mehr.",
       "directory": "Das ist ein Ordner, kein Bild.",
@@ -2082,11 +2129,35 @@
       "subtitles": "Nächste Untertitel",
       "audioTrack": "Nächste Tonspur",
       "screenshot": "Bild als Foto speichern",
+      "edit": "Bearbeiten",
       "info": "Details",
       "rotateLeft": "Nach links drehen",
       "rotateRight": "Nach rechts drehen",
       "fullscreen": "Vollbild",
       "leave": "Vollbild verlassen"
+    },
+    "edit": {
+      "shownFor": "Sichtbar für",
+      "seconds": "{n} s",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "cancel": "Abbrechen",
+      "overwrite": "Überschreiben",
+      "save": "Kopie speichern",
+      "saving": "Wird gespeichert…",
+      "copyName": "{name} (bearbeitet)",
+      "savedCopy": "Als Kopie gespeichert und in die Zwischenablage kopiert",
+      "savedOver": "Markierungen ins Video gespeichert",
+      "discard": {
+        "title": "Änderungen verwerfen?",
+        "body": "Deine Markierungen auf „{name}“ gehen verloren.",
+        "confirm": "Verwerfen"
+      },
+      "replace": {
+        "title": "Video überschreiben?",
+        "body": "Die Markierungen werden fest in „{name}“ gespeichert. Das lässt sich nicht rückgängig machen.",
+        "confirm": "Überschreiben"
+      }
     },
     "menu": {
       "speed": "Geschwindigkeit",
@@ -2151,6 +2222,8 @@
       "badName": "Der Name ist zu lang.",
       "unsupported": "Nur ein Videobild kann gespeichert werden.",
       "tooLarge": "„{name}“ ist dafür zu groß.",
+      "changed": "„{name}“ wurde von einem anderen Programm geändert. Öffne es erneut, bevor du speicherst.",
+      "protected": "Diese Datei ist geschützt und bleibt, wo sie ist.",
       "failed": "Das hat nicht geklappt.",
       "cannotPlay": "Diese Datei kann nicht abgespielt werden",
       "cannotPlayHint": "Die Datei ist vielleicht beschädigt oder in einem Format, das dieser Player nicht liest."

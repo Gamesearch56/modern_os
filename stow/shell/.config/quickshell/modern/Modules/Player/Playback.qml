@@ -9,7 +9,8 @@ import "playops.js" as Ops
 // FFmpeg backend (hardware decoding where the GPU offers it). A song shows
 // its name instead of a picture; a file that cannot play says so. One click
 // pauses, a double click asks for fullscreen, the wheel sets the volume and
-// Ctrl+wheel zooms the picture around the pointer (VideoView).
+// Ctrl+wheel zooms the picture around the pointer (VideoView). In edit mode
+// the frame stays fitted and MMarkLayer takes the pointer; drawing pauses.
 FocusScope {
     id: root
 
@@ -29,6 +30,16 @@ FocusScope {
     readonly property int activeSubtitle: media.activeSubtitleTrack
     readonly property var audioTracks: root._labels(media.audioTracks)
     readonly property var subtitleTracks: root._labels(media.subtitleTracks)
+    readonly property var editLayer: editLoader.item
+    readonly property int turn: view.turn
+    // The frame in mark units: its longer side is PlayerEdit.units long.
+    // contentRect is the fitted frame; on screen it is zoomed and panned.
+    readonly property var _shown: view.output.contentRect
+    readonly property rect _onScreen: Qt.rect(view.panX + root._shown.x * view.zoom, view.panY + root._shown.y * view.zoom,
+        root._shown.width * view.zoom, root._shown.height * view.zoom)
+    readonly property var editBox: root._shown.width >= root._shown.height
+        ? { w: PlayerEdit.units, h: PlayerEdit.units * root._shown.height / Math.max(1, root._shown.width) }
+        : { w: PlayerEdit.units * root._shown.width / Math.max(1, root._shown.height), h: PlayerEdit.units }
     // This window's sound. The options switch only decides the next window.
     property real level: 1
     property bool quiet: true
@@ -132,8 +143,12 @@ FocusScope {
 
     function _load() {
         const rate = media.playbackRate;
+        const url = Ops.fileUrl(PlayerDoc.path);
         view.reset();
-        media.source = Ops.fileUrl(PlayerDoc.path);
+        // The same file again (edit mode wrote over it) must still reload.
+        if (String(media.source) === url)
+            media.source = "";
+        media.source = url;
         media.playbackRate = rate;
         media.play();
         // The sink appears with playback and drops the mute it was given.
@@ -175,10 +190,20 @@ FocusScope {
         }
     }
 
+    Connections {
+        target: PlayerEdit
+        function onActiveChanged() {
+            view.fit();
+            if (PlayerEdit.active)
+                media.pause();
+        }
+    }
+
     VideoView {
         id: view
         anchors.fill: parent
         visible: root.hasVideo && !root.failed
+        panButtons: PlayerEdit.active ? Qt.MiddleButton : Qt.LeftButton
     }
 
     Column {
@@ -229,6 +254,28 @@ FocusScope {
                 view.zoomBy(steps, w.x, w.y);
                 root.zoomed(view.zoom);
             }
+        }
+    }
+
+    Loader {
+        id: editLoader
+        anchors.fill: parent
+        active: PlayerEdit.active && root.hasVideo && !root.failed
+        sourceComponent: MMarkLayer {
+            readonly property real _scale: Math.max(root._onScreen.width, root._onScreen.height) / PlayerEdit.units
+            area: root._onScreen
+            factor: _scale > 0 ? _scale : 1
+            boxW: root.editBox.w
+            boxH: root.editBox.h
+            source: view
+            tool: PlayerEdit.tool
+            color: PlayerEdit.color
+            strokeWidth: PlayerEdit.strokeWidth
+            textSize: PlayerEdit.textSize
+            marks: PlayerEdit.at(root.position)
+            onStarted: media.pause()
+            onAdded: (mark) => PlayerEdit.add(mark, root.position)
+            onOutside: PlayerEdit.tool = ""
         }
     }
 }

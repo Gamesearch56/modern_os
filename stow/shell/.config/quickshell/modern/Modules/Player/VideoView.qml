@@ -17,6 +17,9 @@ Item {
     property real panX: 0
     property real panY: 0
     property int turn: 0
+    // Edit mode draws with the left button, so a zoomed picture pans with
+    // the middle one there.
+    property int panButtons: Qt.LeftButton
 
     function _settle() {
         const r = video.contentRect;
@@ -44,6 +47,13 @@ Item {
         root.panX = 0;
         root.panY = 0;
         root.turn = next;
+    }
+
+    // Back to fit, keeping the turn (edit mode draws on the fitted frame).
+    function fit() {
+        root.zoom = 1;
+        root.panX = 0;
+        root.panY = 0;
     }
 
     function reset() {
@@ -81,6 +91,7 @@ Item {
         property point start
         target: null
         enabled: root.zoomed
+        acceptedButtons: root.panButtons
         cursorShape: Qt.ClosedHandCursor
         onActiveChanged: if (active) start = Qt.point(root.panX, root.panY)
         onActiveTranslationChanged: {

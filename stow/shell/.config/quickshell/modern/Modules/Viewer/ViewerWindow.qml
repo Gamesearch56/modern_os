@@ -17,7 +17,7 @@ FloatingWindow {
     readonly property bool _dialog: dialog.open
     readonly property bool fullscreen: !!win.screen && win.width >= win.screen.width && win.height >= win.screen.height
     readonly property bool _onControls: topHover.hovered || prevHover.hovered || nextHover.hovered
-    readonly property bool chromeShown: ViewerDoc.empty || (hover.hovered && (!win._resting || win._onControls))
+    readonly property bool chromeShown: ViewerDoc.empty || ViewerEdit.active || (hover.hovered && (!win._resting || win._onControls))
         || chrome.activeFocus || top.menuOpen || win._dialog
     property bool _resting: false
     property point _lastPointer: Qt.point(-1, -1)
@@ -122,7 +122,7 @@ FloatingWindow {
                 anchors.left: parent.left
                 anchors.leftMargin: Tokens.spacing.md
                 anchors.verticalCenter: parent.verticalCenter
-                visible: ViewerDoc.count > 1
+                visible: ViewerDoc.count > 1 && !ViewerEdit.active
                 iconName: "go-previous"
                 key: "viewer.actions.previous"
                 tip: true
@@ -138,7 +138,7 @@ FloatingWindow {
                 anchors.right: parent.right
                 anchors.rightMargin: Tokens.spacing.md
                 anchors.verticalCenter: parent.verticalCenter
-                visible: ViewerDoc.count > 1
+                visible: ViewerDoc.count > 1 && !ViewerEdit.active
                 iconName: "go-next"
                 key: "viewer.actions.next"
                 tip: true
@@ -151,8 +151,19 @@ FloatingWindow {
             }
         }
 
+        EditBar {
+            id: editBar
+            visible: ViewerEdit.active
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: Tokens.spacing.md
+            dialog: dialog
+            markLayer: stage.editLayer
+        }
+
         DropArea {
             anchors.fill: parent
+            enabled: !ViewerEdit.active
             keys: ["text/uri-list"]
             onDropped: (drop) => {
                 if (drop.hasUrls) {
@@ -167,6 +178,10 @@ FloatingWindow {
             onAgreed: (kind) => {
                 if (kind === "trash")
                     ViewerDoc.trash(null);
+                else if (kind === "discard")
+                    ViewerEdit.stop();
+                else if (kind === "overwrite")
+                    ViewerEdit.save("overwrite");
             }
         }
     }
@@ -191,6 +206,12 @@ FloatingWindow {
     MActionKeys {
         model: ActionList.bindable()
         actions: actions
-        armed: !win._dialog
+        armed: !win._dialog && !ViewerEdit.active
+    }
+
+    EditKeys {
+        armed: ViewerEdit.active && !win._dialog
+        bar: editBar
+        markLayer: stage.editLayer
     }
 }

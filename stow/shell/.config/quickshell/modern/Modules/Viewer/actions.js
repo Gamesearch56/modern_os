@@ -10,6 +10,7 @@ const list = [
     { id: "reveal", key: "viewer.actions.reveal", icon: "folder-open", keys: ["Ctrl+E"], menu: "file" },
     { id: "copy", key: "viewer.actions.copy", icon: "edit-copy", keys: ["Ctrl+C"], menu: "file", divider: true },
     { id: "copyPath", key: "viewer.actions.copyPath", icon: "edit-copy", keys: ["Ctrl+Shift+C"], menu: "file" },
+    { id: "edit", key: "viewer.actions.edit", icon: "document-edit", keys: ["E"], menu: "file" },
     { id: "saveRotation", key: "viewer.actions.saveRotation", icon: "document-save", keys: ["Ctrl+S"], menu: "file" },
     { id: "remove", key: "viewer.actions.remove", icon: "list-remove", keys: ["X"], menu: "file", divider: true },
     { id: "trash", key: "viewer.actions.trash", icon: "user-trash", keys: ["Del"], menu: "file", danger: true },

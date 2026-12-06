@@ -12,7 +12,7 @@ Rectangle {
     property var actions: null
     property int percent: 100
     readonly property bool menuOpen: more.open
-    readonly property var tools: ["zoomOut", "zoomIn", "fit", "rotateLeft", "rotateRight", "info", "fullscreen"]
+    readonly property var tools: ["zoomOut", "zoomIn", "fit", "rotateLeft", "rotateRight", "edit", "info", "fullscreen"]
 
     implicitHeight: row.implicitHeight + Tokens.spacing.sm * 2
     radius: Tokens.radius.full
@@ -44,7 +44,7 @@ Rectangle {
         }
 
         MText {
-            visible: !ViewerDoc.empty
+            visible: !ViewerDoc.empty && !ViewerEdit.active
             Layout.leftMargin: Tokens.spacing.sm
             key: "viewer.percent"
             params: ({ percent: root.percent })
@@ -53,7 +53,7 @@ Rectangle {
         }
 
         Repeater {
-            model: ViewerDoc.empty ? [] : root.tools
+            model: ViewerDoc.empty || ViewerEdit.active ? [] : root.tools
             delegate: MIconButton {
                 required property string modelData
                 readonly property var def: root.actions ? root.actions.def(modelData) : null
@@ -68,6 +68,7 @@ Rectangle {
 
         MIconButton {
             id: moreButton
+            visible: !ViewerEdit.active
             iconName: "view-more"
             key: "viewer.more"
             tip: true

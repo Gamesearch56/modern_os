@@ -4,7 +4,8 @@
 # own window, never the bar or the lock screen. One picture opens its
 # whole folder; several pictures or folders open just those.
 #
-# Usage: modern-imageviewer [FILE|FOLDER|file://URI]...
+# Usage: modern-imageviewer [--edit] [FILE|FOLDER|file://URI]...
+#   --edit  open the first picture straight in edit mode (marks, crop)
 # MODERN_VIEWER_DRY=1 prints what would run instead of running it.
 set -euo pipefail
 
@@ -40,10 +41,15 @@ sys.stdout.write(json.dumps(out))
 PY
 }
 
+edit=0
+if [ "${1:-}" = "--edit" ]; then
+    edit=1
+    shift
+fi
 paths="$(args_json "$@")"
 
 if [ "${MODERN_VIEWER_DRY:-}" = "1" ]; then
-    printf 'start %s\n' "$paths"
+    printf 'start %s%s\n' "$paths" "$([ "$edit" = 1 ] && printf ' edit')"
     exit 0
 fi
 if [ ! -f "$config" ]; then
@@ -58,5 +64,5 @@ out=/dev/null
 app_log_open "$log" && out="$log"
 extension_prefix
 [ -z "${EXT_WARN:-}" ] || note "$EXT_WARN"
-MODERN_FILE_WINDOW=1 MODERN_VIEWER_ARGS="$paths" QT_IMAGEIO_MAXALLOC="${QT_IMAGEIO_MAXALLOC:-1024}" \
+MODERN_FILE_WINDOW=1 MODERN_VIEWER_ARGS="$paths" MODERN_VIEWER_EDIT="$edit" QT_IMAGEIO_MAXALLOC="${QT_IMAGEIO_MAXALLOC:-1024}" \
     setsid -f "${EXT_PREFIX[@]}" qs -p "$config" >>"$out" 2>&1 </dev/null

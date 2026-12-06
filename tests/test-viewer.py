@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Imageviewer file layer: listing, facts, refusals, rotation, trash."""
+"""Imageviewer file layer: listing, facts, refusals, rotation, trash, edit marks."""
 import json
 import os
 import shutil
@@ -9,6 +9,7 @@ import tempfile
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(ROOT, "scripts", "lib"))
+import viewer_edit as edit  # noqa: E402
 import viewer_formats as formats  # noqa: E402
 
 IO = os.path.join(ROOT, "scripts", "viewer-io.sh")
@@ -24,8 +25,9 @@ def check(cond, msg):
         FAILS.append(msg)
 
 
-def io(*args, env=None):
-    run = subprocess.run([IO, *args], capture_output=True, timeout=60, env=env)
+def io(*args, env=None, stdin=None):
+    run = subprocess.run([IO, *args], capture_output=True, timeout=60, env=env,
+                         input=stdin.encode("utf-8") if stdin is not None else None)
     lines = run.stdout.decode("utf-8").strip().splitlines()
     return run.returncode, json.loads(lines[-1]) if lines else {}
 
@@ -119,6 +121,65 @@ def test_rotate(tmp):
     check(io("info", locked)[1].get("writable") is False, "a read-only picture says so")
 
 
+def _refused(spec):
+    try:
+        edit.argv("magick", "png", "png", spec)
+    except edit.Bad:
+        return True
+    return False
+
+
+def test_edit_spec():
+    red = {"color": "#e53935", "width": 4}
+    cmd = edit.argv("magick", "png", "png", {
+        "rotate": 90, "crop": {"x": 1, "y": 2, "w": 30, "h": 20}, "font": "Inter",
+        "marks": [dict(red, kind="path", points=[[1, 1]]),
+                  {"kind": "text", "x": 3, "y": 4, "text": "@etc/passwd 100%", "size": 20, "color": "#fafafa"},
+                  {"kind": "pixelate", "x": 0, "y": 0, "w": 24, "h": 12, "block": 6}]})
+    check(cmd[:5] == ["magick", "png:-", "-auto-orient", "-rotate", "90"], "the turn comes before the marks")
+    check(cmd[-3:] == ["-crop", "30x20+1+2", "+repage"] or cmd[-4:-1] == ["-crop", "30x20+1+2", "+repage"],
+          "the crop comes after every mark")
+    check(cmd[-1] == "png:-", "the result goes to stdout")
+    check("\\@etc/passwd 100%%" in cmd, "text cannot name a file to read or expand % escapes")
+    check(any(a.startswith("stroke-linecap round stroke-linejoin round polyline 1.0,1.0 1.0,1.0") for a in cmd),
+          "a single click draws a dot")
+    check("4x2!" in cmd and "24x12!" in cmd, "a pixelated area is scaled down by its block and back up")
+    check(_refused({"marks": [dict(red, kind="rect", x=0, y=0, w=1, h=1, color="red")]}), "a color is #rrggbb only")
+    check(_refused({"marks": [dict(red, kind="laser")]}), "an unknown mark is refused")
+    check(_refused({"rotate": 45}), "only quarter turns are allowed")
+    check(_refused({"marks": [dict(red, kind="path", points=[[0, 0]] * (edit.MAX_POINTS + 1))]}), "a huge path is refused")
+    check(_refused({"marks": [dict(red, kind="rect", x="1; rm", y=0, w=1, h=1)]}), "numbers must be numbers")
+    cmd = edit.argv("magick", "png", "png", {"font": "Inter; -write /tmp/x", "marks": []})
+    check("-family" not in cmd, "an odd font name is dropped, never passed on")
+
+
+def test_annotate(tmp):
+    if not HAVE_MAGICK:
+        check(True, "magick not installed; edit save checks skipped")
+        return
+    path = os.path.join(tmp, "shot.png")
+    picture(path, "40x20")
+    spec = json.dumps({"rotate": 0, "crop": {"x": 0, "y": 0, "w": 30, "h": 10},
+                       "marks": [{"kind": "rect", "x": 2, "y": 2, "w": 10, "h": 5, "color": "#1e88e5", "width": 2}]})
+    env = dict(os.environ, PATH="/nonexistent-wl-copy:" + os.environ.get("PATH", ""))
+    code, out = io("annotate", path, "--mode", "copy", "--name", "shot (edited).png", stdin=spec, env=env)
+    copy = os.path.join(tmp, "shot (edited).png")
+    check(code == 0 and out.get("ok") and out.get("path") == copy and dims(copy) == "30 10", "a copy is saved, cropped")
+    check(dims(path) == "40 20", "saving a copy leaves the picture alone")
+    code, out = io("annotate", path, "--mode", "copy", "--name", "shot (edited).png", stdin=spec)
+    check(out.get("path") == os.path.join(tmp, "shot (edited) 2.png"), "a second copy never replaces the first")
+    check(io("annotate", path, "--mode", "copy", "--name", "../x.png", stdin=spec)[1].get("path", "").startswith(tmp),
+          "a copy stays beside the picture")
+    check(io("annotate", path, "--mode", "copy", "--name", "x.jpg", stdin=spec)[1].get("error") == "badName",
+          "a copy keeps the picture's type")
+    check(io("annotate", path, "--mode", "overwrite", "--expect", "1", stdin=spec)[1].get("error") == "changed",
+          "a picture changed since it was shown is not overwritten")
+    mtime = str(os.stat(path).st_mtime_ns)
+    code, out = io("annotate", path, "--mode", "overwrite", "--expect", mtime, stdin=spec)
+    check(out.get("ok") and dims(path) == "30 10", "overwrite replaces the picture")
+    check(io("annotate", path, "--mode", "copy", stdin="{not json")[1].get("error") == "usage", "a broken spec is refused")
+
+
 def test_trash(tmp):
     home = os.path.join(tmp, "home")
     os.makedirs(home)
@@ -147,6 +208,8 @@ def main():
         test_list(tmp)
         test_info(tmp)
         test_rotate(tmp)
+        test_edit_spec()
+        test_annotate(tmp)
         test_trash(tmp)
         test_usage()
     finally:

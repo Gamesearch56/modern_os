@@ -5,14 +5,22 @@
   info PATH                     size, mtime, type, kind (video/audio)
   frame PATH MILLISECONDS DIR   save the frame at that time as a PNG in DIR
   copy-path PATH                the path to the clipboard
+  annotate PATH --mode copy|overwrite [--name NAME] [--expect MTIME]
+                                burn the edit mode's marks (JSON on stdin,
+                                player_edit.py) into a copy NAME beside the
+                                video (also put on the clipboard as a file),
+                                or into the video itself
 
 Playback itself is Qt Multimedia's; nothing here decodes a stream.
 """
 
+import json
 import os
 import shutil
 import subprocess
 import sys
+import tempfile
+import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import media_files as mf  # noqa: E402
@@ -99,11 +107,86 @@ def cmd_frame(args):
     return {"ok": True, "path": saved}
 
 
+def _guard(path):
+    import files_safe as safe
+
+    try:
+        if safe.protected(path) or safe.protected(os.path.realpath(path)):
+            raise Fail("protected")
+    except safe.Refuse:
+        raise Fail("badName") from None
+    return os.path.realpath(path)
+
+
+def cmd_annotate(args):
+    import player_edit
+
+    path = mf.abs_path(args[0] if args else "")
+    opt = {k: args[args.index(k) + 1] for k in ("--mode", "--name", "--expect") if k in args[:-1]}
+    mode = opt.get("--mode", "copy")
+    if mode not in ("copy", "overwrite"):
+        raise Fail("usage")
+    if formats.kind(path) != "video":
+        raise Fail("unsupported")
+    try:
+        spec = json.loads(sys.stdin.read() or "{}")
+    except ValueError:
+        raise Fail("usage") from None
+    source = _guard(path)
+    raw = mf.stat_file(source)
+    folder = os.path.dirname(path)
+    if mode == "overwrite":
+        muxer = player_edit.MUXERS.get(formats.ext(path))
+        if not muxer:
+            raise Fail("unsupported")
+        if opt.get("--expect") not in (None, str(raw.st_mtime_ns)):
+            raise Fail("changed")
+        if not os.access(source, os.W_OK):
+            raise Fail("denied")
+        target = source
+    else:
+        name = os.path.basename(opt.get("--name") or "")
+        if formats.ext(name) != "mp4" or name.startswith("."):
+            raise Fail("badName")
+        muxer, target = "mp4", mf.free_name(folder, name)
+        _guard(target)
+    # The new file appears whole or not at all: ffmpeg writes a hidden file
+    # beside the target, renamed over it only once it is complete.
+    partial = os.path.join(os.path.dirname(target), ".%s.partial-%d" % (os.path.basename(target)[:100], os.getpid()))
+    work = tempfile.mkdtemp(prefix="modern-player-edit-")
+    try:
+        player_edit.render(source, spec, muxer, partial, work)
+        if mode == "overwrite":
+            shutil.copymode(source, partial)
+        elif os.path.lexists(target):
+            target = mf.free_name(folder, os.path.basename(target))
+        os.replace(partial, target)
+    except player_edit.Bad as exc:
+        raise Fail("unsupported" if str(exc) == "unsupported" else "failed") from None
+    except OSError as exc:
+        raise Fail(mf.ERRNO.get(exc.errno, "failed")) from None
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+        if os.path.lexists(partial):
+            os.unlink(partial)
+    done = os.stat(target)
+    copied = False
+    if mode == "copy":
+        try:
+            uri = "file://" + urllib.parse.quote(target) + "\r\n"
+            mf.wl_copy(uri.encode("utf-8", "surrogateescape"), "text/uri-list")
+            copied = True
+        except (Fail, OSError, subprocess.SubprocessError):
+            copied = False
+    return {"ok": True, "path": target, "mtime": str(done.st_mtime_ns), "size": done.st_size, "copied": copied}
+
+
 COMMANDS = {
     "list": cmd_list,
     "info": cmd_info,
     "frame": cmd_frame,
     "copy-path": mf.cmd_copy_path,
+    "annotate": cmd_annotate,
 }
 
 if __name__ == "__main__":

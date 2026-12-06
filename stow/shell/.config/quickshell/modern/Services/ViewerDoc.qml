@@ -40,6 +40,10 @@ Singleton {
         root.notice = "viewer.errors." + (root._knownErrors.indexOf(error) >= 0 ? error : "failed");
     }
 
+    function say(error: string) {
+        root._say(error);
+    }
+
     function clearNotice() {
         root.notice = "";
         root.noticeParams = ({});
@@ -118,6 +122,14 @@ Singleton {
             if (done)
                 done(out.ok);
         });
+    }
+
+    // The picture was rewritten in place (edit mode's overwrite): show the
+    // new file, not the cached old one.
+    function reloadSaved(out: var) {
+        root.info = Object.assign({}, root.info, { mtime: out.mtime, size: out.size });
+        root.rotation = 0;
+        root.revision++;
     }
 
     function trash(done: var) {

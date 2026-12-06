@@ -120,6 +120,18 @@ def list_paths(args, accept, siblings=None):
     return {"ok": True, "items": items, "index": index}
 
 
+def free_name(folder, name):
+    """folder/name, or "stem 2.ext", "stem 3.ext" ... when it is taken."""
+    stem, dot, ext = name.rpartition(".")
+    if not dot:
+        stem, ext = name, ""
+    candidate, n = name, 2
+    while os.path.lexists(os.path.join(folder, candidate)):
+        candidate = "%s %d%s%s" % (stem, n, dot, ext)
+        n += 1
+    return os.path.join(folder, candidate)
+
+
 def wl_copy(data, mime):
     tool = shutil.which("wl-copy")
     if not tool:
