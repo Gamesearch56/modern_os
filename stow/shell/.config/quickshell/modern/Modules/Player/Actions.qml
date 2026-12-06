@@ -61,6 +61,9 @@ QtObject {
             return !PlayerDoc.empty;
         case "screenshot":
             return root._loaded && root.playback.hasVideo && !PlayerDoc.busy;
+        case "rotateLeft":
+        case "rotateRight":
+            return root._loaded && root.playback.hasVideo;
         case "subtitles":
             return root._loaded && root.playback.subtitleTracks.length > 0;
         case "audioTrack":
@@ -184,6 +187,8 @@ QtObject {
             break;
         case "subtitles": root._subtitle(Ops.cycleTrack(s.activeSubtitle, s.subtitleTracks.length, true)); break;
         case "audioTrack": root._audio(Ops.cycleTrack(s.activeAudio, s.audioTracks.length, false)); break;
+        case "rotateLeft": s.turn(-1); break;
+        case "rotateRight": s.turn(1); break;
         case "fullscreen": PlayerDoc.toggleFullscreen(); break;
         case "leave":
             if (root.window.fullscreen)

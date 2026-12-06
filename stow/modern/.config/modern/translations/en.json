@@ -2083,6 +2083,8 @@
       "audioTrack": "Next audio track",
       "screenshot": "Save frame as picture",
       "info": "Details",
+      "rotateLeft": "Rotate left",
+      "rotateRight": "Rotate right",
       "fullscreen": "Fullscreen",
       "leave": "Leave fullscreen"
     },
