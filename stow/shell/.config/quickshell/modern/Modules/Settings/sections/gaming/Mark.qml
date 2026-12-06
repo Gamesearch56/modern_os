@@ -67,11 +67,13 @@ ColumnLayout {
     }
 
     MEmptyState {
-        visible: root.query.length > 0 && root.shown.length === 0
+        readonly property bool searching: root.query.length > 0
+
+        visible: root.shown.length === 0
         Layout.fillWidth: true
         Layout.preferredHeight: Tokens.spacing.xxl * 4
-        iconName: "edit-find-symbolic"
-        titleKey: "settings.gaming.rememberNone"
+        iconName: searching ? "edit-find-symbolic" : "view-pages-overview"
+        titleKey: searching ? "settings.gaming.rememberNone" : "settings.gaming.rememberEmpty"
     }
 
     function _pretty(cls: string): string {

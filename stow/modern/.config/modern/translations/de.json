@@ -939,6 +939,7 @@
       "rememberSearch": "Fenster suchen",
       "remembered": "Gemerkt",
       "rememberNone": "Kein passendes Fenster",
+      "rememberEmpty": "Keine offenen Fenster",
       "hoursValue": "{n} h",
       "diskValue": "{n} GB",
       "countValue": "{n}"
