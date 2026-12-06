@@ -1778,6 +1778,7 @@
       "newFile": "Neue Datei",
       "open": "Öffnen",
       "edit": "Bearbeiten",
+      "openWith": "Öffnen mit…",
       "storage": "Speichereinstellungen",
       "openLocation": "Speicherort öffnen",
       "openTab": "In neuem Tab öffnen",
@@ -1814,7 +1815,66 @@
       "changeOwner": "Besitzer ändern",
       "setuid": "Setuid",
       "setgid": "Setgid",
-      "sticky": "Sticky"
+      "sticky": "Sticky",
+      "tabs": {
+        "general": "Allgemein",
+        "access": "Berechtigungen"
+      },
+      "location": "Ort",
+      "linkTo": "Verknüpfung zu",
+      "sizeBytes": "{size} ({bytes} Bytes)",
+      "counting": "Wird berechnet…",
+      "atLeast": "mindestens {size}",
+      "contents": "Inhalt",
+      "contentsValue": "{dirs} Ordner, {files} Dateien",
+      "dimensions": "Abmessungen",
+      "pixels": "{width} × {height} Pixel",
+      "duration": "Dauer",
+      "opened": "Zuletzt geöffnet",
+      "onDrive": "Auf {mount} ({fs})",
+      "usage": "{used} belegt · {free} frei von {total}",
+      "notYours": "Nur der Besitzer kann ändern, wer das nutzen darf.",
+      "levels": {
+        "none": "Kein Zugriff",
+        "read": "Nur lesen",
+        "readWrite": "Lesen und ändern",
+        "openFolder": "Öffnen und lesen",
+        "changeFolder": "Öffnen, lesen und ändern",
+        "custom": "Benutzerdefiniert"
+      },
+      "runnable": "Als Programm ausführen",
+      "mode": "Modus",
+      "close": "Schließen",
+      "drive": {
+        "open": "Öffnen",
+        "space": "Speicherplatz",
+        "label": "Bezeichnung",
+        "filesystem": "Dateisystem",
+        "capacity": "Kapazität",
+        "model": "Modell",
+        "connection": "Anschluss",
+        "mount": "Eingehängt in",
+        "device": "Gerät",
+        "access": "Zugriff",
+        "readOnly": "Nur lesen",
+        "readWrite": "Lesen und schreiben",
+        "connections": {
+          "usb": "USB",
+          "sata": "SATA",
+          "nvme": "NVMe",
+          "ata": "ATA",
+          "mmc": "Speicherkarte",
+          "virtio": "Virtuell",
+          "scsi": "SCSI"
+        }
+      },
+      "rename": "Umbenennen",
+      "renameTitle": "Umbenennen"
+    },
+    "openWith": {
+      "title": "Öffnen mit",
+      "none": "Kein Programm hier öffnet diese Art von Datei.",
+      "default": "Standard"
     }
   },
   "editor": {

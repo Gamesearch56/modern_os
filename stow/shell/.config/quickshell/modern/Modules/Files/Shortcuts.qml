@@ -101,8 +101,7 @@ Item {
     }
 
     function properties(path: string) {
-        Files.propertiesOpen = true;
-        FilesAccess.load(path);
+        FilesInfo.show("file", path);
     }
 
     function newTab(path: string) {
