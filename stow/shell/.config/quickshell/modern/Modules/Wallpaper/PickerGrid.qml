@@ -129,6 +129,11 @@ Item {
                     void Wallpaper.thumbsRev;
                     return cell.path.length > 0 ? Wallpaper.tileSource(cell.path) : "";
                 }
+                pictureKey: cell.path
+                instant: {
+                    void Wallpaper.thumbsRev;
+                    return Wallpaper.tileIsThumb(cell.path);
+                }
                 selected: cell.path === Wallpaper.currentPath
                 current: root.currentIndex === cell.index
                 hoverRing: false

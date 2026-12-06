@@ -15,6 +15,15 @@ Item {
     property bool hoverRing: true
     property bool dimRest: true
     property bool removable: false
+    // Names the picture, not the file: a thumbnail and its original share
+    // one. While a new source for the same picture loads, the last one
+    // that loaded stays on screen, so a tile never flashes empty. Leave it
+    // empty and every new source counts as a new picture.
+    property string pictureKey: ""
+    // A small ready-made thumbnail: decode it right away, so a freshly
+    // opened grid shows every tile in its first frame instead of popping
+    // them in one by one. Large originals stay asynchronous.
+    property bool instant: false
 
     property bool tabFocus: false
     // Gallery tiles ignore a second press on the current image.
@@ -28,6 +37,14 @@ Item {
     readonly property bool _laidOut: root.width >= Tokens.spacing.xl && root.height >= Tokens.spacing.xl
     property int _attempt: 0
     property url _shown: ""
+    // Last source that finished loading, for this pictureKey.
+    property url _ready: ""
+    property string _readyKey: ""
+    readonly property string _key: root.pictureKey.length ? root.pictureKey : root.source.toString()
+    on_KeyChanged: {
+        if (root._readyKey !== root._key)
+            root._ready = "";
+    }
 
     signal imageFailed()
 
@@ -92,17 +109,44 @@ Item {
         color: Colors.color.surfaceContainerHighest
 
         Image {
+            id: held
+            anchors.fill: parent
+            visible: pic.status !== Image.Ready && root._ready.toString().length > 0
+            sourceSize.width: pic.sourceSize.width
+            fillMode: Image.PreserveAspectCrop
+            // Comes from the pixmap cache: the same url and size just loaded.
+            asynchronous: true
+            smooth: true
+            source: root._readyKey === root._key ? root._ready : ""
+        }
+
+        Image {
             id: pic
             anchors.fill: parent
+            // Fades in only over the empty tile; over a held picture it
+            // swaps at once (the same picture, sharper).
+            opacity: status === Image.Ready ? 1 : 0
+            Behavior on opacity {
+                enabled: Motion.overlaysFade && !held.visible
+                NumberAnimation {
+                    duration: Motion.shortMs
+                    easing.bezierCurve: Motion.easingStandard
+                }
+            }
             // One edge only. A square request stretches the bitmap before
             // the crop can keep the picture's shape.
             sourceSize.width: Tokens.spacing.xxl * 16
             fillMode: Image.PreserveAspectCrop
-            asynchronous: true
+            asynchronous: !root.instant
             cache: root._attempt === 0
             smooth: true
             source: root._shown
             onStatusChanged: {
+                if (status === Image.Ready) {
+                    root._ready = source;
+                    root._readyKey = root._key;
+                    return;
+                }
                 if (status !== Image.Error || !root._shown.toString().length)
                     return;
                 if (root._attempt >= 1) {
