@@ -214,6 +214,14 @@ Singleton {
         const raw = node && node.gapsOut !== undefined ? Number(node.gapsOut) : 10;
         return raw >= 0 ? raw : 10;
     }
+    // Clear space past a top or bottom strip for a pin that hops while
+    // its program opens (and pops when it arrives). The dock surface is
+    // this much taller there; it lets every click through.
+    readonly property real hopRoom: root.vertical || Motion.scale === 0 ? 0
+        : Math.ceil(root.iconSize * (Motion.dockHop + (Motion.dockLand - 1) / 2) * Motion.dockLaunchGrow)
+    // How far a pin hops: a side column clips its pins, so it stays in the pad.
+    readonly property real hop: root.vertical ? Math.max(0, (root.cross - root.iconSize) / 2 - Tokens.spacing.xxs)
+        : root.iconSize * Motion.dockHop
     readonly property real peek: Tokens.spacing.xs
     readonly property real windowPad: Tokens.spacing.xxs + Tokens.stroke.hairline
     readonly property real exclusive: !root.enabled || root.autoHide

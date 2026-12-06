@@ -218,7 +218,6 @@ Item {
         anchors.fill: parent
         appId: root.appId
         edge: root.edge
-        iconSize: root._icon
         iconBox: iconBox
     }
 

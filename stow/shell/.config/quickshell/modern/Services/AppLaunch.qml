@@ -126,6 +126,8 @@ Singleton {
     Connections {
         target: Hyprland
         function onRawEvent(event) {
+            if (event && event.name === "openwindow")
+                fill.restart();
             if (!root.busy || !event)
                 return;
             const data = String(event.data || "");
@@ -145,6 +147,14 @@ Singleton {
                     root._windowOpened(data, String(t.class || t.initialClass || ""));
             }
         }
+    }
+
+    // A new window's class and title (lastIpcObject) only arrive with a
+    // refresh; the dock's running dots read them.
+    Timer {
+        id: fill
+        interval: Motion.durationMedium
+        onTriggered: Hypr.refreshToplevels()
     }
 
     // Marks slow starts, and gives up on one whose window never comes.

@@ -54,8 +54,11 @@ QtObject {
         if (!toplevel)
             return [];
         const ipc = toplevel.lastIpcObject || ({});
+        // lastIpcObject stays empty for a window opened after the last
+        // refreshToplevels(); the Wayland app id is always there.
+        const appId = toplevel.wayland ? toplevel.wayland.appId : "";
         return [
-            ipc.class, ipc.initialClass, toplevel.class, toplevel.initialClass,
+            ipc.class, ipc.initialClass, appId, toplevel.initialClass,
             ipc.title, toplevel.title, ipc.initialTitle, toplevel.initialTitle
         ];
     }

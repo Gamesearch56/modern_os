@@ -14,7 +14,6 @@ Item {
 
     property string appId: ""
     property string edge: "bottom"
-    property real iconSize: 0
     // The icon's box inside the pin, for centring the dot on it.
     property Item iconBox: null
 
@@ -38,7 +37,7 @@ Item {
         NumberAnimation {
             target: root
             property: "hop"
-            to: root.iconSize * Motion.dockHop
+            to: DockLayout.hop
             duration: Motion.dockHopMs
             easing.type: Easing.OutQuad
         }
@@ -103,19 +102,22 @@ Item {
         color: Colors.color.primary
         visible: opacity > 0
         opacity: root.running || root.opening ? 1 : 0
+        // Pushed out into the strip's padding, so it keeps a gap to the icon.
+        readonly property real off: Math.min(Tokens.spacing.xs, Math.max(0, (DockLayout.cross
+            - (root._side ? root.width : root.height)) / 2))
         x: {
             if (root.edge === "left")
-                return 0;
+                return -dot.off;
             if (root.edge === "right")
-                return root.width - dot.size;
+                return root.width - dot.size + dot.off;
             const box = root.iconBox;
             return Math.round(box ? box.x + (box.width - dot.size) / 2 : (root.width - dot.size) / 2);
         }
         y: {
             if (root.edge === "top")
-                return 0;
+                return -dot.off;
             if (root.edge === "bottom")
-                return root.height - dot.size;
+                return root.height - dot.size + dot.off;
             const box = root.iconBox;
             return Math.round(box ? box.y + (box.height - dot.size) / 2 : (root.height - dot.size) / 2);
         }
