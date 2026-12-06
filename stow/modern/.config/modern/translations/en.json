@@ -939,6 +939,7 @@
       "rememberSearch": "Search windows",
       "remembered": "Remembered",
       "rememberNone": "No matching window",
+      "rememberEmpty": "No open windows",
       "hoursValue": "{n} h",
       "diskValue": "{n} GB",
       "countValue": "{n}"
