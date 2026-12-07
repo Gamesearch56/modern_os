@@ -57,8 +57,11 @@ Singleton {
 
     // A window of this pin's program is open (any workspace).
     function isRunning(id: string): bool {
-        const key = String(id || "");
-        if (!key.length || key.indexOf("shell:") === 0)
+        // shell:files, shell:store, shell:settings are windows inside the
+        // shell titled modern.files, modern.store, modern.settings.
+        const raw = String(id || "");
+        const key = raw.indexOf("shell:") === 0 ? "modern." + raw.slice(6) : raw;
+        if (!key.length)
             return false;
         const list = Hypr.toplevelList;
         for (let i = 0; i < list.length; i++) {

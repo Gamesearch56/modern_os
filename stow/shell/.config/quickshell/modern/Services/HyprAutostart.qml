@@ -78,8 +78,13 @@ QtObject {
     function matchesDesktopClass(toplevel: var, desktopId: string): bool {
         if (!toplevel || !String(desktopId || "").length)
             return false;
-        const fields = root._fields(toplevel).slice(0, 4);
-        return fields.some(f => root._fieldMatches(f, desktopId));
+        const all = root._fields(toplevel);
+        // A window inside the shell (Files) has the shell's class and
+        // its desktop id as the exact title.
+        const id = String(desktopId).replace(/\.desktop$/i, "").toLowerCase();
+        if (all.slice(4).some(f => String(f || "").toLowerCase() === id))
+            return true;
+        return all.slice(0, 4).some(f => root._fieldMatches(f, desktopId));
     }
 
     function isAutostartDesktop(desktopId: string): bool {

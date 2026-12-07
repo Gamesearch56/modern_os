@@ -51,7 +51,11 @@ Singleton {
         return out.filter((h, i) => h.length && out.indexOf(h) === i);
     }
 
-    function _ours(launch: var, cls: string, address: string): bool {
+    function _ours(launch: var, cls: string, address: string, title: string): bool {
+        // A ModernOS window inside the shell (Files) carries the shell's
+        // class; its title is its desktop id.
+        if (String(title || "").toLowerCase() === launch.id.toLowerCase())
+            return true;
         const c = String(cls || "").toLowerCase();
         for (const h of launch.hints) {
             if (h === c || (h.length >= 3 && c.length >= 3 && (c.indexOf(h) >= 0 || h.indexOf(c) >= 0)))
@@ -61,13 +65,13 @@ Singleton {
         return !!t && Hypr.matchesDesktopClass(t, launch.id);
     }
 
-    // Where the next start of `desktopId` came from ("dock"); the dock
-    // shows its own bounce, so the launch indicator stays away.
     // True while this desktop id is opening (bindable through `ids`).
     function opening(desktopId: string): bool {
         return root.ids.indexOf(root._stem(desktopId)) >= 0;
     }
 
+    // Where the next start of `desktopId` came from ("dock"); the dock
+    // shows its own bounce, so the launch indicator stays away.
     function note(desktopId: string, source: string) {
         const next = Object.assign({}, root._source);
         next[root._stem(desktopId)] = { source: source, at: Date.now() };
@@ -114,9 +118,14 @@ Singleton {
         }
     }
 
-    function _windowOpened(address: string, cls: string) {
+    function _classOf(t: var): string {
+        const ipc = t.lastIpcObject || ({});
+        return String((t.wayland ? t.wayland.appId : "") || ipc.class || ipc.initialClass || "");
+    }
+
+    function _windowOpened(address: string, cls: string, title: string) {
         for (const p of root.pending) {
-            if (root._ours(p, cls, address)) {
+            if (root._ours(p, cls, address, title)) {
                 root.end(p.id, address);
                 return;
             }
@@ -133,18 +142,18 @@ Singleton {
             const data = String(event.data || "");
             if (event.name === "openwindow") {
                 const parts = data.split(",");
-                root._windowOpened("0x" + parts[0].replace(/^0x/, ""), parts[2] || "");
+                root._windowOpened("0x" + parts[0].replace(/^0x/, ""), parts[2] || "", parts.slice(3).join(","));
             } else if (event.name === "activewindowv2" && data.length) {
                 // Its existing window took focus: the start is done.
                 const t = Hypr.toplevelByAddress(data);
                 if (t)
-                    root._windowOpened(data, String(t.class || t.initialClass || ""));
+                    root._windowOpened(data, root._classOf(t), String(t.title || ""));
             } else if (event.name === "urgent") {
                 // A single-instance program asked its running window to
                 // come forward instead of opening one.
                 const t = Hypr.toplevelByAddress(data);
                 if (t)
-                    root._windowOpened(data, String(t.class || t.initialClass || ""));
+                    root._windowOpened(data, root._classOf(t), String(t.title || ""));
             }
         }
     }
