@@ -4,7 +4,8 @@ import "../../Commons"
 import "../../Widgets"
 
 // One opening program: icon, "Opening {name}…" (or "Taking longer than
-// usual…" once it is slow) and a spinner. It waits a moment before it
+// usual…" once it is slow, with an X that stops the program) and a
+// spinner. It waits a moment before it
 // shows, so a program that opens at once never flashes a pill, and
 // fades out once `closing` is set, then emits gone().
 Item {
@@ -14,8 +15,11 @@ Item {
     property string appIcon: ""
     property bool slow: false
     property bool closing: false
+    // The slow start can be stopped: shows an X.
+    property bool stoppable: false
 
     signal gone()
+    signal stopRequested()
 
     implicitWidth: card.implicitWidth
     implicitHeight: card.implicitHeight
@@ -116,6 +120,19 @@ Item {
                 implicitHeight: Tokens.icon.sm
                 stroke: Tokens.stroke.focus + Tokens.stroke.hairline
                 running: root.visible && !root.closing
+            }
+
+            MIconButton {
+                visible: root.slow && root.stoppable && !root.closing
+                close: true
+                tabFocus: false
+                size: Tokens.icon.md + Tokens.spacing.sm
+                iconSize: Tokens.icon.sm
+                iconName: "window-close-symbolic"
+                key: "launch.stop"
+                tip: true
+                tipEdge: "top"
+                onClicked: root.stopRequested()
             }
         }
     }

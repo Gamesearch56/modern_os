@@ -2448,6 +2448,7 @@
   },
   "launch": {
     "opening": "{name} wird geöffnet…",
-    "slow": "{name} braucht länger als üblich…"
+    "slow": "{name} braucht länger als üblich…",
+    "stop": "Programm beenden"
   }
 }

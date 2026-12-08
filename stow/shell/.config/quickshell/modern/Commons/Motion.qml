@@ -93,6 +93,9 @@ Singleton {
     // second the launch indicator and the busy cursor give up on it.
     readonly property int durationLaunchSlow: 12000
     readonly property int durationLaunchGiveUp: 45000
+    // After a start, how long more windows of that program (Steam's login,
+    // then its library) still open on the workspace it was started on.
+    readonly property int durationLaunchHome: 30000
     // MD3 indeterminate circular progress: one turn, one arc grow/shrink.
     // Wall clock: a spinner that slows down reads as a stall.
     readonly property int durationSpinnerTurn: 1568
@@ -134,6 +137,7 @@ Singleton {
     readonly property int launchFocusMs: root.durationLaunchFocus
     readonly property int launchSlowMs: root.durationLaunchSlow
     readonly property int launchGiveUpMs: root.durationLaunchGiveUp
+    readonly property int launchHomeMs: root.durationLaunchHome
     readonly property int spinnerTurnMs: root.durationSpinnerTurn
     readonly property int spinnerSweepMs: root.durationSpinnerSweep
     readonly property int dockHopMs: Math.round(durationDockHop * root.scale)

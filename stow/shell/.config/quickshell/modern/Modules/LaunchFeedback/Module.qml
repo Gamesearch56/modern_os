@@ -8,11 +8,13 @@ import "../../Services"
 // from the bar, on the focused monitor: the program's icon, "Opening
 // {name}…" and a spinner in the primary color. A pinned program on a
 // visible dock already bounces there, so it gets no pill. The pills
-// let every click through. See AppLaunch for when a start ends.
+// let every click through, except the X that stops a slow start. See AppLaunch for when a start ends.
 Scope {
     id: root
 
     readonly property string edge: BarLayout.position === "bottom" ? "top" : "bottom"
+    // Some pill shows its stop button.
+    readonly property bool _canStop: AppLaunch.pending.some(p => p.slow && LaunchStop.stoppable[p.id] === true)
     readonly property bool _dockShown: DockLayout.enabled && !DockLayout.autoHide
 
     // id -> leaving, kept a little past the end so a pill can fade out.
@@ -81,11 +83,19 @@ Scope {
         aboveWindows: true
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "modern-launch"
-        // Purely a sign: clicks reach whatever is under it.
-        mask: Region {}
+        // Clicks reach whatever is under it, except the X of a slow start.
+        mask: root._canStop ? whole : nothing
         margins.top: root.edge === "top" ? DockLayout.screenGap * 2 : 0
         margins.bottom: root.edge === "bottom"
             ? DockLayout.screenGap * 2 + (root._dockShown && DockLayout.position === "bottom" ? DockLayout.cross : 0) : 0
+
+        Region {
+            id: nothing
+        }
+        Region {
+            id: whole
+            item: stack
+        }
 
         Column {
             id: stack
@@ -103,8 +113,10 @@ Scope {
                     appName: name
                     appIcon: icon
                     slow: AppLaunch.pending.some(p => p.id === launchId && p.slow)
+                    stoppable: LaunchStop.stoppable[launchId] === true
                     closing: leaving
                     onGone: root.drop(launchId)
+                    onStopRequested: AppLaunch.stop(launchId)
                 }
             }
         }

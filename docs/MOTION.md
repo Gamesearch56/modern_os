@@ -128,8 +128,18 @@ program opens:
 - a program that is not on a visible dock gets a pill at the screen edge
   across from the bar (`Modules/LaunchFeedback`): icon, "Opening
   {name}…" and an `MSpinner`; after `Motion.launchSlowMs` it says the
-  program is taking longer, after `Motion.launchGiveUpMs` it gives up;
+  program is taking longer and shows an X that stops it
+  (`scripts/launch-stop.sh`: by its own name or `flatpak kill`, never a
+  shell or wrapper); after `Motion.launchGiveUpMs` it gives up;
 - the busy cursor stays until that program's own window opens.
+- the new window opens on the numbered workspace the program was started
+  on. `LaunchPlacement` adds a named Hyprland rule (`modern-launch-<id>`,
+  `workspace = "N silent"`) for the program's exact class names while it
+  opens, so the window maps there directly; for a class not known ahead
+  (Wine games) AppLaunch moves it back after it opened without following it (`Hypr.moveWindowToWorkspace`), only
+  when it landed on the focused workspace, so window rules that place it
+  elsewhere win. For `Motion.launchHomeMs` after the start, later windows
+  of the same program (Steam's login, then its library) go home too.
 
 A primary-colored dot under a pin marks a program with an open window;
 it breathes while the program opens. `motion.scale 0` keeps the dot and

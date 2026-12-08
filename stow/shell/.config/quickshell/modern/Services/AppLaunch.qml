@@ -65,6 +65,12 @@ Singleton {
         return !!t && Hypr.matchesDesktopClass(t, launch.id);
     }
 
+    // The user gave up on a slow start: stop the program, drop the pill.
+    function stop(desktopId: string) {
+        LaunchStop.stop(root._stem(desktopId));
+        root.end(desktopId, "");
+    }
+
     // True while this desktop id is opening (bindable through `ids`).
     function opening(desktopId: string): bool {
         return root.ids.indexOf(root._stem(desktopId)) >= 0;
@@ -88,6 +94,7 @@ Singleton {
         // A program that already has a window usually only brings it
         // forward: wait the shorter focus time and never call it slow.
         const already = Hypr.toplevelList.some(t => Hypr.matchesDesktopClass(t, stem));
+        const fw = Hypr.focusedWorkspace;
         root.pending = root.pending.concat([{
             id: stem,
             name: String((e && e.name) || stem),
@@ -97,8 +104,13 @@ Singleton {
             since: Date.now(),
             slow: false,
             giveUp: already ? Motion.launchFocusMs : Motion.launchGiveUpMs,
-            already: already
+            already: already,
+            // Where the user started it; the new window opens there.
+            workspace: fw ? String(fw.name || fw.id) : ""
         }]);
+        // Background apps (mail, chat) have their own placement rules.
+        if (!already && !Hypr.isAutostartDesktop(stem))
+            LaunchPlacement.place(stem, root.pending[root.pending.length - 1].hints, fw ? String(fw.name || fw.id) : "");
         tick.start();
         root.started(stem);
     }
@@ -112,6 +124,7 @@ Singleton {
         delete next[stem];
         root._source = next;
         root.finished(stem, String(address || ""));
+        LaunchPlacement.settle(stem, String(address || "").length > 0);
         if (!root.busy) {
             tick.stop();
             Quickshell.execDetached([Paths.script("cursor-busy.sh"), "restore"]);
@@ -123,9 +136,42 @@ Singleton {
         return String((t.wayland ? t.wayland.appId : "") || ipc.class || ipc.initialClass || "");
     }
 
+    // Programs started recently, with the workspace they were started
+    // on: [{ id, hints, workspace, until }].
+    property var _homes: []
+
+    // A new window follows focus, so after the user moved on to another
+    // workspace or monitor it lands there. Send it back to the workspace
+    // the program was started on, without following it. A window that a
+    // rule put somewhere else (not the focused workspace) stays put.
+    // Kept for Motion.launchHomeMs after the start ends, so a program's
+    // later windows (Steam: login, then library) go home too.
+    function _sendHome(address: string, cls: string, title: string, workspace: string) {
+        const now = Date.now();
+        const homes = root._homes.filter(h => h.until > now);
+        if (homes.length !== root._homes.length)
+            root._homes = homes;
+        const home = homes.find(h => root._ours(h, cls, address, title));
+        const fw = Hypr.focusedWorkspace;
+        if (!home || !workspace.length || workspace === home.workspace)
+            return;
+        if (!fw || String(fw.name || fw.id) !== workspace)
+            return;
+        Logger.info("AppLaunch", home.id + " opened on " + workspace + ", moving to " + home.workspace);
+        Hypr.moveWindowToWorkspace(address, Number(home.workspace));
+    }
+
     function _windowOpened(address: string, cls: string, title: string) {
         for (const p of root.pending) {
             if (root._ours(p, cls, address, title)) {
+                // Numbered workspaces only: named and special ones are
+                // placed by their own rules.
+                if (/^\d+$/.test(p.workspace)) {
+                    root._homes = root._homes.filter(h => h.id !== p.id).concat([{
+                        id: p.id, hints: p.hints, workspace: p.workspace,
+                        until: Date.now() + Motion.launchHomeMs
+                    }]);
+                }
                 root.end(p.id, address);
                 return;
             }
@@ -135,15 +181,23 @@ Singleton {
     Connections {
         target: Hyprland
         function onRawEvent(event) {
-            if (event && event.name === "openwindow")
-                fill.restart();
-            if (!root.busy || !event)
+            if (!event)
                 return;
             const data = String(event.data || "");
             if (event.name === "openwindow") {
+                fill.restart();
                 const parts = data.split(",");
-                root._windowOpened("0x" + parts[0].replace(/^0x/, ""), parts[2] || "", parts.slice(3).join(","));
-            } else if (event.name === "activewindowv2" && data.length) {
+                const address = "0x" + parts[0].replace(/^0x/, "");
+                const title = parts.slice(3).join(",");
+                if (root.busy)
+                    root._windowOpened(address, parts[2] || "", title);
+                if (root._homes.length)
+                    root._sendHome(address, parts[2] || "", title, parts[1] || "");
+                return;
+            }
+            if (!root.busy)
+                return;
+            if (event.name === "activewindowv2" && data.length) {
                 // Its existing window took focus: the start is done.
                 const t = Hypr.toplevelByAddress(data);
                 if (t)
@@ -182,6 +236,7 @@ Singleton {
                     continue;
                 }
                 if (!p.slow && !p.already && now - p.since >= Motion.launchSlowMs) {
+                    LaunchStop.check(p.id);
                     keep.push(Object.assign({}, p, { slow: true }));
                     changed = true;
                 } else {

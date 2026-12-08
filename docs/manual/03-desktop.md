@@ -193,7 +193,7 @@ The dock is a row of pinned apps. It is on when you first sign in. Show dock (Do
 
 The dock always sits on the edge opposite the bar, so with the bar at the top it sits at the bottom. Click an icon to open the app. If the app is already open, its window comes to the front.
 
-While an app is opening, its icon grows a little and bounces until the app's window appears, then gives a short pop. A small dot in your accent color under an icon means that app has a window open. Apps you open from the launcher, a shortcut or the file manager, and apps that are not in the dock, show a small "Opening …" (wird geöffnet …) bubble at the bottom of the screen instead. If an app takes unusually long, the bubble says so. The mouse pointer shows a busy sign until that app's window is there.
+While an app is opening, its icon grows a little and bounces until the app's window appears, then gives a short pop. A small dot in your accent color under an icon means that app has a window open. Apps you open from the launcher, a shortcut or the file manager, and apps that are not in the dock, show a small "Opening …" (wird geöffnet …) bubble at the bottom of the screen instead. If an app takes unusually long, the bubble says so and shows an X: click it to stop the app, for example when it hangs while starting. The mouse pointer shows a busy sign until that app's window is there.
 
 Out of the box the dock holds Vivaldi, WhatsApp, Spotify, Steam, the terminal (Kitty), the file manager, the App Store and System Settings.
 
