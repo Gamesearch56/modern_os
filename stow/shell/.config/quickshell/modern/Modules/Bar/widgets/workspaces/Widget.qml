@@ -55,8 +55,8 @@ Item {
     }
 
     // Fixed: first unused id after the active one in this monitor's
-    // five-slot range. Dynamic: first free global id (opens on the
-    // monitor under the cursor).
+    // five-slot range, else the first gap before it. Dynamic: first free
+    // global id (opens on the monitor under the cursor).
     readonly property int nextId: {
         void Hypr.workspaces;
         void Hypr.monitors;
@@ -74,6 +74,11 @@ Item {
         for (let i = 0; i < shown.length; i++)
             taken[Number(shown[i])] = true;
         for (let id = root.activeId + 1; id <= range.to; id++) {
+            if (!taken[id])
+                return id;
+        }
+        // Nothing free after the active one: the first gap before it.
+        for (let id = range.from; id < root.activeId; id++) {
             if (!taken[id])
                 return id;
         }
@@ -170,15 +175,9 @@ Item {
         }
     }
 
-    readonly property bool canAdd: {
-        void Hypr.toplevelList;
-        void Hypr.workspaces;
-        void Hypr.focusedWorkspace;
-        void Config.monitors;
-        if ((Config.monitors?.workspaceMode || "dynamic") !== "fixed")
-            return true;
-        return root.nextId > 0 && root.activeId > 0 && Hypr._workspaceHasWindows(root.activeId);
-    }
+    // Always offered, also from an empty workspace, until every slot of
+    // this monitor (fixed: its five) or every id (dynamic) is in use.
+    readonly property bool canAdd: root.nextId > 0
 
     Grid {
         id: row
