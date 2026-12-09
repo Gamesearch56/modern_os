@@ -26,6 +26,9 @@ Singleton {
     property real hoverY: 0
     property real hoverW: 0
     property real hoverH: 0
+    // Monitor whose auto-hidden bar slides in: a dragged window is near
+    // its edge (workspace_drop.lua). Empty when none.
+    property string revealScreen: ""
 
     function publish(screenName: string, chips: var) {
         const key = String(screenName || "");
@@ -81,6 +84,7 @@ Singleton {
         root.hoverY = Number(parts[3]) || 0;
         root.hoverW = Number(parts[4]) || 0;
         root.hoverH = Number(parts[5]) || 0;
+        root.revealScreen = parts.length > 6 && parts[6] !== "-" ? parts[6] : "";
     }
 
     FileView {

@@ -24,7 +24,7 @@ Out of the box the bar shows:
 | Middle | Date and time |
 | Right | Weather, Network and Bluetooth, Volume, Applications (Anwendungen), Battery, Control panel, Power |
 
-You can move the bar to the bottom, left or right edge, change its height, let it hide itself, and add, remove or rearrange widgets in Settings → Bar (Leiste). In the Widgets Position (Widget-Position) board, drag a widget between the Left island, Middle island and Right island. Under Available widgets (Verfügbare Widgets), each widget has a switch. Weather, Date and time, Volume and Media have extra options. To open them, click the widget's name.
+You can move the bar to the bottom, left or right edge, change its height, let it hide itself, and add, remove or rearrange widgets in Settings → Bar (Leiste). A hidden bar also slides in while you drag a window toward its edge, so you can drop the window on a workspace button. In the Widgets Position (Widget-Position) board, drag a widget between the Left island, Middle island and Right island. Under Available widgets (Verfügbare Widgets), each widget has a switch. Weather, Date and time, Volume and Media have extra options. To open them, click the widget's name.
 
 ### Launcher
 
