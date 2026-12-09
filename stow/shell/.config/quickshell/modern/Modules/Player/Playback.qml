@@ -75,6 +75,10 @@ FocusScope {
         root.seekBy(frames * Ops.frameMs(media.metaData.value(MediaMetaData.VideoFrameRate)));
     }
 
+    function turn(quarterTurns: int) {
+        view.turnBy(quarterTurns);
+    }
+
     function setRate(r: real) {
         media.playbackRate = r;
     }

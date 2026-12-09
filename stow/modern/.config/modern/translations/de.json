@@ -2083,6 +2083,8 @@
       "audioTrack": "Nächste Tonspur",
       "screenshot": "Bild als Foto speichern",
       "info": "Details",
+      "rotateLeft": "Nach links drehen",
+      "rotateRight": "Nach rechts drehen",
       "fullscreen": "Vollbild",
       "leave": "Vollbild verlassen"
     },
