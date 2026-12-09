@@ -50,6 +50,7 @@ fi
 thumbs="$ROOT/stow/shell/.config/quickshell/modern/Services/WallpaperThumbs.qml"
 # Thumbs survive a list refresh (no flicker); one remade after Storage
 # cleanup is marked `new` and gets a fresh URL, so a tile loads it again.
+# shellcheck disable=SC2016 # literal source text, not an expansion
 if grep -F 'emit "$src" "$dest" new' "$ROOT/scripts/wallpaper-thumbs.sh" >/dev/null \
     && grep -F 'rest[1] === "new"' "$thumbs" >/dev/null \
     && ! grep -F 'root.map = ({});' "$thumbs" >/dev/null; then
