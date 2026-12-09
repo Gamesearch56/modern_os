@@ -45,6 +45,10 @@ QtObject {
             return !ViewerDoc.empty && !ViewerDoc.busy;
         case "pause":
             return root._shown && ViewerDoc.info.animated === true;
+        case "edit":
+            // A GIF would keep only its first frame.
+            return root._shown && ViewerDoc.info.rotatable === true && ViewerDoc.info.mime !== "image/gif"
+                && !ViewerEdit.active;
         case "reveal":
         case "copyPath":
         case "remove":
@@ -77,6 +81,7 @@ QtObject {
         case "copy": ViewerDoc.copyImage(); break;
         case "copyPath": ViewerDoc.copyPath(); break;
         case "saveRotation": ViewerDoc.saveRotation(null); break;
+        case "edit": ViewerDoc.setSlideshow(false); ViewerEdit.start(); break;
         case "remove": ViewerDoc.remove(); break;
         case "trash": root.dialog.ask("trash", { name: ViewerDoc.name }); break;
         case "close": root.window.module.quit(); break;

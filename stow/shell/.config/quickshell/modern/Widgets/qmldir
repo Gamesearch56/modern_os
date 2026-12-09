@@ -58,3 +58,7 @@ MTag 1.0 MTag.qml
 MActionMenu 1.0 MActionMenu.qml
 MActionKeys 1.0 MActionKeys.qml
 MSeekBar 1.0 MSeekBar.qml
+MMarkCanvas 1.0 MMarkCanvas.qml
+MMarkCrop 1.0 MMarkCrop.qml
+MMarkLayer 1.0 MMarkLayer.qml
+MMarkTools 1.0 MMarkTools.qml

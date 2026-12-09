@@ -29,6 +29,22 @@ same "start [\"$TMP/dir with space/a b.png\"]" "$(run "dir with space/a b.png")"
 same "start [\"$TMP/b[0] #1.png\"]" "$(run "file://$TMP/b%5B0%5D%20%231.png")" "a file:// URI is decoded"
 same "start []" "$(run)" "no argument starts with the chooser"
 same "start [\"$TMP/a.png\", \"$TMP\"]" "$(run a.png "" "https://example.org/x.png" .)" "empty and remote arguments are dropped"
+same "start [\"$TMP/a.png\"] edit" "$(run --edit a.png)" "--edit opens the picture in edit mode"
+
+# edit-open.sh: the screenshot notification and the Files menu.
+printf 'x' >"$TMP/shot.png"
+printf 'x' >"$TMP/anim.gif"
+printf 'x' >"$TMP/notes.txt"
+same "$ROOT/scripts/modern-imageviewer --edit $TMP/shot.png" \
+    "$(MODERN_EDIT_DRY=1 "$ROOT/scripts/edit-open.sh" "$TMP/shot.png")" "a picture opens in the viewer's edit mode"
+for f in anim.gif notes.txt missing.png; do
+    if "$ROOT/scripts/edit-open.sh" --can "$TMP/$f"; then err "$f should not be editable"; else ok "$f falls back to the file manager"; fi
+done
+has 'MediaEdit.open(file)' "$QS/Services/Notifications.qml" "an edit toast opens the edit mode"
+has 'Notifications.toastEdit' "$QS/Modules/Screenshot/Module.qml" "the screenshot notification opens the edit mode"
+has 'add("edit", "files.menu.edit"' "$QS/Modules/Files/ContextMenu.qml" "the Files menu offers Edit for pictures"
+want_images="$(cd "$ROOT/scripts/lib" && python3 -c 'import viewer_formats as f; print("|" + "|".join(sorted(e for e, v in f.FORMATS.items() if v[1] and e != "gif")) + "|")')"
+has "_images: \"$want_images\"" "$QS/Services/MediaEdit.qml" "Edit is offered for exactly the pictures the viewer can write"
 
 field() { sed -n "s/^$1=//p" "$DESKTOP" | head -1; }
 same "ModernOS Imageviewer" "$(field Name)" "desktop entry is ModernOS Imageviewer"
@@ -121,6 +137,21 @@ assert(byId("next").keys.indexOf("Right") >= 0 && byId("zoomIn").keys.indexOf("U
 JS
     } >"$TMP/actions.js"
     if node "$TMP/actions.js"; then ok "command table"; else err "actions.js"; fi
+    {
+        grep -v '^\.pragma' "$QS/Widgets/markops.js" | sed 's/^const \(minStep\|highlight\|pixel\)/var \1/'
+        cat <<'JS'
+const assert = (c, m) => { if (!c) { console.error("FAIL " + m); process.exitCode = 1; } };
+const b = box({ x: 10, y: 5 }, { x: 2, y: 9 });
+assert(b.x === 2 && b.y === 5 && b.w === 8 && b.h === 4, "a box from any two corners has a positive size");
+const a = arrow(0, 0, 100, 0, 5);
+assert(a.head[0][0] === 100 && a.points[1][0] < 100 && a.points[1][0] > a.head[1][0], "the shaft ends inside the head");
+assert(a.head[1][1] === -a.head[2][1], "the head is even on both sides");
+const l = layers([{ kind: "path" }, { kind: "pixelate" }, { kind: "rect" }]);
+assert(l.length === 2 && l[0].marks.length === 1 && l[1].pixelate && l[1].marks[0].kind === "rect",
+    "marks after a pixelated area stay above it");
+JS
+    } >"$TMP/markops.js"
+    if node "$TMP/markops.js"; then ok "edit mode geometry"; else err "markops.js"; fi
 else
     ok "node not installed; picture math checks skipped"
 fi

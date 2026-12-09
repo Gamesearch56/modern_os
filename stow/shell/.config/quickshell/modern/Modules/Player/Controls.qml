@@ -7,7 +7,7 @@ import "playops.js" as Ops
 
 // The bar under the video: where it is and how long it runs, the seek
 // slider, play and the files around it, volume, speed, tracks, rotation,
-// fullscreen.
+// edit mode, fullscreen.
 // Every button goes through `actions`, so a key and a click do the same.
 Rectangle {
     id: root
@@ -143,10 +143,10 @@ Rectangle {
             }
 
             Repeater {
-                model: ["rotateLeft", "rotateRight"]
+                model: ["rotateLeft", "rotateRight", "edit"]
                 delegate: MIconButton {
                     required property string modelData
-                    visible: !!root.playback && root.playback.hasVideo
+                    visible: !!root.playback && root.playback.hasVideo && !PlayerEdit.active
                     iconName: root._icon(modelData)
                     key: root.actions ? root.actions.def(modelData).key : ""
                     tip: true

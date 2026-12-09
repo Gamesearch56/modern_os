@@ -11,6 +11,7 @@ const list = [
     { id: "reveal", key: "player.actions.reveal", icon: "folder-open", keys: ["Ctrl+E"], menu: "file" },
     { id: "copyPath", key: "player.actions.copyPath", icon: "edit-copy", keys: ["Ctrl+Shift+C"], menu: "file" },
     { id: "screenshot", key: "player.actions.screenshot", icon: "camera-photo", keys: ["S"], menu: "file", divider: true },
+    { id: "edit", key: "player.actions.edit", icon: "document-edit", keys: ["E"], menu: "file" },
     { id: "info", key: "player.actions.info", icon: "dialog-information", keys: ["D", "Ctrl+I"], menu: "file", toggle: true },
     { id: "close", key: "player.actions.close", icon: "window-close", keys: ["Q", "Ctrl+W"], menu: "file", divider: true },
 

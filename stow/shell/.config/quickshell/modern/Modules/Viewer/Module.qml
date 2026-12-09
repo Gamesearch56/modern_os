@@ -7,7 +7,8 @@ import "../FilePreview" as FilePreviewMod
 
 // ModernOS Imageviewer: one window per process (scripts/modern-imageviewer),
 // like imv. Started with no picture it asks Files for one. The Files
-// chooser and its Space preview only load once Open is used.
+// chooser and its Space preview only load once Open is used. Started with
+// --edit (screenshot notification, Files menu) it opens in edit mode.
 Scope {
     id: root
 
@@ -39,9 +40,11 @@ Scope {
         } catch (e) {
             paths = [];
         }
-        if (Array.isArray(paths) && paths.length)
+        if (Array.isArray(paths) && paths.length) {
             ViewerDoc.open(paths);
-        else
+            if (Quickshell.env("MODERN_VIEWER_EDIT") === "1")
+                ViewerEdit.start();
+        } else
             Qt.callLater(root.choose);
     }
 

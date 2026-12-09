@@ -95,6 +95,23 @@ Open a picture from Files and the Imageviewer shows it, together with every othe
 
 Turning a picture only changes the view until you press **Ctrl + S**. The controls fade out after a few seconds without mouse movement.
 
+### Marking up a picture
+
+Press **E** or the pencil button (**Edit** / Bearbeiten) to draw on the picture. Clicking a screenshot notification, or choosing **Edit** in the Files right-click menu, opens a picture this way straight away.
+
+The bar at the bottom has:
+
+- **Pen** (Stift) and **Highlighter** (Textmarker) for drawing freehand
+- **Rectangle** (Rechteck), **Ellipse** and **Arrow** (Pfeil) for pointing at something
+- **Text**: click where it should go, type, and press **Enter**
+- **Pixelate** (Verpixeln) to hide a password, a name or a notification before you share a picture
+- **Crop** (Zuschneiden) to keep only part of the picture
+- eight colors and three line thicknesses
+
+Zoom with the mouse wheel as usual; hold the middle mouse button to move around a zoomed picture. Click beside the picture (or the tool's button again) to put the tool away.
+
+**Ctrl + Z** undoes the last mark, **Ctrl + Shift + Z** brings it back. **Save copy** (Kopie speichern, **Ctrl + S**) keeps your original and saves the marked-up picture next to it as "name (edited)" ("Name (bearbeitet)"). The copy is also put on the clipboard, ready to paste into a chat. **Overwrite** (Überschreiben) replaces the original instead; it asks first. **Cancel** or **Esc** leaves without saving.
+
 ## Mediaplayer
 
 The Mediaplayer plays both videos and music. When you open a file, the other files in the same folder become the playlist.
@@ -118,6 +135,14 @@ The Mediaplayer plays both videos and music. When you open a file, the other fil
 - Hover over the timeline to see a preview of that moment.
 - **Repeat** (Wiederholen) is on by default.
 - The very first time you start the player, it starts muted, so nothing blares out unexpectedly.
+
+### Marking up a video
+
+Press **E** or the pencil button in the control bar (**Edit** / Bearbeiten) to draw on a video. Clicking a recording notification, or choosing **Edit** in the Files right-click menu, opens a video this way straight away.
+
+The video pauses when you start drawing. Every mark stays on screen for a few seconds from that moment: choose **2 s**, **4 s** or **8 s** next to **Shown for** (Sichtbar für) before you draw. Press **Space** to play on to the next spot. The tools are the same as in the Imageviewer: pen, highlighter, rectangle, ellipse, arrow, text and pixelate, in eight colors and three thicknesses.
+
+**Save copy** (Kopie speichern, **Ctrl + S**) keeps your original and saves the marked-up video next to it as "name (edited).mp4" ("Name (bearbeitet).mp4"); the copy is also put on the clipboard, so you can paste it into Files or a chat. Saving takes a little while for long videos. **Overwrite** (Überschreiben) writes the marks into the original instead; it asks first. **Cancel** or **Esc** leaves without saving.
 
 ## App Store
 

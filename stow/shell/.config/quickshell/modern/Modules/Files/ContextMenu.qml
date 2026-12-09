@@ -61,12 +61,7 @@ MPopup {
         return Math.min(Math.max(pad, raw), hostSize - size - pad);
     }
     function _removable(): bool {
-        const rows = Storage.external || [];
-        for (let i = 0; i < rows.length; i++) {
-            if (String(rows[i].name || "") === Files.menuName)
-                return true;
-        }
-        return false;
+        return (Storage.external || []).some(r => String(r.name || "") === Files.menuName);
     }
 
     function _entry() {
@@ -90,7 +85,7 @@ MPopup {
         if (id === "favorite")
             return FilesPlaces.favorite(Files.menuPath) ? "starred" : "non-starred";
         const icons = {
-            open: "document-open", openDisk: "document-open", storage: "drive-harddisk", extract: "archive-extract",
+            open: "document-open", edit: "document-edit", openDisk: "document-open", storage: "drive-harddisk", extract: "archive-extract",
             zip: "archive-insert", location: "folder-open", tab: "tab-new", window: "window-new",
             rename: "edit-rename", copy: "edit-copy", cut: "edit-cut", paste: "edit-paste", props: "document-properties",
             trash: "user-trash", delete: "edit-delete", restore: "edit-undo", empty: "user-trash",
@@ -167,6 +162,8 @@ MPopup {
         const locked = root._locked();
         const zip = FilesZip.isZip({ dir: !!dir, path: path });
         add("open", "files.menu.open", !locked, false);
+        if (!dir && MediaEdit.editable(path))
+            add("edit", "files.menu.edit", !locked, false);
         if (zip)
             add("extract", "files.menu.extract", !locked, false);
         if (kind === "place" || (Files.place === "folder" && path.charAt(0) === "/"))
@@ -216,7 +213,8 @@ MPopup {
                     FilesNet.connect(uri);
             } else
                 Files.show(path);
-        } else if (id === "connect") { Files.namingKind = "server"; Files.naming = true; }
+        } else if (id === "edit") MediaEdit.open(path);
+        else if (id === "connect") { Files.namingKind = "server"; Files.naming = true; }
         else if (id === "rescan") FilesPlaces.reload();
         else if (id === "location") {
             const slash = path.lastIndexOf("/");
