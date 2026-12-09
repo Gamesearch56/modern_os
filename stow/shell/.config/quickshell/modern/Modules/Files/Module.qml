@@ -143,6 +143,7 @@ Scope {
                 onPressedChanged: if (pressed) FilesHistory.sideAt = Date.now(); else Qt.callLater(() => FilesHistory.sideStep(false))
             }
             ContextMenu {}
+            OpenWithMenu {}
             Properties {}
             Dialogs {}
         }

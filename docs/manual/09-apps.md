@@ -38,11 +38,14 @@ Right-click a file or folder for its menu:
 - The **modern_os** folder in the home folder is part of this desktop. Rename, Move to trash and Delete leave it where it is.
 - **Add to favorites** (Zu Favoriten, **Ctrl + D**).
 - **Compress to zip** (Als Zip komprimieren) and **Extract** (Entpacken).
-- **Properties** (Eigenschaften), including who may read and change the file.
+- **Open with…** (Öffnen mit…) lists the programs for that kind of file: editors for a text file, players for music and videos, viewers for pictures. The default program comes first and says **Default** (Standard).
+- **Properties** (Eigenschaften): under **General** (Allgemein) the type, where the file is, its size (a folder's contents are counted for you), picture size or length, its dates, and how full the drive it is on is. Under **Permissions** (Berechtigungen) you choose for the owner, the group and everyone else between **No access**, **Read only** and **Read and change**, and whether a file may **Run as a program**. You can rename the file here too.
 
 **Ctrl + Z** undoes your last action and **Ctrl + Y** redoes it. In the Trash you can **Restore** (Wiederherstellen) items or **Empty trash** (Papierkorb leeren).
 
 If you paste a file where one with the same name already exists, you can overwrite it (the old file goes to the trash) or keep both under a new name.
+
+Right-click a drive in the side bar and choose **Properties** to see how full it is, its name, file system, model and connection, and whether it can be written. **Open** shows its files, **Eject** (Auswerfen) a removable drive.
 
 ### Handy extras
 

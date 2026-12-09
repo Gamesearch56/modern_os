@@ -1778,6 +1778,7 @@
       "newFile": "New file",
       "open": "Open",
       "edit": "Edit",
+      "openWith": "Open with…",
       "storage": "Storage settings",
       "openLocation": "Open location",
       "openTab": "Open in new tab",
@@ -1814,7 +1815,66 @@
       "changeOwner": "Change owner",
       "setuid": "Setuid",
       "setgid": "Setgid",
-      "sticky": "Sticky"
+      "sticky": "Sticky",
+      "tabs": {
+        "general": "General",
+        "access": "Permissions"
+      },
+      "location": "Location",
+      "linkTo": "Link to",
+      "sizeBytes": "{size} ({bytes} bytes)",
+      "counting": "Counting…",
+      "atLeast": "at least {size}",
+      "contents": "Contents",
+      "contentsValue": "{dirs} folders, {files} files",
+      "dimensions": "Dimensions",
+      "pixels": "{width} × {height} pixels",
+      "duration": "Length",
+      "opened": "Last opened",
+      "onDrive": "On {mount} ({fs})",
+      "usage": "{used} used · {free} free of {total}",
+      "notYours": "Only the owner can change who may use this.",
+      "levels": {
+        "none": "No access",
+        "read": "Read only",
+        "readWrite": "Read and change",
+        "openFolder": "Open and read",
+        "changeFolder": "Open, read and change",
+        "custom": "Custom"
+      },
+      "runnable": "Run as a program",
+      "mode": "Mode",
+      "close": "Close",
+      "drive": {
+        "open": "Open",
+        "space": "Storage",
+        "label": "Name",
+        "filesystem": "File system",
+        "capacity": "Capacity",
+        "model": "Model",
+        "connection": "Connection",
+        "mount": "Mounted at",
+        "device": "Device",
+        "access": "Access",
+        "readOnly": "Read only",
+        "readWrite": "Read and write",
+        "connections": {
+          "usb": "USB",
+          "sata": "SATA",
+          "nvme": "NVMe",
+          "ata": "ATA",
+          "mmc": "Memory card",
+          "virtio": "Virtual",
+          "scsi": "SCSI"
+        }
+      },
+      "rename": "Rename",
+      "renameTitle": "Rename"
+    },
+    "openWith": {
+      "title": "Open with",
+      "none": "No program here opens this kind of file.",
+      "default": "Default"
     }
   },
   "editor": {

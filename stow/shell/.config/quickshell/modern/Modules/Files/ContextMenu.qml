@@ -3,6 +3,7 @@ import QtQuick.Window
 import "../../Commons"
 import "../../Widgets"
 import "../../Services"
+import "menuicons.js" as Icons
 
 MPopup {
     id: root
@@ -84,15 +85,7 @@ MPopup {
     function _icon(id: string): string {
         if (id === "favorite")
             return FilesPlaces.favorite(Files.menuPath) ? "starred" : "non-starred";
-        const icons = {
-            open: "document-open", edit: "document-edit", openDisk: "document-open", storage: "drive-harddisk", extract: "archive-extract",
-            zip: "archive-insert", location: "folder-open", tab: "tab-new", window: "window-new",
-            rename: "edit-rename", copy: "edit-copy", cut: "edit-cut", paste: "edit-paste", props: "document-properties",
-            trash: "user-trash", delete: "edit-delete", restore: "edit-undo", empty: "user-trash",
-            connect: "network-connect", rescan: "view-refresh-symbolic", reload: "view-refresh-symbolic", clearRecent: "edit-clear",
-            newFolder: "folder-new", newFile: "document-new", closeOthers: "window-close", eject: "media-eject"
-        };
-        return String(icons[id] || "");
+        return Icons.of(id);
     }
 
     function _build() {
@@ -152,6 +145,7 @@ MPopup {
             add("openDisk", "files.menu.open", path.length > 0, false);
             add("tab", "files.menu.openTab", path.length > 0, false);
             add("storage", "files.menu.storage", true, false);
+            add("props", "files.menu.properties", path.length > 0, false);
             if (root._removable()) {
                 sep();
                 add("eject", "files.menu.eject", true, false);
@@ -162,12 +156,12 @@ MPopup {
         const locked = root._locked();
         const zip = FilesZip.isZip({ dir: !!dir, path: path });
         add("open", "files.menu.open", !locked, false);
+        if (!dir && path.charAt(0) === "/")
+            add("openWith", "files.menu.openWith", !locked, false);
         if (!dir && MediaEdit.editable(path))
             add("edit", "files.menu.edit", !locked, false);
         if (zip)
             add("extract", "files.menu.extract", !locked, false);
-        if (kind === "place" || (Files.place === "folder" && path.charAt(0) === "/"))
-            add("zip", "files.menu.zip", kind !== "place" && !locked, false);
         if (Files.place === "favorites" || Files.place === "recent")
             add("location", "files.menu.openLocation", path.charAt(0) === "/", false);
         if (dir) {
@@ -175,6 +169,8 @@ MPopup {
             add("window", "files.menu.openWindow", !locked, false);
         }
         sep();
+        if (kind === "place" || (Files.place === "folder" && path.charAt(0) === "/"))
+            add("zip", "files.menu.zip", kind !== "place" && !locked, false);
         add("rename", "files.menu.rename", kind !== "place" && kind !== "share" && root._edit && !locked, false);
         add("copy", "files.menu.copy", kind !== "share" && (kind !== "place" || path !== "/") && !locked, false);
         add("cut", "files.menu.cut", kind !== "place" && kind !== "share" && root._edit && !locked, false);
@@ -214,6 +210,7 @@ MPopup {
             } else
                 Files.show(path);
         } else if (id === "edit") MediaEdit.open(path);
+        else if (id === "openWith") FilesInfo.askApps(path);
         else if (id === "connect") { Files.namingKind = "server"; Files.naming = true; }
         else if (id === "rescan") FilesPlaces.reload();
         else if (id === "location") {
@@ -246,10 +243,9 @@ MPopup {
             Files.paste(dir && path.length ? path : "");
         else if (id === "favorite")
             FilesPlaces.toggleFavorite(path);
-        else if (id === "props") {
-            Files.propertiesOpen = true;
-            FilesAccess.load(path);
-        } else if (id === "trash")
+        else if (id === "props")
+            FilesInfo.show(Files.menuKind === "disk" ? "drive" : "file", path);
+        else if (id === "trash")
             FilesTrash.move(Files.menuKind === "selection" ? Files.selected : [path]);
         else if (id === "delete") {
             Files.selected = [path];
