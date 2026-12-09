@@ -5,7 +5,8 @@ import "../../Services"
 import "../../Widgets"
 
 // The floating strip over the video: what is playing, where it is in the
-// list, the details card, the full menu behind "more", and close.
+// list, edit marks, the details card, the full menu behind "more", and
+// close.
 Rectangle {
     id: root
 
@@ -40,6 +41,16 @@ Rectangle {
             params: ({ index: PlayerDoc.index + 1, count: PlayerDoc.count })
             styleName: "labelLarge"
             color: Colors.color.onSurfaceVariant
+        }
+
+        // Same place as in the Imageviewer: edit, then the details card.
+        MIconButton {
+            visible: !PlayerDoc.empty && !PlayerEdit.active && !!root.actions && root.actions.enabled("edit")
+            readonly property var _edit: root.actions ? root.actions.def("edit") : null
+            iconName: _edit ? _edit.icon : ""
+            key: _edit ? _edit.key : ""
+            tip: true
+            onClicked: root.actions.run("edit")
         }
 
         MIconButton {

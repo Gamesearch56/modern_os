@@ -143,7 +143,7 @@ Rectangle {
             }
 
             Repeater {
-                model: ["rotateLeft", "rotateRight", "edit"]
+                model: ["rotateLeft", "rotateRight"]
                 delegate: MIconButton {
                     required property string modelData
                     visible: !!root.playback && root.playback.hasVideo && !PlayerEdit.active

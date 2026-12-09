@@ -54,9 +54,10 @@ Why it is built this way: `docs/DECISIONS.md` #27.
   leaves a gap it could fill. Zooming back out fits it again; the next
   file always starts fitted.
 - "Save frame" writes a PNG of the current frame to
-  `Pictures/Screenshots` (the XDG pictures folder), never overwriting.
+  `Pictures/Screenshots` (the XDG pictures folder), never overwriting,
+  and puts it on the clipboard as a PNG, ready to paste.
 - A new window per launch.
-- **Edit mode** (E, the pencil button in the control bar,
+- **Edit mode** (E, the pencil button in the top strip,
   `modern-mediaplayer --edit`, the recording notification, Files → Edit):
   pen, highlighter, rectangle, ellipse, arrow, text and pixelate on the
   video, in the same inks and thicknesses as the Imageviewer
