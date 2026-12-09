@@ -14,6 +14,10 @@ Item {
     property Item anchor: null
     // "bottom" under the control; "right" to its trailing edge.
     property string edge: "bottom"
+    // Long text (a file name) wraps onto more lines up to `maxWidth`
+    // instead of running past it.
+    property bool wrap: false
+    property real maxWidth: root._limit
 
     readonly property bool shown: root.open && (root.key.length > 0 || root.value.length > 0)
     readonly property Item _anchor: root.anchor || root.parent
@@ -49,12 +53,12 @@ Item {
 
         MText {
             id: label
-            width: Math.min(implicitWidth, root._limit - card.padding * 2)
+            width: Math.min(implicitWidth, root.maxWidth - card.padding * 2)
             key: root.key
             value: root.value
             styleName: "labelMedium"
             elide: Text.ElideNone
-            wrapMode: Text.NoWrap
+            wrapMode: root.wrap ? Text.WrapAtWordBoundaryOrAnywhere : Text.NoWrap
             onImplicitWidthChanged: if (root.shown) root._sync()
         }
     }
