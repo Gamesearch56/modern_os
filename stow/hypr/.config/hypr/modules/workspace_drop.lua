@@ -105,11 +105,14 @@ local function hit_chip(p)
     return best
 end
 
-local function write_hover(hit)
-    local line = "0 0 0 0 0 0\n"
+-- The 7th field names the monitor whose auto-hidden bar should slide in
+-- because a dragged window is near its edge ("-": none).
+local function write_hover(hit, reveal)
+    local tail = (reveal and reveal ~= "") and reveal or "-"
+    local line = "0 0 0 0 0 0 " .. tail .. "\n"
     if hit then
-        line = string.format("%d %d %d %d %d %d\n", hit.id, hit.add and 1 or 0,
-            math.floor(hit.x), math.floor(hit.y), math.floor(hit.w), math.floor(hit.h))
+        line = string.format("%d %d %d %d %d %d %s\n", hit.id, hit.add and 1 or 0,
+            math.floor(hit.x), math.floor(hit.y), math.floor(hit.w), math.floor(hit.h), tail)
     end
     if line == last_line then
         return
@@ -344,6 +347,49 @@ local function monitor_box(mon)
     return nil
 end
 
+-- An auto-hidden bar cannot see a drag (Hyprland holds the pointer), so
+-- it would stay away and its workspace chips could not take the window.
+-- Near the bar's edge of the monitor under the pointer, name that
+-- monitor; the shell slides its bar in. The band is the bar's height
+-- plus its gaps, in layout (logical) pixels.
+local function bar_reveal(p)
+    if not drag or not drag.win or not drag.moved or not drag.bar_auto or not p then
+        return ""
+    end
+    local raw = hl.get_monitors and hl.get_monitors()
+    if type(raw) ~= "table" then
+        return ""
+    end
+    for _, m in pairs(raw) do
+        local ok, name = pcall(function()
+            local scale = tonumber(m.scale) or 1
+            if scale <= 0 then
+                scale = 1
+            end
+            local w = (tonumber(m.width) or 0) / scale
+            local h = (tonumber(m.height) or 0) / scale
+            local t = tonumber(m.transform) or 0
+            if t % 2 == 1 then
+                w, h = h, w
+            end
+            local x = tonumber(m.x) or 0
+            local y = tonumber(m.y) or 0
+            if p.x < x or p.y < y or p.x >= x + w or p.y >= y + h then
+                return nil
+            end
+            local band = drag.bar_band
+            local pos = drag.bar_pos
+            local near = (pos == "top" and p.y < y + band) or (pos == "bottom" and p.y >= y + h - band)
+                or (pos == "left" and p.x < x + band) or (pos == "right" and p.x >= x + w - band)
+            return near and tostring(m.name or "") or ""
+        end)
+        if ok and name ~= nil then
+            return name
+        end
+    end
+    return ""
+end
+
 local function hide(d)
     if d.hidden or not d.win then
         return
@@ -488,9 +534,14 @@ local function aim(p)
     end
     local hit = hit_chip(p)
     local id = hit and hit.id or 0
+    local reveal = bar_reveal(p)
+    if reveal ~= drag.reveal then
+        drag.reveal = reveal
+        write_hover(hit, reveal)
+    end
     if id ~= drag.target then
         drag.target = id
-        write_hover(hit)
+        write_hover(hit, reveal)
         log(string.format("hover id=%s cursor=%d,%d chips=%d home=%s",
             tostring(id), math.floor(p.x), math.floor(p.y), #read_chips(), tostring(drag.home)))
     end
@@ -549,6 +600,11 @@ local function arm()
         home = win and ws_of(win) or 0,
         mon = mon,
         was_tiled = win and not is_floating(win) or false,
+        reveal = "",
+        bar_auto = config.value("bar.autoHide", false) == true,
+        bar_pos = tostring(config.value("bar.position", "top")),
+        bar_band = (tonumber(config.value("bar.height", 36)) or 36)
+            + 2 * (tonumber(config.value("bar.edgeGap", 8)) or 8),
     }
     pump()
 end

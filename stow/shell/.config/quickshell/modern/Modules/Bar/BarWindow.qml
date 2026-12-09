@@ -17,7 +17,10 @@ PanelWindow {
     readonly property bool _edgeOnly: root._auto && !root._shown && !root._slidingOut
     readonly property bool _hold: Popups.openCount > 0
     readonly property bool _cover: Hypr.focusedFullscreen
-    readonly property bool _shown: !root._cover && (!root._auto || root._peek || root._hold)
+    // A window dragged to this edge (the bar cannot see the drag itself).
+    readonly property bool _dragPeek: root._auto && WorkspaceDrop.revealScreen.length > 0
+        && !!root.screen && WorkspaceDrop.revealScreen === root.screen.name
+    readonly property bool _shown: !root._cover && (!root._auto || root._peek || root._hold || root._dragPeek)
     readonly property string _layoutKey: String(BarLayout.position || "top")
     readonly property real _fullH: BarLayout.strip
     readonly property real _fullW: BarLayout.strip
@@ -174,6 +177,8 @@ PanelWindow {
 
         Item {
             id: chrome
+            // Workspace chips publish their spot without this slide.
+            objectName: "barSlide"
             width: parent.width
             height: parent.height
             x: root.vertical ? root._slide * (BarLayout.position === "right" ? root._fullW : -root._fullW) : 0

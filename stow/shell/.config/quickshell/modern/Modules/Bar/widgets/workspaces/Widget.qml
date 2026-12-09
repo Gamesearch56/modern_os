@@ -91,14 +91,13 @@ Item {
     }
 
     function _local(item: var): point {
-        let x = 0;
-        let y = 0;
-        let it = item;
+        let x = 0, y = 0, it = item;
         const win = item && item.Window ? item.Window.window : null;
         const stop = win ? win.contentItem : null;
         while (it && it !== stop) {
-            x += it.x;
-            y += it.y;
+            const slid = it.objectName === "barSlide"; // where it sits when shown
+            x += slid ? 0 : it.x;
+            y += slid ? 0 : it.y;
             it = it.parent;
         }
         const mon = Hypr.monitorForScreen(root.barScreen);
