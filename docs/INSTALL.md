@@ -99,6 +99,14 @@ arch-chroot → chain `install.sh`). Disks are not wiped unless you pass
 
 ## ISO (Calamares)
 
+An erase install creates the ESP (`/boot`, 1 GiB), a btrfs root named
+**`modern_os`** (filesystem label and GPT partition name, so Steam, Files
+and `lsblk` show that name) with the subvolumes `@ @home @pkg @log
+@snapshots`, and swap as chosen. fstab and the boot loader refer to UUIDs,
+so the label can be changed later (`btrfs filesystem label / NAME`).
+Layout: `iso/airootfs/etc/calamares/modules/partition.conf`, checked by
+`tests/test-installer-partition.sh`.
+
 ### Firmware settings before booting the ISO
 
 - **Start in UEFI mode.** Set the boot mode to UEFI only (CSM / Legacy
