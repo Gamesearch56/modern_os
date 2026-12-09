@@ -26,8 +26,8 @@ def check(cond, msg):
         FAILS.append(msg)
 
 
-def io(*args, stdin=None):
-    run = subprocess.run([IO, *args], capture_output=True, timeout=90,
+def io(*args, stdin=None, env=None):
+    run = subprocess.run([IO, *args], capture_output=True, timeout=90, env=env,
                          input=stdin.encode("utf-8") if stdin is not None else None)
     lines = run.stdout.decode("utf-8").strip().splitlines()
     return run.returncode, json.loads(lines[-1]) if lines else {}
@@ -107,6 +107,23 @@ def test_frame(tmp):
     check(second.get("path", "").endswith("00-00-01 2.png") and os.path.exists(first["path"]),
           "a second frame at the same time never overwrites the first")
     check(io("frame", video, "0", link)[1].get("error") == "directory", "a linked target folder is refused")
+
+    # The saved frame is also on the clipboard as a PNG.
+    stub = os.path.join(tmp, "stubbin")
+    os.makedirs(stub, exist_ok=True)
+    got = os.path.join(tmp, "clip.bin")
+    with open(os.path.join(stub, "wl-copy"), "w") as f:
+        f.write('#!/bin/sh\necho "$2" >"%s.type"\ncat >"%s"\n' % (got, got))
+    os.chmod(os.path.join(stub, "wl-copy"), 0o755)
+    env = dict(os.environ, PATH=stub + os.pathsep + os.environ.get("PATH", ""))
+    code, third = io("frame", video, "500", shots, env=env)
+    with open(got, "rb") as f:
+        pasted = f.read()
+    with open(got + ".type") as f:
+        mime = f.read().strip()
+    with open(third.get("path", "/dev/null"), "rb") as f:
+        check(third.get("copied") is True and mime == "image/png" and pasted == f.read(),
+              "the saved frame is also on the clipboard as a PNG")
 
 
 RED = {"color": "#e53935", "width": 4}

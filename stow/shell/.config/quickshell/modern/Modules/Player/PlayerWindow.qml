@@ -212,8 +212,8 @@ FloatingWindow {
             dialog.open = true;
             PlayerDoc.clearNotice();
         }
-        function onSaved(path) {
-            osd.show(I18n.t("player.osd.saved"));
+        function onSaved(path, copied) {
+            osd.show(I18n.t(copied ? "player.osd.savedCopied" : "player.osd.saved"));
         }
     }
 

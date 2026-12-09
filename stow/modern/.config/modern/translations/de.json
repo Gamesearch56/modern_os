@@ -2178,6 +2178,7 @@
       "subtitlesOff": "Untertitel aus",
       "audio": "Ton: {name}",
       "saved": "Bild in Bilder gespeichert",
+      "savedCopied": "Bild in Bilder gespeichert und kopiert",
       "zoom": "Zoom {percent} %"
     },
     "a11y": {

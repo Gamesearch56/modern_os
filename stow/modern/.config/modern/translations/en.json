@@ -2178,6 +2178,7 @@
       "subtitlesOff": "Subtitles off",
       "audio": "Audio: {name}",
       "saved": "Frame saved to Pictures",
+      "savedCopied": "Frame saved to Pictures and copied",
       "zoom": "Zoom {percent} %"
     },
     "a11y": {
