@@ -103,14 +103,47 @@ for name, p in pairs(tokens.bezier) do
     hl.curve(name, { type = "bezier", points = { { p[1], p[2] }, { p[3], p[4] } } })
 end
 
-hl.animation({ leaf = "windowsIn", enabled = true, speed = speed(tokens.durationMediumMs), bezier = "emphasizedDecelerate", style = "popin 92%" })
-hl.animation({ leaf = "windowsOut", enabled = true, speed = speed(tokens.durationMediumMs), bezier = "emphasizedAccelerate", style = "popin 92%" })
+hl.animation({ leaf = "windowsIn", enabled = true, speed = speed(tokens.durationMediumMs), bezier = "emphasizedDecelerate", style = "popin 85%" })
+hl.animation({ leaf = "windowsOut", enabled = true, speed = speed(tokens.durationMediumMs), bezier = "emphasizedAccelerate", style = "popin 88%" })
 hl.animation({ leaf = "fade", enabled = true, speed = speed(tokens.durationMediumMs), bezier = "emphasized" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = speed(tokens.durationLongMs), bezier = "emphasizedDecelerate", style = "slide" })
 hl.animation({ leaf = "border", enabled = true, speed = speed(tokens.durationShortMs), bezier = "standard" })
 ```
 
-`popin 92%` is the same closed floor as `Motion.overlayScale(false)`.
+Windows open from 85% and close to 88%: a deeper zoom than shell
+overlays (`Motion.overlayScale(false)`, 92%), so a program that has
+finished opening clearly arrives.
+
+### Opening a program
+
+Every start reports to `Services/AppLaunch.qml` (dock, launcher and
+shell buttons directly; shortcuts, Files and notifications through
+`modern-launch`, which calls `qs ipc call launching begin ID`). While a
+program opens:
+
+- its dock pin grows (`Motion.dockLaunchGrow`) and hops away from the
+  screen edge by `Motion.dockHop` of the icon size, `Motion.dockHopMs`
+  up and down; once its window is there the pin pops to
+  `Motion.dockLand` and settles;
+- a program that is not on a visible dock gets a pill at the screen edge
+  across from the bar (`Modules/LaunchFeedback`): icon, "Opening
+  {name}…" and an `MSpinner`; after `Motion.launchSlowMs` it says the
+  program is taking longer and shows an X that stops it
+  (`scripts/launch-stop.sh`: by its own name or `flatpak kill`, never a
+  shell or wrapper); after `Motion.launchGiveUpMs` it gives up;
+- the busy cursor stays until that program's own window opens.
+- the new window opens on the numbered workspace the program was started
+  on. `LaunchPlacement` adds a named Hyprland rule (`modern-launch-<id>`,
+  `workspace = "N silent"`) for the program's exact class names while it
+  opens, so the window maps there directly; for a class not known ahead
+  (Wine games) AppLaunch moves it back after it opened without following it (`Hypr.moveWindowToWorkspace`), only
+  when it landed on the focused workspace, so window rules that place it
+  elsewhere win. For `Motion.launchHomeMs` after the start, later windows
+  of the same program (Steam's login, then its library) go home too.
+
+A primary-colored dot under a pin marks a program with an open window;
+it breathes while the program opens. `motion.scale 0` keeps the dot and
+the pill but drops every hop, pop and spin.
 `motion.scale <= 0` disables the `global` leaf instead of animating at
 zero speed.
 

@@ -25,10 +25,12 @@ if scale <= 0 then
     hl.animation({ leaf = "global", enabled = false })
 else
     hl.animation({ leaf = "windows", enabled = true, speed = speed(tokens.durationMediumMs), bezier = "emphasized" })
-    -- popin 92% matches Motion.overlayScale(false); overlay enter/exit
-    -- both use medium, not a snappier windowsOut.
-    hl.animation({ leaf = "windowsIn", enabled = true, speed = speed(tokens.durationMediumMs), bezier = "emphasizedDecelerate", style = "popin 92%" })
-    hl.animation({ leaf = "windowsOut", enabled = true, speed = speed(tokens.durationMediumMs), bezier = "emphasizedAccelerate", style = "popin 92%" })
+    -- A new window zooms up from 85% as it fades in, so an app that
+    -- finished opening is clearly "arriving" (macOS-like, kept short).
+    -- Closing shrinks to 88% and fades on the accelerating curve, so it
+    -- leaves a little quicker than it came. Both use medium.
+    hl.animation({ leaf = "windowsIn", enabled = true, speed = speed(tokens.durationMediumMs), bezier = "emphasizedDecelerate", style = "popin 85%" })
+    hl.animation({ leaf = "windowsOut", enabled = true, speed = speed(tokens.durationMediumMs), bezier = "emphasizedAccelerate", style = "popin 88%" })
     -- Super+arrows swap/resize; short so the wobble does not linger.
     hl.animation({ leaf = "windowsMove", enabled = true, speed = speed(tokens.durationShortMs), bezier = "emphasized" })
     hl.animation({ leaf = "border", enabled = true, speed = speed(tokens.durationShortMs), bezier = "standard" })

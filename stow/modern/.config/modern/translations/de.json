@@ -2445,5 +2445,10 @@
     "onThisPage": "Auf dieser Seite",
     "chapter": "{number}. {title}",
     "link": "Link: {name}. Mit Enter öffnen."
+  },
+  "launch": {
+    "opening": "{name} wird geöffnet…",
+    "slow": "{name} braucht länger als üblich…",
+    "stop": "Programm beenden"
   }
 }

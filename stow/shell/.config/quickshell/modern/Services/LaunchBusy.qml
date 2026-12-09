@@ -5,8 +5,8 @@ import QtQuick
 
 Item {
     z: 1000
-    enabled: LaunchCursor.busy
-    visible: LaunchCursor.busy
+    enabled: LaunchCursor.busy || AppLaunch.busy
+    visible: LaunchCursor.busy || AppLaunch.busy
 
     HoverHandler {
         cursorShape: Qt.BusyCursor

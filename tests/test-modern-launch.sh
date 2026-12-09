@@ -444,6 +444,20 @@ else
     err "tray activation must raise the owning application"
 fi
 
+APPLAUNCH="$ROOT/stow/shell/.config/quickshell/modern/Services/AppLaunch.qml"
+SHELL_QML="$ROOT/stow/shell/.config/quickshell/modern/shell.qml"
+# shellcheck disable=SC2016 # literal source text, not an expansion
+if grep -Fq 'ipc call launching begin' "$LAUNCH" \
+    && grep -Fq 'MODERN_LAUNCH_QUIET' "$LAUNCH" \
+    && grep -Fq 'env MODERN_LAUNCH_QUIET=1' "$LAUNCH" \
+    && grep -Fq -- 'start ${id:+--for "$id"}' "$LAUNCH" \
+    && grep -Fq 'target: "launching"' "$APPLAUNCH" \
+    && grep -Fq 'LaunchFeedbackMod.Module' "$SHELL_QML"; then
+    ok "every visible start reports to AppLaunch; background starts stay quiet"
+else
+    err "modern-launch must report starts (launching begin, cursor --for) and skip them for --background"
+fi
+
 if [ "$FAIL" -ne 0 ]; then
     exit 1
 fi

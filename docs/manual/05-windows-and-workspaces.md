@@ -82,6 +82,8 @@ The Workspaces (Arbeitsbereiche) widget on the bar shows the workspaces of that 
 
 On a touchpad, swipe three fingers sideways to move to the next or previous workspace.
 
+An app opens on the workspace where you started it. You can start an app, switch to another workspace or screen while it loads, and start the next one there: each window appears where its app was started, and you stay where you are. Windows that ModernOS always places somewhere else, such as mail and chat on the background, keep their place.
+
 ### Several screens
 
 How workspaces are shared between screens is set in Settings → Display (Anzeige) under Workspace arrangement (Workspace-Anordnung):
