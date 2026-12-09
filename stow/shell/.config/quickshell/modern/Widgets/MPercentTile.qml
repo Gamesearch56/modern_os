@@ -16,6 +16,9 @@ Rectangle {
     // A taller neighbour in the same grid row stretches this card. The
     // label stays in the middle instead of sticking to the top.
     Layout.fillHeight: true
+    // Never squeezed below its content: on a short screen (a VM window)
+    // the panel around it gives up its own spare room first.
+    Layout.minimumHeight: root.implicitHeight
     implicitHeight: col.implicitHeight + Tokens.spacing.md * 2
     implicitWidth: Tokens.spacing.xxl * 6
     radius: Tokens.radius.small
