@@ -4,6 +4,7 @@
                                 its folder (one song, the songs), starting there
   info PATH                     size, mtime, type, kind (video/audio)
   frame PATH MILLISECONDS DIR   save the frame at that time as a PNG in DIR
+                                and put it on the clipboard (copied: bool)
   copy-path PATH                the path to the clipboard
   annotate PATH --mode copy|overwrite [--name NAME] [--expect MTIME]
                                 burn the edit mode's marks (JSON on stdin,
@@ -104,7 +105,13 @@ def cmd_frame(args):
         saved = _create(folder, stem, run.stdout)
     except OSError as exc:
         raise Fail(mf.ERRNO.get(exc.errno, "failed")) from None
-    return {"ok": True, "path": saved}
+    # Also on the clipboard, ready to paste. The file is saved either way.
+    try:
+        mf.wl_copy(run.stdout, "image/png")
+        copied = True
+    except (Fail, OSError, subprocess.SubprocessError):
+        copied = False
+    return {"ok": True, "path": saved, "copied": copied}
 
 
 def _guard(path):

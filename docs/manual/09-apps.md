@@ -129,7 +129,7 @@ The Mediaplayer plays both videos and music. When you open a file, the other fil
 | **J** | Next **Subtitles** (Untertitel) |
 | **#** | Next **Audio track** (Tonspur) |
 | **N** / **Shift + N** | Next / previous file |
-| **S** | Save the current frame to Pictures/Screenshots |
+| **S** | Save the current frame to Pictures/Screenshots and copy it, ready to paste |
 | **F**, **F11** or double-click / **Esc** | Fullscreen / leave fullscreen |
 | **Ctrl** + mouse wheel | Zoom into the picture |
 
@@ -139,7 +139,7 @@ The Mediaplayer plays both videos and music. When you open a file, the other fil
 
 ### Marking up a video
 
-Press **E** or the pencil button in the control bar (**Edit** / Bearbeiten) to draw on a video. Clicking a recording notification, or choosing **Edit** in the Files right-click menu, opens a video this way straight away.
+Press **E** or the pencil button in the top bar (**Edit** / Bearbeiten) to draw on a video. Clicking a recording notification, or choosing **Edit** in the Files right-click menu, opens a video this way straight away.
 
 The video pauses when you start drawing. Every mark stays on screen for a few seconds from that moment: choose **2 s**, **4 s** or **8 s** next to **Shown for** (Sichtbar für) before you draw. Press **Space** to play on to the next spot. The tools are the same as in the Imageviewer: pen, highlighter, rectangle, ellipse, arrow, text and pixelate, in eight colors and three thicknesses.
 

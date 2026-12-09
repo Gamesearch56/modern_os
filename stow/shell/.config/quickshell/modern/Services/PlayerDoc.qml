@@ -30,7 +30,8 @@ Singleton {
     readonly property bool busy: PlayerIo.busy
 
     signal shown()
-    signal saved(string path)
+    // A saved frame; `copied` when it is on the clipboard too.
+    signal saved(string path, bool copied)
 
     // Params first: the window reacts to `notice` the moment it changes.
     function _say(error: string) {
@@ -92,7 +93,7 @@ Singleton {
             return;
         PlayerIo.run(["frame", root.path, String(Math.max(0, Math.round(milliseconds))), root.screenshots], (out) => {
             if (out.ok)
-                root.saved(out.path);
+                root.saved(out.path, out.copied === true);
             else
                 root._say(out.error);
         });
