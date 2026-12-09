@@ -34,6 +34,9 @@ Singleton {
     readonly property int durationMedium: 250
     readonly property int durationLong: 400
     readonly property int durationExtraLong: 600
+    // Resting the pointer on a cut-off file name this long shows it in
+    // full. Wall clock: it is about reading, not animation speed.
+    readonly property int durationNameTip: 500
     readonly property int durationConfigWrite: 200
     // Store load-more footer — wall clock so the bar is readable.
     readonly property int durationStorePage: 1000

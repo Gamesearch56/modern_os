@@ -157,6 +157,7 @@ Flickable {
                         Layout.alignment: Qt.AlignVCenter
                     }
                     MText {
+                        id: nameLabel
                         visible: Files.renaming.length === 0 || Files.renaming !== row.modelData.path
                         Layout.fillWidth: true
                         elide: Text.ElideRight
@@ -211,7 +212,9 @@ Flickable {
                     }
                 }
 
+                NameTip { label: nameLabel; name: row.modelData.name || ""; hovered: rowHover.hovered; pressed: press.pressed || FilesDrag.active }
                 FilePress {
+                    id: press
                     anchors.fill: parent
                     markRadius: Tokens.radius.small
                     enabled: Files.renaming.length === 0 || Files.renaming !== row.modelData.path

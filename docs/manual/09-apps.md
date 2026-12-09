@@ -24,6 +24,7 @@ The sidebar shows your places: **Home** (Persönlicher Ordner), **Recent** (Zule
 
 - Open folders in tabs (**Ctrl + T**) or new windows (**Ctrl + N**).
 - Switch between icon view and list view with **Ctrl + 1** and **Ctrl + 2**. Use **Sort** (Sortieren) to change the order.
+- A name that is too long ends in "…". Rest the pointer on it for a moment to see the whole name.
 - **Ctrl + H** shows or hides hidden files.
 - **Ctrl + F** searches. You can search file names or file contents, in this folder, your home folder or the whole computer.
 
