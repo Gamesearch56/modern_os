@@ -24,17 +24,17 @@ entry flat "/usr/bin/flatpak run --branch=stable --command=thing org.example.Fla
 entry viash "sh -c 'exec thing'"
 entry wineapp "env WINEPREFIX=/x wine \"C:\\Game\\game.exe\""
 
-[ "$("$STOP" --dry-run slowapp)" = "pkill -TERM -x -u $(id -un) modernslowapp" ] \
-    && ok "a program is stopped by its own name, for this user" || err "slowapp: $("$STOP" --dry-run slowapp)"
-[ "$("$STOP" --dry-run flat.desktop)" = "flatpak kill org.example.Flat" ] \
-    && ok "a Flatpak is stopped with flatpak kill" || err "flat: $("$STOP" --dry-run flat.desktop 2>&1)"
+want="pkill -TERM -x -u $(id -un) modernslowapp"
+got="$("$STOP" --dry-run slowapp)"
+if [ "$got" = "$want" ]; then ok "a program is stopped by its own name, for this user"; else err "slowapp: $got"; fi
+got="$("$STOP" --dry-run flat.desktop 2>&1)"
+if [ "$got" = "flatpak kill org.example.Flat" ]; then ok "a Flatpak is stopped with flatpak kill"; else err "flat: $got"; fi
 for id in viash wineapp; do
-    if "$STOP" --dry-run "$id" >/dev/null 2>&1; then err "$id was not refused"; else
-        [ $? -eq 3 ] && ok "$id (shell or wrapper) is refused" || err "$id: wrong exit"
-    fi
+    set +e; "$STOP" --dry-run "$id" >/dev/null 2>&1; rc=$?; set -e
+    if [ "$rc" -eq 3 ]; then ok "$id (shell or wrapper) is refused"; else err "$id: exit $rc, want 3"; fi
 done
 set +e; "$STOP" --dry-run nosuch >/dev/null 2>&1; rc=$?; set -e
-[ $rc -eq 2 ] && ok "a missing entry exits 2" || err "nosuch exit $rc"
+if [ "$rc" -eq 2 ]; then ok "a missing entry exits 2"; else err "nosuch exit $rc"; fi
 
 # A real stop: a sleep copied under the program's name.
 cp "$(command -v sleep)" "$tmp/bin/modernslowapp"

@@ -446,6 +446,7 @@ fi
 
 APPLAUNCH="$ROOT/stow/shell/.config/quickshell/modern/Services/AppLaunch.qml"
 SHELL_QML="$ROOT/stow/shell/.config/quickshell/modern/shell.qml"
+# shellcheck disable=SC2016 # literal source text, not an expansion
 if grep -Fq 'ipc call launching begin' "$LAUNCH" \
     && grep -Fq 'MODERN_LAUNCH_QUIET' "$LAUNCH" \
     && grep -Fq 'env MODERN_LAUNCH_QUIET=1' "$LAUNCH" \
