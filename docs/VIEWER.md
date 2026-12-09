@@ -28,12 +28,27 @@ Why it is built this way: `docs/DECISIONS.md` #26.
   the viewer's own process). Cancelled, it shows an Open button; a
   picture dropped on the window opens too.
 - A new window per launch, like imv.
+- **Edit mode** (E, the pencil button, `modern-imageviewer --edit`, the
+  screenshot notification, Files → Edit): pen, highlighter, rectangle,
+  ellipse, arrow, text, pixelate and crop, in eight fixed colors
+  (`Colors.markers`, the same in every theme) and three thicknesses that
+  scale with the picture. Undo/redo (Ctrl+Z, Ctrl+Shift+Z / Ctrl+Y).
+  The wheel and a pinch still zoom; the middle button pans a zoomed
+  picture (the left one draws). The viewer's own keys are off. A click
+  beside the picture, or on the chosen tool again, drops the tool. **Save copy** (Ctrl+S) writes `name (edited).ext` beside
+  the picture (`name (edited) 2.ext` when taken), copies it to the
+  clipboard as PNG and shows it. **Overwrite** replaces the picture after
+  asking (refused when it changed on disk since it was shown). Cancel or
+  Esc asks before throwing marks away. GIFs are not editable (they would
+  keep one frame).
 
 ## Pieces
 
 ```
 scripts/modern-imageviewer     launcher: URIs → paths, JSON args, qs -p imageviewer.qml
-scripts/viewer-io.sh           → scripts/lib/viewer_io.py   list/info/rotate/trash/copy (JSON out)
+scripts/viewer-io.sh           → scripts/lib/viewer_io.py   list/info/rotate/trash/copy/annotate (JSON out)
+scripts/lib/viewer_edit.py     edit-mode marks (JSON on stdin) → one ImageMagick run over pipes
+scripts/edit-open.sh           open a file in its app's edit mode; exit 3 = not editable
 scripts/lib/viewer_formats.py  the format table: extensions, MIME types, rotatable formats
 scripts/lib/media_files.py     listing, refusals, clipboard (shared with the Mediaplayer)
 scripts/lib/safe_write.py      atomic or in-place write (shared with the Texteditor)
@@ -41,12 +56,20 @@ imageviewer.qml                process root (AppId modern.imageviewer, no file w
 Services/ViewerIo.qml          viewer-io.sh through Services/JsonJobs.qml
 Services/ViewerDoc.qml         picture list, current picture, facts, unsaved turn, notices
 Services/ViewerPrefs.qml       config.viewer (scaling, info, slideshowSeconds) via ConfigWrite
+Services/ViewerEdit.qml        edit mode: tool, ink, marks, crop, undo/redo, save copy / overwrite
+Services/MediaEdit.qml         edit-open.sh for the notification and Files; file manager fallback
 Modules/Viewer/
   Module.qml                   window lifecycle, file chooser, quit after last write
   ViewerWindow.qml             Stage, hover-only chrome, InfoPanel, empty state, drop, dialog
   Stage.qml                    fit / zoom around the pointer / pan / turn; Image or AnimatedImage
   TopBar.qml                   name, n / count, zoom %, tool buttons, the full menu
   InfoPanel.qml                dimensions, size, type, modified, folder
+  EditBar.qml / EditKeys.qml   edit mode's tools, colors, sizes, undo, save; its keys
+Widgets/ (shared with the Mediaplayer's edit mode)
+  MMarkLayer.qml               drawing on the picture, text input, pixelate preview
+  MMarkTools.qml               the tools, inks and thicknesses row
+  MMarkCanvas.qml / MMarkCrop.qml  painting marks at picture scale; the crop frame and shade
+  markops.js                   box, arrow head, layer order, painting
   actions.js / Actions.qml     every command once: label, icon, keys, menu, handler
   viewops.js                   pure fit/zoom/pan/size/URL helpers (tested with node)
 ```

@@ -271,6 +271,16 @@ Singleton {
         root._push(root._local(summary, body || "", imagePath || "", root._timeoutMs()));
     }
 
+    // A toast whose click opens the file in its app's edit mode (screenshot),
+    // falling back to the file manager when it cannot be edited.
+    function toastEdit(summary: string, body: string, path: string) {
+        if (root.effectiveDnd)
+            return;
+        const item = root._local(summary, body || "", path || "", root._timeoutMs());
+        item.edit = true;
+        root._push(item);
+    }
+
     function toastSection(summary: string, body: string, section: string) {
         if (root.effectiveDnd)
             return;
@@ -581,6 +591,12 @@ Singleton {
                 return true;
             }
             const file = root._openablePath(root._str(live.image));
+            if (live.edit === true && file.length > 0) {
+                MediaEdit.open(file);
+                root.hide();
+                root.dismiss(live);
+                return true;
+            }
             const shown = file.length > 0 && Apps.openInFileManager(file);
             if (shown)
                 root.hide();

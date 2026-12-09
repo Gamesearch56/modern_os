@@ -164,9 +164,14 @@ hl.config({
         -- is clipped. The default handler sizes to the monitor.
         client_requested_fs_uses_layout_handler = false,
     },
+    -- The pointer stays where the user left it. A program that finishes
+    -- opening takes keyboard focus but does not pull the mouse to its
+    -- centre, also on another monitor. Moving focus with the keyboard
+    -- does not move it either.
     -- Opening the background workspace must not warp the pointer onto
     -- another monitor before the matching toggle closes it.
     cursor = {
+        no_warps = true,
         warp_on_toggle_special = 0,
     },
     misc = {

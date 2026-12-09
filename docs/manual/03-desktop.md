@@ -24,7 +24,7 @@ Out of the box the bar shows:
 | Middle | Date and time |
 | Right | Weather, Network and Bluetooth, Volume, Applications (Anwendungen), Battery, Control panel, Power |
 
-You can move the bar to the bottom, left or right edge, change its height, let it hide itself, and add, remove or rearrange widgets in Settings → Bar (Leiste). In the Widgets Position (Widget-Position) board, drag a widget between the Left island, Middle island and Right island. Under Available widgets (Verfügbare Widgets), each widget has a switch. Weather, Date and time, Volume and Media have extra options. To open them, click the widget's name.
+You can move the bar to the bottom, left or right edge, change its height, let it hide itself, and add, remove or rearrange widgets in Settings → Bar (Leiste). A hidden bar also slides in while you drag a window toward its edge, so you can drop the window on a workspace button. In the Widgets Position (Widget-Position) board, drag a widget between the Left island, Middle island and Right island. Under Available widgets (Verfügbare Widgets), each widget has a switch. Weather, Date and time, Volume and Media have extra options. To open them, click the widget's name.
 
 ### Launcher
 
@@ -193,6 +193,8 @@ The dock is a row of pinned apps. It is on when you first sign in. Show dock (Do
 
 The dock always sits on the edge opposite the bar, so with the bar at the top it sits at the bottom. Click an icon to open the app. If the app is already open, its window comes to the front.
 
+While an app is opening, its icon grows a little and bounces until the app's window appears, then gives a short pop. A small dot in your accent color under an icon means that app has a window open. Apps you open from the launcher, a shortcut or the file manager, and apps that are not in the dock, show a small "Opening …" (wird geöffnet …) bubble at the bottom of the screen instead. If an app takes unusually long, the bubble says so and shows an X: click it to stop the app, for example when it hangs while starting. The mouse pointer shows a busy sign until that app's window is there.
+
 Out of the box the dock holds Vivaldi, WhatsApp, Spotify, Steam, the terminal (Kitty), the file manager, the App Store and System Settings.
 
 To change what is in the dock:
@@ -284,6 +286,8 @@ After a screenshot, a notification says Screenshot saved (Screenshot gespeichert
 - saved as a PNG in Pictures/Screenshots
 - copied to the clipboard, so you can paste it straight into a chat or document
 
+Click the notification to mark up the screenshot in the Imageviewer: draw, highlight, add arrows or text, pixelate private details, or crop it (see [Apps → Imageviewer](09-apps.md#marking-up-a-picture)). If the picture cannot be edited there, the click shows it in Files instead.
+
 **Recording.** Choose Record (Aufnehmen) in the toolbar, then a region, window or the full screen, and recording starts. A Stop (Stopp) button appears at the top of the screen, and a hint sits just above the dock. Both fade out after a few seconds so they don't end up in your video. Move the pointer to the top edge to bring them back. The dock stays clickable.
 
 Keyboard shortcuts keep working while a recording runs. `SUPER + Q` still closes the focused window.
@@ -295,7 +299,7 @@ To stop a recording, do any of these:
 - press any other screenshot key
 - click the Capture tile
 
-The video is saved as an MP4 file in Videos/Recordings, and a Recording saved (Aufnahme gespeichert) notification appears. Your microphone is recorded along with the screen unless you turn that off.
+The video is saved as an MP4 file in Videos/Recordings, and a Recording saved (Aufnahme gespeichert) notification appears. Click it to add marks to the video in the Mediaplayer (see [Apps → Mediaplayer](09-apps.md#marking-up-a-video)). Your microphone is recorded along with the screen unless you turn that off.
 
 Settings → Recording (Aufnahme) has the options for both:
 

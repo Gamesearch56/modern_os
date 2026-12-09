@@ -7,7 +7,8 @@ import "viewops.js" as Ops
 // The picture: scaled by the viewer's scaling mode until the user zooms,
 // then held at that zoom. The wheel and a pinch zoom around the pointer
 // (the point under the cursor stays put), a drag pans, and a
-// double-click toggles between fitting and 100 %.
+// double-click toggles between fitting and 100 %. In edit mode MMarkLayer
+// takes the left button; the wheel still zooms and the middle button pans.
 Item {
     id: root
 
@@ -22,6 +23,7 @@ Item {
     readonly property bool ready: !!pic.item && pic.item.status === Image.Ready
     readonly property bool loading: !!pic.item && pic.item.status === Image.Loading
     readonly property bool animated: ViewerDoc.info.animated === true
+    readonly property var editLayer: editLoader.item
 
     property bool follow: true
     property real zoom: 1
@@ -101,6 +103,13 @@ Item {
         }
     }
 
+    Connections {
+        target: ViewerEdit
+        function onActiveChanged() {
+            root.fit();
+        }
+    }
+
     onWidthChanged: root._settle()
     onHeightChanged: root._settle()
 
@@ -116,6 +125,7 @@ Item {
     }
 
     Item {
+        id: content
         width: root.width
         height: root.height
         x: root.follow ? 0 : root.panX
@@ -172,6 +182,7 @@ Item {
         property point start
         target: null
         enabled: root.canPan
+        acceptedButtons: ViewerEdit.active ? Qt.MiddleButton : Qt.LeftButton
         cursorShape: Qt.ClosedHandCursor
         onActiveChanged: if (active) start = Qt.point(root.panX, root.panY)
         onActiveTranslationChanged: {
@@ -184,11 +195,39 @@ Item {
     }
 
     TapHandler {
+        enabled: !ViewerEdit.active
         onDoubleTapped: (point) => {
             if (root.follow && Math.abs(root.baseScale - 1) > 0.01)
                 root.setScale(1, point.position.x, point.position.y);
             else
                 root.fit();
+        }
+    }
+
+    Loader {
+        id: editLoader
+        anchors.fill: parent
+        active: ViewerEdit.active && root.ready
+        sourceComponent: MMarkLayer {
+            readonly property var _r: root._rect()
+            readonly property real _px: root.follow ? 0 : root.panX
+            readonly property real _py: root.follow ? 0 : root.panY
+            // `content` scales by root.factor from its corner, then pans.
+            area: Qt.rect(_px + _r.x * root.factor, _py + _r.y * root.factor, _r.w * root.factor, _r.h * root.factor)
+            sourceArea: Qt.rect(_r.x, _r.y, _r.w, _r.h)
+            factor: root.baseScale * root.factor
+            boxW: root.boxW
+            boxH: root.boxH
+            source: content
+            tool: ViewerEdit.tool
+            color: ViewerEdit.color
+            strokeWidth: ViewerEdit.strokeWidth(root.boxW, root.boxH)
+            textSize: ViewerEdit.textSize(root.boxW, root.boxH)
+            marks: ViewerEdit.marks
+            crop: ViewerEdit.crop
+            onAdded: (mark) => ViewerEdit.add(mark)
+            onCropped: (rect) => ViewerEdit.setCrop(rect)
+            onOutside: ViewerEdit.tool = ""
         }
     }
 

@@ -203,7 +203,6 @@ ColumnLayout {
         centerTitleKey: "settings.fields.barCenter"
         rightTitleKey: "settings.fields.barRight"
         labelKey: root.widgetKey
-        showLabels: !BarLayout.vertical
         iconName: barModel.icon
         configurable: root._configurable
         onSlotsChanged: (left, center, right) => root._writeBar({ left: left, center: center, right: right })

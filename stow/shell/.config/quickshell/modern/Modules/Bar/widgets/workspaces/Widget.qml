@@ -55,8 +55,8 @@ Item {
     }
 
     // Fixed: first unused id after the active one in this monitor's
-    // five-slot range. Dynamic: first free global id (opens on the
-    // monitor under the cursor).
+    // five-slot range, else the first gap before it. Dynamic: first free
+    // global id (opens on the monitor under the cursor).
     readonly property int nextId: {
         void Hypr.workspaces;
         void Hypr.monitors;
@@ -77,6 +77,11 @@ Item {
             if (!taken[id])
                 return id;
         }
+        // Nothing free after the active one: the first gap before it.
+        for (let id = range.from; id < root.activeId; id++) {
+            if (!taken[id])
+                return id;
+        }
         return 0;
     }
 
@@ -86,14 +91,13 @@ Item {
     }
 
     function _local(item: var): point {
-        let x = 0;
-        let y = 0;
-        let it = item;
+        let x = 0, y = 0, it = item;
         const win = item && item.Window ? item.Window.window : null;
         const stop = win ? win.contentItem : null;
         while (it && it !== stop) {
-            x += it.x;
-            y += it.y;
+            const slid = it.objectName === "barSlide"; // where it sits when shown
+            x += slid ? 0 : it.x;
+            y += slid ? 0 : it.y;
             it = it.parent;
         }
         const mon = Hypr.monitorForScreen(root.barScreen);
@@ -170,15 +174,9 @@ Item {
         }
     }
 
-    readonly property bool canAdd: {
-        void Hypr.toplevelList;
-        void Hypr.workspaces;
-        void Hypr.focusedWorkspace;
-        void Config.monitors;
-        if ((Config.monitors?.workspaceMode || "dynamic") !== "fixed")
-            return true;
-        return root.nextId > 0 && root.activeId > 0 && Hypr._workspaceHasWindows(root.activeId);
-    }
+    // Always offered, also from an empty workspace, until every slot of
+    // this monitor (fixed: its five) or every id (dynamic) is in use.
+    readonly property bool canAdd: root.nextId > 0
 
     Grid {
         id: row

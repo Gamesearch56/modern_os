@@ -14,6 +14,8 @@ PanelWindow {
     readonly property bool _hold: Launcher.open
     readonly property bool _shown: DockLayout.enabled && !root._cover && (!root._auto || root._peek || root._hold)
     readonly property real _full: DockLayout.cross
+    readonly property real _room: DockLayout.hopRoom // a hopping pin, past the strip
+    readonly property real _lead: root._edge === "bottom" ? root._room : 0
     // Only the bezel. A wider band steals clicks from the window behind it.
     readonly property real _hot: Tokens.spacing.xs
     readonly property bool _edgeOnly: root._auto && !root._shown && !root._slidingOut
@@ -39,7 +41,7 @@ PanelWindow {
     readonly property bool _yield: Dock.dragActive && !Dock.dragFromDock
     mask: Region {
         x: root._edgeOnly && root._edge === "right" ? Math.max(0, root._full - root._hot) : 0
-        y: root._edgeOnly && root._edge === "bottom" ? Math.max(0, root._full - root._hot) : 0
+        y: root.vertical ? 0 : root._lead + (root._edgeOnly && root._edge === "bottom" ? Math.max(0, root._full - root._hot) : 0)
         width: root._yield ? 0 : (root.vertical
             ? (root._edgeOnly ? root._hot : root._full)
             : Math.max(root.width, root.screen ? root.screen.width : 0))
@@ -54,7 +56,7 @@ PanelWindow {
     anchors.right: root._edge !== "left"
     // Stay full size while tucked away. Shrinking the surface to a hairline
     // drops the pointer and the dock never comes back.
-    implicitHeight: root.vertical ? 0 : root._full
+    implicitHeight: root.vertical ? 0 : root._full + root._room
     implicitWidth: root.vertical ? root._full : 0
     // Normal remembers the last number. A reload commits the schema
     // default, and a later 0 is never sent. Ignore is a different mode,
@@ -162,7 +164,7 @@ PanelWindow {
 
     function _windowPoint(local: point): point {
         const s = root.screen;
-        const band = root._full;
+        const band = root._full + root._room;
         if (!s)
             return local;
         if (root._edge === "bottom")
@@ -241,9 +243,9 @@ PanelWindow {
         Item {
             id: chrome
             width: parent.width
-            height: parent.height
+            height: parent.height - (root.vertical ? 0 : root._room)
             x: root.vertical ? root._slide * (root._edge === "right" ? root._full : -root._full) : 0
-            y: root.vertical ? 0 : root._slide * (root._edge === "bottom" ? root._full : -root._full)
+            y: root.vertical ? 0 : root._lead + root._slide * (root._edge === "bottom" ? root._full : -root._full)
 
             FocusScope {
                 id: scope

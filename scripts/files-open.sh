@@ -3,6 +3,7 @@
 # An empty text editor, image viewer, or video player uses
 # install/manifests/default-apps.json. A launch override in that file
 # (one argv) replaces modern-launch for that desktop id.
+# --with DESKTOP opens it with that app instead ("Open with" in Files).
 # MODERN_OPEN_ASSUME_EXEC=1 skips the executable check so a test can
 # print the override when the binary is not installed.
 set -euo pipefail
@@ -14,6 +15,7 @@ unset _open_root
 
 print_only=0
 can_only=0
+with=""
 if [[ "${1:-}" == "--print" ]]; then
     print_only=1
     shift
@@ -21,6 +23,15 @@ elif [[ "${1:-}" == "--can" ]]; then
     # Exit 0 when a handler exists. Do not launch, and do not record it.
     can_only=1
     shift
+fi
+if [[ "${1:-}" == "--with" ]]; then
+    with="${2:-}"
+    with="${with%.desktop}"
+    shift 2 || shift $#
+    if [[ ! "$with" =~ ^[A-Za-z0-9._+-]+$ ]]; then
+        echo "files-open: bad desktop id" >&2
+        exit 2
+    fi
 fi
 
 path="${1:-}"
@@ -61,6 +72,7 @@ role_desktop() {
 mime="$(xdg-mime query filetype "$path" 2>/dev/null || true)"
 desktop=""
 role=""
+[[ -n "$with" ]] && mime=""
 # Settings → Applications owns these kinds. A browser or an old player
 # often sits first in mimeapps.list; that answer must not beat the
 # viewer the user picked (an empty role is the shipped app).
@@ -87,6 +99,7 @@ if [[ -n "$role" ]]; then
 elif [[ -n "$mime" ]]; then
     desktop="$(xdg-mime query default "$mime" 2>/dev/null || true)"
 fi
+[[ -n "$with" ]] && desktop="$with"
 desktop="${desktop%.desktop}"
 
 override=()

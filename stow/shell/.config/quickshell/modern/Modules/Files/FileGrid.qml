@@ -153,6 +153,7 @@ Item {
                             entry: cell.modelData
                         }
                         MText {
+                            id: nameLabel
                             Layout.fillWidth: true
                             visible: Files.renaming.length === 0 || Files.renaming !== cell.modelData.path
                             horizontalAlignment: Text.AlignHCenter
@@ -183,7 +184,9 @@ Item {
                         }
                     }
 
+                    NameTip { label: nameLabel; name: cell.modelData.name || ""; hovered: cellHover.hovered; pressed: press.pressed || FilesDrag.active }
                     FilePress {
+                        id: press
                         anchors.fill: parent
                         enabled: Files.renaming.length === 0 || Files.renaming !== cell.modelData.path
                         entry: cell.modelData

@@ -54,8 +54,11 @@ QtObject {
         if (!toplevel)
             return [];
         const ipc = toplevel.lastIpcObject || ({});
+        // lastIpcObject stays empty for a window opened after the last
+        // refreshToplevels(); the Wayland app id is always there.
+        const appId = toplevel.wayland ? toplevel.wayland.appId : "";
         return [
-            ipc.class, ipc.initialClass, toplevel.class, toplevel.initialClass,
+            ipc.class, ipc.initialClass, appId, toplevel.initialClass,
             ipc.title, toplevel.title, ipc.initialTitle, toplevel.initialTitle
         ];
     }
@@ -69,6 +72,19 @@ QtObject {
                 return true;
         }
         return false;
+    }
+
+    // Class fields only: a browser tab titled "Steam" is not Steam.
+    function matchesDesktopClass(toplevel: var, desktopId: string): bool {
+        if (!toplevel || !String(desktopId || "").length)
+            return false;
+        const all = root._fields(toplevel);
+        // A window inside the shell (Files) has the shell's class and
+        // its desktop id as the exact title.
+        const id = String(desktopId).replace(/\.desktop$/i, "").toLowerCase();
+        if (all.slice(4).some(f => String(f || "").toLowerCase() === id))
+            return true;
+        return all.slice(0, 4).some(f => root._fieldMatches(f, desktopId));
     }
 
     function isAutostartDesktop(desktopId: string): bool {

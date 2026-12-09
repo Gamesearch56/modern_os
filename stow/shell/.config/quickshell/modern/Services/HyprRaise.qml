@@ -13,6 +13,11 @@ Item {
     property var _onMiss: null
     property string _parkStem: ""
 
+    HyprLaunchFocus {
+        id: launchFocus
+        windows: root.windows
+    }
+
     Process {
         id: raiseProc
         running: false
@@ -103,26 +108,28 @@ Item {
     function _start(entry: var, stem: string): bool {
         if (!entry)
             return false;
+        launchFocus.expect([stem, entry.id, entry.startupClass]);
         const cmd = entry.command || [];
         if (entry.runInTerminal && cmd.length) {
-            root._armNew(stem);
+            root._armNew(stem, entry);
             Apps.runInTerminal(cmd);
             return true;
         }
         if (!entry.execute)
             return false;
-        root._armNew(stem);
+        root._armNew(stem, entry);
         entry.execute();
         return true;
     }
 
-    function _armNew(desktopId: string) {
+    function _armNew(desktopId: string, entry: var) {
         // Focusing a window that is already on screen is not a launch.
-        // The watch stays until a new window maps, so an open Steam must
-        // not leave it there.
+        // The watch stays until this program's window maps, so an open
+        // Steam must not leave it there.
         if (root._alreadyOpen(desktopId))
             return;
-        Quickshell.execDetached([Paths.script("cursor-busy.sh"), "start"]);
+        AppLaunch.begin(desktopId, entry);
+        Quickshell.execDetached([Paths.script("cursor-busy.sh"), "start", "--for", String(desktopId)]);
     }
 
     function raiseDesktop(desktopId: string): bool {

@@ -105,6 +105,16 @@ Inside an Imageviewer window (`docs/VIEWER.md`); the menu shows the same keys.
 | `CTRL + C` / `CTRL + SHIFT + C` | Copy picture / copy path |
 | `X` / `DEL` | Remove from the list / move to trash (asks) |
 | `Q` `CTRL + W` | Close |
+| `E` | Edit mode: mark up, pixelate, crop |
+
+In edit mode the keys above are off, so letters go into a text mark:
+
+| Combo | Action |
+|---|---|
+| `CTRL + Z` / `CTRL + SHIFT + Z` `CTRL + Y` | Undo / redo a mark |
+| `CTRL + S` | Save a copy beside the picture (also copied to the clipboard) |
+| `ENTER` | Keep the text being typed |
+| `ESC` | Drop the text being typed; otherwise leave edit mode (asks when marks would be lost) |
 
 ## Mediaplayer
 
@@ -124,9 +134,21 @@ Inside a Mediaplayer window (`docs/PLAYER.md`); the menu shows the same keys. Ke
 | `>` `N` `PAGE DOWN` / `<` `SHIFT + N` `PAGE UP` | Next / previous file (wraps) |
 | `SHIFT + L` | Repeat the file |
 | `S` | Save the frame to Pictures/Screenshots |
+| `SHIFT + R` / `CTRL + SHIFT + R` | Turn the picture right / left (view only) |
 | `F` `F11`, double-click / `ESC` | Fullscreen / leave fullscreen |
 | `CTRL + O` / `CTRL + N` / `CTRL + E` / `CTRL + SHIFT + C` | Open / new window / show in Files / copy path |
 | `Q` `CTRL + W` | Close |
+| `E` | Edit mode: marks on the video |
+
+In edit mode the keys above are off, so letters go into a text mark:
+
+| Combo | Action |
+|---|---|
+| `SPACE` | Play / pause (find the next spot) |
+| `CTRL + Z` / `CTRL + SHIFT + Z` `CTRL + Y` | Undo / redo a mark |
+| `CTRL + S` | Save an MP4 copy beside the video (also copied to the clipboard as a file) |
+| `ENTER` | Keep the text being typed |
+| `ESC` | Drop the text being typed; otherwise leave edit mode (asks when marks would be lost) |
 
 Live list: press `SUPER + K`. Media lists the hardware keys. Mouse lists Super+mouse and the window edge. CLI: `scripts/modern <target> <function>`
 (`qs -c modern ipc` wrapper).

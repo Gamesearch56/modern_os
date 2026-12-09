@@ -39,9 +39,11 @@ Scope {
         } catch (e) {
             paths = [];
         }
-        if (Array.isArray(paths) && paths.length)
+        if (Array.isArray(paths) && paths.length) {
             PlayerDoc.open(paths);
-        else
+            if (Quickshell.env("MODERN_PLAYER_EDIT") === "1")
+                PlayerEdit.start();
+        } else
             Qt.callLater(root.choose);
     }
 

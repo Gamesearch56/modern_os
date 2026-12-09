@@ -54,20 +54,39 @@ Why it is built this way: `docs/DECISIONS.md` #27.
   leaves a gap it could fill. Zooming back out fits it again; the next
   file always starts fitted.
 - "Save frame" writes a PNG of the current frame to
-  `Pictures/Screenshots` (the XDG pictures folder), never overwriting.
+  `Pictures/Screenshots` (the XDG pictures folder), never overwriting,
+  and puts it on the clipboard as a PNG, ready to paste.
 - A new window per launch.
+- **Edit mode** (E, the pencil button in the top strip,
+  `modern-mediaplayer --edit`, the recording notification, Files → Edit):
+  pen, highlighter, rectangle, ellipse, arrow, text and pixelate on the
+  video, in the same inks and thicknesses as the Imageviewer
+  (`Widgets/MMarkLayer`, `MMarkTools`). Drawing pauses the video; each
+  mark shows from where it was drawn for 2, 4 or 8 seconds ("Shown for").
+  Space plays and pauses to find the next spot, Ctrl+Z / Ctrl+Shift+Z
+  undo and redo. Ctrl+wheel still zooms; the middle button pans a zoomed
+  frame. A click beside the frame, or on the chosen tool again, drops the
+  tool. Marks are in frame units (longer side 1000), so a resized or
+  zoomed window keeps them in place; the turn is locked while editing.
+  **Save copy** (Ctrl+S) burns them into `name (edited).mp4` beside the
+  video (H.264 `-preset veryfast` + AAC, the copy goes on the clipboard
+  as a file) and plays it. **Overwrite** writes into the video itself
+  after asking, only for MP4, M4V, MOV and MKV. Saving re-encodes, so it
+  takes a while for long videos; the file appears whole or not at all.
 
 ## Pieces
 
 ```
 scripts/modern-mediaplayer     launcher: URIs → paths, JSON args, qs -p mediaplayer.qml
-scripts/player-io.sh           → scripts/lib/player_io.py   list/info/frame/copy-path (JSON out)
+scripts/player-io.sh           → scripts/lib/player_io.py   list/info/frame/copy-path/annotate (JSON out)
+scripts/lib/player_edit.py     edit-mode marks → overlay PNGs (viewer_edit.py) + one ffmpeg run
 scripts/lib/player_formats.py  the format table: extensions, MIME types, video or audio
 scripts/lib/media_files.py     listing, refusals, clipboard (shared with the Imageviewer)
 mediaplayer.qml                process root (AppId modern.mediaplayer, no file watching)
 Services/PlayerIo.qml          player-io.sh through Services/JsonJobs.qml
 Services/PlayerDoc.qml         playlist, current file, saved frames, notices
 Services/PlayerPrefs.qml       config.player (volume, muted, loop, seek steps) via ConfigWrite
+Services/PlayerEdit.qml        edit mode: tool, ink, seconds, marks, undo/redo, save copy / overwrite
 Modules/Player/
   Module.qml                   window lifecycle, file chooser, quit after last write
   PlayerWindow.qml             Playback, hover-only chrome, OSD, empty state, drop, dialog
@@ -77,6 +96,8 @@ Modules/Player/
   Controls.qml                 seek bar, times, play, volume, speed and track menus, fullscreen
   TopBar.qml                   name, n / count, the full menu, close
   Osd.qml                      the short message over the video
+  EditBar.qml / EditKeys.qml   edit mode's tools, seconds, undo, save; its keys
+  EditDialog.qml               discard / overwrite questions
   actions.js / Actions.qml     every command once: label, icon, keys, menu, handler
   playops.js                   pure time/speed/seek/volume/track/zoom helpers (tested with node)
 ```

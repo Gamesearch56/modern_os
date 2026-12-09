@@ -188,7 +188,8 @@ Singleton {
                 return;
             }
             if (item.exec?.execute) {
-                Quickshell.execDetached([Paths.script("cursor-busy.sh"), "start"]);
+                AppLaunch.begin(id, item.exec);
+                Quickshell.execDetached([Paths.script("cursor-busy.sh"), "start", "--for", id]);
                 item.exec.execute();
             }
             root.hide();

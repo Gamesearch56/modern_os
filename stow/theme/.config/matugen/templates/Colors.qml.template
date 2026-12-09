@@ -15,6 +15,10 @@ Singleton {
 
     property string mode: "dark"
     property string sourceColor: "#8020e6"
+    // Ink for marks drawn on pictures and videos (Imageviewer and
+    // Mediaplayer edit mode). Content colors, not chrome: they stay the
+    // same whatever the wallpaper, so a red mark is red in every theme.
+    readonly property var markers: ["#e53935", "#fb8c00", "#fdd835", "#43a047", "#1e88e5", "#8e24aa", "#212121", "#fafafa"]
     property var color: ({
         primary: "#74d7ca",
         onPrimary: "#003732",

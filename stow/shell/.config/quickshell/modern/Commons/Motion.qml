@@ -34,6 +34,9 @@ Singleton {
     readonly property int durationMedium: 250
     readonly property int durationLong: 400
     readonly property int durationExtraLong: 600
+    // Resting the pointer on a cut-off file name this long shows it in
+    // full. Wall clock: it is about reading, not animation speed.
+    readonly property int durationNameTip: 500
     readonly property int durationConfigWrite: 200
     // Store load-more footer — wall clock so the bar is readable.
     readonly property int durationStorePage: 1000
@@ -83,6 +86,22 @@ Singleton {
     // External process watchdog (ddcutil / hyprctl / theme-apply) — wall clock.
     readonly property int durationProcessWatch: 20000
     readonly property int durationFollowWatch: 30000
+    // How long a launch waits for a running single-instance app to ask
+    // its window to activate (Steam can take several seconds).
+    readonly property int durationLaunchFocus: 8000
+    // A program still opening after this is "taking longer"; after the
+    // second the launch indicator and the busy cursor give up on it.
+    readonly property int durationLaunchSlow: 12000
+    readonly property int durationLaunchGiveUp: 45000
+    // After a start, how long more windows of that program (Steam's login,
+    // then its library) still open on the workspace it was started on.
+    readonly property int durationLaunchHome: 30000
+    // MD3 indeterminate circular progress: one turn, one arc grow/shrink.
+    // Wall clock: a spinner that slows down reads as a stall.
+    readonly property int durationSpinnerTurn: 1568
+    readonly property int durationSpinnerSweep: 1333
+    // One half of a dock bounce (up or down) while a program opens.
+    readonly property int durationDockHop: 360
 
     readonly property real scale: Config.motion.scale ?? 1.0 // 0 = off (accessibility/slow machine), 1.5 = slow-mo for demos
     readonly property string overlay: Config.motion.overlay ?? "fadeZoom"
@@ -115,6 +134,13 @@ Singleton {
     readonly property int processWatchMs: root.durationProcessWatch
     readonly property int reportCaptureMs: root.durationReportCapture
     readonly property int followWatchMs: root.durationFollowWatch
+    readonly property int launchFocusMs: root.durationLaunchFocus
+    readonly property int launchSlowMs: root.durationLaunchSlow
+    readonly property int launchGiveUpMs: root.durationLaunchGiveUp
+    readonly property int launchHomeMs: root.durationLaunchHome
+    readonly property int spinnerTurnMs: root.durationSpinnerTurn
+    readonly property int spinnerSweepMs: root.durationSpinnerSweep
+    readonly property int dockHopMs: Math.round(durationDockHop * root.scale)
     readonly property bool overlaysFade: root.scale !== 0 && root.overlay !== "zoom"
     readonly property bool overlaysZoom: root.scale !== 0 && root.overlay !== "fade"
 
@@ -156,6 +182,11 @@ Singleton {
     // Kept here so a fade-only overlay does not flatten the dock zoom.
     readonly property real dockPop: 1.12
     readonly property real dockPress: 0.92
+    // An opening program: the pin grows a little, hops by this share of
+    // the icon size, and pops once (dockLand) when its window is there.
+    readonly property real dockLaunchGrow: 1.08
+    readonly property real dockHop: 0.28
+    readonly property real dockLand: 1.18
     readonly property var springSnappy: ({ spring: 3.5, damping: 0.4 })
     readonly property var springGentle: ({ spring: 2.2, damping: 0.5 })
     readonly property var springBouncy: ({ spring: 4.0, damping: 0.25 })

@@ -89,6 +89,11 @@ ColumnLayout {
                         void Wallpaper.thumbsRev;
                         return path.length > 0 ? Wallpaper.tileSource(path) : "";
                     }
+                    pictureKey: path
+                    instant: {
+                        void Wallpaper.thumbsRev;
+                        return Wallpaper.tileIsThumb(path);
+                    }
                     onClicked: root._pick(index)
                     onImageFailed: Wallpaper.tileFailed(path)
                     tabFocus: true

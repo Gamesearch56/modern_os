@@ -11,6 +11,7 @@ const list = [
     { id: "reveal", key: "player.actions.reveal", icon: "folder-open", keys: ["Ctrl+E"], menu: "file" },
     { id: "copyPath", key: "player.actions.copyPath", icon: "edit-copy", keys: ["Ctrl+Shift+C"], menu: "file" },
     { id: "screenshot", key: "player.actions.screenshot", icon: "camera-photo", keys: ["S"], menu: "file", divider: true },
+    { id: "edit", key: "player.actions.edit", icon: "document-edit", keys: ["E"], menu: "file" },
     { id: "info", key: "player.actions.info", icon: "dialog-information", keys: ["D", "Ctrl+I"], menu: "file", toggle: true },
     { id: "close", key: "player.actions.close", icon: "window-close", keys: ["Q", "Ctrl+W"], menu: "file", divider: true },
 
@@ -34,7 +35,9 @@ const list = [
     { id: "mute", key: "player.actions.mute", icon: "audio-volume-muted", keys: ["M"], menu: "" },
     { id: "subtitles", key: "player.actions.subtitles", icon: "media-view-subtitles", keys: ["J", "V"], menu: "sound", divider: true },
     { id: "audioTrack", key: "player.actions.audioTrack", icon: "audio-x-generic", keys: ["#"], menu: "sound" },
-    { id: "fullscreen", key: "player.actions.fullscreen", icon: "view-fullscreen", keys: ["F", "F11"], menu: "sound", divider: true },
+    { id: "rotateLeft", key: "player.actions.rotateLeft", icon: "object-rotate-left", keys: ["Ctrl+Shift+R"], menu: "sound", divider: true },
+    { id: "rotateRight", key: "player.actions.rotateRight", icon: "object-rotate-right", keys: ["Shift+R"], menu: "sound" },
+    { id: "fullscreen", key: "player.actions.fullscreen", icon: "view-fullscreen", keys: ["F", "F11"], menu: "sound" },
     { id: "leave", key: "player.actions.leave", icon: "", keys: ["Escape"], menu: "" }
 ];
 

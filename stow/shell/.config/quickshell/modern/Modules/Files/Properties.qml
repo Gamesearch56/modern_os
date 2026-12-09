@@ -4,17 +4,35 @@ import "../../Commons"
 import "../../Widgets"
 import "../../Services"
 
+// Properties of a file, a folder (FilesInfo.mode "file") or a mounted
+// drive ("drive"). A file or folder shows its icon and name (renamed here),
+// then General (PropsGeneral) and Permissions (PropsAccess); Save writes
+// the name, mode, group and owner together. A drive shows PropsDrive, with
+// Open and, for a removable drive, Eject.
 MDialog {
     id: root
 
+    readonly property bool _drive: FilesInfo.mode === "drive"
+    readonly property var _info: FilesInfo.info || ({})
+    property string tab: "general"
+
     anchors.fill: parent
+    wide: true
     open: Files.propertiesOpen
     titleKey: "files.properties.title"
-    confirmKey: "files.properties.save"
-    cancelKey: "files.cancel"
-    confirmEnabled: (FilesAccess.info.canChmod === true) || root._owner.length > 0 || root._renamed || root._groupChanged
+    confirmKey: root._drive ? "files.properties.drive.open" : "files.properties.save"
+    cancelKey: root._drive ? "files.properties.close" : "files.cancel"
+    destructiveKey: root._drive && FilesInfo.drive.removable === true ? "files.menu.eject" : ""
+    confirmEnabled: root._drive ? FilesInfo.drive.ok === true
+        : (FilesAccess.info.canChmod === true) || root._owner.length > 0 || root._renamed || root._groupChanged
     onCancelled: Files.propertiesOpen = false
-    onConfirmed: root._save()
+    onVisibleChanged: if (!root.visible) renameDialog.open = false
+    onConfirmed: root._drive ? root._openDrive() : root._save()
+    onDestructiveClicked: {
+        Files.propertiesOpen = false;
+        Storage.askEject(FilesInfo.driveName, String(FilesInfo.drive.label || ""), "files");
+    }
+    onOpenChanged: if (root.open) root.tab = "general"
 
     Flickable {
         id: formScroll
@@ -29,75 +47,63 @@ MDialog {
         ColumnLayout {
             id: form
             width: formScroll.width
-            spacing: Tokens.spacing.sm
-        MText { key: "files.details.name" }
-        MTextField {
-            id: nameField
-            Layout.fillWidth: true
-            onTextEdited: root._name = nameField.text
-            onActiveFocusChanged: Files.typing = focused
-        }
+            spacing: Tokens.spacing.md
 
-        RowLayout {
-            Layout.fillWidth: true
-            Item { Layout.preferredWidth: Tokens.spacing.xxl * 3; Layout.preferredHeight: Tokens.spacing.md }
-            MText { key: "files.properties.read"; Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; styleName: "bodySmall"; color: Colors.color.onSurfaceVariant }
-            MText { key: "files.properties.write"; Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; styleName: "bodySmall"; color: Colors.color.onSurfaceVariant }
-            MText { key: "files.properties.execute"; Layout.fillWidth: true; horizontalAlignment: Text.AlignHCenter; styleName: "bodySmall"; color: Colors.color.onSurfaceVariant }
-        }
-
-        Repeater {
-            model: [
-                { key: "files.properties.user", at: 0 },
-                { key: "files.properties.group", at: 3 },
-                { key: "files.properties.others", at: 6 }
-            ]
-            delegate: RowLayout {
-                id: band
-                required property var modelData
+            RowLayout {
                 Layout.fillWidth: true
-                MText { key: band.modelData.key; Layout.preferredWidth: Tokens.spacing.xxl * 3 }
-                Item {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: readBit.implicitHeight
-                    MSwitch { id: readBit; anchors.horizontalCenter: parent.horizontalCenter; compact: true; checked: root._bit(band.modelData.at); enabled: FilesAccess.info.canChmod === true; onToggled: (v) => root._setBit(band.modelData.at, v) }
+                spacing: Tokens.spacing.md
+
+                MIcon {
+                    Layout.alignment: Qt.AlignVCenter
+                    size: Tokens.icon.lg * 2
+                    tint: false
+                    preferSymbolic: false
+                    name: root._drive ? (FilesInfo.drive.removable ? "drive-removable-media" : "drive-harddisk")
+                        : root._info.dir ? "folder" : FilesThumbs.glyph({ name: String(root._info.name || ""), dir: false })
                 }
-                Item {
+
+                // The name; a new one is chosen in the small rename dialog
+                // and written with Save, like the other changes here.
+                MText {
                     Layout.fillWidth: true
-                    Layout.preferredHeight: writeBit.implicitHeight
-                    MSwitch { id: writeBit; anchors.horizontalCenter: parent.horizontalCenter; compact: true; checked: root._bit(band.modelData.at + 1); enabled: FilesAccess.info.canChmod === true; onToggled: (v) => root._setBit(band.modelData.at + 1, v) }
+                    Layout.alignment: Qt.AlignVCenter
+                    value: root._drive ? String(FilesInfo.drive.label || FilesInfo.driveName || FilesInfo.path)
+                        : (root._name || String(root._info.name || ""))
+                    styleName: "titleLarge"
+                    elide: Text.ElideMiddle
                 }
-                Item {
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: execBit.implicitHeight
-                    MSwitch { id: execBit; anchors.horizontalCenter: parent.horizontalCenter; compact: true; checked: root._bit(band.modelData.at + 2); enabled: FilesAccess.info.canChmod === true; onToggled: (v) => root._setBit(band.modelData.at + 2, v) }
+                MIconButton {
+                    Layout.alignment: Qt.AlignVCenter
+                    visible: !root._drive
+                    enabled: FilesAccess.info.editable !== false && !!FilesAccess.info.path
+                    iconName: "edit-rename"
+                    key: "files.properties.rename"
+                    tip: true
+                    onClicked: renameDialog.ask()
                 }
             }
-        }
 
-        MText { key: "files.properties.setuid"; visible: FilesAccess.info.setuid === true }
-        MText { key: "files.properties.setgid"; visible: FilesAccess.info.setgid === true }
-        MText { key: "files.properties.sticky"; visible: FilesAccess.info.sticky === true }
+            MSegmented {
+                Layout.fillWidth: true
+                visible: !root._drive
+                model: [
+                    { value: "general", titleKey: "files.properties.tabs.general" },
+                    { value: "access", titleKey: "files.properties.tabs.access" }
+                ]
+                value: root.tab
+                onSelected: (v) => root.tab = String(v)
+            }
 
-        MText { key: "files.properties.group" }
-        MSelect {
-            Layout.fillWidth: true
-            enabled: FilesAccess.info.canChgrp === true
-            model: root._groups
-            value: root._group
-            onSelected: (chosen) => { root._group = String(chosen || ""); }
-        }
-
-        MText { key: "files.properties.changeOwner"; visible: FilesAccess.info.canChown === true }
-        MTextField {
-            id: owner
-            visible: FilesAccess.info.canChown === true
-            Layout.fillWidth: true
-            placeholderKey: "files.properties.owner"
-            text: FilesAccess.info.owner || ""
-            onTextEdited: root._owner = owner.text
-            onActiveFocusChanged: Files.typing = focused
-        }
+            PropsGeneral {
+                visible: !root._drive && root.tab === "general"
+            }
+            PropsAccess {
+                visible: !root._drive && root.tab === "access"
+                dialog: root
+            }
+            PropsDrive {
+                visible: root._drive
+            }
         }
     }
 
@@ -129,20 +135,22 @@ MDialog {
         return out;
     }
 
-    function _bit(index: int): bool {
-        return root._bits.charAt(index) === "1";
-    }
-
     function _setBit(index: int, on: bool) {
         const chars = root._bits.split("");
         chars[index] = on ? "1" : "0";
         root._bits = chars.join("");
     }
 
+    function _openDrive() {
+        Files.propertiesOpen = false;
+        if (String(FilesInfo.drive.mount || "").length)
+            Files.go(String(FilesInfo.drive.mount), true);
+    }
+
     function _save() {
         const info = FilesAccess.info || {};
         const name = root._renamed ? root._name : "";
-        const bits = info.canChmod === true ? root._bits : "";
+        const bits = info.canChmod === true && root._bits !== String(info.bits || "") ? root._bits : "";
         const owner = (root._owner.length && info.canChown === true && root._owner !== info.owner) ? root._owner : "";
         const group = root._groupChanged && info.canChgrp === true ? root._group : "";
         if (group.length && info.path)
@@ -160,6 +168,45 @@ MDialog {
         onTriggered: Files._holdSelect = false
     }
 
+    MDialog {
+        id: renameDialog
+
+        function ask() {
+            nameField.text = root._name || String(FilesAccess.info.name || "");
+            renameDialog.open = true;
+            Qt.callLater(() => {
+                nameField.editor.forceActiveFocus();
+                nameField.editor.selectAll();
+            });
+        }
+
+        function _keep() {
+            const name = nameField.text.trim();
+            if (!name.length || name.indexOf("/") >= 0)
+                return;
+            root._name = name;
+            renameDialog.open = false;
+        }
+
+        // Over the Properties dialog, in the same window.
+        parent: root.parent
+        anchors.fill: parent
+        z: root.z + 1
+        titleKey: "files.properties.renameTitle"
+        confirmKey: "files.menu.rename"
+        cancelKey: "files.cancel"
+        confirmEnabled: nameField.text.trim().length > 0 && nameField.text.indexOf("/") < 0
+        onConfirmed: renameDialog._keep()
+        onCancelled: renameDialog.open = false
+
+        MTextField {
+            id: nameField
+            Layout.fillWidth: true
+            onActiveFocusChanged: Files.typing = focused
+            onAccepted: renameDialog._keep()
+        }
+    }
+
     Connections {
         target: FilesAccess
         function onInfoChanged() {
@@ -167,7 +214,6 @@ MDialog {
             root._owner = "";
             root._name = String(FilesAccess.info.name || "");
             root._group = String(FilesAccess.info.group || "");
-            nameField.text = root._name;
         }
         function onSaved() { Files.refresh(); }
         function onFailed(reason) {

@@ -939,6 +939,7 @@
       "rememberSearch": "Fenster suchen",
       "remembered": "Gemerkt",
       "rememberNone": "Kein passendes Fenster",
+      "rememberEmpty": "Keine offenen Fenster",
       "hoursValue": "{n} h",
       "diskValue": "{n} GB",
       "countValue": "{n}"
@@ -1776,6 +1777,8 @@
       "newFolder": "Neuer Ordner",
       "newFile": "Neue Datei",
       "open": "Öffnen",
+      "edit": "Bearbeiten",
+      "openWith": "Öffnen mit…",
       "storage": "Speichereinstellungen",
       "openLocation": "Speicherort öffnen",
       "openTab": "In neuem Tab öffnen",
@@ -1812,7 +1815,66 @@
       "changeOwner": "Besitzer ändern",
       "setuid": "Setuid",
       "setgid": "Setgid",
-      "sticky": "Sticky"
+      "sticky": "Sticky",
+      "tabs": {
+        "general": "Allgemein",
+        "access": "Berechtigungen"
+      },
+      "location": "Ort",
+      "linkTo": "Verknüpfung zu",
+      "sizeBytes": "{size} ({bytes} Bytes)",
+      "counting": "Wird berechnet…",
+      "atLeast": "mindestens {size}",
+      "contents": "Inhalt",
+      "contentsValue": "{dirs} Ordner, {files} Dateien",
+      "dimensions": "Abmessungen",
+      "pixels": "{width} × {height} Pixel",
+      "duration": "Dauer",
+      "opened": "Zuletzt geöffnet",
+      "onDrive": "Auf {mount} ({fs})",
+      "usage": "{used} belegt · {free} frei von {total}",
+      "notYours": "Nur der Besitzer kann ändern, wer das nutzen darf.",
+      "levels": {
+        "none": "Kein Zugriff",
+        "read": "Nur lesen",
+        "readWrite": "Lesen und ändern",
+        "openFolder": "Öffnen und lesen",
+        "changeFolder": "Öffnen, lesen und ändern",
+        "custom": "Benutzerdefiniert"
+      },
+      "runnable": "Als Programm ausführen",
+      "mode": "Modus",
+      "close": "Schließen",
+      "drive": {
+        "open": "Öffnen",
+        "space": "Speicherplatz",
+        "label": "Bezeichnung",
+        "filesystem": "Dateisystem",
+        "capacity": "Kapazität",
+        "model": "Modell",
+        "connection": "Anschluss",
+        "mount": "Eingehängt in",
+        "device": "Gerät",
+        "access": "Zugriff",
+        "readOnly": "Nur lesen",
+        "readWrite": "Lesen und schreiben",
+        "connections": {
+          "usb": "USB",
+          "sata": "SATA",
+          "nvme": "NVMe",
+          "ata": "ATA",
+          "mmc": "Speicherkarte",
+          "virtio": "Virtuell",
+          "scsi": "SCSI"
+        }
+      },
+      "rename": "Umbenennen",
+      "renameTitle": "Umbenennen"
+    },
+    "openWith": {
+      "title": "Öffnen mit",
+      "none": "Kein Programm hier öffnet diese Art von Datei.",
+      "default": "Standard"
     }
   },
   "editor": {
@@ -1954,6 +2016,33 @@
       "busy": "Die letzte Aktion läuft noch. Versuch es gleich noch einmal."
     }
   },
+  "marks": {
+    "tools": {
+      "pen": "Stift",
+      "highlight": "Textmarker",
+      "rect": "Rechteck",
+      "ellipse": "Ellipse",
+      "arrow": "Pfeil",
+      "text": "Text",
+      "pixelate": "Verpixeln",
+      "crop": "Zuschneiden"
+    },
+    "colors": {
+      "0": "Rot",
+      "1": "Orange",
+      "2": "Gelb",
+      "3": "Grün",
+      "4": "Blau",
+      "5": "Lila",
+      "6": "Schwarz",
+      "7": "Weiß"
+    },
+    "sizes": {
+      "0": "Dünn",
+      "1": "Mittel",
+      "2": "Dick"
+    }
+  },
   "viewer": {
     "launcherName": "Imageviewer",
     "windowTitle": "{name} – Imageviewer",
@@ -1969,6 +2058,7 @@
       "reveal": "In Dateien zeigen",
       "copy": "Bild kopieren",
       "copyPath": "Pfad kopieren",
+      "edit": "Bearbeiten",
       "saveRotation": "Drehung speichern",
       "remove": "Aus der Liste nehmen",
       "trash": "In den Papierkorb",
@@ -2027,6 +2117,24 @@
     "notice": {
       "title": "Imageviewer"
     },
+    "edit": {
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "cancel": "Abbrechen",
+      "overwrite": "Überschreiben",
+      "save": "Kopie speichern",
+      "copyName": "{name} (bearbeitet)",
+      "discard": {
+        "title": "Änderungen verwerfen?",
+        "body": "Deine Markierungen auf „{name}“ gehen verloren.",
+        "confirm": "Verwerfen"
+      },
+      "replace": {
+        "title": "Bild überschreiben?",
+        "body": "„{name}“ wird durch das bearbeitete Bild ersetzt. Das lässt sich nicht rückgängig machen.",
+        "confirm": "Überschreiben"
+      }
+    },
     "errors": {
       "missing": "„{name}“ gibt es nicht mehr.",
       "directory": "Das ist ein Ordner, kein Bild.",
@@ -2081,9 +2189,35 @@
       "subtitles": "Nächste Untertitel",
       "audioTrack": "Nächste Tonspur",
       "screenshot": "Bild als Foto speichern",
+      "edit": "Bearbeiten",
       "info": "Details",
+      "rotateLeft": "Nach links drehen",
+      "rotateRight": "Nach rechts drehen",
       "fullscreen": "Vollbild",
       "leave": "Vollbild verlassen"
+    },
+    "edit": {
+      "shownFor": "Sichtbar für",
+      "seconds": "{n} s",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen",
+      "cancel": "Abbrechen",
+      "overwrite": "Überschreiben",
+      "save": "Kopie speichern",
+      "saving": "Wird gespeichert…",
+      "copyName": "{name} (bearbeitet)",
+      "savedCopy": "Als Kopie gespeichert und in die Zwischenablage kopiert",
+      "savedOver": "Markierungen ins Video gespeichert",
+      "discard": {
+        "title": "Änderungen verwerfen?",
+        "body": "Deine Markierungen auf „{name}“ gehen verloren.",
+        "confirm": "Verwerfen"
+      },
+      "replace": {
+        "title": "Video überschreiben?",
+        "body": "Die Markierungen werden fest in „{name}“ gespeichert. Das lässt sich nicht rückgängig machen.",
+        "confirm": "Überschreiben"
+      }
     },
     "menu": {
       "speed": "Geschwindigkeit",
@@ -2104,6 +2238,7 @@
       "subtitlesOff": "Untertitel aus",
       "audio": "Ton: {name}",
       "saved": "Bild in Bilder gespeichert",
+      "savedCopied": "Bild in Bilder gespeichert und kopiert",
       "zoom": "Zoom {percent} %"
     },
     "a11y": {
@@ -2148,6 +2283,8 @@
       "badName": "Der Name ist zu lang.",
       "unsupported": "Nur ein Videobild kann gespeichert werden.",
       "tooLarge": "„{name}“ ist dafür zu groß.",
+      "changed": "„{name}“ wurde von einem anderen Programm geändert. Öffne es erneut, bevor du speicherst.",
+      "protected": "Diese Datei ist geschützt und bleibt, wo sie ist.",
       "failed": "Das hat nicht geklappt.",
       "cannotPlay": "Diese Datei kann nicht abgespielt werden",
       "cannotPlayHint": "Die Datei ist vielleicht beschädigt oder in einem Format, das dieser Player nicht liest."
@@ -2308,5 +2445,10 @@
     "onThisPage": "Auf dieser Seite",
     "chapter": "{number}. {title}",
     "link": "Link: {name}. Mit Enter öffnen."
+  },
+  "launch": {
+    "opening": "{name} wird geöffnet…",
+    "slow": "{name} braucht länger als üblich…",
+    "stop": "Programm beenden"
   }
 }

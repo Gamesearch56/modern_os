@@ -5,7 +5,8 @@ import "playops.js" as Ops
 // The video picture, zoomable around a point: Ctrl+wheel (Playback) or a
 // pinch scales it from fit up to Ops.maxZoom, a drag pans it while zoomed,
 // and it never leaves a gap at an edge it could fill. Zooming back out to
-// fit, or the next file, puts it back where it was.
+// fit, or the next file, puts it back where it was. A turn rotates only
+// the picture in quarter steps, never the file, and starts again at fit.
 Item {
     id: root
 
@@ -15,6 +16,10 @@ Item {
     property real zoom: 1
     property real panX: 0
     property real panY: 0
+    property int turn: 0
+    // Edit mode draws with the left button, so a zoomed picture pans with
+    // the middle one there.
+    property int panButtons: Qt.LeftButton
 
     function _settle() {
         const r = video.contentRect;
@@ -36,7 +41,23 @@ Item {
         root.setZoom(Ops.zoomed(root.zoom, steps), px, py);
     }
 
+    function turnBy(quarterTurns: int) {
+        const next = (((root.turn + quarterTurns * 90) % 360) + 360) % 360;
+        root.zoom = 1;
+        root.panX = 0;
+        root.panY = 0;
+        root.turn = next;
+    }
+
+    // Back to fit, keeping the turn (edit mode draws on the fitted frame).
+    function fit() {
+        root.zoom = 1;
+        root.panX = 0;
+        root.panY = 0;
+    }
+
     function reset() {
+        root.turn = 0;
         root.zoom = 1;
         root.panX = 0;
         root.panY = 0;
@@ -54,6 +75,7 @@ Item {
         y: root.panY
         scale: root.zoom
         transformOrigin: Item.TopLeft
+        orientation: root.turn
         fillMode: VideoOutput.PreserveAspectFit
         onContentRectChanged: root._settle()
     }
@@ -69,6 +91,7 @@ Item {
         property point start
         target: null
         enabled: root.zoomed
+        acceptedButtons: root.panButtons
         cursorShape: Qt.ClosedHandCursor
         onActiveChanged: if (active) start = Qt.point(root.panX, root.panY)
         onActiveTranslationChanged: {

@@ -4,7 +4,8 @@
 # window, never the bar or the lock screen. One video opens the videos of
 # its folder (one song, the songs); several files or folders open just those.
 #
-# Usage: modern-mediaplayer [FILE|FOLDER|file://URI]...
+# Usage: modern-mediaplayer [--edit] [FILE|FOLDER|file://URI]...
+#   --edit  open the first video straight in edit mode (marks)
 # MODERN_PLAYER_DRY=1 prints what would run instead of running it.
 set -euo pipefail
 
@@ -41,10 +42,15 @@ sys.stdout.write(json.dumps(out))
 PY
 }
 
+edit=0
+if [ "${1:-}" = "--edit" ]; then
+    edit=1
+    shift
+fi
 paths="$(args_json "$@")"
 
 if [ "${MODERN_PLAYER_DRY:-}" = "1" ]; then
-    printf 'start %s\n' "$paths"
+    printf 'start %s%s\n' "$paths" "$([ "$edit" = 1 ] && printf ' edit')"
     exit 0
 fi
 if [ ! -f "$config" ]; then
@@ -58,5 +64,5 @@ out=/dev/null
 app_log_open "$log" && out="$log"
 extension_prefix
 [ -z "${EXT_WARN:-}" ] || note "$EXT_WARN"
-MODERN_FILE_WINDOW=1 MODERN_PLAYER_ARGS="$paths" \
+MODERN_FILE_WINDOW=1 MODERN_PLAYER_ARGS="$paths" MODERN_PLAYER_EDIT="$edit" \
     setsid -f "${EXT_PREFIX[@]}" qs -p "$config" >>"$out" 2>&1 </dev/null
