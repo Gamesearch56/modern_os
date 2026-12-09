@@ -45,7 +45,9 @@ Singleton {
         command: [Paths.script("wallpaper-list.sh")]
         stdout: StdioCollector {
             onStreamFinished: {
-                root.images = this.text.trim().split("\n").filter(l => l.length > 0);
+                const list = this.text.trim().split("\n").filter(l => l.length > 0);
+                if (list.join("\n") !== root.images.join("\n"))
+                    root.images = list; // a new array rebuilds every tile
                 thumbs.rebuild(root.images);
             }
         }
@@ -215,9 +217,9 @@ Singleton {
     function refresh() { root._refresh(); }
 
     function tileSource(path: string): string { return thumbs.url(path); }
+    function tileIsThumb(path: string): bool { return thumbs.has(path); }
 
-    // A thumbnail that does not decode would stay in front of the
-    // original. Drop it so the tile asks for the picture itself.
+    // A thumbnail that does not decode: drop it, the tile asks for the original.
     function tileFailed(path: string) { thumbs.drop(String(path || "")); }
 
     function _refresh() { listProc.running = false; Qt.callLater(() => { listProc.running = true; }); }
