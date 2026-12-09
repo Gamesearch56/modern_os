@@ -5,6 +5,7 @@ HyprMonitors 1.0 HyprMonitors.qml
 HyprWindows 1.0 HyprWindows.qml
 HyprAutostart 1.0 HyprAutostart.qml
 HyprRaise 1.0 HyprRaise.qml
+HyprLaunchFocus 1.0 HyprLaunchFocus.qml
 singleton MonitorCaps 1.0 MonitorCaps.qml
 singleton Network 1.0 Network.qml
 NetworkJoin 1.0 NetworkJoin.qml

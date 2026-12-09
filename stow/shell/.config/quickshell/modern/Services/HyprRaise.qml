@@ -13,6 +13,11 @@ Item {
     property var _onMiss: null
     property string _parkStem: ""
 
+    HyprLaunchFocus {
+        id: launchFocus
+        windows: root.windows
+    }
+
     Process {
         id: raiseProc
         running: false
@@ -103,6 +108,7 @@ Item {
     function _start(entry: var, stem: string): bool {
         if (!entry)
             return false;
+        launchFocus.expect([stem, entry.id, entry.startupClass]);
         const cmd = entry.command || [];
         if (entry.runInTerminal && cmd.length) {
             root._armNew(stem);

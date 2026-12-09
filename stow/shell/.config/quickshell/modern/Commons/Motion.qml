@@ -83,6 +83,9 @@ Singleton {
     // External process watchdog (ddcutil / hyprctl / theme-apply) — wall clock.
     readonly property int durationProcessWatch: 20000
     readonly property int durationFollowWatch: 30000
+    // How long a launch waits for a running single-instance app to ask
+    // its window to activate (Steam can take several seconds).
+    readonly property int durationLaunchFocus: 8000
 
     readonly property real scale: Config.motion.scale ?? 1.0 // 0 = off (accessibility/slow machine), 1.5 = slow-mo for demos
     readonly property string overlay: Config.motion.overlay ?? "fadeZoom"
@@ -115,6 +118,7 @@ Singleton {
     readonly property int processWatchMs: root.durationProcessWatch
     readonly property int reportCaptureMs: root.durationReportCapture
     readonly property int followWatchMs: root.durationFollowWatch
+    readonly property int launchFocusMs: root.durationLaunchFocus
     readonly property bool overlaysFade: root.scale !== 0 && root.overlay !== "zoom"
     readonly property bool overlaysZoom: root.scale !== 0 && root.overlay !== "fade"
 
