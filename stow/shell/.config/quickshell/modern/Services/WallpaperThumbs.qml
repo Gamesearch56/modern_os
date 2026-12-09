@@ -51,7 +51,9 @@ Item {
         // Keep the thumbs of pictures still listed: a thumb's name carries
         // the picture's mtime and size, so an edited picture gets a new
         // one from the script. Clearing them made every tile fall back to
-        // its original and swap again, which flickered on each open.
+        // its original and swap again, which flickered on each open. A
+        // thumb remade after Storage cleanup comes back marked `new`
+        // (_ingest), so its tile loads it again.
         const keep = {};
         let dropped = false;
         for (const p of Object.keys(root.map)) {
@@ -78,11 +80,14 @@ Item {
         if (i <= 0)
             return;
         const src = t.slice(0, i);
-        const dest = t.slice(i + 1);
+        const rest = t.slice(i + 1).split("\t");
+        const dest = rest[0] || "";
         if (!src.length || !dest.length)
             return;
         const buf = Object.assign({}, root._buf);
-        buf[src] = dest;
+        // Made just now, maybe under a name a tile still holds from before
+        // the cache was cleared: a new URL makes the tile load it again.
+        buf[src] = rest[1] === "new" ? dest + "?v=" + Date.now() : dest;
         root._buf = buf;
         flush.restart();
     }
