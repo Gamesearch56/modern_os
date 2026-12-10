@@ -150,7 +150,8 @@ Scope {
                 id: keyGrab
                 windows: Popups.grabWindows(overlay, overlay.screen)
                 onCleared: {
-                    if (Notifications.panelOpen)
+                    // The tour closes it itself (its card clears the grab).
+                    if (Notifications.panelOpen && !Tour.active)
                         Notifications.hide();
                 }
             }

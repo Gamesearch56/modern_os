@@ -10,6 +10,8 @@ import "../Commons"
 Singleton {
     id: root
 
+    // The first-run tour shows an auto-hidden dock while it talks about it.
+    property bool tourReveal: false
     property bool dragActive: false
     property string dragId: ""
     property bool dragFromDock: false

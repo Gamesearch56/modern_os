@@ -2669,5 +2669,82 @@
     "choosePresetHint": "Ton, Musik, Bildschirm und Ein/Aus, sofort nutzbar.",
     "chooseCustom": "Eigenen Befehl erstellen",
     "chooseCustomHint": "Ein beliebiger Befehl mit dem Namen, den das Telefon zeigt."
+  },
+  "tour": {
+    "progress": "Schritt {n} von {count}",
+    "end": "Tour beenden",
+    "back": "Zurück",
+    "next": "Weiter",
+    "begin": "Los geht's",
+    "finish": "Fertig",
+    "startAgain": "Tour starten",
+    "welcome": {
+      "title": "Willkommen bei ModernOS",
+      "body": "Ein kurzer Rundgang, etwa {minutes} Minuten, mit Live-Beispielen: Jeder Schritt öffnet, worum es geht, damit du es gleich ausprobieren kannst. Enter geht weiter, Esc beendet die Tour."
+    },
+    "bar": {
+      "title": "Die Leiste oben",
+      "body": "Links die Arbeitsflächen, in der Mitte die Uhrzeit, rechts WLAN, Ton, Akku und Benachrichtigungen. Ein Klick zeigt jeweils mehr. Unter Einstellungen → Leiste legst du fest, was wo sitzt."
+    },
+    "controlCenter": {
+      "title": "Kontrollzentrum",
+      "body": "WLAN, Bluetooth, Nicht stören, Wecker, Energiemodus, Lautstärke und Helligkeit an einem Ort, darunter deine Benachrichtigungen."
+    },
+    "launcher": {
+      "title": "Apps finden und starten",
+      "body": "Ein paar Buchstaben tippen, um eine App zu starten oder eine Einstellungsseite zu öffnen. Ein Zeichen davor sucht mehr: = rechnet, : findet Emojis, / öffnet Dateien, ? sucht im Web. Das ? im Feld zeigt alle."
+    },
+    "dock": {
+      "title": "Das Dock",
+      "body": "Deine Lieblings-Apps unten. Zieh eine App aus dem Launcher hierher, um sie anzuheften, und wieder heraus, um sie zu entfernen. Ein Punkt zeigt, was offen ist."
+    },
+    "overview": {
+      "title": "Alle Fenster auf einen Blick",
+      "body": "Die Übersicht zeigt alle offenen Fenster; ein Klick bringt dich hin. Alt + Tab springt zum zuletzt benutzten Fenster oder öffnet die Übersicht, solange du Alt hältst."
+    },
+    "trackpad": {
+      "title": "Touchpad-Gesten",
+      "body": "Drei Finger nach oben wischen öffnet die Übersicht, nach unten schließt sie. Drei Finger nach links oder rechts wechseln die Arbeitsfläche. Zwei Finger scrollen."
+    },
+    "files": {
+      "title": "Dateien und womit sie sich öffnen",
+      "body": "Hier öffnet sich der Dateimanager. Videos und Musik laufen im Mediaplayer, Bilder öffnen sich im Bildbetrachter und Textdateien im Texteditor, alles Teil von ModernOS."
+    },
+    "screenshots": {
+      "title": "Bildschirmfotos und Bildschirmwerkzeuge",
+      "body": "Druck wählt einen Bereich aus; die Leiste nimmt auch Videos auf, kopiert Text vom Bildschirm, liest QR-Codes und nimmt Farben auf. Alles landet auch in der Zwischenablage."
+    },
+    "clipboard": {
+      "title": "Verlauf der Zwischenablage",
+      "body": "Alles, was du kopiert hast, zum späteren Einfügen. Passwörter und Einmalcodes werden nie gespeichert. Ausschalten unter Einstellungen → Datenschutz."
+    },
+    "wallpaper": {
+      "title": "Hintergrundbild wechseln",
+      "body": "Such dir ein Bild aus oder hol neue. Die Farben des ganzen Desktops richten sich nach dem gewählten Hintergrund."
+    },
+    "customize": {
+      "title": "Mach es zu deinem",
+      "body": "Einstellungen → Design: hell oder dunkel, Farbstil, Nachtlicht, Fensteranordnung, Eckenrundung, Transparenz, Schriftgröße, Mauszeiger-Stil und Animationen. Leiste, Dock und Launcher haben eigene Seiten."
+    },
+    "store": {
+      "title": "App Store",
+      "body": "Apps finden und installieren, sehen, was installiert ist, und entfernen, was du nicht brauchst, ganz ohne Terminal."
+    },
+    "updates": {
+      "title": "Systemaktualisierungen",
+      "body": "Einstellungen → Aktualisierung zeigt, wann Updates bereitstehen, und installiert sie, ModernOS und deine Apps zusammen. Vorher wird ein Schnappschuss angelegt, damit sich ein fehlerhaftes Update rückgängig machen lässt."
+    },
+    "phoneAi": {
+      "title": "Dein Telefon und der Assistent",
+      "body": "Einstellungen → Smartphone koppelt dein Telefon: gemeinsame Zwischenablage, seine Benachrichtigungen hier und Befehle, die es auf diesem Computer ausführen kann. Der Assistent beantwortet Fragen und hilft bei Aufgaben."
+    },
+    "shortcuts": {
+      "title": "Tastenkombinationen",
+      "body": "Diese Liste zeigt jede Tastenkombination. Ändern kannst du jede unter Einstellungen → Tastatur & Maus."
+    },
+    "manual": {
+      "title": "Das Handbuch",
+      "body": "Alles über ModernOS Schritt für Schritt, auf Deutsch und Englisch, mit Suche. „Tour starten“ in der Titelleiste zeigt diese Tour erneut."
+    }
   }
 }

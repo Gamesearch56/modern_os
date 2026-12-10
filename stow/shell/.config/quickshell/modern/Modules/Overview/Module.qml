@@ -40,6 +40,9 @@ Scope {
                 onCleared: {
                     if (Overview.tracking || Overview.progress <= 0.5)
                         return;
+                    // The tour closes it itself (its card clears the grab).
+                    if (Tour.active)
+                        return;
                     Overview.dismiss();
                 }
             }

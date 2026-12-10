@@ -219,6 +219,10 @@ Scope {
                 onCleared: {
                     if (!Launcher.open)
                         return;
+                    // The tour's card coming and going clears the grab;
+                    // the tour closes the launcher itself.
+                    if (Tour.active)
+                        return;
                     // The dock joins this grab and steps up to the overlay
                     // layer as the launcher opens. That clears the grab once.
                     if (win._rearm < 1 && Date.now() - win._grabAt < Motion.mediumMs) {

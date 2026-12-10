@@ -12,7 +12,7 @@ PanelWindow {
     readonly property bool _auto: DockLayout.autoHide
     readonly property bool _cover: Hypr.focusedFullscreen
     readonly property bool _hold: Launcher.open
-    readonly property bool _shown: DockLayout.enabled && !root._cover && (!root._auto || root._peek || root._hold)
+    readonly property bool _shown: DockLayout.enabled && !root._cover && (!root._auto || root._peek || root._hold || Dock.tourReveal)
     readonly property real _full: DockLayout.cross
     readonly property real _room: DockLayout.hopRoom // a hopping pin, past the strip
     readonly property real _lead: root._edge === "bottom" ? root._room : 0

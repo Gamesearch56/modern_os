@@ -34,6 +34,14 @@ FloatingWindow {
 
         trailing: Row {
             spacing: Tokens.spacing.xs
+            // Shows the first-run tour again (in the shell, over IPC).
+            MButton {
+                kind: "tonal"
+                iconName: "media-playback-start-symbolic"
+                key: "tour.startAgain"
+                anchors.verticalCenter: parent.verticalCenter
+                onClicked: Tour.requestStart()
+            }
             MIconButton {
                 iconName: "go-previous"
                 key: "manual.back"

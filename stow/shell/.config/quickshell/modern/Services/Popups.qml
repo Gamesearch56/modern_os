@@ -62,12 +62,18 @@ Singleton {
 
     // Seat grab otherwise owns the pointer; the bar is a second surface
     // so widget buttons keep hover/cursor while a menu is open.
+    // The first-run tour's card: a click on it must not close the panel
+    // the tour just opened.
+    property var tourHost: null
+
     function grabWindows(popup: var, screen: var): var {
         void root.barHosts;
         void root.dockHosts;
         const out = [];
         if (popup)
             out.push(popup);
+        if (root.tourHost && root.tourHost !== popup)
+            out.push(root.tourHost);
         const bar = root.barForScreen(screen);
         if (bar && bar !== popup)
             out.push(bar);

@@ -25,6 +25,7 @@ import "Modules/Files" as FilesMod
 import "Modules/BugReport" as BugReportMod
 import "Modules/LaunchFeedback" as LaunchFeedbackMod
 import "Modules/Clipboard" as ClipboardMod
+import "Modules/Tour" as TourMod
 
 ShellRoot {
     // Instantiates the session that tracks an open game.
@@ -34,6 +35,7 @@ ShellRoot {
     DockMod.Module {}
     LaunchFeedbackMod.Module {}
     ClipboardMod.Module {}
+    TourMod.Module {}
     LauncherMod.Module {}
     PowerMenuMod.Module {}
     CheatsheetMod.Module {}
@@ -253,5 +255,7 @@ ShellRoot {
         // Laptops: battery vs mains power from login on.
         void EnergyPolicy.onBattery;
         void ScreenRead.busy;
+        // The first-run tour: once, after the first-run wizard.
+        Tour.arm();
     }
 }

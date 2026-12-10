@@ -2669,5 +2669,82 @@
     "choosePresetHint": "Sound, music, screen and power, ready to use.",
     "chooseCustom": "Write your own",
     "chooseCustomHint": "Any command, with the name the phone shows."
+  },
+  "tour": {
+    "progress": "Step {n} of {count}",
+    "end": "End tour",
+    "back": "Back",
+    "next": "Next",
+    "begin": "Start",
+    "finish": "Done",
+    "startAgain": "Start tour",
+    "welcome": {
+      "title": "Welcome to ModernOS",
+      "body": "A short look around, about {minutes} minutes, with live examples: each step opens what it talks about, so you can try it right away. Enter goes on, Esc ends the tour."
+    },
+    "bar": {
+      "title": "The top bar",
+      "body": "Workspaces on the left, the time in the middle, and on the right Wi-Fi, sound, battery and notifications. Click any of them for more. Settings → Bar decides what sits where."
+    },
+    "controlCenter": {
+      "title": "Control panel",
+      "body": "Wi-Fi, Bluetooth, Do not disturb, an alarm, power mode, volume and brightness, all in one place, with your notifications below."
+    },
+    "launcher": {
+      "title": "Find and start apps",
+      "body": "Type a few letters to start an app or open a Settings page. A sign in front searches more: = calculates, : finds emoji, / opens files, ? searches the web. The ? in the field lists them all."
+    },
+    "dock": {
+      "title": "The dock",
+      "body": "Your favourite apps at the bottom. Drag an app here from the launcher to pin it; drag it out to remove it. A dot shows what is open."
+    },
+    "overview": {
+      "title": "Every window at a glance",
+      "body": "The Overview shows all open windows; click one to go there. Alt + Tab jumps back to the window you used before, or opens the Overview while you hold Alt."
+    },
+    "trackpad": {
+      "title": "Touchpad gestures",
+      "body": "Swipe three fingers up to open the Overview and down to close it. Swipe three fingers left or right to move between workspaces. Two fingers scroll."
+    },
+    "files": {
+      "title": "Files, and what opens them",
+      "body": "The file manager opens here. Videos and music play in the media player, pictures open in the image viewer, and text files in the text editor, all part of ModernOS."
+    },
+    "screenshots": {
+      "title": "Screenshots and screen tools",
+      "body": "Print picks an area to capture; the toolbar also records video, copies text off the screen, reads QR codes and picks a colour. Everything lands on the clipboard too."
+    },
+    "clipboard": {
+      "title": "Clipboard history",
+      "body": "Everything you copied, to paste again later. Passwords and one-time codes are never kept. Turn it off under Settings → Privacy."
+    },
+    "wallpaper": {
+      "title": "Change the wallpaper",
+      "body": "Pick a picture, or fetch new ones. The colours of the whole desktop follow the wallpaper you choose."
+    },
+    "customize": {
+      "title": "Make it yours",
+      "body": "Settings → Design: light or dark, colour style, night light, how windows are arranged, rounded corners, transparency, font size, pointer style and animations. Bar, Dock and Launcher have their own pages."
+    },
+    "store": {
+      "title": "App Store",
+      "body": "Find and install apps, see what is installed and remove what you do not need, all without a terminal."
+    },
+    "updates": {
+      "title": "System updates",
+      "body": "Settings → Update shows when updates are ready and installs them, ModernOS and your apps together. A snapshot is taken first, so a bad update can be undone."
+    },
+    "phoneAi": {
+      "title": "Your phone and the assistant",
+      "body": "Settings → Smartphone pairs your phone: shared clipboard, its notifications here, and commands it can run on this computer. The assistant answers questions and helps with tasks."
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "body": "This list shows every keyboard shortcut. You can change any of them under Settings → Keyboard & Mouse."
+    },
+    "manual": {
+      "title": "The Manual",
+      "body": "Everything about ModernOS, step by step, in English and German, with a search. Start tour in its title bar shows this tour again."
+    }
   }
 }

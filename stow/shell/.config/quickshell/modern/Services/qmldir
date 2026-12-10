@@ -89,6 +89,7 @@ singleton Popups 1.0 Popups.qml
 singleton Battery 1.0 Battery.qml
 singleton Alarm 1.0 Alarm.qml
 singleton Taskbar 1.0 Taskbar.qml
+singleton Tour 1.0 Tour.qml
 singleton Tray 1.0 Tray.qml
 TrayRoster 1.0 TrayRoster.qml
 singleton RunningApps 1.0 RunningApps.qml

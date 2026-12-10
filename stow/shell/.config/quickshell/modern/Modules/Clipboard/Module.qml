@@ -49,7 +49,8 @@ Scope {
                 id: keyGrab
                 windows: Popups.grabWindows(win, win.screen)
                 onCleared: {
-                    if (Clipboard.open)
+                    // The tour closes it itself (its card clears the grab).
+                    if (Clipboard.open && !Tour.active)
                         Clipboard.hide();
                 }
             }
