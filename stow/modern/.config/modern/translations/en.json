@@ -1012,7 +1012,11 @@
       "energyOf": "{now} of {full} Wh",
       "idleMin": "{n} min",
       "idleHour": "{n} hr",
-      "idleNever": "Never"
+      "idleNever": "Never",
+      "onBatteryHint": "What changes by itself when you unplug, and goes back when you plug in again.",
+      "batterySaver": "Switch to power saver mode",
+      "batteryDim": "Dim the screen a little",
+      "batteryIdle": "Turn the screen off and sleep twice as soon"
     },
     "bluetooth": {
       "connected": "Connected",

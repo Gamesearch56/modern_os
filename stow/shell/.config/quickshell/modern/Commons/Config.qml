@@ -241,6 +241,10 @@ Singleton {
                 property string lidActionBattery: "suspend"
                 property bool inhibitOnFullscreen: true
                 property bool inhibitOnMedia: true
+                // Laptops on battery (Services/EnergyPolicy).
+                property bool batterySaver: true
+                property bool batteryDim: true
+                property bool batteryIdle: true
             }
 
             property JsonObject screenshots: JsonObject {

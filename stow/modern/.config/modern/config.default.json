@@ -209,7 +209,10 @@
     "lidActionAc": "lock",
     "lidActionBattery": "suspend",
     "inhibitOnFullscreen": true,
-    "inhibitOnMedia": true
+    "inhibitOnMedia": true,
+    "batterySaver": true,
+    "batteryDim": true,
+    "batteryIdle": true
   },
   "screenshots": {
     "directory": "~/Pictures/Screenshots",

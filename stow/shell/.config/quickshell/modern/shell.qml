@@ -249,6 +249,8 @@ ShellRoot {
         // Singletons load on first use; these answer Hyprland's keys over
         // IPC (Alt+Tab, screen tools), so they have to exist from the start.
         void Switcher.active;
+        // Laptops: battery vs mains power from login on.
+        void EnergyPolicy.onBattery;
         void ScreenRead.busy;
     }
 }

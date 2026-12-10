@@ -991,7 +991,7 @@
       "idle": "Leerlauf",
       "battery": "Akku",
       "onAc": "Netzbetrieb",
-      "onBattery": "Auf Akku",
+      "onBattery": "Im Akkubetrieb",
       "charging": "Wird geladen",
       "pluggedIn": "Angeschlossen",
       "full": "Voll",
@@ -1012,7 +1012,11 @@
       "energyOf": "{now} von {full} Wh",
       "idleMin": "{n} Min.",
       "idleHour": "{n} Std.",
-      "idleNever": "Nie"
+      "idleNever": "Nie",
+      "onBatteryHint": "Was sich beim Ausstecken von selbst ändert und beim Einstecken wieder zurückgeht.",
+      "batterySaver": "In den Energiesparmodus wechseln",
+      "batteryDim": "Bildschirm etwas dunkler stellen",
+      "batteryIdle": "Bildschirm doppelt so früh ausschalten und schlafen legen"
     },
     "bluetooth": {
       "connected": "Verbunden",

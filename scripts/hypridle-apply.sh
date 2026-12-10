@@ -6,15 +6,18 @@ set -euo pipefail
 
 usage() {
     cat <<'EOF'
-Usage: hypridle-apply.sh [--no-restart]
+Usage: hypridle-apply.sh [--no-restart] [--battery]
 
 Reads general.idleTimings from $XDG_CONFIG_HOME/modern/config.json and
 writes $XDG_CONFIG_HOME/hypr/hypridle.conf. Restarts hypridle when the
 rendered file differs, or starts it if it is not running.
+--battery halves every wait (Settings → Energy, power.batteryIdle), at
+least one minute each.
 EOF
 }
 
 RESTART=1
+BATTERY=0
 for arg in "$@"; do
     case "$arg" in
         -h | --help)
@@ -23,6 +26,9 @@ for arg in "$@"; do
             ;;
         --no-restart)
             RESTART=0
+            ;;
+        --battery)
+            BATTERY=1
             ;;
         *)
             usage >&2
@@ -73,6 +79,20 @@ dim="$(read_sec dimSec 120)"
 off="$(read_sec screenOffSec 300)"
 lock="$(read_sec lockSec 600)"
 suspend="$(read_sec suspendSec 1800)"
+
+# On battery: half of each wait, never under a minute; Never stays Never.
+half() {
+    local v="$1"
+    if [ "$BATTERY" -eq 1 ] && [ "$v" -gt 0 ]; then
+        v=$((v / 2))
+        [ "$v" -ge 60 ] || v=60
+    fi
+    printf '%s\n' "$v"
+}
+dim="$(half "$dim")"
+off="$(half "$off")"
+lock="$(half "$lock")"
+suspend="$(half "$suspend")"
 
 mkdir -p "$(dirname -- "$CONF")" "$LOCK_DIR"
 tmp="$(mktemp "${CONF}.XXXXXX")"

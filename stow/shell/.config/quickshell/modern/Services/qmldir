@@ -80,6 +80,7 @@ singleton DefaultApps 1.0 DefaultApps.qml
 AppsIcons 1.0 AppsIcons.qml
 singleton IdleInhibit 1.0 IdleInhibit.qml
 singleton IdleDaemon 1.0 IdleDaemon.qml
+singleton EnergyPolicy 1.0 EnergyPolicy.qml
 singleton Autologin 1.0 Autologin.qml
 singleton Screenshot 1.0 Screenshot.qml
 singleton ScreenRead 1.0 ScreenRead.qml

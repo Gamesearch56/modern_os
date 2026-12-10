@@ -82,6 +82,12 @@ Restore on this page also turns Do not disturb off.
 
 On a laptop, a battery section shows the remaining time (or time until full), the current power draw, battery health, charge level, charge cycles and voltage.
 
+**On battery** (Im Akkubetrieb), laptops only. Three switches, all on at first, for what changes by itself when you unplug and goes back when you plug in again:
+
+- **Switch to power saver mode** (In den Energiesparmodus wechseln). If you pick another power mode while unplugged, plugging in leaves your choice alone.
+- **Dim the screen a little** (Bildschirm etwas dunkler stellen): to 70 percent of where it was. If you change the brightness while unplugged, it stays where you put it.
+- **Turn the screen off and sleep twice as soon** (Bildschirm doppelt so früh ausschalten und schlafen legen): halves the Idle times below, never under one minute.
+
 **Idle** (Leerlauf)
 
 | Option | What it does | Default |
