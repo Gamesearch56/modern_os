@@ -369,6 +369,8 @@ Singleton {
                 wallpaperPicker: "SUPER + W",
                 taskbar: "SUPER + DELETE",
                 overview: "SUPER + TAB",
+                switcher: "ALT + TAB",
+                switcherBack: "ALT + SHIFT + TAB",
                 terminal: "SUPER + T",
                 browser: "SUPER + B",
                 browserIncognito: "SUPER + SHIFT + B",

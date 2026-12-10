@@ -55,6 +55,15 @@ Item {
 
     function _selectFocused() {
         const list = root.windows || [];
+        const want = String(Overview.selectAddress || "").toLowerCase().replace(/^0x/, "");
+        if (want.length) {
+            for (let i = 0; i < list.length; i++) {
+                if (String(list[i]?.address || "").toLowerCase().replace(/^0x/, "") === want) {
+                    root.currentIndex = i;
+                    return;
+                }
+            }
+        }
         for (let i = 0; i < list.length; i++) {
             if (list[i] && list[i].activated) {
                 root.currentIndex = i;
@@ -104,6 +113,13 @@ Item {
             root.currentIndex = Math.max(0, root.count - 1);
     }
     Component.onCompleted: root._selectFocused()
+
+    Connections {
+        target: Overview
+        function onStepRequested(delta) { root.moveBy(delta); }
+        function onActivateRequested() { root.activate(); }
+        function onSelectAddressChanged() { root._selectFocused(); }
+    }
 
     Rectangle {
         anchors.fill: parent

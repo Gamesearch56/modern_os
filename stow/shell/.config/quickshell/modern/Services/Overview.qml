@@ -22,6 +22,12 @@ Singleton {
     property real _base: 0
     property real _velocity: 0
 
+    // Alt+Tab (Services/Switcher) steers the Overview's selection: which
+    // window to start on, then steps and "go there".
+    property string selectAddress: ""
+    signal stepRequested(int delta)
+    signal activateRequested()
+
     function present() { root._go(1); }
     function dismiss() { root._go(0); }
     function show() { root.present(); }
@@ -108,8 +114,10 @@ Singleton {
     }
 
     onProgressChanged: {
-        if (root.progress <= 0 && !root.tracking)
+        if (root.progress <= 0 && !root.tracking) {
             root.screen = null;
+            root.selectAddress = "";
+        }
     }
 
     Behavior on progress {

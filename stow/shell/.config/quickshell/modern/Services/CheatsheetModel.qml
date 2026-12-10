@@ -18,6 +18,7 @@ Singleton {
         filePreview: "applications",
         settings: "system", wallpaperPicker: "system",
         taskbar: "system", overview: "system", aiChat: "system",
+        switcher: "windowManagement", switcherBack: "windowManagement",
         closeWindow: "windowManagement", fullscreen: "windowManagement",
         toggleFloating: "windowManagement", pseudoTile: "windowManagement",
         toggleSplit: "windowManagement",
@@ -47,7 +48,9 @@ Singleton {
     readonly property var shipped: ({
         bugReport: "SUPER + #",
         manual: "SUPER + Y",
-        clipboard: "SUPER + SHIFT + V"
+        clipboard: "SUPER + SHIFT + V",
+        switcher: "ALT + TAB",
+        switcherBack: "ALT + SHIFT + TAB"
     })
 
     // Not in keybinds: the emergency terminal, hardware keys, and mouse

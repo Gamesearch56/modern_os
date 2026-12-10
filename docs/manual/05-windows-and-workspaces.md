@@ -47,6 +47,16 @@ A floating window sits on top of the tiles and keeps its own size and position, 
 - To resize any window, hold SUPER and drag with the right mouse button.
 - You can also drag the edge of a window to resize it.
 
+### Switching windows with Alt + Tab
+
+Press `ALT + TAB` to jump back to the window you used before, like on other computers. Keep holding Alt and the Overview (the same view as `SUPER + TAB`) opens with that window highlighted:
+
+- Press Tab again to move to the next window, `SHIFT + TAB` or the arrow keys to move back.
+- Let go of Alt to switch to the highlighted window. You can also click a window.
+- Press Esc to stay where you are.
+
+Windows on every workspace are shown; switching takes you to that window's workspace. Background apps are not listed.
+
 ### Pseudo tile
 
 `SUPER + P` keeps the window in its tile but lets it keep the size the app asked for, centered in that space. This helps with small dialogs and apps that look odd when stretched. Press it again to undo.

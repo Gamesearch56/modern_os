@@ -33,6 +33,7 @@ Each name is given in English with the German label in parentheses. You can swit
 | `SUPER + N` | Control panel (Kontrollzentrum) |
 | `SUPER + A` | Assistant chat (Assistent-Chat) |
 | `SUPER + TAB` | Overview (Übersicht) |
+| `ALT + TAB` | Switch windows (Fenster wechseln). Hold Alt to choose, `ALT + SHIFT + TAB` goes back |
 | `SUPER + DELETE` | Applications (Anwendungen), the list of running apps |
 | `SUPER + W` | Wallpaper picker (Hintergrund wählen) |
 | `SUPER + K` | Keyboard shortcuts (Tastenkombinationen) |

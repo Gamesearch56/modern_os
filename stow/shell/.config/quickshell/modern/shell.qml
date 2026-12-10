@@ -246,5 +246,9 @@ ShellRoot {
         // Night light keeps its schedule from login, not from the first
         // time the control panel opens.
         void NightLight.active;
+        // Singletons load on first use; these answer Hyprland's keys over
+        // IPC (Alt+Tab, screen tools), so they have to exist from the start.
+        void Switcher.active;
+        void ScreenRead.busy;
     }
 }

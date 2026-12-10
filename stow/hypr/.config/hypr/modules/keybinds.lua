@@ -104,6 +104,23 @@ local emergency_kitty = readable(kitty_open) and hl.dsp.exec_cmd(kitty_open) or 
 -- action name -> dispatcher descriptor (or nil to skip if unbound)
 -- Named config `modern` is ~/.config/quickshell/modern. Bare `qs ipc`
 -- looks for a `default` instance that this desktop never starts.
+-- Alt+Tab (Services/Switcher): Tab steps through the windows, letting go
+-- of the modifier switches. The release bind below only calls the shell
+-- after a Tab, so a plain Alt press costs nothing.
+local switching = false
+local function switcher_step(dir)
+    return function()
+        switching = true
+        dispatch_exec("qs -c modern ipc call switcher " .. dir)
+    end
+end
+local function switcher_commit()
+    if switching then
+        switching = false
+        dispatch_exec("qs -c modern ipc call switcher commit")
+    end
+end
+
 local bindings = {
     launcher = hl.dsp.exec_cmd("qs -c modern ipc call launcher toggle"),
     aiChat = hl.dsp.exec_cmd("qs -c modern ipc call ai toggle"),
@@ -169,6 +186,8 @@ local bindings = {
     screenshotFull = hl.dsp.exec_cmd(modern .. " screenshot full"),
     colorPicker = hl.dsp.exec_cmd("hyprpicker -a"),
     clipboard = hl.dsp.exec_cmd("qs -c modern ipc call clipboard toggle"),
+    switcher = switcher_step("next"),
+    switcherBack = switcher_step("prev"),
     manual = hl.dsp.exec_cmd(paths.scripts .. "/modern-manual"),
     filePreview = hl.dsp.exec_cmd(modern .. " filepreview"),
     -- Through the CLI so the shortcut still files a report when the shell is down.
@@ -190,6 +209,8 @@ local overlay_actions = {
     powerMenu = true,
     cheatsheet = true,
     clipboard = true,
+    switcher = true,
+    switcherBack = true,
     overview = true,
     wallpaperPicker = true,
     settings = true,
@@ -247,6 +268,30 @@ for action, dispatcher in pairs(bindings) do
         if not skip then
             bind_combo(key, dispatcher, action)
         end
+    end
+end
+
+-- Letting go of the Alt+Tab modifier switches to the chosen window. It
+-- passes through, so apps still see the key go up.
+local release_keys = {
+    ALT = { "ALT_L", "ALT_R" },
+    SUPER = { "SUPER_L", "SUPER_R" },
+    CTRL = { "CONTROL_L", "CONTROL_R" },
+    CONTROL = { "CONTROL_L", "CONTROL_R" },
+}
+do
+    local key = combo("switcher")
+    local mod = key and key:match("^%s*(%u+)%s*%+")
+    local opts = {
+        release = true,
+        non_consuming = true,
+        dont_inhibit = true,
+        allow_input_capture = true,
+    }
+    for _, sym in ipairs(release_keys[mod or ""] or {}) do
+        hl.bind(mod .. " + " .. sym, switcher_commit, opts)
+        -- Still holding Shift from Alt+Shift+Tab.
+        hl.bind(mod .. " + SHIFT + " .. sym, switcher_commit, opts)
     end
 end
 

@@ -113,6 +113,7 @@ singleton Firewall 1.0 Firewall.qml
 FirewallParse 1.0 FirewallParse.qml
 StoreHistory 1.0 StoreHistory.qml
 singleton Store 1.0 Store.qml
+singleton Switcher 1.0 Switcher.qml
 StoreCatalog 1.0 StoreCatalog.qml
 StoreClassify 1.0 StoreClassify.qml
 StoreMutate 1.0 StoreMutate.qml

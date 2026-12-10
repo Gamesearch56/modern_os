@@ -390,7 +390,9 @@
       "mouseCloseApp": "In Anwendungen schließen",
       "mouseToggleSplit": "Teilung umschalten",
       "bugReport": "Problem melden",
-      "manual": "ModernOS-Handbuch"
+      "manual": "ModernOS-Handbuch",
+      "switcher": "Fenster wechseln (halten zum Auswählen)",
+      "switcherBack": "Fenster rückwärts wechseln"
     },
     "category": {
       "applications": "Anwendungen",

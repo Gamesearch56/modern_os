@@ -390,7 +390,9 @@
       "mouseCloseApp": "Close in Applications",
       "mouseToggleSplit": "Toggle split",
       "bugReport": "Report a problem",
-      "manual": "ModernOS manual"
+      "manual": "ModernOS manual",
+      "switcher": "Switch windows (hold to choose)",
+      "switcherBack": "Switch windows backwards"
     },
     "category": {
       "applications": "Applications",
