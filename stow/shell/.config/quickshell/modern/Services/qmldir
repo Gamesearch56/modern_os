@@ -50,6 +50,7 @@ singleton WeatherGeocode 1.0 WeatherGeocode.qml
 singleton Secrets 1.0 Secrets.qml
 singleton CalendarAccount 1.0 CalendarAccount.qml
 singleton Calendar 1.0 Calendar.qml
+singleton Clipboard 1.0 Clipboard.qml
 singleton Ai 1.0 Ai.qml
 singleton AiSearch 1.0 AiSearch.qml
 AiStatus 1.0 AiStatus.qml

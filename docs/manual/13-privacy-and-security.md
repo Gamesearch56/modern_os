@@ -88,6 +88,24 @@ Open **System Settings → Privacy** (**Datenschutz**).
 - **Banner duration (seconds)** (**Banner-Dauer (Sekunden)**) sets how
   long a banner stays on screen, from 2 to 15 seconds.
 
+### Clipboard
+
+- **Clipboard history** (**Verlauf der Zwischenablage**) keeps what you
+  copy, so `SUPER + SHIFT + V` can show it again. Passwords are never
+  kept: not copies a password manager marks as sensitive, not copies made
+  while a password manager window (Proton Pass, KeePassXC, Bitwarden,
+  1Password and others) is in front, and not text that looks like a
+  password or one-time code. That last check also covers browser
+  extensions such as Proton Pass in Vivaldi, which mark nothing. A
+  password is one word without spaces, 8 or more characters with letters,
+  digits and capitals or signs, or a 6 or 8 digit code; an ordinary word
+  like that (a version number such as `v1.2-rc3`) is skipped too. Nothing
+  leaves this computer. Turn it off and nothing new is kept.
+- **Entries to keep** (**Einträge behalten**) sets how many copies are
+  kept, from 10 to 500; older ones are dropped.
+- **Clear clipboard history** (**Verlauf der Zwischenablage löschen**)
+  removes everything at once, including the picture previews.
+
 ### Connected Services
 
 **KDE Connect** links your phone to this computer. The switch turns it on

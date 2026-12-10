@@ -38,6 +38,7 @@ Each name is given in English with the German label in parentheses. You can swit
 | `SUPER + K` | Keyboard shortcuts (Tastenkombinationen) |
 | `SUPER + Y` | Open the ModernOS manual |
 | `SUPER + SHIFT + C` | Color picker (Farbwähler) |
+| `SUPER + SHIFT + V` | Clipboard history (Verlauf der Zwischenablage) |
 | `SUPER + #` | Report a problem (Problem melden) |
 | `SUPER + L` | Lock screen (Sperrbildschirm) |
 | `SUPER + M` | Power menu (Ein/Aus-Menü) |

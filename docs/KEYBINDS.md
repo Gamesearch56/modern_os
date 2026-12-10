@@ -58,6 +58,7 @@ Defaults (also in `stow/modern/.config/modern/config.default.json`):
 | Brightness up / down | Those hardware keys | `modern brightness` |
 | Applications right-click | Float, fullscreen, togglesplit, close | |
 | `SUPER + SHIFT + C` | Color picker | |
+| `SUPER + SHIFT + V` | Clipboard history | Overlay; `qs ipc call clipboard toggle` |
 
 Gaming mode is a switch in Settings, not a shortcut. Scrolling with Super held does not change workspace.
 

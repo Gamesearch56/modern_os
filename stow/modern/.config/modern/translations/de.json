@@ -361,6 +361,7 @@
       "screenshotWindow": "Fenster aufnehmen",
       "screenshotFull": "Ganzen Bildschirm aufnehmen",
       "colorPicker": "Farbwähler",
+      "clipboard": "Verlauf der Zwischenablage",
       "controlCenter": "Kontrollzentrum",
       "lockScreen": "Sperrbildschirm",
       "browserIncognito": "Browser (Inkognito)",
@@ -978,7 +979,12 @@
       "quietHours": "Ruhezeiten",
       "bannerDuration": "Banner-Dauer (Sekunden)",
       "census": "Entwicklern helfen, installierte Releases zu verfolgen",
-      "censusHint": "Zeigt, wie viele Geräte welches ModernOS-Release nutzen. Einmal am Tag eine zufällige Kennung und die Version. Kein Name, kein Konto, keine Adresse."
+      "censusHint": "Zeigt, wie viele Geräte welches ModernOS-Release nutzen. Einmal am Tag eine zufällige Kennung und die Version. Kein Name, kein Konto, keine Adresse.",
+      "clipboard": "Zwischenablage",
+      "clipboardHistory": "Verlauf der Zwischenablage",
+      "clipboardHint": "Merkt sich, was du kopierst, damit du es später erneut einfügen kannst (SUPER + UMSCHALT + V). Passwörter und Einmalcodes werden nie gespeichert, auch nicht aus Proton Pass und Browser-Erweiterungen.",
+      "clipboardKeep": "Einträge behalten",
+      "clipboardClear": "Verlauf der Zwischenablage löschen"
     },
     "energy": {
       "power": "Ein/Aus",
@@ -2478,5 +2484,21 @@
     "opening": "{name} wird geöffnet…",
     "slow": "{name} braucht länger als üblich…",
     "stop": "Programm beenden"
+  },
+  "clipboard": {
+    "title": "Zwischenablage",
+    "clearAll": "Alle löschen",
+    "close": "Schließen",
+    "search": "Kopierten Text suchen...",
+    "off": "Der Verlauf der Zwischenablage ist aus",
+    "offHint": "Schalte ihn ein, um früher Kopiertes wiederzufinden.",
+    "turnOn": "Einschalten",
+    "empty": "Noch nichts kopiert",
+    "emptyHint": "Texte und Bilder, die du kopierst, erscheinen hier.",
+    "noMatch": "Kein kopierter Text passt",
+    "keys": "Enter kopiert es erneut, dann mit Strg+V einfügen. Umschalt+Entf entfernt es.",
+    "picture": "Bild",
+    "copyHint": "Erneut kopieren",
+    "remove": "Aus dem Verlauf entfernen"
   }
 }

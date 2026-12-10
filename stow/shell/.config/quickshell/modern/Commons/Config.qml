@@ -275,6 +275,11 @@ Singleton {
                 property bool sharedClipboard: true
             }
 
+            property JsonObject clipboard: JsonObject {
+                property bool enabled: true
+                property int maxItems: 100
+            }
+
             property var accounts: ({
                 protonDrive: { enabled: false },
                 calendarIcsUrl: "",
@@ -386,6 +391,7 @@ Singleton {
                 screenshotWindow: "SHIFT + PRINT",
                 screenshotFull: "SUPER + PRINT",
                 colorPicker: "SUPER + SHIFT + C",
+                clipboard: "SUPER + SHIFT + V",
                 manual: "SUPER + Y",
                 filePreview: "SPACE",
                 bugReport: "SUPER + #"
@@ -413,6 +419,7 @@ Singleton {
     readonly property alias audio: adapter.audio
     readonly property alias network: adapter.network
     readonly property alias kdeconnect: adapter.kdeconnect
+    readonly property alias clipboard: adapter.clipboard
     readonly property alias accounts: adapter.accounts
     readonly property alias backup: adapter.backup
     readonly property alias keybinds: adapter.keybinds

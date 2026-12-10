@@ -310,6 +310,17 @@ Settings → Recording (Aufnahme) has the options for both:
 
 `SUPER + SHIFT + C` is a color picker. Click anywhere on the screen, and the color's code is copied to the clipboard.
 
+## Clipboard history
+
+Press `SUPER + SHIFT + V` to see what you copied recently: text and pictures, newest first.
+
+- Type to find copied text. Move with the Up and Down keys.
+- Click an entry, or press Enter, to copy it again. Then paste it where you want with `Ctrl + V`.
+- The bin button, or `Shift + Delete`, removes one entry. Clear all (Alle löschen) removes everything.
+- Esc or a click outside closes it.
+
+Copies from password managers are never kept, and the history stays on this computer. You can turn it off, choose how many entries to keep, or clear it in Settings → Privacy (Datenschutz).
+
 ## Quick Look
 
 Quick Look (Schnellansicht) shows a file without opening an app. In the file manager, select a file and press Space. If nothing is selected, it previews the folder you are in.

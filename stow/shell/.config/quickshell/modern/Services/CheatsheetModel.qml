@@ -36,7 +36,7 @@ Singleton {
         moveToWorkspace9: "workspaces", moveToWorkspace10: "workspaces",
         screenshotRegion: "screenshots", screenshotWindow: "screenshots",
         screenshotFull: "screenshots",
-        colorPicker: "system", bugReport: "system", manual: "system",
+        colorPicker: "system", clipboard: "system", bugReport: "system", manual: "system",
         cheatsheet: "system", powerMenu: "system", controlCenter: "system",
         lockScreen: "system", exitSession: "system"
     })
@@ -46,7 +46,8 @@ Singleton {
     // otherwise never appear on the sheet. A saved combo still wins.
     readonly property var shipped: ({
         bugReport: "SUPER + #",
-        manual: "SUPER + Y"
+        manual: "SUPER + Y",
+        clipboard: "SUPER + SHIFT + V"
     })
 
     // Not in keybinds: the emergency terminal, hardware keys, and mouse

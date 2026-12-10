@@ -168,6 +168,7 @@ local bindings = {
     screenshotWindow = hl.dsp.exec_cmd(modern .. " screenshot window"),
     screenshotFull = hl.dsp.exec_cmd(modern .. " screenshot full"),
     colorPicker = hl.dsp.exec_cmd("hyprpicker -a"),
+    clipboard = hl.dsp.exec_cmd("qs -c modern ipc call clipboard toggle"),
     manual = hl.dsp.exec_cmd(paths.scripts .. "/modern-manual"),
     filePreview = hl.dsp.exec_cmd(modern .. " filepreview"),
     -- Through the CLI so the shortcut still files a report when the shell is down.
@@ -188,6 +189,7 @@ local overlay_actions = {
     controlCenter = true,
     powerMenu = true,
     cheatsheet = true,
+    clipboard = true,
     overview = true,
     wallpaperPicker = true,
     settings = true,

@@ -24,6 +24,7 @@ import "Modules/FilePreview" as FilePreviewMod
 import "Modules/Files" as FilesMod
 import "Modules/BugReport" as BugReportMod
 import "Modules/LaunchFeedback" as LaunchFeedbackMod
+import "Modules/Clipboard" as ClipboardMod
 
 ShellRoot {
     // Instantiates the session that tracks an open game.
@@ -32,6 +33,7 @@ ShellRoot {
     Bar.Module {}
     DockMod.Module {}
     LaunchFeedbackMod.Module {}
+    ClipboardMod.Module {}
     LauncherMod.Module {}
     PowerMenuMod.Module {}
     CheatsheetMod.Module {}
