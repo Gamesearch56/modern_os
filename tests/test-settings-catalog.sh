@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Catalog / config contract: every Settings page in Catalog.qml exists
+# Catalog / config contract: every Settings page in settingsIndex.js exists
 # on disk, in i18n, and restore paths exist in config.default.json.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CATALOG="$ROOT/stow/shell/.config/quickshell/modern/Modules/Settings/Catalog.qml"
+CATALOG="$ROOT/stow/shell/.config/quickshell/modern/Commons/settingsIndex.js"
 SECTIONS="$ROOT/stow/shell/.config/quickshell/modern/Modules/Settings/sections"
 DEFAULT="$ROOT/stow/modern/.config/modern/config.default.json"
 EN="$ROOT/stow/modern/.config/modern/translations/en.json"
@@ -22,7 +22,7 @@ command -v python3 >/dev/null 2>&1 || { echo "python3 required" >&2; exit 1; }
 mapfile -t IDS < <(python3 - "$CATALOG" <<'PY'
 import re, sys
 text = open(sys.argv[1]).read()
-block = re.search(r"readonly property var ids:\s*\[(.*?)\]", text, re.S)
+block = re.search(r"var ids = \[(.*?)\]", text, re.S)
 if not block:
     raise SystemExit("no ids array")
 ids = re.findall(r'"([^"]+)"', block.group(1))
@@ -110,9 +110,10 @@ for p in "${RESTORE_PATHS[@]}"; do
 done
 ok "config-set / restore round-trip (non D-Bus paths)"
 
-if grep -Fq 'function adminOnly' "$CATALOG" \
+CATALOG_QML="$ROOT/stow/shell/.config/quickshell/modern/Modules/Settings/Catalog.qml"
+if grep -Fq 'function adminOnly' "$CATALOG_QML" \
     && grep -Fq 'adminOnly: true' "$CATALOG" \
-    && grep -Fq 'Passwd.canManage' "$CATALOG"; then
+    && grep -Fq 'Passwd.canManage' "$CATALOG_QML"; then
     ok "backup/firewall/system are admin-only in Catalog"
 else
     err "Catalog must hide backup, firewall, and system from non-admins"

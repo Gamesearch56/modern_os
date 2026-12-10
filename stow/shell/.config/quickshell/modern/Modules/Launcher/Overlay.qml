@@ -8,6 +8,7 @@ Item {
 
     property string query: ""
     property var results: []
+    property var help: []
     property var catalog: []
     property int currentIndex: 0
 
@@ -129,6 +130,9 @@ Item {
             Search {
                 id: search
                 Layout.fillWidth: true
+                // The help card hangs below the field, over the results.
+                z: 2
+                helpRows: root.help
                 onQueryEdited: (t) => {
                     root._buttonOn = false;
                     root.queryEdited(t);

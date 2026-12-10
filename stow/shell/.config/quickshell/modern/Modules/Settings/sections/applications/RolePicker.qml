@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import "../../../../Commons"
+import "../../../../Commons/searchEngines.js" as Engines
 import "../../../../Widgets"
 import "../../../../Services"
 
@@ -12,8 +13,14 @@ MDialog {
 
     signal picked(string role, string id)
 
-    readonly property var choices: Apps.entriesFor(root.role)
-    readonly property string current: String((Config.apps.defaults && Config.apps.defaults[root.role]) || "")
+    // "searchEngine" lists web search addresses instead of apps.
+    readonly property bool _engines: root.role === "searchEngine"
+    readonly property var choices: root._engines
+        ? Engines.list.map(e => ({ value: e.url, titleValue: e.name, iconName: "system-search-symbolic" }))
+        : Apps.entriesFor(root.role)
+    readonly property string current: root._engines
+        ? String(Config.launcher.searchUrl || Engines.fallback)
+        : String((Config.apps.defaults && Config.apps.defaults[root.role]) || "")
 
     titleKey: root.role.length > 0 ? ("settings.fields." + root.role) : ""
     confirmKey: "settings.done"
@@ -46,8 +53,8 @@ MDialog {
         MListItem {
             required property var modelData
             Layout.fillWidth: true
-            tintIcon: false
-            preferSymbolic: false
+            tintIcon: root._engines
+            preferSymbolic: root._engines
             iconName: modelData.iconName || Apps.iconForId(modelData.value || "")
             titleValue: modelData.titleValue || ""
             selected: String(modelData.value || "") === root.current

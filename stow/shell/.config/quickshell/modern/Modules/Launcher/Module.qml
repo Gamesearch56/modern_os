@@ -14,6 +14,10 @@ Scope {
     property string query: ""
     property int currentIndex: 0
 
+    Providers {
+        id: providers
+    }
+
     IpcHandler {
         target: "launcher"
         function toggle() { Launcher.toggle(); }
@@ -50,6 +54,9 @@ Scope {
 
     function resultsFor(text: string): var {
         const typed = root._typed(text);
+        // ":", "/", "w " and "?" show only their own rows.
+        if (providers.owns(text))
+            return typed.concat(providers.rows(text));
         const needle = (text || "").trim().toLowerCase();
         const actions = [];
         if (needle.length > 0) {
@@ -70,7 +77,7 @@ Scope {
             a.kind = "app";
             out.push(a);
         }
-        return out;
+        return out.concat(providers.pages(text));
     }
 
     // Desktop entries never include these shell windows. The file manager
@@ -142,6 +149,8 @@ Scope {
             Launcher.hide();
             return;
         }
+        if (providers.activate(item))
+            return;
         Launcher.launch(item);
     }
 
@@ -183,6 +192,7 @@ Scope {
                 id: overlay
                 anchors.fill: parent
                 query: root.query
+                help: providers.help
                 results: root.results
                 catalog: root.catalog
                 currentIndex: root.currentIndex

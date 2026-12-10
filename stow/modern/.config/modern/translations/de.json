@@ -403,18 +403,44 @@
     }
   },
   "launcher": {
-    "placeholder": "Apps suchen, Befehl ausführen, rechnen...",
+    "placeholder": "Apps und Einstellungen suchen, rechnen...",
     "mostUsed": "Meistgenutzt",
     "results": "Ergebnisse",
     "allApps": "Alle Anwendungen",
     "noResults": "Keine Ergebnisse",
     "copyResult": "Ergebnis kopieren",
     "runCommand": "Startet das Programm direkt, ohne eine Shell",
+    "help": {
+      "title": "Mehr als Apps suchen",
+      "calculator": "Rechnen",
+      "emoji": "Emoji kopieren",
+      "files": "Datei oder Ordner öffnen",
+      "windows": "Zu einem offenen Fenster wechseln",
+      "websearch": "Im Web suchen",
+      "shell": "Programm starten",
+      "example": {
+        "calculator": "12*3",
+        "emoji": "heart",
+        "files": "bericht",
+        "windows": "steam",
+        "websearch": "wetter",
+        "shell": "programm"
+      }
+    },
+    "copyEmoji": "In die Zwischenablage kopieren",
+    "switchToWindow": "Zu diesem Fenster wechseln",
+    "settingsPage": "Einstellungsseite",
+    "searchWeb": "Im Web nach „{query}“ suchen",
+    "searchWebHint": "Öffnet deinen Browser",
     "uninstall": {
       "trash": "Deinstallieren",
       "blocked": "{name} kann nicht deinstalliert werden",
       "busy": "Der App Store ändert gerade eine Anwendung. Versuche es danach erneut."
-    }
+    },
+    "emojiMissing": "Die Emoji-Liste ist nicht installiert",
+    "emojiInstall": "Enter drücken, um sie zu installieren (unicode-emoji), dann erneut suchen",
+    "emojiAskAdmin": "Bitte eine Administratorin oder einen Administrator, unicode-emoji zu installieren",
+    "emojiInstalling": "Emoji-Liste wird installiert…"
   },
   "settings": {
     "title": "Systemeinstellungen",
@@ -427,7 +453,8 @@
     "done": "Fertig",
     "applications": {
       "web": "Web und Konten",
-      "files": "Dateien und System"
+      "files": "Dateien und System",
+      "customEngine": "Eigene Adresse"
     },
     "themeModeDark": "Dunkel",
     "themeModeLight": "Hell",
@@ -532,6 +559,7 @@
       "backupPrune": "Alte Snapshots entfernen",
       "backupKeep": "Höchstens behalten",
       "browser": "Browser",
+      "searchEngine": "Suchmaschine",
       "calendar": "Kalender",
       "mail": "Mail",
       "communication": "Messenger",

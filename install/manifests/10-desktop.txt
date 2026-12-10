@@ -36,6 +36,7 @@ alsa-utils                       # amixer: ES8316 speaker amplifier mute (script
 rtkit                            # realtime priority for PipeWire; without it audio crackles under load
 wl-clipboard                     # wl-copy/wl-paste for screenshots, file preview, copy
 cliphist                         # clipboard history store (wl-clipboard companion)
+unicode-emoji                    # emoji-test.txt: names for the launcher's ":" emoji search
 grim                             # screenshot capture backend
 slurp                            # region selection for screenshots
 swappy                           # screenshot annotation (GTK, follows token gtk.css)

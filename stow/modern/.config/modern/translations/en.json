@@ -403,18 +403,44 @@
     }
   },
   "launcher": {
-    "placeholder": "Search apps, run a command, calculate...",
+    "placeholder": "Search apps and settings, calculate...",
     "mostUsed": "Most used",
     "results": "Results",
     "allApps": "All applications",
     "noResults": "No results",
     "copyResult": "Copy result",
     "runCommand": "Run the program directly, without a shell",
+    "help": {
+      "title": "Search for more than apps",
+      "calculator": "Calculate",
+      "emoji": "Copy an emoji",
+      "files": "Open a file or folder",
+      "windows": "Switch to an open window",
+      "websearch": "Search the web",
+      "shell": "Run a program",
+      "example": {
+        "calculator": "12*3",
+        "emoji": "heart",
+        "files": "report",
+        "windows": "steam",
+        "websearch": "weather",
+        "shell": "program"
+      }
+    },
+    "copyEmoji": "Copy to the clipboard",
+    "switchToWindow": "Switch to this window",
+    "settingsPage": "Settings page",
+    "searchWeb": "Search the web for “{query}”",
+    "searchWebHint": "Opens your browser",
     "uninstall": {
       "trash": "Uninstall",
       "blocked": "{name} cannot be uninstalled",
       "busy": "The App Store is still changing an application. Try again when it is done."
-    }
+    },
+    "emojiMissing": "The emoji list is not installed",
+    "emojiInstall": "Press Enter to install it (unicode-emoji), then search again",
+    "emojiAskAdmin": "Ask an administrator to install unicode-emoji",
+    "emojiInstalling": "Installing the emoji list…"
   },
   "settings": {
     "title": "System Settings",
@@ -427,7 +453,8 @@
     "done": "Done",
     "applications": {
       "web": "Web and accounts",
-      "files": "Files and system"
+      "files": "Files and system",
+      "customEngine": "Custom address"
     },
     "themeModeDark": "Dark",
     "themeModeLight": "Light",
@@ -532,6 +559,7 @@
       "backupPrune": "Remove old snapshots",
       "backupKeep": "Keep at most",
       "browser": "Browser",
+      "searchEngine": "Search engine",
       "calendar": "Calendar",
       "mail": "Mail",
       "communication": "Messenger",

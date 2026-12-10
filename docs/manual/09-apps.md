@@ -225,6 +225,7 @@ Out of the box, ModernOS uses:
 | Job | App |
 |---|---|
 | Browser | Vivaldi |
+| Search engine (for `?` in the launcher) | Startpage, or DuckDuckGo, Google, Bing, Brave Search, Ecosia, Qwant, Yahoo or Kagi |
 | Mail | Proton Mail |
 | Calendar | Proton Calendar |
 | Messenger | WhatsApp |

@@ -34,7 +34,24 @@ You don't have to type a whole word. The letters only need to appear in the righ
 
 The system's own windows show up in the results as well. Typing "settings" offers System Settings (Systemeinstellungen), and "store" offers the App Store. These English words work in every desktop language, and so do the translated names.
 
+Settings pages are found too. Type "wifi", "dock" or "Energie" and the matching page of System Settings is listed under the apps; Enter opens Settings on that page.
+
 If nothing matches, the list says No results (Keine Ergebnisse).
+
+### Search with a sign in front
+
+Type one of these signs first to search for something other than apps. Each one lists only its own results. Rest the pointer on the ? at the right end of the search field to see this list in the launcher.
+
+| Type | Finds | Enter |
+|---|---|---|
+| `:` and a word, e.g. `:heart` | Emoji by their English name | Copies the emoji, ready to paste |
+| `/` and part of a name, e.g. `/report` | Files and folders in your home folder | Opens the file, or the folder in the file manager |
+| `w ` and a word, e.g. `w steam` | Open windows | Switches to that window, also on another workspace |
+| `?` and words, e.g. `?weather berlin` | A web search | Opens it in your browser, with Startpage unless you pick another search engine under Settings → Applications (Anwendungen) → Search engine (Suchmaschine) |
+
+On an older installation the emoji list may be missing; the launcher then offers to install it (package unicode-emoji, asks for your password).
+
+File search skips hidden folders and gives up after a second, so very deep folders may not be listed.
 
 ### Calculate
 

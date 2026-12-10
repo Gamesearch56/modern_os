@@ -226,6 +226,8 @@ Singleton {
                     files: { enabled: true, prefix: "/" },
                     windows: { enabled: true, prefix: "w " }
                 })
+                // Web search address; "%s" takes the words (Commons/searchEngines.js).
+                property string searchUrl: "https://www.startpage.com/sp/search?query=%s"
                 property bool frecencyEnabled: true
                 property int mostUsedGridSize: 8
                 property int resultCount: 9

@@ -167,6 +167,7 @@
     }
   ],
   "launcher": {
+    "searchUrl": "https://www.startpage.com/sp/search?query=%s",
     "providers": {
       "apps": {
         "enabled": true,

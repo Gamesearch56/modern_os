@@ -23,6 +23,10 @@ ColumnLayout {
     }
 
     function applyRole(role, v) {
+        if (role === "searchEngine") {
+            ConfigWrite.set("launcher.searchUrl", String(v || ""));
+            return;
+        }
         if (role === "calendar" || role === "mail" || role === "communication") {
             root.setBackgroundApp(role, v);
             return;
@@ -66,6 +70,7 @@ ColumnLayout {
         topMargin: 0
     }
     RoleRow { role: "browser"; onPick: picker.openRole(role, false) }
+    EngineRow { onPick: picker.openRole("searchEngine", false) }
     RoleRow {
         id: calendarRow
         role: "calendar"
