@@ -57,6 +57,12 @@ Press `ALT + TAB` to jump back to the window you used before, like on other comp
 
 Windows on every workspace are shown; switching takes you to that window's workspace. Background apps are not listed.
 
+### Arrangement per workspace
+
+Each workspace can arrange its windows its own way. Press `SUPER + SHIFT + L` to cycle the workspace you are on through **Tiles** (Kacheln), **Main window** (Hauptfenster) and **Columns** (Spalten); a notification says which one it uses now. The arrangement for all other workspaces is under Settings → Design → Windows.
+
+Floating windows snap to the screen edges and to other windows while you drag them. You can turn that off in the same place.
+
 ### Pseudo tile
 
 `SUPER + P` keeps the window in its tile but lets it keep the size the app asked for, centered in that space. This helps with small dialogs and apps that look odd when stretched. Press it again to undo.

@@ -19,6 +19,7 @@ Singleton {
         settings: "system", wallpaperPicker: "system",
         taskbar: "system", overview: "system", aiChat: "system",
         switcher: "windowManagement", switcherBack: "windowManagement",
+        workspaceLayout: "windowManagement",
         closeWindow: "windowManagement", fullscreen: "windowManagement",
         toggleFloating: "windowManagement", pseudoTile: "windowManagement",
         toggleSplit: "windowManagement",
@@ -50,7 +51,8 @@ Singleton {
         manual: "SUPER + Y",
         clipboard: "SUPER + SHIFT + V",
         switcher: "ALT + TAB",
-        switcherBack: "ALT + SHIFT + TAB"
+        switcherBack: "ALT + SHIFT + TAB",
+        workspaceLayout: "SUPER + SHIFT + L"
     })
 
     // Not in keybinds: the emergency terminal, hardware keys, and mouse

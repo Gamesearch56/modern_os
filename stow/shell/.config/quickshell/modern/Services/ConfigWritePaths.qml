@@ -53,6 +53,8 @@ QtObject {
         // Runtime hl.config stores sensitivity but does not move the pointer.
         target._reloadHypr = path === "monitors" || path.indexOf("monitors.") === 0
             || path === "windowRules"
+            || path === "windows.layout" || path === "windows.snap"
+            || path === "windows.workspaceLayouts" || path.indexOf("windows.workspaceLayouts.") === 0
             || path === "motion.scale" || path === "motion"
             || path === "gaming" || path.indexOf("gaming.") === 0
             || path === "input.mouseSideButtons" || path === "input.mouseSensitivity";

@@ -15,6 +15,40 @@ ColumnLayout {
         Layout.fillWidth: true
     }
     MField {
+        labelKey: "settings.layouts.title"
+        hintKey: "settings.layouts.hint"
+        MSegmented {
+            value: WorkspaceLayout.defaultLayout
+            model: [
+                { value: "dwindle", titleKey: "settings.layouts.dwindle" },
+                { value: "master", titleKey: "settings.layouts.master" },
+                { value: "scrolling", titleKey: "settings.layouts.scrolling" }
+            ]
+            onSelected: (v) => ConfigWrite.set("windows.layout", v)
+        }
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Tokens.spacing.md
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+            MText {
+                key: "settings.layouts.snap"
+                styleName: "titleSmall"
+                Layout.fillWidth: true
+            }
+            MHint {
+                key: "settings.layouts.snapHint"
+                Layout.fillWidth: true
+            }
+        }
+        MSwitch {
+            checked: Config.windows.snap !== false
+            onToggled: (v) => ConfigWrite.set("windows.snap", v)
+        }
+    }
+    MField {
         labelKey: "settings.fields.transparency"
         MSlider {
             enabled: !Chrome.lightEffects

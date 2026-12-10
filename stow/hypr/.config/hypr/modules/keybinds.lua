@@ -188,6 +188,7 @@ local bindings = {
     clipboard = hl.dsp.exec_cmd("qs -c modern ipc call clipboard toggle"),
     switcher = switcher_step("next"),
     switcherBack = switcher_step("prev"),
+    workspaceLayout = hl.dsp.exec_cmd("qs -c modern ipc call layout cycle"),
     manual = hl.dsp.exec_cmd(paths.scripts .. "/modern-manual"),
     filePreview = hl.dsp.exec_cmd(modern .. " filepreview"),
     -- Through the CLI so the shortcut still files a report when the shell is down.

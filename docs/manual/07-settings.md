@@ -134,6 +134,8 @@ This page has five groups, with the wallpaper always at the top. Colors and wall
 
 **Windows** (Fenster)
 
+- **Window arrangement** (Fensteranordnung): how windows share the screen. **Tiles** (Kacheln, the default) splits the space again for each new window, **Main window** (Hauptfenster) keeps one large window on the left with the others stacked beside it, **Columns** (Spalten) puts windows side by side in columns you scroll through. `SUPER + SHIFT + L` gives the workspace you are on its own arrangement, cycling through the three.
+- **Snap floating windows** (Schwebende Fenster einrasten): a floating window you drag clicks into place at the screen edges and next to other windows. On at first.
 - **Transparency** (Transparenz): how see-through panels and menus are. It is greyed out while **Drop effects for speed** is on (see Gaming below).
 - **Window opacity** (Fensterdeckkraft): how solid app windows are. 100 percent is fully solid.
 - **Corner rounding** (Eckenrundung): rounder or squarer corners everywhere.

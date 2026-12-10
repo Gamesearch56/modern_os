@@ -187,6 +187,10 @@ Singleton {
                 property real opacity: 1.0
                 property int gapsIn: 5
                 property int gapsOut: 10
+                // dwindle | master | scrolling; per workspace: { "3": "master" }.
+                property string layout: "dwindle"
+                property bool snap: true
+                property var workspaceLayouts: ({})
             }
 
             property JsonObject apps: JsonObject {
@@ -375,6 +379,7 @@ Singleton {
                 overview: "SUPER + TAB",
                 switcher: "ALT + TAB",
                 switcherBack: "ALT + SHIFT + TAB",
+                workspaceLayout: "SUPER + SHIFT + L",
                 terminal: "SUPER + T",
                 browser: "SUPER + B",
                 browserIncognito: "SUPER + SHIFT + B",

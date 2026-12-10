@@ -392,7 +392,8 @@
       "bugReport": "Problem melden",
       "manual": "ModernOS-Handbuch",
       "switcher": "Fenster wechseln (halten zum Auswählen)",
-      "switcherBack": "Fenster rückwärts wechseln"
+      "switcherBack": "Fenster rückwärts wechseln",
+      "workspaceLayout": "Fensteranordnung der Arbeitsfläche wechseln"
     },
     "category": {
       "applications": "Anwendungen",
@@ -1275,6 +1276,16 @@
       "black": "Schwarz",
       "white": "Weiß",
       "amber": "Bernstein"
+    },
+    "layouts": {
+      "title": "Fensteranordnung",
+      "hint": "Wie sich Fenster den Bildschirm teilen. SUPER + UMSCHALT + L gibt der aktuellen Arbeitsfläche eine eigene Anordnung.",
+      "dwindle": "Kacheln",
+      "master": "Hauptfenster",
+      "scrolling": "Spalten",
+      "snap": "Schwebende Fenster einrasten",
+      "snapHint": "Ein gezogenes schwebendes Fenster rastet an Bildschirmrändern und neben anderen Fenstern ein.",
+      "toast": "Arbeitsfläche {id}"
     }
   },
   "onboarding": {

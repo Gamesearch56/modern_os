@@ -90,14 +90,41 @@ local blur_on = not soft and not light and blur > 0
 local win_alpha = light and 1 or math.max(0, math.min(1, config.value("windows.opacity", 1.0)))
 local gaps_in = config.value("windows.gapsIn", 5)
 local gaps_out = config.value("windows.gapsOut", 10)
+-- Settings → Design → Windows: how tiles are arranged, and whether a
+-- dragged floating window snaps to screen edges and other windows.
+local layouts = { dwindle = true, master = true, scrolling = true }
+local function layout_name(v)
+    v = tostring(v or "")
+    return layouts[v] and v or "dwindle"
+end
+local snap_on = config.value("windows.snap", true) ~= false
+
+-- One workspace can use its own arrangement (SUPER + SHIFT + L cycles it;
+-- windows.workspaceLayouts maps "3" -> "master").
+if hl.workspace_rule then
+    local per = config.value("windows.workspaceLayouts", {})
+    if type(per) == "table" then
+        for id, lay in pairs(per) do
+            local n = tonumber(id)
+            if n and n > 0 and layouts[tostring(lay)] then
+                hl.workspace_rule({ workspace = tostring(math.floor(n)), layout = tostring(lay) })
+            end
+        end
+    end
+end
 
 hl.config({
     general = {
         gaps_in = gaps_in,
         gaps_out = gaps_out,
         border_size = 1,
-        layout = "dwindle",
+        layout = layout_name(config.value("windows.layout", "dwindle")),
         resize_on_border = true,
+        snap = {
+            enabled = snap_on,
+            window_gap = 16,
+            monitor_gap = 16,
+        },
         allow_tearing = light,
     },
     decoration = {

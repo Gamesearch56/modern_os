@@ -350,6 +350,7 @@
     "overview": "SUPER + TAB",
     "switcher": "ALT + TAB",
     "switcherBack": "ALT + SHIFT + TAB",
+    "workspaceLayout": "SUPER + SHIFT + L",
     "terminal": "SUPER + T",
     "browser": "SUPER + B",
     "browserIncognito": "SUPER + SHIFT + B",
@@ -413,6 +414,9 @@
   "windows": {
     "opacity": 1.0,
     "gapsIn": 5,
-    "gapsOut": 10
+    "gapsOut": 10,
+    "layout": "dwindle",
+    "snap": true,
+    "workspaceLayouts": {}
   }
 }

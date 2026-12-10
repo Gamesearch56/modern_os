@@ -27,6 +27,7 @@ Defaults (also in `stow/modern/.config/modern/config.default.json`):
 | `SUPER + W` | Wallpaper picker | `qs -c modern ipc call wallpaper toggle` |
 | `SUPER + DELETE` | Applications | `qs -c modern ipc call taskbar toggle` |
 | `SUPER + TAB` | Overview | `qs -c modern ipc call overview toggle` |
+| `SUPER + SHIFT + L` | Cycle the focused workspace's layout (dwindle → master → scrolling), saved as `windows.workspaceLayouts` | `qs -c modern ipc call layout cycle` |
 | `ALT + TAB` / `ALT + SHIFT + TAB` | Switch windows: a tap goes to the last window, holding Alt opens the Overview on it; releasing Alt switches | `qs -c modern ipc call switcher next` / `prev`, release bind → `commit` |
 | `SUPER + T` | Terminal | Configured `apps.defaults.terminal` via `modern-launch` |
 | `SUPER + RETURN` | Emergency terminal | `/usr/bin/kitty` (always bound; not in `config.json`) |
