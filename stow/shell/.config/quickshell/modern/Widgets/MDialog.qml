@@ -21,6 +21,8 @@ FocusScope {
     property bool cancelLeading: false
     property bool confirmEnabled: true
     property bool showCancel: true
+    // Off for a step where the content itself is the choice.
+    property bool showConfirm: true
     property bool busy: false
     property string busyKey: ""
     property bool wide: false
@@ -242,6 +244,7 @@ FocusScope {
                 }
 
                 MButton {
+                    visible: root.showConfirm
                     kind: root.destructive ? "destructive" : "filled"
                     key: root.confirmKey
                     enabled: root.confirmEnabled

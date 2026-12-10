@@ -30,10 +30,10 @@ print("\n".join(ids))
 PY
 )
 
-if [ "${#IDS[@]}" -ne 22 ]; then
-    err "Catalog.qml ids count is ${#IDS[@]} (expected 22)"
+if [ "${#IDS[@]}" -ne 23 ]; then
+    err "Catalog.qml ids count is ${#IDS[@]} (expected 23)"
 else
-    ok "22 catalog ids"
+    ok "23 catalog ids"
 fi
 
 SKIP_MUTATE="network bluetooth audio"

@@ -96,6 +96,7 @@ singleton Theme 1.0 Theme.qml
 ThemeSpec 1.0 ThemeSpec.qml
 singleton ThemePalettes 1.0 ThemePalettes.qml
 singleton Passwd 1.0 Passwd.qml
+singleton PhoneConnect 1.0 PhoneConnect.qml
 PasswdParse 1.0 PasswdParse.qml
 PasswdSelf 1.0 PasswdSelf.qml
 singleton Storage 1.0 Storage.qml

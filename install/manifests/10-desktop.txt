@@ -42,6 +42,7 @@ tesseract                        # screen tools: copy text from the screen
 tesseract-data-eng
 tesseract-data-deu
 zbar                             # screen tools: read QR codes (zbarimg)
+sshfs                            # Settings → Smartphone: open the phone's files (KDE Connect sftp)
 grim                             # screenshot capture backend
 slurp                            # region selection for screenshots
 swappy                           # screenshot annotation (GTK, follows token gtk.css)

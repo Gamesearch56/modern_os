@@ -16,6 +16,9 @@ Item {
 
     signal clicked()
 
+    // A dimmed (enabled: false) chip takes no clicks or keys either.
+    readonly property bool _live: root.enabled && root.interactive
+
     implicitWidth: row.implicitWidth + Tokens.spacing.lg * 2
     implicitHeight: Tokens.spacing.xl + Tokens.spacing.sm
     opacity: root.enabled ? 1 : 0.38
@@ -25,12 +28,12 @@ Item {
     Accessible.checkable: root.interactive
     Accessible.checked: root.checked
     Accessible.onPressAction: {
-        if (root.interactive)
+        if (root._live)
             root.clicked();
     }
 
     Keys.onPressed: (event) => {
-        if (!root.interactive)
+        if (!root._live)
             return;
         if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
             root.clicked();
@@ -57,7 +60,7 @@ Item {
         anchors.fill: parent
         radius: Tokens.radius.full
         color: Colors.color.primary
-        opacity: root.interactive ? Chrome.stateLayer(ma.containsMouse, ma.pressed) : 0
+        opacity: root._live ? Chrome.stateLayer(ma.containsMouse, ma.pressed) : 0
     }
 
     RowLayout {
@@ -79,14 +82,14 @@ Item {
         anchors.fill: parent
         enabled: true
         hoverEnabled: true
-        acceptedButtons: root.interactive ? Qt.LeftButton : Qt.NoButton
-        cursorShape: root.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
+        acceptedButtons: root._live ? Qt.LeftButton : Qt.NoButton
+        cursorShape: root._live ? Qt.PointingHandCursor : Qt.ArrowCursor
         onPressed: {
-            if (root.interactive)
+            if (root._live)
                 ring.markPointer();
         }
         onClicked: {
-            if (root.interactive)
+            if (root._live)
                 root.clicked();
         }
     }

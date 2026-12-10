@@ -19,7 +19,7 @@ The left side of the window is the navigation. Pages are grouped:
 
 | Group | Pages |
 |---|---|
-| General (Allgemein) | Overview, Users, Privacy, Energy |
+| General (Allgemein) | Overview, Users, Privacy, Smartphone, Energy |
 | Appearance (Erscheinungsbild) | Design, Bar, Dock, Launcher |
 | Apps (Apps) | Applications, Recording, Gaming, AI |
 | Keyboard & Region (Tastatur & Region) | Language & Time, Keyboard |
@@ -77,6 +77,15 @@ Some safety rules always apply: you cannot delete or rename the account you are 
 - **KDE Connect**: lets your phone talk to this computer. The line below shows how many devices are connected.
 
 Restore on this page also turns Do not disturb off.
+
+### Smartphone
+
+Connects your phone through KDE Connect. The phone needs the KDE Connect app (Play Store, F-Droid or App Store) and the same Wi-Fi as the computer.
+
+- **Connect phones** (Telefone verbinden) turns it all on or off. It is the same switch as **Privacy → Connected services**, so turning it off in one place turns it off in both. If KDE Connect is not installed yet, an **Install** (Installieren) button installs it after asking for your password.
+- **Devices** (Geräte): one card per phone. Paired phones come first and show whether they are connected and the phone's battery. A new phone shows **Pair** (Koppeln); confirm on the phone. Connected phones offer **Ring phone** (Telefon klingeln lassen), which asks first because the phone rings at full volume until you tap Found it on the phone, and **Open phone files** (Dateien des Telefons öffnen), which opens the phone's storage in Files (it needs sshfs, installed on first use); **Unpair** (Entkoppeln) forgets a phone. **Search for phones** (Nach Telefonen suchen) looks again.
+- **What the phone may do** (Was das Telefon darf): a switch each for sharing the clipboard, phone notifications on the computer, controlling music on either side, sending files and links, running commands on this computer, finding the phone, showing its battery, and browsing its files. With more than one paired phone, pick which one first.
+- **Commands for the phone** (Befehle fürs Telefon): the commands your phone can start on this computer. They appear in KDE Connect on the phone under Run command. **Add command** (Befehl hinzufügen) first asks **Pick a ready-made command** (Fertigen Befehl wählen) or **Write your own** (Eigenen Befehl erstellen). Ready-made ones are grouped by sound, music and video, screen and power (for example Volume up, Play / Pause, Screenshot, Night light, Lock screen, Shut down); one already in your list is greyed out, and comes back once you remove it. Your own takes a name and a command, for example `modern volume up`. Each command has Change (Ändern) and Remove (Entfernen); removing asks first. The phone sorts the list itself. Commands you set up earlier in KDE Connect show up here too.
 
 ### Energy (Energie)
 
