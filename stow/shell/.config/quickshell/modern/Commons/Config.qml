@@ -103,6 +103,8 @@ Singleton {
                     property string mode: "static"
                     property bool wallpaperOnSplash: true
                     property bool wallpaperOnLock: true
+                    // Song and play/pause on the lock screen.
+                    property bool mediaOnLock: true
                     property bool wallpaperOnLogin: true
                     property bool wallpaperOnVivaldi: true
                 }

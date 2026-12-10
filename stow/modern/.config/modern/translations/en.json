@@ -985,7 +985,9 @@
       "clipboardHistory": "Clipboard history",
       "clipboardHint": "Keeps what you copy so you can paste it again later (SUPER + SHIFT + V). Passwords and one-time codes are never kept, also from Proton Pass and browser extensions.",
       "clipboardKeep": "Entries to keep",
-      "clipboardClear": "Clear clipboard history"
+      "clipboardClear": "Clear clipboard history",
+      "mediaOnLock": "Music controls on the lock screen",
+      "mediaOnLockHint": "Shows the song that is playing, with play, pause and skip, without unlocking. Anyone at the computer can see the title."
     },
     "energy": {
       "power": "Power",
@@ -2563,5 +2565,12 @@
     "installed": "Installed. Try again now.",
     "installFailed": "Installing did not work.",
     "colorCopied": "Color copied"
+  },
+  "lock": {
+    "media": "Playing: {title}",
+    "previous": "Previous",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next"
   }
 }

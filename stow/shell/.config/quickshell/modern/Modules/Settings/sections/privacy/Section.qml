@@ -152,6 +152,33 @@ ColumnLayout {
         onClicked: Clipboard.wipe()
     }
 
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.topMargin: Tokens.spacing.xl
+        spacing: Tokens.spacing.md
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+            MText {
+                key: "settings.privacy.mediaOnLock"
+                styleName: "bodyMedium"
+                color: Colors.color.onSurfaceVariant
+                Layout.fillWidth: true
+            }
+            MText {
+                key: "settings.privacy.mediaOnLockHint"
+                styleName: "bodySmall"
+                color: Colors.color.onSurfaceVariant
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+            }
+        }
+        MSwitch {
+            checked: Config.design.bootScreen.mediaOnLock !== false
+            onToggled: (v) => ConfigWrite.set("design.bootScreen.mediaOnLock", v)
+        }
+    }
+
     MSectionHeader {
         key: "settings.privacy.census"
         topMargin: Tokens.spacing.xxl

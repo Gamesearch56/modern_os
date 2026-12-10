@@ -985,7 +985,9 @@
       "clipboardHistory": "Verlauf der Zwischenablage",
       "clipboardHint": "Merkt sich, was du kopierst, damit du es später erneut einfügen kannst (SUPER + UMSCHALT + V). Passwörter und Einmalcodes werden nie gespeichert, auch nicht aus Proton Pass und Browser-Erweiterungen.",
       "clipboardKeep": "Einträge behalten",
-      "clipboardClear": "Verlauf der Zwischenablage löschen"
+      "clipboardClear": "Verlauf der Zwischenablage löschen",
+      "mediaOnLock": "Musiksteuerung auf dem Sperrbildschirm",
+      "mediaOnLockHint": "Zeigt das laufende Lied mit Abspielen, Pause und Überspringen, ohne zu entsperren. Jeder am Computer sieht den Titel."
     },
     "energy": {
       "power": "Ein/Aus",
@@ -2563,5 +2565,12 @@
     "installed": "Installiert. Jetzt erneut versuchen.",
     "installFailed": "Die Installation hat nicht geklappt.",
     "colorCopied": "Farbe kopiert"
+  },
+  "lock": {
+    "media": "Läuft gerade: {title}",
+    "previous": "Zurück",
+    "play": "Abspielen",
+    "pause": "Pause",
+    "next": "Weiter"
   }
 }

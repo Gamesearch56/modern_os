@@ -220,6 +220,8 @@ The lock screen shows the time, your picture and your name, and a Password (Pass
 
 The lock screen uses your current wallpaper as its background.
 
+While music or a video plays, a card at the bottom shows the title and artist with Previous (Zurück), Play/Pause and Next (Weiter), so you can pause or skip without unlocking. Turn it off under Settings → Privacy → Music controls on the lock screen (Musiksteuerung auf dem Sperrbildschirm).
+
 The volume, mute, media and brightness keys still work while the screen is locked.
 
 ### When the screen dims, turns off and locks

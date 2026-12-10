@@ -42,6 +42,7 @@
       "mode": "static",
       "wallpaperOnSplash": true,
       "wallpaperOnLock": true,
+      "mediaOnLock": true,
       "wallpaperOnLogin": true,
       "wallpaperOnVivaldi": true
     },

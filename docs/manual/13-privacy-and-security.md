@@ -105,6 +105,10 @@ Open **System Settings → Privacy** (**Datenschutz**).
   kept, from 10 to 500; older ones are dropped.
 - **Clear clipboard history** (**Verlauf der Zwischenablage löschen**)
   removes everything at once, including the picture previews.
+- **Music controls on the lock screen** (**Musiksteuerung auf dem
+  Sperrbildschirm**) shows the song that is playing with play, pause and
+  skip while the computer is locked. Anyone at the computer can see the
+  title, so turn it off if that matters. On at first.
 
 ### Connected Services
 
