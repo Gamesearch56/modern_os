@@ -44,14 +44,13 @@ Scope {
                 mark: String(Tour.step.mark || "")
             }
 
-            // Above the dock in the middle, or at the left edge when the
-            // middle is taken (the launcher).
+            // Above the dock, in the middle or at the left when the middle
+            // is taken (the launcher).
             Card {
                 id: card
                 readonly property bool _left: Tour.step.place === "left"
                 x: card._left ? Tokens.spacing.xxl : (parent.width - width) / 2
-                y: card._left ? (parent.height - height) / 2
-                    : parent.height - height - DockLayout.cross - DockLayout.screenGap - Tokens.spacing.xxl
+                y: parent.height - height - DockLayout.cross - DockLayout.screenGap - Tokens.spacing.xxl
                 width: card._left ? Math.min((parent.width - Tokens.spacing.xxl * 2) / 4, Tokens.panel.dialogWidth)
                     : Math.min(parent.width - Tokens.spacing.xxl * 2, Tokens.panel.dialogWide)
                 focus: true

@@ -38,7 +38,8 @@
     "clock": "Datum und Uhrzeit",
     "workspaceAdd": "Nächster Arbeitsbereich",
     "workspaceDrop": "Auf Arbeitsbereich {id} ablegen",
-    "workspaceDropAdd": "Auf nächsten Arbeitsbereich ablegen"
+    "workspaceDropAdd": "Auf nächsten Arbeitsbereich ablegen",
+    "phone": "Smartphone"
   },
   "audio": {
     "output": "Lautsprecher",
@@ -2668,7 +2669,8 @@
     "choosePreset": "Fertigen Befehl wählen",
     "choosePresetHint": "Ton, Musik, Bildschirm und Ein/Aus, sofort nutzbar.",
     "chooseCustom": "Eigenen Befehl erstellen",
-    "chooseCustomHint": "Ein beliebiger Befehl mit dem Namen, den das Telefon zeigt."
+    "chooseCustomHint": "Ein beliebiger Befehl mit dem Namen, den das Telefon zeigt.",
+    "openSettings": "Smartphone-Einstellungen"
   },
   "tour": {
     "progress": "Schritt {n} von {count}",
@@ -2680,7 +2682,7 @@
     "startAgain": "Tour starten",
     "welcome": {
       "title": "Willkommen bei ModernOS",
-      "body": "Ein kurzer Rundgang, etwa {minutes} Minuten, mit Live-Beispielen: Jeder Schritt öffnet, worum es geht, damit du es gleich ausprobieren kannst. Enter geht weiter, Esc beendet die Tour."
+      "body": "Ein kurzer Rundgang, etwa {minutes} Minuten, mit Live-Beispielen: Jeder Schritt öffnet, worum es geht, damit du es gleich ausprobieren kannst. Tastenkombinationen nutzen die SUPER-Taste: Das ist die Windows-Taste auf deiner Tastatur (⌘ bei einer Mac-Tastatur)."
     },
     "bar": {
       "title": "Die Leiste oben",

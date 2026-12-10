@@ -15,7 +15,7 @@ ColumnLayout {
 
     readonly property var catalog: [
         "launcher", "ai", "workspaces", "media", "taskbar", "clock",
-        "weather", "connectivity", "audio", "battery", "settings", "power"
+        "weather", "connectivity", "audio", "battery", "phone", "settings", "power"
     ]
 
     function widgetKey(id) {

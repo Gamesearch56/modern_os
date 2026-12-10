@@ -38,7 +38,8 @@
     "clock": "Date and time",
     "workspaceAdd": "Next workspace",
     "workspaceDrop": "Drop to workspace {id}",
-    "workspaceDropAdd": "Drop to next workspace"
+    "workspaceDropAdd": "Drop to next workspace",
+    "phone": "Smartphone"
   },
   "audio": {
     "output": "Speaker",
@@ -2668,7 +2669,8 @@
     "choosePreset": "Pick a ready-made command",
     "choosePresetHint": "Sound, music, screen and power, ready to use.",
     "chooseCustom": "Write your own",
-    "chooseCustomHint": "Any command, with the name the phone shows."
+    "chooseCustomHint": "Any command, with the name the phone shows.",
+    "openSettings": "Smartphone settings"
   },
   "tour": {
     "progress": "Step {n} of {count}",
@@ -2680,7 +2682,7 @@
     "startAgain": "Start tour",
     "welcome": {
       "title": "Welcome to ModernOS",
-      "body": "A short look around, about {minutes} minutes, with live examples: each step opens what it talks about, so you can try it right away. Enter goes on, Esc ends the tour."
+      "body": "A short look around, about {minutes} minutes, with live examples: each step opens what it talks about, so you can try it right away. Shortcuts use the SUPER key: that is the Windows key on your keyboard (⌘ on a Mac keyboard)."
     },
     "bar": {
       "title": "The top bar",

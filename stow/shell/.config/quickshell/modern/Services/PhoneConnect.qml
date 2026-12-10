@@ -21,9 +21,23 @@ Singleton {
     property bool searching: false
     readonly property bool installing: install.running
     property int _watchers: 0
+    // The bar widget: a slow read in the background, a fast one while
+    // its menu is open (watch / unwatch).
+    property int _barWatchers: 0
 
     readonly property var paired: root.devices.filter(d => d.paired)
     readonly property var nearby: root.devices.filter(d => !d.paired && d.reachable)
+    // The first paired phone in reach, or null.
+    readonly property var connected: root.paired.find(d => d.reachable) || null
+
+    function watchBar() {
+        root._barWatchers++;
+        root.refresh();
+    }
+
+    function unwatchBar() {
+        root._barWatchers = Math.max(0, root._barWatchers - 1);
+    }
 
     function watch() {
         root._watchers++;
@@ -214,6 +228,12 @@ Singleton {
     Timer {
         interval: Motion.wifiScanMs
         running: root._watchers > 0 && root.enabled
+        repeat: true
+        onTriggered: root.refresh()
+    }
+    Timer {
+        interval: Motion.durationProcessWatch * 3
+        running: root._barWatchers > 0 && root._watchers === 0 && root.enabled
         repeat: true
         onTriggered: root.refresh()
     }

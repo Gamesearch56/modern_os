@@ -15,16 +15,19 @@ Item {
         : root.mark === "dock" ? DockLayout.position : ""
     readonly property bool _side: root._edge === "left" || root._edge === "right"
     readonly property real _pad: Tokens.spacing.sm
-    // Across the edge: the bar strip, or the dock's icons plus a margin.
-    readonly property real _depth: root._bar ? BarLayout.strip : DockLayout.cross + root._pad * 2
-    readonly property real _gap: root._bar ? 0 : Math.max(0, DockLayout.screenGap - root._pad)
-    // Along the edge: the whole bar, or the dock's pinned apps.
+    // Across the edge: the bar strip, or the dock strip (which sits on the
+    // screen edge) plus a margin on the inner side.
+    readonly property real _depth: root._bar ? BarLayout.strip : DockLayout.cross + root._pad - Tokens.spacing.xxs
+    readonly property real _gap: root._bar ? 0 : Tokens.spacing.xxs
+    // Along the edge: the whole bar, or the dock's row of icons.
     readonly property real _length: {
+        const full = root._side ? root.height : root.width;
         if (root._bar)
-            return root._side ? root.height : root.width;
+            return full;
         const n = Math.max(1, Dock.apps().length);
-        const len = n * DockLayout.iconSize + (n - 1) * DockLayout.gap + DockLayout.pad * 2 + root._pad * 2;
-        return Math.min(len, root._side ? root.height : root.width);
+        const row = Dock.rowLength > 0 ? Dock.rowLength
+            : n * DockLayout.iconSize + (n - 1) * DockLayout.gap;
+        return Math.min(row + DockLayout.pad * 2 + root._pad * 2, full);
     }
 
     Rectangle {

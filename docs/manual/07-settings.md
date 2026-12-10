@@ -179,6 +179,7 @@ This page has five groups, with the wallpaper always at the top. Colors and wall
 | Network and Bluetooth (Netzwerk und Bluetooth) | Connection status |
 | Volume (Lautstärke) | Sound level |
 | Battery (Akku) | Battery charge |
+| Smartphone | Your phone (off at first). With a phone connected it shows the phone's battery and opens a menu: the phone's name and battery, buttons at the top for Open phone files, Ring phone (asks first, it is loud) and Settings, and switches for the shared clipboard, notifications, music and commands. Without a connected phone, a click opens Settings → Smartphone. |
 | Control panel (Kontrollzentrum) | Quick toggles |
 | Power (Ein/Aus) | The power menu |
 
