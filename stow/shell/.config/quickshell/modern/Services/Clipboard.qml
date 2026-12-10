@@ -84,11 +84,29 @@ Singleton {
         onExited: root.loading = false
     }
 
-    // Puts the entry back on the clipboard; the panel closes so Ctrl+V
-    // lands in the window that was in front.
+    // Puts the entry back on the clipboard, then closes the panel so
+    // Ctrl+V lands in the window that was in front, with the new copy.
     function copy(id: string) {
-        Quickshell.execDetached([Paths.script("clipboard.sh"), "copy", String(id)]);
-        root.hide();
+        if (copier.running)
+            return;
+        copier.command = [Paths.script("clipboard.sh"), "copy", String(id)];
+        copier.running = true;
+    }
+
+    Process {
+        id: copier
+        stderr: StdioCollector {
+            onStreamFinished: {
+                const t = this.text.trim();
+                if (t.length)
+                    Logger.warn("Clipboard", t);
+            }
+        }
+        onExited: code => {
+            root.hide();
+            if (code !== 0)
+                Notifications.toast(I18n.t("clipboard.title"), I18n.t("clipboard.copyFailed"), "");
+        }
     }
 
     function remove(id: string) {

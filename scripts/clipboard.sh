@@ -106,9 +106,18 @@ copy)
     need
     id="${2:-}"
     [[ "$id" =~ ^[0-9]+$ ]] || { echo "clipboard: bad id" >&2; exit 2; }
-    line="$(line_of "$id")"
-    [[ -n "$line" ]] || exit 1
-    printf '%s\n' "$line" | cliphist decode | wl-copy
+    # cliphist decode takes the bare id; no list lookup, so the copy is
+    # in place before a quick Ctrl+V. setsid: Quickshell ends the caller's
+    # process group, which must not take the serving wl-copy with it.
+    tmpc="$(mktemp -p "${XDG_RUNTIME_DIR:-/tmp}" clip.XXXXXX)"
+    trap 'rm -f "$tmpc"' EXIT
+    printf '%s\n' "$id" | cliphist decode >"$tmpc"
+    [[ -s "$tmpc" ]] || { echo "clipboard: no entry $id" >&2; exit 1; }
+    if command -v setsid >/dev/null 2>&1; then
+        setsid wl-copy <"$tmpc"
+    else
+        wl-copy <"$tmpc"
+    fi
     ;;
 delete)
     need

@@ -2526,7 +2526,8 @@
     "keys": "Enter kopiert es erneut, dann mit Strg+V einfügen. Umschalt+Entf entfernt es.",
     "picture": "Bild",
     "copyHint": "Erneut kopieren",
-    "remove": "Aus dem Verlauf entfernen"
+    "remove": "Aus dem Verlauf entfernen",
+    "copyFailed": "Dieser Eintrag ließ sich nicht kopieren. Vielleicht wurde er entfernt."
   },
   "nightLight": {
     "title": "Nachtlicht",

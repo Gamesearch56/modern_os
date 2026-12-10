@@ -2526,7 +2526,8 @@
     "keys": "Enter copies it again, then paste with Ctrl+V. Shift+Delete removes it.",
     "picture": "Picture",
     "copyHint": "Copy again",
-    "remove": "Remove from history"
+    "remove": "Remove from history",
+    "copyFailed": "That entry could not be copied. It may have been removed."
   },
   "nightLight": {
     "title": "Night light",
