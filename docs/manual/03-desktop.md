@@ -212,6 +212,14 @@ Settings → Dock also offers:
 - Style (Stil): Edge dash (Kantenstrich), Plate (Platte) or Floating (Schwebend)
 - Hover animation (Hover-Animation): Zoom, Color (Farbwechsel), Bounce (Federn), Lift (Anheben) or None (Keine)
 
+## The privacy dot
+
+While an app records sound, uses a camera or shares your screen, a small
+icon with a dot appears at the start of the right side of the bar: a
+microphone, a camera or a screen. Click it to see which app is using it.
+It goes away by itself when nothing uses them any more. You can turn it
+off under Settings → Privacy.
+
 ## The lock screen
 
 Press `SUPER + L`, or choose Lock (Sperren) in the power menu, to lock your screen. The computer also locks by itself after 10 minutes without input, and always before it goes to sleep.

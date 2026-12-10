@@ -21,7 +21,7 @@ var groupOrder = [
 var byId = {
     overview: { icon: "view-pages-overview", order: 10, group: "general", keywords: ["about", "hardware", "software", "boot", "stats"] },
     users: { icon: "user-identity", order: 12, group: "general", keywords: ["accounts", "passwd", "autologin", "groups"] },
-    privacy: { icon: "security-high", order: 14, group: "general", keywords: ["dnd", "kdeconnect", "quiet", "notifications", "clipboard", "zwischenablage", "history"], restore: ["general.dndSchedule", "general.notificationTimeoutMs", "kdeconnect", "census", "clipboard"] },
+    privacy: { icon: "security-high", order: 14, group: "general", keywords: ["dnd", "kdeconnect", "quiet", "notifications", "clipboard", "zwischenablage", "history", "microphone", "mikrofon", "camera", "kamera", "screen share"], restore: ["general.dndSchedule", "general.notificationTimeoutMs", "kdeconnect", "census", "clipboard", "privacyIndicators"] },
     phone: { icon: "phone", order: 15, group: "general", keywords: ["kdeconnect", "phone", "smartphone", "handy", "telefon", "android", "iphone", "pair", "koppeln", "commands", "befehle", "clipboard", "notifications"], restore: ["kdeconnect"] },
     power: { icon: "battery", order: 16, group: "general", keywords: ["lid", "suspend", "energy", "idle", "battery", "charge", "remaining", "health"], restore: ["power", "general.idleTimings"] },
     design: { icon: "preferences-desktop-theme", order: 20, group: "appearance", keywords: ["theme", "motion", "wallpaper", "windows", "gaps", "cursor", "4k", "provider", "palette", "night light", "nachtlicht", "blue light", "blaulicht", "warm"], restore: ["design", "typography", "motion", "windows", "nightLight"] },

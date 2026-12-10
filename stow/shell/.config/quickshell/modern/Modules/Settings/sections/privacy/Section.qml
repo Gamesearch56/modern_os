@@ -160,6 +160,31 @@ ColumnLayout {
             Layout.fillWidth: true
             spacing: 0
             MText {
+                key: "settings.privacy.indicators"
+                styleName: "bodyMedium"
+                color: Colors.color.onSurfaceVariant
+                Layout.fillWidth: true
+            }
+            MText {
+                key: "settings.privacy.indicatorsHint"
+                styleName: "bodySmall"
+                color: Colors.color.onSurfaceVariant
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+            }
+        }
+        MSwitch {
+            checked: Config.privacyIndicators.enabled !== false
+            onToggled: (v) => ConfigWrite.set("privacyIndicators.enabled", v)
+        }
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Tokens.spacing.md
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+            MText {
                 key: "settings.privacy.mediaOnLock"
                 styleName: "bodyMedium"
                 color: Colors.color.onSurfaceVariant

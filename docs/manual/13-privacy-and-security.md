@@ -105,6 +105,11 @@ Open **System Settings → Privacy** (**Datenschutz**).
   kept, from 10 to 500; older ones are dropped.
 - **Clear clipboard history** (**Verlauf der Zwischenablage löschen**)
   removes everything at once, including the picture previews.
+- **Show when the microphone, camera or screen is in use**
+  (**Anzeigen, wenn Mikrofon, Kamera oder Bildschirm genutzt werden**):
+  while an app records sound, uses a camera or shares your screen, the
+  right end of the bar shows a small icon with a dot for each. Click it to
+  see which app it is. On at first.
 - **Music controls on the lock screen** (**Musiksteuerung auf dem
   Sperrbildschirm**) shows the song that is playing with play, pause and
   skip while the computer is locked. Anyone at the computer can see the

@@ -265,6 +265,9 @@
     "to": "07:00",
     "temperature": 4000
   },
+  "privacyIndicators": {
+    "enabled": true
+  },
   "clipboard": {
     "enabled": true,
     "maxItems": 100

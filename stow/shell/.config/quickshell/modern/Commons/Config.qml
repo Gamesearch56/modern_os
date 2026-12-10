@@ -294,6 +294,11 @@ Singleton {
                 property int temperature: 4000
             }
 
+            // A dot in the bar while the mic, a camera or the screen is in use.
+            property JsonObject privacyIndicators: JsonObject {
+                property bool enabled: true
+            }
+
             property JsonObject clipboard: JsonObject {
                 property bool enabled: true
                 property int maxItems: 100
@@ -442,6 +447,7 @@ Singleton {
     readonly property alias network: adapter.network
     readonly property alias kdeconnect: adapter.kdeconnect
     readonly property alias clipboard: adapter.clipboard
+    readonly property alias privacyIndicators: adapter.privacyIndicators
     readonly property alias nightLight: adapter.nightLight
     readonly property alias accounts: adapter.accounts
     readonly property alias backup: adapter.backup

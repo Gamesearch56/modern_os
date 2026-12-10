@@ -989,7 +989,9 @@
       "clipboardKeep": "Einträge behalten",
       "clipboardClear": "Verlauf der Zwischenablage löschen",
       "mediaOnLock": "Musiksteuerung auf dem Sperrbildschirm",
-      "mediaOnLockHint": "Zeigt das laufende Lied mit Abspielen, Pause und Überspringen, ohne zu entsperren. Jeder am Computer sieht den Titel."
+      "mediaOnLockHint": "Zeigt das laufende Lied mit Abspielen, Pause und Überspringen, ohne zu entsperren. Jeder am Computer sieht den Titel.",
+      "indicators": "Anzeigen, wenn Mikrofon, Kamera oder Bildschirm genutzt werden",
+      "indicatorsHint": "Ein Punkt erscheint in der Leiste, solange eine App Ton aufnimmt, eine Kamera nutzt oder den Bildschirm teilt; ein Klick zeigt, welche App."
     },
     "energy": {
       "power": "Ein/Aus",
@@ -2749,5 +2751,13 @@
       "title": "Das Handbuch",
       "body": "Alles über ModernOS Schritt für Schritt, auf Deutsch und Englisch, mit Suche. „Tour starten“ in der Titelleiste zeigt diese Tour erneut."
     }
+  },
+  "privacy": {
+    "title": "In Verwendung",
+    "micOn": "Mikrofon in Verwendung",
+    "cameraOn": "Kamera in Verwendung",
+    "screenOn": "Bildschirm wird geteilt",
+    "unknownApp": "Von einer App",
+    "hint": "Der Punkt verschwindet, sobald nichts mehr darauf zugreift."
   }
 }
