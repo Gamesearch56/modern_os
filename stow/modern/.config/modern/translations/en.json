@@ -614,7 +614,6 @@
       "barHeight": "Height",
       "edgeGap": "Top and bottom padding",
       "endGap": "Left and right padding",
-      "gaps": "Window gaps",
       "gapsIn": "Inner gaps",
       "gapsOut": "Outer gaps",
       "windowOpacity": "Window opacity",
@@ -636,9 +635,8 @@
       "dockGap": "Spacing between applications",
       "dockTheme": "Style",
       "dockHover": "Hover animation",
-      "cursor": "Cursor",
-      "cursorTheme": "Cursor theme",
-      "cursorSize": "Cursor size",
+      "cursorTheme": "Pointer style",
+      "cursorSize": "Pointer size",
       "repeatRate": "Key repeat speed",
       "repeatDelay": "Key repeat delay",
       "numlockOnBoot": "Num Lock at login",
@@ -666,7 +664,8 @@
       "showTemps": "Show temperatures",
       "scrollStep": "Scroll step",
       "scrollStepFine": "Fine scroll step",
-      "providerPrefix": "Prefix"
+      "providerPrefix": "Prefix",
+      "textAndMotion": "Text, pointer and animations"
     },
     "dock": {
       "enable": "Show dock",
@@ -848,7 +847,6 @@
       "autostart": "No autostart apps"
     },
     "hints": {
-      "animations": "How long menus, the bar, and windows take to move. Off is instant.",
       "wallpaperProvider": "The site opened from the wallpaper picker to fetch new pictures. Downloads from that site are added to your wallpapers.",
       "wallpaperColor": "Lightens surfaces, buttons, and icons with the wallpaper color. Higher is brighter.",
       "wallpaperTransition": "How the desktop switches to a new wallpaper. The choice plays that animation once on the picture showing now.",
@@ -1263,6 +1261,14 @@
     },
     "signal": {
       "bars": "Signal {n} of 4"
+    },
+    "cursorLook": {
+      "rounded": "Rounded",
+      "pointed": "Pointed",
+      "classic": "Classic",
+      "black": "Black",
+      "white": "White",
+      "amber": "Amber"
     }
   },
   "onboarding": {
@@ -2500,5 +2506,26 @@
     "picture": "Picture",
     "copyHint": "Copy again",
     "remove": "Remove from history"
+  },
+  "nightLight": {
+    "title": "Night light",
+    "missingHint": "Night light needs the hyprsunset program.",
+    "missingAdmin": "Night light needs the hyprsunset program. Ask an administrator to install it.",
+    "install": "Install",
+    "installing": "Installing…",
+    "now": "On",
+    "hint": "Warmer colours that are easier on the eyes in the evening.",
+    "when": "Turn on",
+    "manual": "By hand",
+    "schedule": "On a schedule",
+    "fromLabel": "From",
+    "toLabel": "Until",
+    "warmth": "Warmth"
+  },
+  "powerProfile": {
+    "title": "Power mode",
+    "power-saver": "Power saver",
+    "balanced": "Balanced",
+    "performance": "Performance"
   }
 }

@@ -614,7 +614,6 @@
       "barHeight": "Höhe",
       "edgeGap": "Abstand oben und unten",
       "endGap": "Abstand links und rechts",
-      "gaps": "Fensterabstände",
       "gapsIn": "Innere Abstände",
       "gapsOut": "Äußere Abstände",
       "windowOpacity": "Fensterdeckkraft",
@@ -636,9 +635,8 @@
       "dockGap": "Abstand zwischen Anwendungen",
       "dockTheme": "Stil",
       "dockHover": "Hover-Animation",
-      "cursor": "Cursor",
-      "cursorTheme": "Cursor-Thema",
-      "cursorSize": "Cursor-Größe",
+      "cursorTheme": "Mauszeiger-Stil",
+      "cursorSize": "Mauszeiger-Größe",
       "repeatRate": "Tastenwiederholung",
       "repeatDelay": "Wiederholverzögerung",
       "numlockOnBoot": "Num-Lock bei der Anmeldung",
@@ -666,7 +664,8 @@
       "showTemps": "Temperaturen anzeigen",
       "scrollStep": "Scrollschritt",
       "scrollStepFine": "Feiner Scrollschritt",
-      "providerPrefix": "Präfix"
+      "providerPrefix": "Präfix",
+      "textAndMotion": "Text, Mauszeiger und Animationen"
     },
     "dock": {
       "enable": "Dock anzeigen",
@@ -848,7 +847,6 @@
       "autostart": "Keine Autostart-Apps"
     },
     "hints": {
-      "animations": "Wie lange Menüs, die Leiste und Fenster brauchen. Aus ist sofort.",
       "wallpaperProvider": "Die Seite, die aus der Hintergrundauswahl zum Holen neuer Bilder geöffnet wird. Heruntergeladene Bilder landen bei den eigenen Hintergründen.",
       "wallpaperColor": "Hellt Flächen, Schaltflächen und Symbole mit der Farbe des Hintergrunds auf. Höher ist heller.",
       "wallpaperTransition": "Wie der Desktop zu einem neuen Hintergrundbild wechselt. Die Auswahl spielt diese Animation einmal auf dem aktuellen Bild ab.",
@@ -1263,6 +1261,14 @@
     },
     "signal": {
       "bars": "Signal {n} von 4"
+    },
+    "cursorLook": {
+      "rounded": "Abgerundet",
+      "pointed": "Spitz",
+      "classic": "Klassisch",
+      "black": "Schwarz",
+      "white": "Weiß",
+      "amber": "Bernstein"
     }
   },
   "onboarding": {
@@ -2500,5 +2506,26 @@
     "picture": "Bild",
     "copyHint": "Erneut kopieren",
     "remove": "Aus dem Verlauf entfernen"
+  },
+  "nightLight": {
+    "title": "Nachtlicht",
+    "missingHint": "Das Nachtlicht braucht das Programm hyprsunset.",
+    "missingAdmin": "Das Nachtlicht braucht das Programm hyprsunset. Bitte eine Administratorin oder einen Administrator, es zu installieren.",
+    "install": "Installieren",
+    "installing": "Wird installiert…",
+    "now": "Eingeschaltet",
+    "hint": "Wärmere Farben, die abends die Augen schonen.",
+    "when": "Einschalten",
+    "manual": "Von Hand",
+    "schedule": "Nach Zeitplan",
+    "fromLabel": "Von",
+    "toLabel": "Bis",
+    "warmth": "Wärme"
+  },
+  "powerProfile": {
+    "title": "Energiemodus",
+    "power-saver": "Energiesparen",
+    "balanced": "Ausgewogen",
+    "performance": "Leistung"
   }
 }

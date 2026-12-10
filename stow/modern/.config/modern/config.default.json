@@ -254,6 +254,13 @@
     "mirrorNotifications": true,
     "sharedClipboard": true
   },
+  "nightLight": {
+    "enabled": false,
+    "schedule": "manual",
+    "from": "21:00",
+    "to": "07:00",
+    "temperature": 4000
+  },
   "clipboard": {
     "enabled": true,
     "maxItems": 100

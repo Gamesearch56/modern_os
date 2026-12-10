@@ -162,6 +162,7 @@ From top to bottom, it contains:
   - Bluetooth turns the Bluetooth radio on or off.
   - Do not disturb (Nicht stören) silences notifications.
   - Alarm (Wecker) is a countdown timer. Click it, set the number of minutes, and press Start. The tile shows the time left. When it runs out, a sound plays and an Alarm notification appears. Click the tile while it runs to cancel it.
+  - Power mode (Energiemodus) switches between Power saver (Energiesparen), Balanced (Ausgewogen) and Performance (Leistung). Only shown if the computer offers power modes.
   - Capture (Aufnahme) starts a screenshot. If a screen recording is running, it stops the recording instead.
 - **Sliders:**
   - Volume (Lautstärke)

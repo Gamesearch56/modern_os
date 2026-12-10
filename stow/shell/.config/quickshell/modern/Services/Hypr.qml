@@ -349,6 +349,7 @@ Singleton {
         }
     }
 
+    // [{ id, name, comment, previews: { arrow, hand, text, busy } }]
     property var cursorThemes: []
 
     function refreshCursorThemes() {
@@ -582,7 +583,15 @@ Singleton {
         command: [Paths.script("cursor-themes.sh")]
         stdout: StdioCollector {
             onStreamFinished: {
-                root.cursorThemes = this.text.trim().split("\n").filter(s => s.length > 0);
+                // cursor-themes.sh: one JSON line per theme, with previews.
+                const out = [];
+                for (const line of this.text.split("\n")) {
+                    try {
+                        if (line.trim().length)
+                            out.push(JSON.parse(line));
+                    } catch (e) {}
+                }
+                root.cursorThemes = out;
             }
         }
     }

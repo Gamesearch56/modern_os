@@ -243,5 +243,8 @@ ShellRoot {
         Logger.info("shell", "session started");
         Brightness.refresh();
         UpdateBoot.arm();
+        // Night light keeps its schedule from login, not from the first
+        // time the control panel opens.
+        void NightLight.active;
     }
 }

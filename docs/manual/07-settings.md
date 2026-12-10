@@ -104,13 +104,12 @@ Each timer can be set to Never or to a time between 2 minutes and 12 hours.
 
 ### Design (Design)
 
-This page controls wallpaper, colors, fonts and windows. Colors and wallpapers are explained in detail in [Appearance](08-appearance.md).
+This page has five groups, with the wallpaper always at the top. Colors and wallpapers are explained in detail in [Appearance](08-appearance.md).
 
 **Wallpaper** (Hintergrundbild)
 
 - The large tile is your current wallpaper. Next to it are random suggestions from your library. Click one to apply it.
 - **Browse wallpapers** (Hintergründe durchsuchen) opens the full wallpaper picker.
-- **Color brightness** (Farbhelligkeit): lightens surfaces, buttons and icons with the wallpaper color. Higher is brighter.
 - **Wallpaper animation** (Hintergrund-Animation): how the new wallpaper appears. Choose Fade (Überblenden), Grow (Wachsen), Wipe (Wischen), Wave (Welle), Outer (Nach innen), Grow (random) (Wachsen (zufällig)), Instant fade (Sofort) or Random (Zufällig). Picking one plays it once as a preview.
 - **Wallpaper Provider** (Hintergrund-Anbieter): the website the picker opens when you click "Get wallpapers".
 
@@ -118,22 +117,28 @@ This page controls wallpaper, colors, fonts and windows. Colors and wallpapers a
 
 - **Light and dark** (Hell und dunkel): **Dark** (Dunkel) or **Light** (Hell).
 - **Color variant** (Farbvariante): a row of cards generated from your current wallpaper. Each shows three sample colors. Click a card to use it.
+- **Color brightness** (Farbhelligkeit): lightens surfaces, buttons and icons with the wallpaper color. Higher is brighter.
 
-**Font size** (Schriftgröße): makes all text in the desktop larger or smaller.
+**Night light** (Nachtlicht) makes all screens warmer, which is easier on the eyes in the evening.
 
-**Animations** (Animationen): how long menus, the bar and windows take to move. **Off** (Aus) is instant, **Default** (Standard) is normal and **Slow** (Langsam) is calmer.
-
-**Cursor**
-
-- **Cursor theme** (Cursor-Thema): choose from the cursor themes installed on your computer.
-- **Cursor size** (Cursor-Größe): from 16 to 48. The default is 24.
+- **On** (Eingeschaltet) turns it on or off now.
+- **Turn on** (Einschalten): **By hand** (Von Hand), or **On a schedule** (Nach Zeitplan) with a **From** (Von) and **Until** (Bis) time, 21:00 to 07:00 at first. Turning it off by hand while the schedule has it on lasts until the schedule switches next.
+- **Warmth** (Wärme): from 2500 K (very warm) to 6000 K (barely warmer than normal). 4000 K at first.
+- It needs the hyprsunset program. If it is missing, an **Install** (Installieren) button installs it after asking for your password.
 
 **Windows** (Fenster)
 
 - **Transparency** (Transparenz): how see-through panels and menus are. It is greyed out while **Drop effects for speed** is on (see Gaming below).
-- **Corner rounding** (Eckenrundung): rounder or squarer corners everywhere.
-- **Window gaps** (Fensterabstände): **Inner gaps** (Innere Abstände) between windows and **Outer gaps** (Äußere Abstände) between windows and the screen edge.
 - **Window opacity** (Fensterdeckkraft): how solid app windows are. 100 percent is fully solid.
+- **Corner rounding** (Eckenrundung): rounder or squarer corners everywhere.
+- **Inner gaps** (Innere Abstände) between windows and **Outer gaps** (Äußere Abstände) between windows and the screen edge.
+
+**Text, pointer and animations** (Text, Mauszeiger und Animationen)
+
+- **Font size** (Schriftgröße): makes all text in the desktop larger or smaller.
+- **Pointer style** (Mauszeiger-Stil): one card per pointer theme installed on your computer. Each card shows its arrow, hand, text and busy pointer, with a plain name and what it looks like, for example "Bibata, Rounded · Black" (Abgerundet · Schwarz). Click a card or press Enter on it to use it.
+- **Pointer size** (Mauszeiger-Größe): from 16 to 48. The default is 24.
+- **Animations** (Animationen): how long menus, the bar and windows take to move. **Off** (Aus) is instant, **Default** (Standard) is normal and **Slow** (Langsam) is calmer.
 
 ### Bar (Leiste)
 

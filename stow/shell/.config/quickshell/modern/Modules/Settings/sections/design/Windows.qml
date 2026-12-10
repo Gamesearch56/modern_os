@@ -7,7 +7,7 @@ import "."
 
 ColumnLayout {
     id: root
-    spacing: Tokens.spacing.md
+    spacing: Tokens.spacing.lg
 
     MHint {
         visible: Chrome.lightEffects
@@ -27,6 +27,19 @@ ColumnLayout {
         }
     }
     MField {
+        labelKey: "settings.fields.windowOpacity"
+        MSlider {
+            enabled: !Chrome.lightEffects
+            from: 0
+            to: 100
+            value: Math.round((Config.windows?.opacity ?? 1) * 100)
+            showValue: true
+            suffix: "%"
+            onMoved: (v) => Hypr.setWindowOpacity(Math.round(v) / 100)
+            onCommitted: (v) => ConfigWrite.set("windows.opacity", Math.round(v) / 100)
+        }
+    }
+    MField {
         labelKey: "settings.fields.cornerRounding"
         MSlider {
             from: 50
@@ -42,7 +55,6 @@ ColumnLayout {
         }
     }
 
-    MSectionHeader { key: "settings.fields.gaps" }
     MField {
         labelKey: "settings.fields.gapsIn"
         MSlider {
@@ -65,19 +77,6 @@ ColumnLayout {
             showValue: true
             onMoved: (v) => Hypr.keyword("general:gaps_out", String(Math.round(v)))
             onCommitted: (v) => ConfigWrite.set("windows.gapsOut", Math.round(v))
-        }
-    }
-    MField {
-        labelKey: "settings.fields.windowOpacity"
-        MSlider {
-            enabled: !Chrome.lightEffects
-            from: 0
-            to: 100
-            value: Math.round((Config.windows?.opacity ?? 1) * 100)
-            showValue: true
-            suffix: "%"
-            onMoved: (v) => Hypr.setWindowOpacity(Math.round(v) / 100)
-            onCommitted: (v) => ConfigWrite.set("windows.opacity", Math.round(v) / 100)
         }
     }
 }

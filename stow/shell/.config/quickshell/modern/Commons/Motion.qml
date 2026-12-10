@@ -74,6 +74,8 @@ Singleton {
     readonly property int durationBluetoothWarm: 1000
     // 100% stays up long enough to read, then the shell restarts.
     readonly property int durationUpdateSettle: 400
+    // Night light schedule check.
+    readonly property int durationScheduleTick: 30000
     // After the link is up, before the one login update check. Wall clock.
     readonly property int durationBootSettle: 12000
     // Boot and opening the update page share one search. A second automatic
@@ -128,6 +130,7 @@ Singleton {
     readonly property int bluetoothProfileMs: root.durationBluetoothProfile
     readonly property int bluetoothWarmMs: root.durationBluetoothWarm
     readonly property int updateSettleMs: root.durationUpdateSettle
+    readonly property int scheduleTickMs: root.durationScheduleTick
     readonly property int bootSettleMs: root.durationBootSettle
     readonly property int updateCheckGapMs: root.durationUpdateCheckGap
     readonly property int fileSettleMs: root.durationFileSettle

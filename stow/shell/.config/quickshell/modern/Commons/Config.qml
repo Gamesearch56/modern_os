@@ -275,6 +275,15 @@ Singleton {
                 property bool sharedClipboard: true
             }
 
+            // schedule: "manual" (enabled is the switch) or "schedule" (from..to).
+            property JsonObject nightLight: JsonObject {
+                property bool enabled: false
+                property string schedule: "manual"
+                property string from: "21:00"
+                property string to: "07:00"
+                property int temperature: 4000
+            }
+
             property JsonObject clipboard: JsonObject {
                 property bool enabled: true
                 property int maxItems: 100
@@ -420,6 +429,7 @@ Singleton {
     readonly property alias network: adapter.network
     readonly property alias kdeconnect: adapter.kdeconnect
     readonly property alias clipboard: adapter.clipboard
+    readonly property alias nightLight: adapter.nightLight
     readonly property alias accounts: adapter.accounts
     readonly property alias backup: adapter.backup
     readonly property alias keybinds: adapter.keybinds

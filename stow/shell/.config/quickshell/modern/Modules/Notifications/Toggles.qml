@@ -16,6 +16,10 @@ ColumnLayout {
         return m + ":" + (r < 10 ? "0" : "") + r;
     }
 
+    // The game profile or another app may have switched it meanwhile.
+    onVisibleChanged: if (visible)
+        PowerProfile.refresh()
+
     GridLayout {
         Layout.fillWidth: true
         columns: 2
@@ -61,9 +65,19 @@ ColumnLayout {
             AlarmPicker {}
         }
         MQuickTile {
+            visible: PowerProfile.available
             Layout.fillWidth: true
-            Layout.columnSpan: 2
-            centerAlign: true
+            iconName: "power-profile-" + (PowerProfile.current || "balanced") + "-symbolic"
+            titleKey: "powerProfile.title"
+            subtitleValue: PowerProfile.current ? I18n.t("powerProfile." + PowerProfile.current) : ""
+            checked: PowerProfile.current === "performance" || PowerProfile.current === "power-saver"
+            onClicked: PowerProfile.cycle()
+        }
+        MQuickTile {
+            Layout.fillWidth: true
+            // Shares the last row with the power profile when there is one.
+            Layout.columnSpan: PowerProfile.available ? 1 : 2
+            centerAlign: !PowerProfile.available
             iconName: "camera-photo-symbolic"
             titleKey: "screenshot.capture"
             onClicked: {
