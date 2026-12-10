@@ -2527,5 +2527,24 @@
     "power-saver": "Energiesparen",
     "balanced": "Ausgewogen",
     "performance": "Leistung"
+  },
+  "screenRead": {
+    "textTool": "Text vom Bildschirm kopieren",
+    "qrTool": "QR-Code lesen",
+    "colorTool": "Farbe aufnehmen",
+    "textHint": "Über den Text ziehen, um ihn zu kopieren",
+    "qrHint": "Über den QR-Code ziehen",
+    "textTitle": "Text",
+    "qrTitle": "QR-Code",
+    "copied": "{what} kopiert",
+    "noText": "Dort wurde kein Text gefunden.",
+    "noQr": "Dort wurde kein QR-Code gefunden.",
+    "failed": "Das Lesen des Bildschirms hat nicht geklappt.",
+    "installing": "{packages} wird installiert. Danach bitte erneut versuchen.",
+    "askAdmin": "Dafür wird {packages} gebraucht. Bitte eine Administratorin oder einen Administrator, es zu installieren.",
+    "toolsTitle": "Bildschirmwerkzeuge",
+    "installed": "Installiert. Jetzt erneut versuchen.",
+    "installFailed": "Die Installation hat nicht geklappt.",
+    "colorCopied": "Farbe kopiert"
   }
 }

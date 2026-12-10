@@ -66,6 +66,22 @@ Item {
                 checked: Screenshot.tool === "recording"
                 onClicked: Screenshot.tool = "recording"
             }
+            MIconButton {
+                iconName: "tool-text-symbolic"
+                key: "screenRead.textTool"
+                checked: Screenshot.tool === "text"
+                onClicked: Screenshot.tool = "text"
+            }
+            MIconButton {
+                iconSource: Qt.resolvedUrl("qr-code.svg")
+                key: "screenRead.qrTool"
+                checked: Screenshot.tool === "qr"
+                onClicked: Screenshot.tool = "qr"
+            }
+            MDivider {
+                implicitWidth: Tokens.stroke.hairline
+                Layout.preferredHeight: Tokens.spacing.xl
+            }
             MButton {
                 kind: Screenshot.mode === "region" ? "tonal" : "text"
                 key: "screenshot.region"
@@ -95,6 +111,19 @@ Item {
                         return;
                     }
                     Screenshot.capture("full");
+                }
+            }
+            MDivider {
+                implicitWidth: Tokens.stroke.hairline
+                Layout.preferredHeight: Tokens.spacing.xl
+            }
+            // Picks one pixel's colour anywhere; not a capture mode.
+            MIconButton {
+                iconName: "color-select-symbolic"
+                key: "screenRead.colorTool"
+                onClicked: {
+                    Screenshot.cancelHud();
+                    ScreenRead.pickColor();
                 }
             }
             MIconButton {

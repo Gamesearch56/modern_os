@@ -282,6 +282,14 @@ The Capture tile in the control panel opens the same selection screen as `PRINT`
 
 On the selection screen, drag across the area you want (Drag to select / Zum Auswählen ziehen). A small toolbar lets you switch between Capture (Aufnahme) for a still picture and Record (Aufnehmen) for a video. You can also pick Region (Bereich), Window (Fenster) or Full screen (Ganzer Bildschirm). Press Esc to cancel.
 
+The same toolbar has three screen tools:
+
+- **Copy text from the screen** (Text vom Bildschirm kopieren): drag over text, for example in a picture, a video or an app that does not let you select it. The text is copied to the clipboard and shown in a notification. German and English are recognized.
+- **Read a QR code** (QR-Code lesen): drag over a QR code, or pick Window or Full screen. What it contains, often a link, is copied to the clipboard.
+- **Pick a color** (Farbe aufnehmen): click anywhere on the screen. The color's code, for example #3a7bd5, is copied and shown in a notification.
+
+Text and QR codes are read on this computer; nothing is sent anywhere. If the programs for them (tesseract, zbar) are missing, the first try offers to install them.
+
 After a screenshot, a notification says Screenshot saved (Screenshot gespeichert). By default the picture is:
 
 - saved as a PNG in Pictures/Screenshots

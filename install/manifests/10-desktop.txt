@@ -37,7 +37,11 @@ rtkit                            # realtime priority for PipeWire; without it au
 wl-clipboard                     # wl-copy/wl-paste for screenshots, file preview, copy
 cliphist                         # clipboard history store (wl-clipboard companion)
 unicode-emoji                    # emoji-test.txt: names for the launcher's ":" emoji search
-hyprsunset                       # night light: warmer colours (Settings → Displays)
+hyprsunset                       # night light: warmer colours (Settings → Design)
+tesseract                        # screen tools: copy text from the screen
+tesseract-data-eng
+tesseract-data-deu
+zbar                             # screen tools: read QR codes (zbarimg)
 grim                             # screenshot capture backend
 slurp                            # region selection for screenshots
 swappy                           # screenshot annotation (GTK, follows token gtk.css)

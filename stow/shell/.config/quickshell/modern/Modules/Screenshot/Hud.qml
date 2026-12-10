@@ -157,7 +157,7 @@ PanelWindow {
             MText {
                 id: hintLabel
                 anchors.centerIn: parent
-                key: "screenshot.dragHint"
+                key: Screenshot.tool === "text" ? "screenRead.textHint" : Screenshot.tool === "qr" ? "screenRead.qrHint" : "screenshot.dragHint"
                 styleName: "labelLarge"
             }
         }

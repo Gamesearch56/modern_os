@@ -102,6 +102,15 @@ Singleton {
             Logger.warn("Screenshot", I18n.t("screenshot.failed"));
     }
 
+    // "text" / "qr": the HUD picks a part of the screen to read instead.
+    readonly property bool reading: root.tool === "text" || root.tool === "qr"
+
+    function pickTool(tool: string) {
+        root.tool = tool;
+        root.mode = "region";
+        root.hudOpen = true;
+    }
+
     function pick(which: string) {
         root.tool = "screenshot";
         const m = which || "region";
@@ -113,8 +122,12 @@ Singleton {
     }
 
     function capture(which: string) {
-        root.tool = "screenshot";
         root.hudOpen = false;
+        if (root.reading) {
+            ScreenRead.run(root.tool, which || "region", "", "");
+            return;
+        }
+        root.tool = "screenshot";
         root._resetCap();
         cap.command = [root.script, which || "region"];
         cap.running = true;
@@ -136,6 +149,10 @@ Singleton {
         root._pendingOutput = "";
         if (!geom || geom.length === 0)
             return;
+        if (root.reading) {
+            ScreenRead.run(root.tool, "region", geom, output);
+            return;
+        }
         root._resetCap();
         if (output.length > 0)
             cap.command = [root.script, "region", geom, output];

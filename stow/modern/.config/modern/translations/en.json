@@ -2527,5 +2527,24 @@
     "power-saver": "Power saver",
     "balanced": "Balanced",
     "performance": "Performance"
+  },
+  "screenRead": {
+    "textTool": "Copy text from the screen",
+    "qrTool": "Read a QR code",
+    "colorTool": "Pick a color",
+    "textHint": "Drag over the text to copy",
+    "qrHint": "Drag over the QR code",
+    "textTitle": "Text",
+    "qrTitle": "QR code",
+    "copied": "{what} copied",
+    "noText": "No text found there.",
+    "noQr": "No QR code found there.",
+    "failed": "Reading the screen did not work.",
+    "installing": "Installing {packages}. Try again once it is done.",
+    "askAdmin": "This needs {packages}. Ask an administrator to install it.",
+    "toolsTitle": "Screen tools",
+    "installed": "Installed. Try again now.",
+    "installFailed": "Installing did not work.",
+    "colorCopied": "Color copied"
   }
 }
