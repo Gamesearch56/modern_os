@@ -69,6 +69,34 @@ else
     err "Steam Proton preference (rc $rc)"
 fi
 
+# Settings → Gaming → Proton version wins over the automatic choice.
+reset "umu"
+steam_pfx="$tmp/home/.local/share/Steam/steamapps/compatdata/4242/pfx"
+mkdir -p "$(dirname "$steam_pfx/$EXE_REL")" && : >"$steam_pfx/$EXE_REL"
+ge="$tmp/home/.local/share/Steam/compatibilitytools.d/GE-Proton10-25"
+steam_proton="$tmp/home/.local/share/Steam/steamapps/common/Proton - Experimental"
+mkdir -p "$ge" "$steam_proton" "$tmp/home/.config/modern"
+printf '#!/usr/bin/env bash\nexit 0\n' >"$ge/proton"
+printf '#!/usr/bin/env bash\nexit 0\n' >"$steam_proton/proton"
+chmod +x "$ge/proton" "$steam_proton/proton"
+printf '{"gaming":{"proton":"%s"}}\n' "$ge" >"$tmp/home/.config/modern/config.json"
+rc="$(run)"
+if [ "$rc" = 0 ] && [ "$(head -n 1 "$tmp/calls/protonpath")" = "$ge" ]; then
+    ok "the Proton chosen in Settings is used"
+else
+    err "chosen Proton (rc $rc): $(cat "$tmp/calls/protonpath" 2>/dev/null)"
+fi
+# Chosen, then removed: start anyway with the automatic one.
+rm -rf "$ge"
+: >"$tmp/calls/protonpath"
+rc="$(run)"
+if [ "$rc" = 0 ] && [ "$(head -n 1 "$tmp/calls/protonpath")" = "$steam_proton" ]; then
+    ok "a chosen Proton that is gone falls back to the automatic one"
+else
+    err "gone Proton fallback (rc $rc)"
+fi
+rm -f "$tmp/home/.config/modern/config.json"
+
 reset "umu"
 steam_pfx="$tmp/home/.local/share/Steam/steamapps/compatdata/4242/pfx"
 mkdir -p "$(dirname "$steam_pfx/$EXE_REL")" && : >"$steam_pfx/$EXE_REL"

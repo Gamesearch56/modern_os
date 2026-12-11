@@ -233,6 +233,7 @@
     "autoOptimize": false,
     "hdrSession": false,
     "browserLight": false,
+    "proton": "",
     "matchClass": "steam_app_.*|gamescope|.*\\.exe|ProjectZomboid.*|projectzomboid|LWJGL|lwjgl|wow|Wow|Warcraft.*|Minecraft.*",
     "matchTitle": ".*\\.exe|Project Zomboid|World of Warcraft|Warcraft III|Warcraft 3|Diablo.*|Overwatch.*|Hearthstone|StarCraft.*|Call of Duty.*",
     "matchXdgTag": "proton-game",

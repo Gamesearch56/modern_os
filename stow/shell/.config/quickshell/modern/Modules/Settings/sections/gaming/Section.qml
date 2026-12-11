@@ -85,6 +85,18 @@ ColumnLayout {
     MHint { visible: root.hdrDisplay; key: "settings.hints.gameHdr"; Layout.fillWidth: true }
     MHint { visible: !root.hdrDisplay; key: "settings.hints.gameHdrOff"; Layout.fillWidth: true }
 
+    // Which Proton Battle.net and the games it starts (WoW Forever …) use.
+    MField {
+        labelKey: "settings.fields.gameProton"
+        hintKey: "settings.hints.gameProton"
+        Component.onCompleted: ProtonVersions.refresh()
+        MSelect {
+            model: root._protonChoices()
+            value: ProtonVersions.chosen
+            onSelected: (v) => ConfigWrite.set("gaming.proton", String(v))
+        }
+    }
+
     MSectionHeader { key: "settings.gaming.ease"; topMargin: Tokens.spacing.xl }
 
     RowLayout {
@@ -99,6 +111,20 @@ ColumnLayout {
     MHint { key: "settings.hints.easePc"; Layout.fillWidth: true }
 
     Mark {}
+
+    // Automatic first, then every build found; a chosen one that is gone
+    // stays listed, marked, so the choice is visible.
+    function _protonChoices(): var {
+        const out = [{ value: "", titleValue: I18n.t("settings.gaming.protonAuto") }];
+        let have = false;
+        for (const b of ProtonVersions.builds) {
+            have = have || b.path === ProtonVersions.chosen;
+            out.push({ value: b.path, titleValue: b.name + " · " + I18n.t("settings.gaming.protonKind." + b.kind) });
+        }
+        if (ProtonVersions.chosen.length && ProtonVersions.loaded && !have)
+            out.push({ value: ProtonVersions.chosen, titleValue: I18n.t("settings.gaming.protonGone", ({ name: ProtonVersions.chosen.split("/").pop() })) });
+        return out;
+    }
 
     function _none(): string { return I18n.t("settings.gaming.none"); }
     function _hours(): string {

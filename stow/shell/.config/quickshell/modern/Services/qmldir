@@ -25,6 +25,7 @@ singleton Brightness 1.0 Brightness.qml
 BrightnessMatch 1.0 BrightnessMatch.qml
 BrightnessWatch 1.0 BrightnessWatch.qml
 singleton Power 1.0 Power.qml
+singleton ProtonVersions 1.0 ProtonVersions.qml
 singleton PrivacyWatch 1.0 PrivacyWatch.qml
 singleton PowerProfile 1.0 PowerProfile.qml
 MediaRoster 1.0 MediaRoster.qml
