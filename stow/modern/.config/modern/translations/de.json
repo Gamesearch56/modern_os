@@ -329,7 +329,7 @@
       "fullscreen": "Vollbild",
       "toggleFloating": "Schwebend umschalten",
       "pseudoTile": "Pseudo-Kachel",
-      "toggleSplit": "Teilung umschalten",
+      "toggleSplit": "Anordnen (Teilung, Hauptfenster, Spaltenbreite)",
       "moveFocusLeft": "Fokus links",
       "moveFocusRight": "Fokus rechts",
       "moveFocusUp": "Fokus oben",
@@ -1294,7 +1294,7 @@
     },
     "layouts": {
       "title": "Fensteranordnung",
-      "hint": "Wie sich Fenster den Bildschirm teilen. SUPER + UMSCHALT + L gibt der aktuellen Arbeitsfläche eine eigene Anordnung.",
+      "hint": "Wie sich Fenster den Bildschirm teilen. Kacheln: jedes neue Fenster teilt den Platz des aktiven. Hauptfenster: ein großes Fenster links, die anderen rechts gestapelt. Spalten: Fenster nebeneinander in Spalten, die sich verschieben lassen; SUPER + Mausrad oder SUPER + Pfeiltasten wandern weiter. SUPER + J dreht die Teilung, tauscht das Hauptfenster oder ändert die Spaltenbreite. SUPER + UMSCHALT + L gibt der aktuellen Arbeitsfläche eine eigene Anordnung.",
       "dwindle": "Kacheln",
       "master": "Hauptfenster",
       "scrolling": "Spalten",

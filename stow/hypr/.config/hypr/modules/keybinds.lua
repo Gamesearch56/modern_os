@@ -121,6 +121,31 @@ local function switcher_commit()
     end
 end
 
+-- SUPER + J does what fits the arrangement of the workspace in front:
+-- Tiles turns the split around, Main window swaps the focused window
+-- with the main one, Columns steps the column width (1/3, 1/2, 2/3, full).
+local arrange_msg = {
+    dwindle = "togglesplit",
+    master = "swapwithmaster",
+    scrolling = "colresize +conf",
+}
+local function active_layout()
+    local ok, ws = pcall(function() return hl.get_active_workspace and hl.get_active_workspace() end)
+    local name = ok and ws and ws.tiled_layout or nil
+    return arrange_msg[name] and name or "dwindle"
+end
+local function arrange()
+    hl.dispatch(hl.dsp.layout(arrange_msg[active_layout()]))
+end
+-- Columns run past the screen edge: SUPER + scroll wheel slides them.
+local function scroll_columns(dir)
+    return function()
+        if active_layout() == "scrolling" then
+            hl.dispatch(hl.dsp.layout("move " .. dir .. "col"))
+        end
+    end
+end
+
 local bindings = {
     launcher = hl.dsp.exec_cmd("qs -c modern ipc call launcher toggle"),
     aiChat = hl.dsp.exec_cmd("qs -c modern ipc call ai toggle"),
@@ -150,7 +175,7 @@ local bindings = {
     fullscreen = type(games) == "table" and games.toggle_fullscreen or hl.dsp.window.fullscreen(),
     toggleFloating = hl.dsp.window.float({ action = "toggle" }),
     pseudoTile = hl.dsp.window.pseudo(),
-    toggleSplit = hl.dsp.layout("togglesplit"),
+    toggleSplit = arrange,
     moveFocusLeft = hl.dsp.focus({ direction = "l" }),
     moveFocusRight = hl.dsp.focus({ direction = "r" }),
     moveFocusUp = hl.dsp.focus({ direction = "u" }),
@@ -298,6 +323,9 @@ do
         hl.bind(mod .. " + SHIFT + " .. sym, switcher_commit, opts)
     end
 end
+
+hl.bind("SUPER + mouse_down", scroll_columns("+"))
+hl.bind("SUPER + mouse_up", scroll_columns("-"))
 
 -- Emergency terminal only — does not replace keybinds.terminal / modern-launch.
 hl.bind("SUPER + RETURN", emergency_kitty)

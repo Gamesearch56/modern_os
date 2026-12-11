@@ -87,7 +87,7 @@ The play, next and previous keys control whatever is currently playing, such as 
 | `SUPER + F` | Fullscreen (Vollbild) |
 | `SUPER + V` | Toggle floating (Schwebend umschalten) |
 | `SUPER + P` | Pseudo tile (Pseudo-Kachel) |
-| `SUPER + J` | Toggle split (Teilung umschalten) |
+| `SUPER + J` | Arrange: split, main window or column width (Anordnen) |
 | `SUPER + LEFT` | Focus left (Fokus links) |
 | `SUPER + RIGHT` | Focus right (Fokus rechts) |
 | `SUPER + UP` | Focus up (Fokus oben) |

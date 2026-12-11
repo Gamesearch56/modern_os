@@ -25,7 +25,7 @@ The gaps between windows and around the screen edge are set in Settings → Desi
 | `SUPER + F` | Fullscreen on or off (Vollbild) |
 | `SUPER + V` | Toggle floating (Schwebend umschalten) |
 | `SUPER + P` | Pseudo tile (Pseudo-Kachel) |
-| `SUPER + J` | Toggle split (Teilung umschalten) |
+| `SUPER + J` | Arrange: split, main window or column width (Anordnen) |
 | `SUPER + arrow key` | Move focus to the window in that direction |
 | `SUPER + SHIFT + arrow key` | Move the window in that direction |
 
@@ -61,15 +61,23 @@ Windows on every workspace are shown; switching takes you to that window's works
 
 Each workspace can arrange its windows its own way. Press `SUPER + SHIFT + L` to cycle the workspace you are on through **Tiles** (Kacheln), **Main window** (Hauptfenster) and **Columns** (Spalten); a notification says which one it uses now. The arrangement for all other workspaces is under Settings → Design → Windows.
 
+- **Tiles**: each new window takes half of the focused window's space.
+- **Main window**: one large window on the left, the others stacked on the right.
+- **Columns**: windows sit side by side in columns that can run past the screen edge. `SUPER` plus the left or right arrow, or `SUPER` plus the scroll wheel, moves along them. A single window fills the screen.
+
 Floating windows snap to the screen edges and to other windows while you drag them. You can turn that off in the same place.
 
 ### Pseudo tile
 
 `SUPER + P` keeps the window in its tile but lets it keep the size the app asked for, centered in that space. This helps with small dialogs and apps that look odd when stretched. Press it again to undo.
 
-### Toggle split
+### Arrange
 
-`SUPER + J` turns the split around for the focused window and its neighbour: side by side becomes stacked, and stacked becomes side by side.
+`SUPER + J` does what fits the arrangement:
+
+- **Tiles**: turns the split around for the focused window and its neighbour. Side by side becomes stacked, and stacked becomes side by side.
+- **Main window**: swaps the focused window with the main window.
+- **Columns**: steps the focused column through a third, half, two thirds and the full screen width.
 
 ### Moving focus and windows
 

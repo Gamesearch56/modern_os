@@ -40,7 +40,7 @@ Defaults (also in `stow/modern/.config/modern/config.default.json`):
 | `SUPER + F` | Fullscreen | |
 | `SUPER + V` | Toggle floating | `hl.dsp.window.float({ action = "toggle" })` |
 | `SUPER + P` | Pseudo-tile | `hl.dsp.window.pseudo()` |
-| `SUPER + J` | Toggle split direction | |
+| `SUPER + J` | Arrange: Tiles flips the split, Main window swaps with the main window, Columns steps the column width | |
 | `PRINT` | Screenshot region (HUD: still or video) | `modern screenshot region` → stills `~/Pictures/Screenshots`, recordings `~/Videos/Recordings` |
 | `SHIFT + PRINT` | Screenshot window | `modern screenshot window` |
 | `SUPER + PRINT` | Screenshot full; stops an active recording | `modern screenshot full` |

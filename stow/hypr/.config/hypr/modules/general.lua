@@ -181,6 +181,21 @@ hl.config({
         split_width_multiplier = 1.0,
         precise_mouse_move = true,
     },
+    -- Main window: the focused one swaps into the left 55 %, new windows
+    -- stack on the right.
+    master = {
+        orientation = "left",
+        mfact = 0.55,
+        new_status = "slave",
+        drop_at_cursor = true,
+    },
+    -- Columns: half a screen each, one window alone fills the screen,
+    -- SUPER + J steps a column through these widths.
+    scrolling = {
+        column_width = 0.5,
+        fullscreen_on_one_column = true,
+        explicit_column_widths = "0.333, 0.5, 0.667, 1.0",
+    },
     binds = {
         window_direction_monitor_fallback = true,
         -- Focusing the normal workspace dismisses special:background.

@@ -329,7 +329,7 @@
       "fullscreen": "Fullscreen",
       "toggleFloating": "Toggle floating",
       "pseudoTile": "Pseudo tile",
-      "toggleSplit": "Toggle split",
+      "toggleSplit": "Arrange (split, main window, column width)",
       "moveFocusLeft": "Focus left",
       "moveFocusRight": "Focus right",
       "moveFocusUp": "Focus up",
@@ -1294,7 +1294,7 @@
     },
     "layouts": {
       "title": "Window arrangement",
-      "hint": "How windows share the screen. SUPER + SHIFT + L gives the workspace you are on its own arrangement.",
+      "hint": "How windows share the screen. Tiles: each new window splits the space of the focused one. Main window: one large window on the left, the others stacked on the right. Columns: windows side by side in columns that scroll; SUPER + scroll wheel or SUPER + arrows move along. SUPER + J flips the split, swaps the main window or changes the column width. SUPER + SHIFT + L gives the workspace you are on its own arrangement.",
       "dwindle": "Tiles",
       "master": "Main window",
       "scrolling": "Columns",
