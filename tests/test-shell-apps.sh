@@ -39,7 +39,7 @@ check_app() {
         && grep -Fq "modern-$exec_name-symbolic" "$ICONS" \
         && jq -e --arg k "$key" 'getpath($k | split(".")) | length > 0' "$EN" >/dev/null \
         && jq -e --arg k "$key" 'getpath($k | split(".")) | length > 0' "$DE" >/dev/null \
-        && grep -Fq "modern.$title" "$CARD"; then
+        && grep -Fq "\"modern.$title\":" "$MODERN" && grep -Fq "ModernApps.shortName(root._rawTitle)" "$CARD"; then
         ok "$id has a short name in both languages"
     else
         err "$id must have a short name, an icon, and an overview label"
