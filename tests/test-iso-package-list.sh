@@ -39,6 +39,24 @@ else
     ok "no leftover whitespace"
 fi
 
+# A cached AUR build is reused only while its dependencies keep their
+# repo version (a kpmcore soname bump broke the cached Calamares).
+mkdir -p "$TMP/bin" "$TMP/pkg"
+printf 'pkgbase = demo\n\tdepends = kpmcore>=24\n\tdepends = qt6-base\n\tmakedepends = cmake\n' >"$TMP/pkg/.SRCINFO"
+printf 'pkgname=demo\n' >"$TMP/pkg/PKGBUILD"
+# shellcheck disable=SC2016 # the stub expands its own variables
+printf '#!/usr/bin/env bash\n[ "$2" = -- ] && shift\ncase "$2" in kpmcore) echo "Version         : ${KPM:-25.08.0-1}";; qt6-base) echo "Version         : 6.12.1-1";; *) exit 1;; esac\n' >"$TMP/bin/pacman"
+chmod +x "$TMP/bin/pacman"
+deps="$(PATH="$TMP/bin:$PATH" iso_aur_dep_versions "$TMP/pkg")"
+one="$(PATH="$TMP/bin:$PATH" iso_aur_pkg_stamp "$TMP/pkg" demo)"
+two="$(KPM=26.12.0-1 PATH="$TMP/bin:$PATH" iso_aur_pkg_stamp "$TMP/pkg" demo)"
+if [ "$deps" = "$(printf 'kpmcore 25.08.0-1\nqt6-base 6.12.1-1')" ] && [ "$one" != "$two" ] \
+    && [ "$one" = "$(PATH="$TMP/bin:$PATH" iso_aur_pkg_stamp "$TMP/pkg" demo)" ]; then
+    ok "a dependency update rebuilds the cached AUR package"
+else
+    err "AUR stamp must follow dependency versions: deps=$deps one=$one two=$two"
+fi
+
 mkdir -p "$TMP/repo" "$TMP/cache"
 printf 'new-bytes\n' >"$TMP/repo/yay-bin-13.1.0-1-x86_64.pkg.tar.zst"
 printf 'old-bytes\n' >"$TMP/cache/yay-bin-13.1.0-1-x86_64.pkg.tar.zst"

@@ -108,6 +108,24 @@ EOF
     fi
 }
 
+# Repo versions of the package's runtime dependencies (.SRCINFO depends).
+# A cached build links the libraries of its day: when Arch moved kpmcore
+# to a new soname, the cached Calamares still asked for libkpmcore.so.13
+# and the live ISO showed a black screen. A new dependency version makes
+# a new stamp, so the package is built again.
+iso_aur_dep_versions() {
+    local src="$1" dep name ver
+    [ -f "$src/.SRCINFO" ] || return 0
+    awk -F' = ' '$1 ~ /^[[:space:]]*depends(_x86_64)?$/ {print $2}' "$src/.SRCINFO" \
+        | sed -E 's/[<>=].*$//' | sort -u \
+        | while IFS= read -r dep; do
+            name="${dep//[[:space:]]/}"
+            [ -n "$name" ] || continue
+            ver="$(pacman -Si -- "$name" 2>/dev/null | awk -F': ' '/^Version/ {print $2; exit}' || true)"
+            printf '%s %s\n' "$name" "${ver:-none}"
+        done
+}
+
 iso_aur_pkg_stamp() {
     local src="$1" pkg="$2"
     # The network page is copied into the Calamares tree before the
@@ -122,9 +140,10 @@ iso_aur_pkg_stamp() {
                 "$ROOT/iso/releng/calamares-modernapps" -type f -print0 \
                 | sort -z \
                 | xargs -0 -r cat
+            iso_aur_dep_versions "$src"
         } | sha256sum | awk '{print $1}'
     else
-        sha256sum "$src/PKGBUILD" | awk '{print $1}'
+        { cat "$src/PKGBUILD"; iso_aur_dep_versions "$src"; } | sha256sum | awk '{print $1}'
     fi
 }
 
