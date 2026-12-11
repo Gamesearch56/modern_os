@@ -58,8 +58,8 @@ ColumnLayout {
         Rectangle {
             id: help
             visible: root.helpKey.length > 0
-            implicitWidth: Tokens.icon.md
-            implicitHeight: Tokens.icon.md
+            implicitWidth: Tokens.icon.xs + Tokens.spacing.xxs
+            implicitHeight: Tokens.icon.xs + Tokens.spacing.xxs
             radius: Tokens.radius.full
             color: helpHover.hovered ? Colors.color.secondaryContainer : "transparent"
             border.width: Tokens.stroke.focus * 3 / 4
@@ -71,7 +71,7 @@ ColumnLayout {
             MText {
                 anchors.centerIn: parent
                 value: "?"
-                styleName: "labelLarge"
+                styleName: "labelMedium"
                 font.bold: true
                 color: helpHover.hovered ? Colors.color.onSecondaryContainer : Colors.color.onSurfaceVariant
             }
