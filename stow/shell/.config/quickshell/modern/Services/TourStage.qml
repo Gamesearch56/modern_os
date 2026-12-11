@@ -85,7 +85,9 @@ QtObject {
         case "overview":
             samplesWait.stop();
             Overview.dismiss();
-            root._closeSamples();
+            root._closePending = true;
+            if (!Overview.open)
+                samplesClose.restart();
             break;
         case "files":
             Files.hide();
@@ -117,6 +119,8 @@ QtObject {
     readonly property string sampleClass: "modern-tour-sample"
 
     function _openSamples() {
+        root._closePending = false;
+        samplesClose.stop();
         Files.show("", false);
         for (let i = 0; i < 2; i++)
             Quickshell.execDetached(["kitty", "--class", root.sampleClass,
@@ -125,7 +129,9 @@ QtObject {
     }
 
     function _closeSamples() {
-        Files.hide();
+        // The next step shows Files itself.
+        if (!(Tour.active && Tour.step.id === "files"))
+            Files.hide();
         const list = Hypr.toplevelList || [];
         for (let i = 0; i < list.length; i++) {
             const t = list[i];
@@ -136,6 +142,28 @@ QtObject {
         }
         // One that maps late (or was missed above) closes all the same.
         Quickshell.execDetached(["pkill", "-f", "--", "--class " + root.sampleClass]);
+    }
+
+    // Closing a window the Overview is still capturing ends the shell's
+    // Wayland connection (invalid object): close them once it is gone.
+    property bool _closePending: false
+
+    property Connections overviewGone: Connections {
+        target: Overview
+        function onOpenChanged() {
+            if (!Overview.open && root._closePending)
+                samplesClose.restart();
+        }
+    }
+
+    property Timer samplesClose: Timer {
+        interval: Motion.mediumMs
+        onTriggered: {
+            if (Overview.open)
+                return;
+            root._closePending = false;
+            root._closeSamples();
+        }
     }
 
     // The windows map first, then the Overview opens on them.
