@@ -216,7 +216,9 @@
     "title": "Alarm",
     "start": "Start",
     "fired": "Alarm",
-    "minutesHint": "The number is the alarm duration in minutes"
+    "minutesHint": "The number is the alarm duration in minutes",
+    "less": "One minute less",
+    "more": "One minute more"
   },
   "cli": {
     "usage": "Usage: modern <command>",

@@ -21,6 +21,7 @@ Item {
         actions: MIconButton {
             iconName: "view-refresh-symbolic"
             key: "calendar.refresh"
+            tip: true
             busy: Calendar.busy
             onClicked: Calendar.refresh()
         }

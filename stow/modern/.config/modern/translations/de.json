@@ -216,7 +216,9 @@
     "title": "Wecker",
     "start": "Start",
     "fired": "Wecker",
-    "minutesHint": "Die Zahl ist die Weckdauer in Minuten"
+    "minutesHint": "Die Zahl ist die Weckdauer in Minuten",
+    "less": "Eine Minute weniger",
+    "more": "Eine Minute mehr"
   },
   "cli": {
     "usage": "Aufruf: modern <Befehl>",

@@ -42,6 +42,7 @@ RowLayout {
             Layout.alignment: Qt.AlignVCenter
             iconName: "input-keyboard-symbolic"
             key: "cheatsheet.title"
+            tip: true
             onClicked: {
                 Notifications.hide();
                 Cheatsheet.toggle();
@@ -51,6 +52,7 @@ RowLayout {
             Layout.alignment: Qt.AlignVCenter
             iconName: "system-software-install-symbolic"
             key: "bar.store"
+            tip: true
             onClicked: {
                 Notifications.hide();
                 Store.show();
@@ -60,6 +62,7 @@ RowLayout {
             Layout.alignment: Qt.AlignVCenter
             iconName: "preferences-system-symbolic"
             key: "bar.settings"
+            tip: true
             onClicked: {
                 Notifications.hide();
                 Settings.openAt("overview", "");
@@ -70,6 +73,7 @@ RowLayout {
             close: true
             iconName: "window-close-symbolic"
             key: "bar.close"
+            tip: true
             onClicked: Notifications.hide()
         }
     }

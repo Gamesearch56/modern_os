@@ -74,6 +74,7 @@ Item {
             MIconButton {
                 iconName: "preferences-system-symbolic"
                 key: "ai.settings"
+                tip: true
                 onClicked: root._openSettings()
             }
         }
