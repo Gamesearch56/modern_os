@@ -2592,7 +2592,7 @@
   },
   "phone": {
     "enable": "Telefone verbinden",
-    "enableHint": "Nutzt KDE Connect. Das Telefon braucht die App KDE Connect und dasselbe WLAN. Derselbe Schalter steht unter Datenschutz → Verbundene Dienste.",
+    "enableHint": "Nutzt KDE Connect. Das Telefon braucht die App KDE Connect und dasselbe WLAN.",
     "missing": "KDE Connect ist noch nicht installiert.",
     "missingAdmin": "KDE Connect ist nicht installiert. Bitte eine Administratorin oder einen Administrator, es zu installieren.",
     "install": "Installieren",

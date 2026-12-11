@@ -2592,7 +2592,7 @@
   },
   "phone": {
     "enable": "Connect phones",
-    "enableHint": "Uses KDE Connect. Your phone needs the KDE Connect app and the same Wi-Fi. The same switch is under Privacy → Connected services.",
+    "enableHint": "Uses KDE Connect. Your phone needs the KDE Connect app and the same Wi-Fi.",
     "missing": "KDE Connect is not installed yet.",
     "missingAdmin": "KDE Connect is not installed. Ask an administrator to install it.",
     "install": "Install",
