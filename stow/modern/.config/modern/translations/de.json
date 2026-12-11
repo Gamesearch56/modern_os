@@ -1295,7 +1295,7 @@
     },
     "layouts": {
       "title": "Fensteranordnung",
-      "hint": "Wie sich Fenster den Bildschirm teilen. Kacheln: jedes neue Fenster teilt den Platz des aktiven. Hauptfenster: ein großes Fenster links, die anderen rechts gestapelt. Spalten: Fenster nebeneinander in Spalten, die sich verschieben lassen; SUPER + Mausrad oder SUPER + Pfeiltasten wandern weiter. SUPER + J dreht die Teilung, tauscht das Hauptfenster oder ändert die Spaltenbreite. SUPER + UMSCHALT + L gibt der aktuellen Arbeitsfläche eine eigene Anordnung.",
+      "hint": "- **Kacheln:** Neue Fenster teilen sich den Platz.\n- **Hauptfenster:** Ein großes Fenster links, die anderen rechts.\n- **Spalten:** Fenster stehen nebeneinander. Mit SUPER + Mausrad blättern.\n\n**SUPER + J** passt die Anordnung an, **SUPER + UMSCHALT + L** stellt nur die aktuelle Arbeitsfläche um.",
       "dwindle": "Kacheln",
       "master": "Hauptfenster",
       "scrolling": "Spalten",

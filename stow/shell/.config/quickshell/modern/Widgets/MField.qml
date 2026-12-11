@@ -54,15 +54,27 @@ ColumnLayout {
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
         }
 
-        MIcon {
+        // A round question mark; hovering it opens the note.
+        Rectangle {
             id: help
             visible: root.helpKey.length > 0
-            name: "dialog-question-symbolic"
-            size: Tokens.icon.sm
-            color: helpHover.hovered ? Colors.color.primary : Colors.color.onSurfaceVariant
+            implicitWidth: Tokens.icon.md
+            implicitHeight: Tokens.icon.md
+            radius: Tokens.radius.full
+            color: helpHover.hovered ? Colors.color.secondaryContainer : "transparent"
+            border.width: Tokens.stroke.focus * 3 / 4
+            border.color: helpHover.hovered ? Colors.color.primary : Colors.color.outline
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
             Accessible.role: Accessible.StaticText
             Accessible.name: root.helpKey.length ? I18n.t(root.helpKey) : ""
+
+            MText {
+                anchors.centerIn: parent
+                value: "?"
+                styleName: "labelLarge"
+                font.bold: true
+                color: helpHover.hovered ? Colors.color.onSecondaryContainer : Colors.color.onSurfaceVariant
+            }
 
             HoverHandler {
                 id: helpHover
@@ -74,7 +86,8 @@ ColumnLayout {
                 key: root.helpKey
                 anchor: help
                 wrap: true
-                maxWidth: Tokens.spacing.xxl * 12
+                markdown: true
+                maxWidth: Tokens.spacing.xxl * 11
             }
         }
     }

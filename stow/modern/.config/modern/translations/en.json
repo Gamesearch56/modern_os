@@ -1295,7 +1295,7 @@
     },
     "layouts": {
       "title": "Window arrangement",
-      "hint": "How windows share the screen. Tiles: each new window splits the space of the focused one. Main window: one large window on the left, the others stacked on the right. Columns: windows side by side in columns that scroll; SUPER + scroll wheel or SUPER + arrows move along. SUPER + J flips the split, swaps the main window or changes the column width. SUPER + SHIFT + L gives the workspace you are on its own arrangement.",
+      "hint": "- **Tiles:** New windows share the space.\n- **Main window:** One large window on the left, the others on the right.\n- **Columns:** Windows sit side by side. Scroll with SUPER + mouse wheel.\n\n**SUPER + J** adjusts the arrangement, **SUPER + SHIFT + L** changes only the workspace you are on.",
       "dwindle": "Tiles",
       "master": "Main window",
       "scrolling": "Columns",

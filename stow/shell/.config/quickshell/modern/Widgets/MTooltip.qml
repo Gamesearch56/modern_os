@@ -17,6 +17,8 @@ Item {
     // Long text (a file name) wraps onto more lines up to `maxWidth`
     // instead of running past it.
     property bool wrap: false
+    // Bold words and lists in the text (help notes).
+    property bool markdown: false
     property real maxWidth: root._limit
 
     readonly property bool shown: root.open && (root.key.length > 0 || root.value.length > 0)
@@ -56,7 +58,8 @@ Item {
             width: Math.min(implicitWidth, root.maxWidth - card.padding * 2)
             key: root.key
             value: root.value
-            styleName: "labelMedium"
+            markdown: root.markdown
+            styleName: root.markdown ? "bodyMedium" : "labelMedium"
             elide: Text.ElideNone
             wrapMode: root.wrap ? Text.WrapAtWordBoundaryOrAnywhere : Text.NoWrap
             onImplicitWidthChanged: if (root.shown) root._sync()
