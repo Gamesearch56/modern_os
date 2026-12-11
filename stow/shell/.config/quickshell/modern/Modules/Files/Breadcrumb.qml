@@ -41,6 +41,18 @@ Item {
         boundsBehavior: Flickable.StopAtBounds
         flickableDirection: Flickable.HorizontalFlick
         interactive: contentWidth > width
+
+        // The plain wheel scrolls a long path sideways too, no Alt needed.
+        WheelHandler {
+            enabled: scroller.interactive
+            orientation: Qt.Vertical
+            onWheel: (event) => {
+                const step = event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x;
+                const end = Math.max(0, scroller.contentWidth - scroller.width);
+                scroller.contentX = Math.max(0, Math.min(end, scroller.contentX - step));
+                event.accepted = true;
+            }
+        }
         // Row.implicitWidth stays at the bar width here, so the tail is
         // drawn outside the window and there is nothing to scroll.
         contentWidth: {
