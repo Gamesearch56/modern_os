@@ -88,7 +88,6 @@ ColumnLayout {
     // Which Proton Battle.net and the games it starts (WoW Forever …) use.
     MField {
         labelKey: "settings.fields.gameProton"
-        hintKey: "settings.hints.gameProton"
         Component.onCompleted: ProtonVersions.refresh()
         MSelect {
             model: root._protonChoices()
