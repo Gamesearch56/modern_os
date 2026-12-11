@@ -284,6 +284,23 @@ Singleton {
         Quickshell.execDetached(["hyprctl", "keyword", k, v]);
     }
 
+    // Gaps to the screen edges: top, bottom, and the sides (gapsOut).
+    // Overrides preview a slider before it is saved.
+    function setGapsOut(win: var, overrides: var) {
+        const w = Object.assign({}, win || {}, overrides || {});
+        const n = v => Math.max(0, Math.round(Number(v)));
+        const side = n(w.gapsOut ?? 10);
+        const top = n(w.gapsTop ?? side);
+        const bottom = n(w.gapsBottom ?? side);
+        if (root._lua)
+            Quickshell.execDetached(["hyprctl", "eval",
+                "hl.config({ general = { gaps_out = { top = " + top + ", right = " + side
+                + ", bottom = " + bottom + ", left = " + side + " } } })"]);
+        else
+            Quickshell.execDetached(["hyprctl", "keyword", "general:gaps_out",
+                top + " " + side + " " + bottom + " " + side]);
+    }
+
     function setWindowOpacity(alpha: var) {
         const n = Math.max(0, Math.min(1, Number(alpha ?? 1)));
         const s = String(n);
@@ -335,13 +352,13 @@ Singleton {
             ? value : (Config.design || {});
         if (p === "windows.gapsIn")
             root.keyword("general:gaps_in", String(value ?? win.gapsIn ?? 5));
-        else if (p === "windows.gapsOut")
-            root.keyword("general:gaps_out", String(value ?? win.gapsOut ?? 10));
+        else if (p === "windows.gapsOut" || p === "windows.gapsTop" || p === "windows.gapsBottom")
+            root.setGapsOut(Config.windows || {});
         else if (p === "windows.opacity")
             root.setWindowOpacity(value ?? win.opacity ?? 1);
         else if (p === "windows") {
             root.keyword("general:gaps_in", String(win.gapsIn ?? 5));
-            root.keyword("general:gaps_out", String(win.gapsOut ?? 10));
+            root.setGapsOut(win);
             root.setWindowOpacity(win.opacity ?? 1);
         } else if (p === "design.cornerRounding") {
             const r = value ?? design.cornerRounding ?? 1;

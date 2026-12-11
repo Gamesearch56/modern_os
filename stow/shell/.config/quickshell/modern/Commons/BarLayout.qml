@@ -123,8 +123,15 @@ Singleton {
     readonly property real edge: root.edgeGap
     readonly property real strip: root.height + root.edge * 2
     readonly property real windowPad: Tokens.spacing.xxs + Tokens.stroke.hairline
+    // Hyprland's gap on the bar's edge (top, bottom, or the sides).
+    readonly property real screenGap: {
+        const w = Config.windows || {};
+        const side = Number(w.gapsOut ?? 10);
+        return root.position === "top" ? Number(w.gapsTop ?? side)
+            : root.position === "bottom" ? Number(w.gapsBottom ?? side) : side;
+    }
     readonly property real exclusive: root.autoHide
-        ? 0 : Math.max(0, root.strip + root.windowPad - (Config.windows.gapsOut ?? 10))
+        ? 0 : Math.max(0, root.strip + root.windowPad - root.screenGap)
     readonly property real windowInset: root.strip + root.windowPad
     readonly property real popupGap: root.edge + root.windowPad
     readonly property bool vertical: root.position === "left" || root.position === "right"

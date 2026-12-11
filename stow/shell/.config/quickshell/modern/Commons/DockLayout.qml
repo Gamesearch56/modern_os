@@ -210,8 +210,10 @@ Singleton {
     // Same gap Hyprland leaves around windows, above and below the dock.
     readonly property real screenGap: {
         void Config.generation;
-        const node = Config.windows;
-        const raw = node && node.gapsOut !== undefined ? Number(node.gapsOut) : 10;
+        const node = Config.windows || {};
+        const side = node.gapsOut !== undefined ? Number(node.gapsOut) : 10;
+        const raw = root.position === "top" ? Number(node.gapsTop ?? side)
+            : root.position === "bottom" ? Number(node.gapsBottom ?? side) : side;
         return raw >= 0 ? raw : 10;
     }
     // Clear space past a top or bottom strip for a pin that hops while
@@ -225,5 +227,5 @@ Singleton {
     readonly property real peek: Tokens.spacing.xs
     readonly property real windowPad: Tokens.spacing.xxs + Tokens.stroke.hairline
     readonly property real exclusive: !root.enabled || root.autoHide
-        ? 0 : Math.max(0, root.cross + root.windowPad - (Config.windows.gapsOut ?? 10))
+        ? 0 : Math.max(0, root.cross + root.windowPad - root.screenGap)
 }

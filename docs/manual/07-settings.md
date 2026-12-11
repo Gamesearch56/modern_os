@@ -148,7 +148,7 @@ This page has five groups, with the wallpaper always at the top. Colors and wall
 - **Transparency** (Transparenz): how see-through panels and menus are. It is greyed out while **Drop effects for speed** is on (see Gaming below).
 - **Window opacity** (Fensterdeckkraft): how solid app windows are. 100 percent is fully solid.
 - **Corner rounding** (Eckenrundung): rounder or squarer corners everywhere.
-- **Inner gaps** (Innere Abstände) between windows and **Outer gaps** (Äußere Abstände) between windows and the screen edge.
+- **Inner gaps** (Innere Abstände) between windows, and the space between the windows and the top and bottom screen edge (**Gap at the top**, Abstand oben; **Gap at the bottom**, Abstand unten).
 
 **Text, pointer and animations** (Text, Mauszeiger und Animationen)
 

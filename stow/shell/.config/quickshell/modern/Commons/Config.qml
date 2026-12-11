@@ -191,7 +191,10 @@ Singleton {
             property JsonObject windows: JsonObject {
                 property real opacity: 1.0
                 property int gapsIn: 5
+                // Left and right of the windows; top and bottom have their own.
                 property int gapsOut: 10
+                property int gapsTop: 10
+                property int gapsBottom: 10
                 // dwindle | master | scrolling; per workspace: { "3": "master" }.
                 property string layout: "dwindle"
                 property bool snap: true
