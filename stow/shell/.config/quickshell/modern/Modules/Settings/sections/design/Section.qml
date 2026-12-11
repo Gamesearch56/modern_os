@@ -127,11 +127,19 @@ ColumnLayout {
         }
     }
 
-    // Text, pointer and animations.
+    // Animations, text size, pointer size, then the pointer style.
     MSectionHeader {
         key: "settings.fields.textAndMotion"
         styleName: "titleMedium"
         topMargin: Tokens.spacing.xxl
+    }
+    MField {
+        labelKey: "settings.fields.animations"
+        MSelect {
+            model: root.motionChoices
+            value: String(Config.motion.scale)
+            onSelected: (v) => ConfigWrite.set("motion.scale", Number(v))
+        }
     }
     MField {
         labelKey: "settings.fields.typeScale"
@@ -145,6 +153,17 @@ ColumnLayout {
             onCommitted: (v) => ConfigWrite.set("typography.scale", Math.round(v) / 100)
         }
     }
+    MField {
+        labelKey: "settings.fields.cursorSize"
+        MSlider {
+            from: 16
+            to: 48
+            value: Config.design.cursorSize ?? 24
+            showValue: true
+            onMoved: (v) => Hypr.setCursor(Config.design.cursorTheme ?? "", Math.round(v))
+            onCommitted: (v) => ConfigWrite.set("design.cursorSize", Math.round(v))
+        }
+    }
     Loader {
         Layout.fillWidth: true
         Layout.preferredHeight: item ? item.implicitHeight : 0
@@ -152,14 +171,6 @@ ColumnLayout {
         onLoaded: {
             if (item)
                 item.width = Qt.binding(() => width);
-        }
-    }
-    MField {
-        labelKey: "settings.fields.animations"
-        MSelect {
-            model: root.motionChoices
-            value: String(Config.motion.scale)
-            onSelected: (v) => ConfigWrite.set("motion.scale", Number(v))
         }
     }
 

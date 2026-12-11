@@ -139,16 +139,4 @@ ColumnLayout {
             }
         }
     }
-
-    MField {
-        labelKey: "settings.fields.cursorSize"
-        MSlider {
-            from: 16
-            to: 48
-            value: Config.design.cursorSize ?? 24
-            showValue: true
-            onMoved: (v) => Hypr.setCursor(Config.design.cursorTheme ?? "", Math.round(v))
-            onCommitted: (v) => ConfigWrite.set("design.cursorSize", Math.round(v))
-        }
-    }
 }
