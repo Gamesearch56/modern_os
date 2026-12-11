@@ -32,6 +32,20 @@ Item {
         onVisibleChanged: if (visible) forceActiveFocus()
     }
 
+    // The plain wheel scrolls a long path sideways (Alt was needed). It
+    // sits above the crumbs but takes no buttons, so clicks go through.
+    MouseArea {
+        anchors.fill: scroller
+        z: 1
+        visible: scroller.visible && scroller.interactive
+        acceptedButtons: Qt.NoButton
+        onWheel: (wheel) => {
+            const step = wheel.angleDelta.y !== 0 ? wheel.angleDelta.y : wheel.angleDelta.x;
+            const end = Math.max(0, scroller.contentWidth - scroller.width);
+            scroller.contentX = Math.max(0, Math.min(end, scroller.contentX - step));
+        }
+    }
+
     Flickable {
         id: scroller
         anchors.fill: parent
@@ -42,17 +56,6 @@ Item {
         flickableDirection: Flickable.HorizontalFlick
         interactive: contentWidth > width
 
-        // The plain wheel scrolls a long path sideways too, no Alt needed.
-        WheelHandler {
-            enabled: scroller.interactive
-            orientation: Qt.Vertical
-            onWheel: (event) => {
-                const step = event.angleDelta.y !== 0 ? event.angleDelta.y : event.angleDelta.x;
-                const end = Math.max(0, scroller.contentWidth - scroller.width);
-                scroller.contentX = Math.max(0, Math.min(end, scroller.contentX - step));
-                event.accepted = true;
-            }
-        }
         // Row.implicitWidth stays at the bar width here, so the tail is
         // drawn outside the window and there is nothing to scroll.
         contentWidth: {
