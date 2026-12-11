@@ -80,6 +80,9 @@ Singleton {
     readonly property int durationSwitcherReveal: 160
     // After the link is up, before the one login update check. Wall clock.
     readonly property int durationBootSettle: 12000
+    // The first-run tour starts this long after the shell is up: the bar
+    // and the dock have mapped by then.
+    readonly property int durationTourStart: 1500
     // Boot and opening the update page share one search. A second automatic
     // search inside this gap is skipped; the search button ignores it.
     readonly property int durationUpdateCheckGap: 300000
@@ -137,6 +140,7 @@ Singleton {
     readonly property int scheduleTickMs: root.durationScheduleTick
     readonly property int switcherRevealMs: root.durationSwitcherReveal
     readonly property int bootSettleMs: root.durationBootSettle
+    readonly property int tourStartMs: root.durationTourStart
     readonly property int updateCheckGapMs: root.durationUpdateCheckGap
     readonly property int fileSettleMs: root.durationFileSettle
     readonly property int processWatchMs: root.durationProcessWatch

@@ -177,10 +177,11 @@ Singleton {
         function onIsFirstRunChanged() { root._maybeAutoStart(); }
     }
 
-    // After login settles, so the bar and dock are there to point at.
+    // Once the bar and dock are on screen to point at; not the update
+    // check's 12 s settle, which kept a first boot waiting.
     Timer {
         id: autoStart
-        interval: Motion.durationBootSettle
+        interval: Motion.tourStartMs
         onTriggered: {
             if (!root._seen && !FirstRun.isFirstRun)
                 root.start();
