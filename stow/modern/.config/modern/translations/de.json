@@ -1300,7 +1300,7 @@
       "master": "Hauptfenster",
       "scrolling": "Spalten",
       "snap": "Schwebende Fenster einrasten",
-      "snapHint": "Ein gezogenes schwebendes Fenster rastet an Bildschirmrändern und neben anderen Fenstern ein.",
+      "snapHint": "Nur für schwebende Fenster (SUPER + V schaltet ein Fenster auf schwebend). Beim Ziehen springt es an Bildschirmränder und neben andere Fenster, mit dem üblichen Abstand.",
       "toast": "Arbeitsfläche {id}"
     }
   },

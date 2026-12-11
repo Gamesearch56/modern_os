@@ -9,6 +9,8 @@ ColumnLayout {
     property string labelKey: ""
     property string hintKey: ""
     property string hintValue: ""
+    // A question mark at the end of the label row; hovering it shows this.
+    property string helpKey: ""
     property alias labelExtra: labelSlot.data
     property alias headerExtra: headerSlot.data
     property int _labelExtras: 0
@@ -20,7 +22,7 @@ ColumnLayout {
     clip: false
 
     RowLayout {
-        visible: root.labelKey.length > 0 || root._labelExtras > 0 || headerSlot.children.length > 0
+        visible: root.labelKey.length > 0 || root._labelExtras > 0 || headerSlot.children.length > 0 || root.helpKey.length > 0
         Layout.fillWidth: true
         spacing: Tokens.spacing.sm
 
@@ -50,6 +52,30 @@ ColumnLayout {
             id: headerSlot
             spacing: Tokens.spacing.xs
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+        }
+
+        MIcon {
+            id: help
+            visible: root.helpKey.length > 0
+            name: "dialog-question-symbolic"
+            size: Tokens.icon.sm
+            color: helpHover.hovered ? Colors.color.primary : Colors.color.onSurfaceVariant
+            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+            Accessible.role: Accessible.StaticText
+            Accessible.name: root.helpKey.length ? I18n.t(root.helpKey) : ""
+
+            HoverHandler {
+                id: helpHover
+                cursorShape: Qt.WhatsThisCursor
+            }
+
+            MTooltip {
+                open: helpHover.hovered
+                key: root.helpKey
+                anchor: help
+                wrap: true
+                maxWidth: Tokens.spacing.xxl * 12
+            }
         }
     }
 

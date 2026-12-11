@@ -124,10 +124,14 @@ hl.config({
         border_size = 1,
         layout = layout_name(config.value("windows.layout", "dwindle")),
         resize_on_border = true,
+        -- Floating windows only (tiles have their place). It pulls from
+        -- a little further away, and lands one gap from the neighbour
+        -- or the screen edge, like the tiles around it.
         snap = {
             enabled = snap_on,
-            window_gap = 16,
-            monitor_gap = 16,
+            window_gap = 24,
+            monitor_gap = 24,
+            respect_gaps = true,
         },
         allow_tearing = light,
     },

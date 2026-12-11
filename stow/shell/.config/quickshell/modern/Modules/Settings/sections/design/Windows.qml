@@ -16,7 +16,7 @@ ColumnLayout {
     }
     MField {
         labelKey: "settings.layouts.title"
-        hintKey: "settings.layouts.hint"
+        helpKey: "settings.layouts.hint"
         MSegmented {
             value: WorkspaceLayout.defaultLayout
             model: [

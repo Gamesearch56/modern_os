@@ -1300,7 +1300,7 @@
       "master": "Main window",
       "scrolling": "Columns",
       "snap": "Snap floating windows",
-      "snapHint": "A floating window you drag clicks into place at screen edges and next to other windows.",
+      "snapHint": "Floating windows only (SUPER + V makes a window float). While you drag one, it jumps to screen edges and next to other windows, keeping the usual gap.",
       "toast": "Workspace {id}"
     }
   },
