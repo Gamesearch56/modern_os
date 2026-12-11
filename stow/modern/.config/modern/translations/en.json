@@ -2630,7 +2630,8 @@
       "battery": "Phone battery",
       "batteryHint": "Shows the phone's charge here.",
       "files": "Browse phone files",
-      "filesHint": "Opens the phone's storage in the file manager."
+      "filesHint": "Opens the phone's storage in the file manager.",
+      "unsupported": "This phone can't do this (its app doesn't offer it)."
     },
     "commands": "Commands for the phone",
     "commandsHint": "They appear in KDE Connect on the phone under Run command. Each one runs here as you.",

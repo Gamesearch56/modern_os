@@ -28,9 +28,13 @@ ColumnLayout {
         model: root.rows
 
         RowLayout {
+            id: row
             required property var modelData
+            // Greyed out, with a note, when this phone cannot do it.
+            readonly property bool can: PhoneConnect.supports(root.device, modelData.plugin)
             Layout.fillWidth: true
             spacing: Tokens.spacing.md
+            opacity: row.can ? 1 : Tokens.dimmedOpacity
             ColumnLayout {
                 Layout.fillWidth: true
                 spacing: 0
@@ -40,12 +44,13 @@ ColumnLayout {
                     Layout.fillWidth: true
                 }
                 MHint {
-                    key: "phone.feature." + modelData.key + "Hint"
+                    key: row.can ? "phone.feature." + modelData.key + "Hint" : "phone.feature.unsupported"
                     Layout.fillWidth: true
                 }
             }
             MSwitch {
-                checked: !!(root.device && root.device.plugins && root.device.plugins[modelData.plugin])
+                enabled: row.can
+                checked: row.can && !!(root.device && root.device.plugins && root.device.plugins[modelData.plugin])
                 onToggled: (v) => PhoneConnect.setPlugin(root.device.id, modelData.plugin, v)
             }
         }

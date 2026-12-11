@@ -2630,7 +2630,8 @@
       "battery": "Akku des Telefons",
       "batteryHint": "Zeigt den Ladestand des Telefons hier an.",
       "files": "Dateien des Telefons durchsuchen",
-      "filesHint": "Öffnet den Speicher des Telefons im Dateimanager."
+      "filesHint": "Öffnet den Speicher des Telefons im Dateimanager.",
+      "unsupported": "Dieses Telefon kann das nicht (seine App bietet es nicht an)."
     },
     "commands": "Befehle fürs Telefon",
     "commandsHint": "Sie erscheinen in KDE Connect auf dem Telefon unter „Befehl ausführen“. Jeder läuft hier mit deinen Rechten.",

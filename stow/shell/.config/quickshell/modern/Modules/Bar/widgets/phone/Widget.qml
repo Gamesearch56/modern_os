@@ -16,6 +16,7 @@ Item {
     readonly property var phone: PhoneConnect.enabled ? PhoneConnect.connected : null
     readonly property bool _battery: !!root.phone && root.phone.battery !== undefined
         && !!(root.phone.plugins || {}).kdeconnect_battery
+        && PhoneConnect.supports(root.phone, "kdeconnect_battery")
 
     Component.onCompleted: PhoneConnect.watchBar()
     Component.onDestruction: PhoneConnect.unwatchBar()

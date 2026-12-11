@@ -13,6 +13,8 @@ ColumnLayout {
 
     readonly property bool live: PhoneConnect.enabled && !PhoneConnect.missing
 
+    readonly property bool _commands: root.live
+        && (root.current === null || PhoneConnect.supports(root.current, "kdeconnect_runcommand"))
     readonly property bool _hasDevices: PhoneConnect.paired.length + PhoneConnect.nearby.length > 0
     // The paired phone the feature switches apply to.
     property string chosen: ""
@@ -172,16 +174,16 @@ ColumnLayout {
         device: root.current
     }
 
-    // Commands the phone can run here.
+    // Commands the phone can run here (gone for a phone that cannot).
     MSectionHeader {
-        visible: root.live
+        visible: root._commands
         key: "phone.commands"
         hintKey: "phone.commandsHint"
         styleName: "titleMedium"
         topMargin: Tokens.spacing.xl
     }
     Commands {
-        visible: root.live
+        visible: root._commands
         Layout.fillWidth: true
     }
 

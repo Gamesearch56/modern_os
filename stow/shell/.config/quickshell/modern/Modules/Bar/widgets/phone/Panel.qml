@@ -19,6 +19,7 @@ Item {
 
     readonly property var _plugins: (root.phone && root.phone.plugins) || ({})
     readonly property bool _battery: !!root.phone && root.phone.battery !== undefined && !!root._plugins.kdeconnect_battery
+        && PhoneConnect.supports(root.phone, "kdeconnect_battery")
 
     BarPanelChrome {
         id: chrome
@@ -27,7 +28,7 @@ Item {
 
         actions: [
             MIconButton {
-                visible: !!root._plugins.kdeconnect_sftp
+                visible: !!root._plugins.kdeconnect_sftp && PhoneConnect.supports(root.phone, "kdeconnect_sftp")
                 iconName: "folder-symbolic"
                 key: "phone.browse"
                 tip: true
@@ -37,7 +38,7 @@ Item {
                 }
             },
             MIconButton {
-                visible: !!root._plugins.kdeconnect_findmyphone
+                visible: !!root._plugins.kdeconnect_findmyphone && PhoneConnect.supports(root.phone, "kdeconnect_findmyphone")
                 iconName: "audio-volume-high-symbolic"
                 key: "phone.ring"
                 tip: true
@@ -92,12 +93,13 @@ Item {
 
         // Everyday switches; the rest are in Settings.
         Repeater {
+            // Only what this phone can do.
             model: [
                 { plugin: "kdeconnect_clipboard", key: "clipboard" },
                 { plugin: "kdeconnect_notifications", key: "notifications" },
                 { plugin: "kdeconnect_mpriscontrol", key: "media" },
                 { plugin: "kdeconnect_runcommand", key: "runCommands" }
-            ]
+            ].filter(r => PhoneConnect.supports(root.phone, r.plugin))
             MListItem {
                 required property var modelData
                 Layout.fillWidth: true

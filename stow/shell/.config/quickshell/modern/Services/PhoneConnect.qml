@@ -73,6 +73,14 @@ Singleton {
         browser.running = true;
     }
 
+    // The phone said it can do this when it connected (supportedPlugins:
+    // its app's capabilities; an iPhone has no file browsing, for one).
+    // Unknown until then: offer it, as before.
+    function supports(device: var, plugin: string): bool {
+        const list = device && device.supported;
+        return !Array.isArray(list) || list.length === 0 || list.indexOf(plugin) >= 0;
+    }
+
     function setPlugin(id: string, plugin: string, on: bool) {
         // Show the change at once; the next read confirms it.
         const next = root.devices.map(d => {

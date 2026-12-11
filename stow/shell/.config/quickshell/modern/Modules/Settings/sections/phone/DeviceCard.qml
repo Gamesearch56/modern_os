@@ -86,7 +86,7 @@ MCard {
                 onClicked: PhoneConnect.pair(root.device.id)
             }
             MButton {
-                visible: root.connected
+                visible: root.connected && PhoneConnect.supports(root.device, "kdeconnect_findmyphone")
                 kind: "tonal"
                 iconName: "audio-volume-high-symbolic"
                 key: "phone.ring"
@@ -94,6 +94,7 @@ MCard {
             }
             MButton {
                 visible: root.connected && !!(root.device.plugins || {}).kdeconnect_sftp
+                    && PhoneConnect.supports(root.device, "kdeconnect_sftp")
                 kind: "tonal"
                 iconName: "folder-symbolic"
                 key: "phone.browse"

@@ -28,6 +28,7 @@ case "$*" in
     *"get-property"*"/battery"*" charge") echo "i 82" ;;
     *"get-property"*"/battery"*"isCharging") echo "b true" ;;
     *"get-property"*" type") echo 's "smartphone"' ;;
+    *"get-property"*"abc_123"*" supportedPlugins") echo 'as 3 "kdeconnect_battery" "kdeconnect_share" "kdeconnect_unknownthing"' ;;
     *"isPluginEnabled s kdeconnect_clipboard"*) echo "b false" ;;
     *"isPluginEnabled"*) echo "b true" ;;
 esac
@@ -48,9 +49,10 @@ assert [x["id"] for x in d] == ["abc_123", "tab_9"], d
 p = d[0]
 assert p["paired"] and p["reachable"] and p["battery"] == 82 and p["charging"] is True, p
 assert p["plugins"]["kdeconnect_clipboard"] is False and p["plugins"]["kdeconnect_runcommand"] is True, p
-assert not d[1]["paired"] and "plugins" not in d[1]
+assert p["supported"] == ["kdeconnect_share", "kdeconnect_battery"], p
+assert not d[1]["paired"] and "plugins" not in d[1] and "supported" not in d[1]
 PY
-then ok "devices: paired first, battery, plugins"; else err "list: $out"; fi
+then ok "devices: paired first, battery, plugins, what the phone supports"; else err "list: $out"; fi
 
 out="$("$PH" commands)"
 if [ "$out" = '[{"id": "{a1}", "name": "Lauter", "command": "modern volume up"}, {"id": "{a2}", "name": "Aus", "command": "poweroff"}]' ]; then

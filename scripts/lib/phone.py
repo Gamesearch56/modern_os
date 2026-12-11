@@ -8,8 +8,9 @@
     phone.py commands                  PC commands the phone can run (JSON)
     phone.py set-commands JSON         replace them on every paired device
 
-Devices come from kdeconnect-cli; battery, type and plugins from the
-daemon over D-Bus (busctl). The commands live in each device's
+Devices come from kdeconnect-cli; battery, type, plugins and the plugins
+the phone supports (its app's capabilities) from the daemon over D-Bus
+(busctl). The commands live in each device's
 kdeconnect_runcommand config (QSettings, @ByteArray JSON), so commands set
 up earlier in KDE Connect's own settings show up here too.
 """
@@ -65,6 +66,14 @@ def prop(path, iface, name):
     if kind == "s":
         return raw[1:-1] if raw.startswith('"') else raw
     return None
+
+
+def prop_list(path, iface, name):
+    """busctl get-property for a string list: 'as 2 "a" "b"' -> ["a", "b"]."""
+    out = busctl("get-property", BUS, path, iface, name)
+    if not out.startswith("as "):
+        return []
+    return re.findall(r'"([^"]*)"', out)
 
 
 def dev_path(ident):
@@ -135,6 +144,12 @@ def devices():
                                           "org.kde.kdeconnect.device.battery", "isCharging"))
         if d["paired"]:
             d["plugins"] = {p: plugin_on(ident, p) for p in PLUGINS}
+            # What the phone said it can do when it connected (its app's
+            # capabilities): an iPhone has no file browsing, for one.
+            # Empty while unknown; the shell then offers everything.
+            supported = prop_list(dev_path(ident), iface, "supportedPlugins")
+            if supported:
+                d["supported"] = [p for p in PLUGINS if p in supported]
         found.append(d)
     # Connected first, then paired, then the rest, each by name.
     found.sort(key=lambda d: (not (d["paired"] and d["reachable"]), not d["paired"], d["name"].lower()))
