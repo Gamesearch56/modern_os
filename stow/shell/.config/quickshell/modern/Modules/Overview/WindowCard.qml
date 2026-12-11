@@ -32,6 +32,15 @@ Item {
         const n = Apps.displayNameForHint(root._class);
         return n.length ? n : (root._rawTitle.length && root._rawTitle !== "~" ? root._rawTitle : root._class);
     }
+    // The same icon the dock and the launcher show: ModernOS apps by their
+    // own mark (shell windows by title, the others by class).
+    readonly property string _icon: {
+        const titled = SystemIcons.glyph(root._rawTitle);
+        if (titled.length)
+            return titled;
+        const own = SystemIcons.glyph(root._class);
+        return own.length ? own : (Apps.resolveIcon(root._class) || "application-x-executable");
+    }
     readonly property int _workspaceId: {
         const direct = root.win && root.win.workspace ? Number(root.win.workspace.id) : 0;
         if (direct > 0)
@@ -116,10 +125,7 @@ Item {
             MIcon {
                 anchors.centerIn: parent
                 visible: !capture.hasContent
-                name: {
-                    const mark = SystemIcons.glyph(root._rawTitle);
-                    return mark.length ? mark : (Apps.resolveIcon(root._class) || "application-x-executable");
-                }
+                name: root._icon
                 size: Tokens.icon.lg
                 tint: false
                 preferSymbolic: false
@@ -147,7 +153,7 @@ Item {
         spacing: Tokens.spacing.md
 
         MIcon {
-            name: Apps.resolveIcon(root._class) || "application-x-executable"
+            name: root._icon
             size: Tokens.icon.sm
             tint: false
             preferSymbolic: false
