@@ -36,12 +36,18 @@ from_manager() {
 
 marked_secret() {
     command -v wl-paste >/dev/null 2>&1 || return 1
-    wl-paste --list-types 2>/dev/null | grep -qx 'x-kde-passwordManagerHint'
+    # Read all of it first: an early grep -q match would break the pipe,
+    # and pipefail would then call a marked copy unmarked.
+    local types
+    types="$(wl-paste --list-types 2>/dev/null || true)"
+    grep -qx 'x-kde-passwordManagerHint' <<<"$types"
 }
 
 line_of() {
     # The full cliphist line for ID (delete and decode take the whole line).
-    cliphist list | awk -F '\t' -v id="$1" '$1 == id { print; exit }'
+    # awk reads to the end: stopping early would break cliphist's pipe,
+    # which pipefail turns into a failed delete.
+    cliphist list | awk -F '\t' -v id="$1" '$1 == id && !found { print; found = 1 }'
 }
 
 case "$cmd" in
