@@ -262,6 +262,9 @@ Item {
         anchors.fill: parent
         // Locked until the launcher is open, so a click still launches.
         canDrag: Launcher.open
+        // While a program opens the pin shows the watch itself. A cover
+        // over the whole dock (LaunchBusy) took the hover from the pins.
+        cursorShape: LaunchCursor.busy || AppLaunch.busy ? Qt.BusyCursor : Qt.PointingHandCursor
         onTapped: root._open()
         onWheel: (w) => root._scroll(w)
         onDragBegan: (x, y) => {
