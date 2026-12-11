@@ -134,8 +134,8 @@ Singleton {
         wins.moveWindowToWorkspace("", id);
     }
 
-    function moveWindowToWorkspace(address: string, id: int) {
-        wins.moveWindowToWorkspace(address, id);
+    function moveWindowToWorkspace(address: string, id: int, follow: var) {
+        wins.moveWindowToWorkspace(address, id, follow);
     }
 
     function _rangeForId(id: int): var {

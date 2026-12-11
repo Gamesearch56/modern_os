@@ -158,15 +158,17 @@ Singleton {
         if (!fw || String(fw.name || fw.id) !== workspace)
             return;
         Logger.info("AppLaunch", home.id + " opened on " + workspace + ", moving to " + home.workspace);
-        Hypr.moveWindowToWorkspace(address, Number(home.workspace));
+        Hypr.moveWindowToWorkspace(address, Number(home.workspace), false);
     }
 
     function _windowOpened(address: string, cls: string, title: string) {
         for (const p of root.pending) {
             if (root._ours(p, cls, address, title)) {
                 // Numbered workspaces only: named and special ones are
-                // placed by their own rules.
-                if (/^\d+$/.test(p.workspace)) {
+                // placed by their own rules. A program that already had a
+                // window was only brought forward (Steam from the dock):
+                // its windows stay where they are.
+                if (!p.already && /^\d+$/.test(p.workspace)) {
                     root._homes = root._homes.filter(h => h.id !== p.id).concat([{
                         id: p.id, hints: p.hints, workspace: p.workspace,
                         until: Date.now() + Motion.launchHomeMs
