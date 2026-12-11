@@ -21,15 +21,11 @@ Item {
     readonly property string _class: String(root._ipc.class || root.win?.class || root._ipc.initialClass || "")
     readonly property string _rawTitle: String(root.win?.title || root._ipc.title || "").trim()
     readonly property string _appName: {
-        // The compositor title stays modern.files so window rules still match.
-        if (root._rawTitle === "modern.files")
-            return I18n.t("files.launcherName");
-        if (root._rawTitle === "modern.wallpaper")
-            return I18n.t("wallpaper.launcherName");
-        if (root._rawTitle === "modern.cheatsheet")
-            return I18n.t("cheatsheet.launcherName");
-        if (root._rawTitle === "modern.bugreport")
-            return I18n.t("bugReport.launcherName");
+        // Shell windows keep their id as the compositor title
+        // (modern.files, modern.settings) so window rules still match.
+        const titled = ModernApps.shortName(root._rawTitle);
+        if (titled.length)
+            return titled;
         const own = ModernApps.shortName(root._class);
         if (own.length)
             return own;

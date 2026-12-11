@@ -5,8 +5,8 @@ import QtQuick
 
 // This desktop's own applications that ship a .desktop file. Name= is
 // the full product name ("ModernOS Texteditor"), which Settings lists;
-// the launcher, dock, and window cards use the short name instead.
-// A new app adds one row here.
+// the launcher, dock, window cards and the Applications list use the
+// short name instead. A new app adds one row here.
 Singleton {
     id: root
 
@@ -18,7 +18,10 @@ Singleton {
         "modern.manual": { nameKey: "manual.launcherName", icon: "modern-manual" },
         "modern.wallpaper": { nameKey: "wallpaper.launcherName", icon: "modern-wallpaper" },
         "modern.cheatsheet": { nameKey: "cheatsheet.launcherName", icon: "modern-cheatsheet" },
-        "modern.bugreport": { nameKey: "bugReport.launcherName", icon: "modern-bugreport" }
+        "modern.bugreport": { nameKey: "bugReport.launcherName", icon: "modern-bugreport" },
+        // Windows inside the shell, titled with their id (no .desktop).
+        "modern.settings": { nameKey: "settings.title", icon: "modern-settings" },
+        "modern.store": { nameKey: "store.title", icon: "modern-store" }
     })
 
     function _key(raw: string): string {

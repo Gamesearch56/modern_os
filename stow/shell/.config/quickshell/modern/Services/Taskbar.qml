@@ -22,6 +22,8 @@ Singleton {
         void Tray.items;
         void RunningApps.apps;
         const wins = Hypr.toplevelList || [];
+        // ModernOS windows are titled with their id (modern.settings):
+        // show the app's name instead.
         return Entries.build(
             wins,
             Tray.orphans(wins),
@@ -36,7 +38,10 @@ Singleton {
                 }
                 return Apps.resolveIcon(hint);
             }
-        );
+        ).map(e => {
+            const own = ModernApps.shortName(String(e.title || ""));
+            return own.length ? Object.assign({}, e, { title: own }) : e;
+        });
     }
 
     // Set from onEntriesChanged, not bound: a reload tears the old binding
