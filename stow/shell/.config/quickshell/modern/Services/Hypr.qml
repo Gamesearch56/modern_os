@@ -20,9 +20,20 @@ Singleton {
         if (!t)
             return [];
         const vals = t.values;
-        if (vals && vals.length !== undefined)
-            return vals;
-        return [];
+        if (!vals || vals.length === undefined)
+            return [];
+        // Quickshell keeps a window whose closewindow event it missed, and
+        // refreshToplevels() never drops it (Steam's dock dot stayed after
+        // quitting). Only windows Hyprland still lists count.
+        const live = root._live;
+        return live ? vals.filter(w => live[root._addrKey(w && w.address)] === true) : vals;
+    }
+    // Addresses from the last `hyprctl clients -j`, kept current by the
+    // open/close events in between; null until the first answer.
+    property var _live: null
+
+    function _addrKey(a: var): string {
+        return String(a || "").toLowerCase().replace(/^0x/, "");
     }
     readonly property var focusedWorkspace: Hyprland.focusedWorkspace
     readonly property var focusedToplevel: Hyprland.focusedToplevel
@@ -493,6 +504,73 @@ Singleton {
             Hyprland.refreshToplevels();
         } catch (e) {
             Logger.warn("Hypr", "refreshToplevels: " + e);
+        }
+        if (!clientsProc.running) {
+            root._openedSince = ({});
+            clientsProc.running = true;
+        }
+    }
+    // Windows opened while `hyprctl clients` runs may miss its answer.
+    property var _openedSince: ({})
+
+    function _liveEvent(event: var) {
+        const name = String(event && event.name || "");
+        if (name !== "openwindow" && name !== "closewindow")
+            return;
+        const key = root._addrKey(String(event.data || "").split(",")[0]);
+        if (!key.length)
+            return;
+        if (clientsProc.running) {
+            const o = Object.assign({}, root._openedSince);
+            if (name === "openwindow")
+                o[key] = true;
+            else
+                delete o[key];
+            root._openedSince = o;
+        }
+        if (!root._live)
+            return;
+        const next = Object.assign({}, root._live);
+        if (name === "openwindow")
+            next[key] = true;
+        else
+            delete next[key];
+        root._live = next;
+        if (name === "closewindow")
+            liveSettle.restart();
+    }
+
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) { root._liveEvent(event); }
+    }
+
+    // A close can come in a burst (Steam quits several windows at once).
+    Timer {
+        id: liveSettle
+        interval: Motion.mediumMs
+        onTriggered: root.refreshToplevels()
+    }
+
+    Process {
+        id: clientsProc
+        command: ["hyprctl", "clients", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const list = JSON.parse(this.text || "[]");
+                    if (!Array.isArray(list))
+                        return;
+                    const live = {};
+                    for (const c of list)
+                        live[root._addrKey(c && c.address)] = true;
+                    for (const k in root._openedSince)
+                        live[k] = true;
+                    root._live = live;
+                } catch (e) {
+                    Logger.warn("Hypr", "clients: " + e);
+                }
+            }
         }
     }
 
