@@ -12,6 +12,8 @@ ColumnLayout {
     spacing: Tokens.spacing.lg
 
     readonly property bool live: PhoneConnect.enabled && !PhoneConnect.missing
+
+    readonly property bool _hasDevices: PhoneConnect.paired.length + PhoneConnect.nearby.length > 0
     // The paired phone the feature switches apply to.
     property string chosen: ""
     readonly property var current: {
@@ -67,12 +69,32 @@ ColumnLayout {
         }
     }
 
-    // Devices.
-    MSectionHeader {
+    // Devices: the search sits by the heading and runs as a bar over the
+    // list, like Wi-Fi and Bluetooth.
+    RowLayout {
         visible: root.live
-        key: "phone.devices"
-        styleName: "titleMedium"
-        topMargin: Tokens.spacing.xl
+        Layout.fillWidth: true
+        Layout.topMargin: Tokens.spacing.xl
+        spacing: Tokens.spacing.sm
+        MText {
+            key: "phone.devices"
+            styleName: "titleMedium"
+            Layout.fillWidth: true
+        }
+        MIconButton {
+            visible: root._hasDevices
+            iconName: "view-refresh"
+            key: "phone.search"
+            iconSize: Tokens.icon.sm
+            busy: PhoneConnect.searching
+            enabled: !PhoneConnect.searching
+            onClicked: PhoneConnect.search()
+        }
+    }
+    MLinearProgress {
+        visible: root.live && PhoneConnect.searching
+        Layout.fillWidth: true
+        indeterminate: true
     }
     Repeater {
         model: root.live ? PhoneConnect.paired.concat(PhoneConnect.nearby) : []
@@ -118,7 +140,7 @@ ColumnLayout {
         }
     }
     MButton {
-        visible: root.live
+        visible: root.live && !root._hasDevices
         Layout.alignment: Qt.AlignHCenter
         kind: "tonal"
         iconName: "view-refresh-symbolic"
