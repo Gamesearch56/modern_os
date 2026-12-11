@@ -102,27 +102,27 @@ ColumnLayout {
         }
     }
     MField {
-        labelKey: "settings.fields.gapsTop"
+        labelKey: "settings.fields.gapsSides"
         MSlider {
             from: 0
             to: 40
             decimals: 0
-            value: Config.windows?.gapsTop ?? Config.windows?.gapsOut ?? 10
+            value: Config.windows?.gapsOut ?? 10
             showValue: true
-            onMoved: (v) => Hypr.setGapsOut(Config.windows, ({ gapsTop: v }))
-            onCommitted: (v) => ConfigWrite.set("windows.gapsTop", Math.round(v))
+            onMoved: (v) => Hypr.setGapsOut(Config.windows, ({ gapsOut: v }))
+            onCommitted: (v) => ConfigWrite.set("windows.gapsOut", Math.round(v))
         }
     }
     MField {
-        labelKey: "settings.fields.gapsBottom"
+        labelKey: "settings.fields.gapsVertical"
         MSlider {
             from: 0
             to: 40
             decimals: 0
-            value: Config.windows?.gapsBottom ?? Config.windows?.gapsOut ?? 10
+            value: Config.windows?.gapsVertical ?? Config.windows?.gapsOut ?? 10
             showValue: true
-            onMoved: (v) => Hypr.setGapsOut(Config.windows, ({ gapsBottom: v }))
-            onCommitted: (v) => ConfigWrite.set("windows.gapsBottom", Math.round(v))
+            onMoved: (v) => Hypr.setGapsOut(Config.windows, ({ gapsVertical: v }))
+            onCommitted: (v) => ConfigWrite.set("windows.gapsVertical", Math.round(v))
         }
     }
 }

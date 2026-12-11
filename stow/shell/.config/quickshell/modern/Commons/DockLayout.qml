@@ -212,8 +212,7 @@ Singleton {
         void Config.generation;
         const node = Config.windows || {};
         const side = node.gapsOut !== undefined ? Number(node.gapsOut) : 10;
-        const raw = root.position === "top" ? Number(node.gapsTop ?? side)
-            : root.position === "bottom" ? Number(node.gapsBottom ?? side) : side;
+        const raw = root.vertical ? side : Number(node.gapsVertical ?? side);
         return raw >= 0 ? raw : 10;
     }
     // Clear space past a top or bottom strip for a pin that hops while

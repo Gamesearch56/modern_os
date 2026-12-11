@@ -420,8 +420,7 @@
     "opacity": 1.0,
     "gapsIn": 5,
     "gapsOut": 10,
-    "gapsTop": 10,
-    "gapsBottom": 10,
+    "gapsVertical": 10,
     "layout": "dwindle",
     "snap": true,
     "workspaceLayouts": {}

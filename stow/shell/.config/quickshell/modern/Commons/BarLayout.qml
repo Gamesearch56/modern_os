@@ -127,8 +127,7 @@ Singleton {
     readonly property real screenGap: {
         const w = Config.windows || {};
         const side = Number(w.gapsOut ?? 10);
-        return root.position === "top" ? Number(w.gapsTop ?? side)
-            : root.position === "bottom" ? Number(w.gapsBottom ?? side) : side;
+        return root.vertical ? side : Number(w.gapsVertical ?? side);
     }
     readonly property real exclusive: root.autoHide
         ? 0 : Math.max(0, root.strip + root.windowPad - root.screenGap)

@@ -89,15 +89,11 @@ local blur_on = not soft and not light and blur > 0
 -- and blending it costs fill rate.
 local win_alpha = light and 1 or math.max(0, math.min(1, config.value("windows.opacity", 1.0)))
 local gaps_in = config.value("windows.gapsIn", 5)
--- Settings → Design → Windows: top and bottom have their own gap, the
--- sides share gapsOut (an older config without them keeps gapsOut).
+-- Settings → Design → Windows: one gap left and right (gapsOut), one top
+-- and bottom (gapsVertical; an older config without it keeps gapsOut).
 local gaps_side = config.value("windows.gapsOut", 10)
-local gaps_out = {
-    top = config.value("windows.gapsTop", gaps_side),
-    right = gaps_side,
-    bottom = config.value("windows.gapsBottom", gaps_side),
-    left = gaps_side,
-}
+local gaps_vert = config.value("windows.gapsVertical", gaps_side)
+local gaps_out = { top = gaps_vert, right = gaps_side, bottom = gaps_vert, left = gaps_side }
 -- Settings → Design → Windows: how tiles are arranged, and whether a
 -- dragged floating window snaps to screen edges and other windows.
 local layouts = { dwindle = true, master = true, scrolling = true }

@@ -284,14 +284,15 @@ Singleton {
         Quickshell.execDetached(["hyprctl", "keyword", k, v]);
     }
 
-    // Gaps to the screen edges: top, bottom, and the sides (gapsOut).
+    // Gaps to the screen edges: the sides (gapsOut), top and bottom
+    // (gapsVertical).
     // Overrides preview a slider before it is saved.
     function setGapsOut(win: var, overrides: var) {
         const w = Object.assign({}, win || {}, overrides || {});
         const n = v => Math.max(0, Math.round(Number(v)));
         const side = n(w.gapsOut ?? 10);
-        const top = n(w.gapsTop ?? side);
-        const bottom = n(w.gapsBottom ?? side);
+        const top = n(w.gapsVertical ?? side);
+        const bottom = top;
         if (root._lua)
             Quickshell.execDetached(["hyprctl", "eval",
                 "hl.config({ general = { gaps_out = { top = " + top + ", right = " + side
@@ -352,7 +353,7 @@ Singleton {
             ? value : (Config.design || {});
         if (p === "windows.gapsIn")
             root.keyword("general:gaps_in", String(value ?? win.gapsIn ?? 5));
-        else if (p === "windows.gapsOut" || p === "windows.gapsTop" || p === "windows.gapsBottom")
+        else if (p === "windows.gapsOut" || p === "windows.gapsVertical")
             root.setGapsOut(Config.windows || {});
         else if (p === "windows.opacity")
             root.setWindowOpacity(value ?? win.opacity ?? 1);
