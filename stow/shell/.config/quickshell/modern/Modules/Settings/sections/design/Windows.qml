@@ -90,18 +90,6 @@ ColumnLayout {
     }
 
     MField {
-        labelKey: "settings.fields.gapsIn"
-        MSlider {
-            from: 0
-            to: 24
-            decimals: 0
-            value: Config.windows?.gapsIn ?? 5
-            showValue: true
-            onMoved: (v) => Hypr.keyword("general:gaps_in", String(Math.round(v)))
-            onCommitted: (v) => ConfigWrite.set("windows.gapsIn", Math.round(v))
-        }
-    }
-    MField {
         labelKey: "settings.fields.gapsSides"
         MSlider {
             from: 0
@@ -123,6 +111,18 @@ ColumnLayout {
             showValue: true
             onMoved: (v) => Hypr.setGapsOut(Config.windows, ({ gapsVertical: v }))
             onCommitted: (v) => ConfigWrite.set("windows.gapsVertical", Math.round(v))
+        }
+    }
+    MField {
+        labelKey: "settings.fields.gapsIn"
+        MSlider {
+            from: 0
+            to: 24
+            decimals: 0
+            value: Config.windows?.gapsIn ?? 5
+            showValue: true
+            onMoved: (v) => Hypr.keyword("general:gaps_in", String(Math.round(v)))
+            onCommitted: (v) => ConfigWrite.set("windows.gapsIn", Math.round(v))
         }
     }
 }
