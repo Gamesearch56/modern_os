@@ -56,7 +56,7 @@ dofile("modules/keybinds.lua")
 local function find(keys) for _, b in ipairs(binds) do if b.keys == keys then return b end end end
 local tab, rel, relShift = find("ALT + TAB"), find("ALT + ALT_L"), find("ALT + SHIFT + ALT_L")
 assert(tab and find("ALT + SHIFT + TAB"), "tab binds")
-assert(rel and rel.opts.release and rel.opts.non_consuming and relShift, "release binds")
+assert(rel and rel.opts.release and rel.opts.transparent and rel.opts.non_consuming and relShift, "release binds")
 rel.d()
 assert(#execs == 0, "a plain Alt release runs nothing")
 tab.d()

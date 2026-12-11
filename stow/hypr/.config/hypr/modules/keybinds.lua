@@ -273,7 +273,9 @@ for action, dispatcher in pairs(bindings) do
 end
 
 -- Letting go of the Alt+Tab modifier switches to the chosen window. It
--- passes through, so apps still see the key go up.
+-- passes through, so apps still see the key go up. Transparent: pressing
+-- Tab while Alt is held would otherwise shadow this release bind, and the
+-- Overview stayed open after letting go.
 local release_keys = {
     ALT = { "ALT_L", "ALT_R" },
     SUPER = { "SUPER_L", "SUPER_R" },
@@ -285,6 +287,7 @@ do
     local mod = key and key:match("^%s*(%u+)%s*%+")
     local opts = {
         release = true,
+        transparent = true,
         non_consuming = true,
         dont_inhibit = true,
         allow_input_capture = true,
