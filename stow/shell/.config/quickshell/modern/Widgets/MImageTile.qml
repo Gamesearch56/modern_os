@@ -202,6 +202,7 @@ Item {
     }
 
     Item {
+        id: removeBtn
         visible: root.removable
         z: 3
         anchors.right: parent.right
@@ -246,6 +247,12 @@ Item {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: root.removeClicked()
+        }
+
+        MTooltip {
+            open: removeMa.containsMouse
+            key: "wallpaper.remove"
+            anchor: removeBtn
         }
     }
 

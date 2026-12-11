@@ -8,6 +8,7 @@ Item {
     implicitHeight: BarLayout.height
 
     MIconButton {
+        tip: false
         tabFocus: false
         anchors.fill: parent
         iconName: "system-shutdown-symbolic"

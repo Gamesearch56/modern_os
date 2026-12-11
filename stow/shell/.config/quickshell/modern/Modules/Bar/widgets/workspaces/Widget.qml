@@ -272,6 +272,7 @@ Item {
             id: addChip
             model: root.canAdd ? 1 : 0
             MIconButton {
+                tip: false
                 tabFocus: false
                 iconName: "list-add-symbolic"
                 key: "bar.workspaceAdd"

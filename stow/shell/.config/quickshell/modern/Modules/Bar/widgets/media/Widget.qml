@@ -175,6 +175,7 @@ Item {
                 Layout.rightMargin: -Tokens.spacing.xs
 
                 MIconButton {
+                    tip: false
                     anchors.centerIn: parent
                     width: root._art
                     height: root._art

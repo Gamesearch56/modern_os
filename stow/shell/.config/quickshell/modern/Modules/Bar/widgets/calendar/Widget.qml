@@ -8,6 +8,7 @@ Item {
     implicitHeight: Tokens.spacing.xxl
 
     MIconButton {
+        tip: false
         tabFocus: false
         anchors.centerIn: parent
         iconName: "x-office-calendar-symbolic"
