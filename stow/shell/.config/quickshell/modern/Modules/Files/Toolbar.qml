@@ -6,18 +6,18 @@ import "../../Services"
 
 RowLayout {
     id: root
-    property bool loading: false
+    property bool loading: false; readonly property int _room: [24, 18].filter(n => root.width >= Tokens.spacing.xxl * n).length // narrow: fewer buttons
     enabled: !Files.covered || FilesSearch.popup
     anchors.fill: parent
     spacing: Tokens.spacing.xs
 
     MIconButton { iconName: "go-previous"; key: "files.toolbar.back"; tip: true; enabled: FilesHistory.back.length > 0; onClicked: Files.back() }
-    MIconButton { iconName: "go-next"; key: "files.toolbar.forward"; tip: true; enabled: FilesHistory.forward.length > 0; onClicked: Files.forward() }
+    MIconButton { iconName: "go-next"; key: "files.toolbar.forward"; tip: true; visible: root._room >= 2; enabled: FilesHistory.forward.length > 0; onClicked: Files.forward() }
     MIconButton { iconName: "go-up"; key: "files.toolbar.up"; tip: true; onClicked: Files.up() }
     MIconButton {
         iconName: "view-refresh-symbolic"
         key: Files.place === "network" ? "files.network.rescan" : "files.menu.reload"
-        tip: true
+        tip: true; visible: root._room >= 1
         enabled: Files.place === "network" || Files.path.length > 0
         onClicked: Files.place === "network" ? FilesPlaces.reload() : Files.refresh()
     }
@@ -109,7 +109,7 @@ RowLayout {
     }
     MIconButton {
         iconName: "settings-configure"
-        key: "files.toolbar.details"; tip: true
+        key: "files.toolbar.details"; tip: true; visible: root._room >= 1
         onClicked: detailsMenu.open = !detailsMenu.open
         DetailsMenu { id: detailsMenu }
     }
@@ -120,7 +120,7 @@ RowLayout {
     }
     MIconButton {
         iconName: "utilities-terminal"
-        key: "files.toolbar.terminal"; tip: true
+        key: "files.toolbar.terminal"; tip: true; visible: root._room >= 2
         onClicked: { FilesPlaces.openTerminal(Files.path); Files.hide(); }
     }
 
