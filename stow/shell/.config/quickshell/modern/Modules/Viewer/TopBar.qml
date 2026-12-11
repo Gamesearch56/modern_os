@@ -13,6 +13,12 @@ Rectangle {
     property int percent: 100
     readonly property bool menuOpen: more.open
     readonly property var tools: ["zoomOut", "zoomIn", "fit", "rotateLeft", "rotateRight", "edit", "info", "fullscreen"]
+    // A narrow window drops buttons step by step (their keys still work):
+    // rotation, then zoom and fit with the percentage, then info.
+    readonly property var _shownTools: root.tools.filter(t =>
+        ((t !== "rotateLeft" && t !== "rotateRight") || root.width >= Tokens.spacing.xxl * 20)
+        && ((t !== "zoomOut" && t !== "zoomIn" && t !== "fit") || root.width >= Tokens.spacing.xxl * 16)
+        && (t !== "info" || root.width >= Tokens.spacing.xxl * 12))
 
     implicitHeight: row.implicitHeight + Tokens.spacing.sm * 2
     radius: Tokens.radius.full
@@ -44,7 +50,7 @@ Rectangle {
         }
 
         MText {
-            visible: !ViewerDoc.empty && !ViewerEdit.active
+            visible: !ViewerDoc.empty && !ViewerEdit.active && root.width >= Tokens.spacing.xxl * 16
             Layout.leftMargin: Tokens.spacing.sm
             key: "viewer.percent"
             params: ({ percent: root.percent })
@@ -53,7 +59,7 @@ Rectangle {
         }
 
         Repeater {
-            model: ViewerDoc.empty || ViewerEdit.active ? [] : root.tools
+            model: ViewerDoc.empty || ViewerEdit.active ? [] : root._shownTools
             delegate: MIconButton {
                 required property string modelData
                 readonly property var def: root.actions ? root.actions.def(modelData) : null

@@ -11,7 +11,9 @@ ColumnLayout {
 
     readonly property string sectionId: String(section && section.id || "")
     readonly property var packages: section && section.packages ? section.packages : []
-    readonly property int columns: 6
+    // Six tiles a row; a narrow window fits fewer (at least two).
+    readonly property int columns: Math.max(2, Math.min(6,
+        Math.floor((root.width + Tokens.spacing.xs) / (Tokens.store.tile + Tokens.spacing.xs))))
 
     spacing: Tokens.spacing.sm
     Layout.fillWidth: true

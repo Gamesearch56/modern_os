@@ -24,10 +24,11 @@ FloatingWindow {
     Component.onCompleted: Qt.callLater(() => nav.focusSearch())
 
     MWindowShell {
+        id: manualShell
         anchors.fill: parent
         titleKey: "manual.title"
         iconName: "modern-manual-symbolic"
-        titleColumnWidth: Tokens.spacing.xxl * 9
+        titleColumnWidth: manualShell.sideWidth
         chromeOpacity: 1
         busy: ManualDocs.loading
         onClosed: Qt.quit()
@@ -62,7 +63,7 @@ FloatingWindow {
             spacing: Tokens.spacing.lg
 
             MPane {
-                Layout.preferredWidth: Tokens.spacing.xxl * 9
+                Layout.preferredWidth: manualShell.sideWidth
                 Layout.fillHeight: true
 
                 Nav {

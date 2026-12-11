@@ -42,7 +42,9 @@ Scope {
                     spacing: Tokens.spacing.md
 
                     MPane {
-                        Layouts.Layout.preferredWidth: Tokens.window.filesPlaces
+                        // Less room for the places in a narrow window.
+                        Layouts.Layout.preferredWidth: Math.min(Tokens.window.filesPlaces,
+                            Math.max(Tokens.spacing.xxl * 6, parent.width * 0.3))
                         Layouts.Layout.fillHeight: true
 
                         Places {

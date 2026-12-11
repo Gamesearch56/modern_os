@@ -40,7 +40,7 @@ Scope {
                 iconName: "modern-store-symbolic"
                 actionKey: Store.detailName.length ? "store.back" : ""
                 actionIcon: Store.detailName.length ? "go-previous" : ""
-                titleColumnWidth: Tokens.spacing.xxl * 9
+                titleColumnWidth: card.sideWidth
                 busy: Store.loading || Store.detailLoading || Store.mutating.length > 0
                 onClosed: Store.hide()
                 onActionClicked: Store.goBack()
@@ -71,7 +71,7 @@ Scope {
                     spacing: Tokens.spacing.lg
 
                     MPane {
-                        Layout.preferredWidth: Tokens.spacing.xxl * 9
+                        Layout.preferredWidth: card.sideWidth
                         Layout.fillHeight: true
 
                         Nav {

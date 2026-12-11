@@ -12,6 +12,10 @@ ColumnLayout {
     readonly property var _mid: root.packages.length > 1 ? root.packages[1] : ({})
     readonly property var _trail: root.packages.length > 2 ? root.packages[2] : ({})
 
+    // A narrow window shows only the lead card; the side ones come back
+    // when there is room.
+    readonly property int _shown: root.width >= Tokens.spacing.xxl * 16 ? root.packages.length : Math.min(1, root.packages.length)
+
     visible: root.packages.length > 0
     spacing: Tokens.spacing.sm
     Layout.fillWidth: true
@@ -36,23 +40,23 @@ ColumnLayout {
             Layout.row: 0
             Layout.column: 0
             Layout.rowSpan: 2
-            Layout.columnSpan: root.packages.length === 1 ? 2 : 1
+            Layout.columnSpan: root._shown === 1 ? 2 : 1
             Layout.fillWidth: true
             Layout.fillHeight: true
         }
 
         HeroSide {
-            visible: root.packages.length > 1
+            visible: root._shown > 1
             pkg: root._mid
             Layout.row: 0
             Layout.column: 1
-            Layout.rowSpan: root.packages.length < 3 ? 2 : 1
+            Layout.rowSpan: root._shown < 3 ? 2 : 1
             Layout.fillWidth: true
             Layout.fillHeight: true
         }
 
         HeroSide {
-            visible: root.packages.length > 2
+            visible: root._shown > 2
             pkg: root._trail
             Layout.row: 1
             Layout.column: 1

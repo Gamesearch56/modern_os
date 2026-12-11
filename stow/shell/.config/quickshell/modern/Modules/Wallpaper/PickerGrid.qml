@@ -12,7 +12,10 @@ Item {
     property bool _swallowMove: true
 
     signal removeRequested(string path)
-    readonly property int columns: 3
+    // Three a row; a narrow window shows two, then one, so the pictures
+    // stay big enough to tell apart.
+    readonly property int columns: root.width >= Tokens.spacing.xxl * 16 ? 3
+        : root.width >= Tokens.spacing.xxl * 8 ? 2 : 1
     readonly property real _gap: Tokens.spacing.xxs
     readonly property real _tileH: Tokens.spacing.xxl * 7
     readonly property real contentHeight: grid.contentHeight

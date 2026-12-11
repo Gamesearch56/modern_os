@@ -18,17 +18,18 @@ Item {
     }
 
     MWindowShell {
+        id: sheetShell
         anchors.fill: parent
         titleKey: "cheatsheet.title"
         iconName: "modern-cheatsheet-symbolic"
-        titleColumnWidth: Tokens.spacing.xxl * 9
+        titleColumnWidth: sheetShell.sideWidth
         onClosed: root.closed()
 
         RowLayout {
             spacing: Tokens.spacing.lg
 
             MPane {
-                Layout.preferredWidth: Tokens.spacing.xxl * 9
+                Layout.preferredWidth: sheetShell.sideWidth
                 Layout.fillHeight: true
 
                 Nav {

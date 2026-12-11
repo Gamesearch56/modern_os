@@ -72,7 +72,8 @@ Item {
 
                     GridLayout {
                         Layout.fillWidth: true
-                        columns: 2
+                        // One column in a narrow window.
+                        columns: width >= Tokens.spacing.xxl * 16 ? 2 : 1
                         columnSpacing: Tokens.spacing.sm
                         rowSpacing: Tokens.spacing.xs
 

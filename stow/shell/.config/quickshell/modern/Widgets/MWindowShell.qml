@@ -15,6 +15,10 @@ Item {
     property string actionIcon: ""
     property string iconName: ""
     property real titleColumnWidth: 0
+    // The side list (Settings, App Store, Manual, shortcuts): its usual
+    // width, less in a narrow window so the page beside it stays readable.
+    readonly property real sideWidth: Math.min(Tokens.spacing.xxl * 9,
+        Math.max(Tokens.spacing.xxl * 6, root.width * 0.32))
     property real chromeOpacity: Chrome.washOpacity
     property bool busy: false
     property alias trailing: chrome.trailing

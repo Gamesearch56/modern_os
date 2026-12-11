@@ -28,6 +28,10 @@ Rectangle {
     }
 
     implicitWidth: row.implicitWidth + Tokens.spacing.sm * 2
+    // In a narrow window the whole strip shrinks to fit instead of running
+    // past the edges; at its full width it stays as it is.
+    scale: root.parent ? Math.min(1, (root.parent.width - Tokens.spacing.md * 2) / Math.max(1, root.implicitWidth)) : 1
+    transformOrigin: Item.Bottom
     implicitHeight: row.implicitHeight + Tokens.spacing.sm * 2
     radius: Tokens.radius.full
     color: Colors.color.surfaceContainer
