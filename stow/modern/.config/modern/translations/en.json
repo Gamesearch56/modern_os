@@ -1295,12 +1295,12 @@
     },
     "layouts": {
       "title": "Window arrangement",
-      "hint": "- **Tiles:** New windows share the space.\n- **Main window:** One large window on the left, the others on the right.\n- **Columns:** Windows sit side by side. Scroll with SUPER + mouse wheel.\n\n**SUPER + J** adjusts the arrangement, **SUPER + SHIFT + L** changes only the workspace you are on.",
+      "hint": "**Tiles:** New windows share the space.\n\n**Main window:** One large window on the left, the others on the right.\n\n**Columns:** Windows sit side by side. Scroll with SUPER + mouse wheel.\n\n**SUPER + J** adjusts the arrangement, **SUPER + SHIFT + L** changes only the workspace you are on.",
       "dwindle": "Tiles",
       "master": "Main window",
       "scrolling": "Columns",
       "snap": "Snap floating windows",
-      "snapHint": "Floating windows only (SUPER + V makes a window float). While you drag one, it jumps to screen edges and next to other windows, keeping the usual gap.",
+      "snapHint": "Floating windows only (SUPER + V makes a window float). While you drag one, it jumps to screen edges and next to other windows; let go, it stays on the free part of the screen. Dragging it onto a workspace in the bar still works.",
       "toast": "Workspace {id}"
     }
   },

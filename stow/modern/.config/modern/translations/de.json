@@ -1295,12 +1295,12 @@
     },
     "layouts": {
       "title": "Fensteranordnung",
-      "hint": "- **Kacheln:** Neue Fenster teilen sich den Platz.\n- **Hauptfenster:** Ein großes Fenster links, die anderen rechts.\n- **Spalten:** Fenster stehen nebeneinander. Mit SUPER + Mausrad blättern.\n\n**SUPER + J** passt die Anordnung an, **SUPER + UMSCHALT + L** stellt nur die aktuelle Arbeitsfläche um.",
+      "hint": "**Kacheln:** Neue Fenster teilen sich den Platz.\n\n**Hauptfenster:** Ein großes Fenster links, die anderen rechts.\n\n**Spalten:** Fenster stehen nebeneinander. Mit SUPER + Mausrad blättern.\n\n**SUPER + J** passt die Anordnung an, **SUPER + UMSCHALT + L** stellt nur die aktuelle Arbeitsfläche um.",
       "dwindle": "Kacheln",
       "master": "Hauptfenster",
       "scrolling": "Spalten",
       "snap": "Schwebende Fenster einrasten",
-      "snapHint": "Nur für schwebende Fenster (SUPER + V schaltet ein Fenster auf schwebend). Beim Ziehen springt es an Bildschirmränder und neben andere Fenster, mit dem üblichen Abstand.",
+      "snapHint": "Nur für schwebende Fenster (SUPER + V schaltet ein Fenster auf schwebend). Beim Ziehen springt es an Bildschirmränder und neben andere Fenster; losgelassen bleibt es auf dem freien Bildschirmbereich. Auf eine Arbeitsfläche in der Leiste ziehen geht weiterhin.",
       "toast": "Arbeitsfläche {id}"
     }
   },
