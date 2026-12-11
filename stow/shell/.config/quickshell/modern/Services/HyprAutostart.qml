@@ -40,6 +40,10 @@ QtObject {
         const fieldn = root._norm(String(raw || ""));
         if (!needle.length || !fieldn.length)
             return false;
+        // Proton and umu games (Battle.net, WoW) carry steam_app_… classes:
+        // they are not the Steam client, so Steam's dock dot stays off.
+        if (/^steam_(app|proton)/i.test(String(raw || "")) && fieldn !== needle)
+            return false;
         if (root._urlTokens(needle, fieldn))
             return true;
         if (fieldn === needle)
