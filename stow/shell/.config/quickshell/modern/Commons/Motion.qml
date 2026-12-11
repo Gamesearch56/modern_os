@@ -97,6 +97,8 @@ Singleton {
     // second the launch indicator and the busy cursor give up on it.
     readonly property int durationLaunchSlow: 12000
     readonly property int durationLaunchGiveUp: 45000
+    // The tour opens sample windows, then the Overview on them.
+    readonly property int durationTourSamples: 1200
     // After a start, how long more windows of that program (Steam's login,
     // then its library) still open on the workspace it was started on.
     readonly property int durationLaunchHome: 30000
@@ -141,6 +143,7 @@ Singleton {
     readonly property int reportCaptureMs: root.durationReportCapture
     readonly property int followWatchMs: root.durationFollowWatch
     readonly property int launchFocusMs: root.durationLaunchFocus
+    readonly property int tourSamplesMs: root.durationTourSamples
     readonly property int launchSlowMs: root.durationLaunchSlow
     readonly property int launchGiveUpMs: root.durationLaunchGiveUp
     readonly property int launchHomeMs: root.durationLaunchHome

@@ -11,6 +11,9 @@ Singleton {
     id: root
 
     property bool hudOpen: false
+    // Where the capture toolbar ends, from the screen top (the tour card
+    // sits right under it).
+    property real toolbarBottom: 0
     property string mode: "region"
     property string tool: "screenshot"
     property string _lastPath: ""

@@ -10,17 +10,19 @@
 //   extra    fixed keys that are not configurable
 //   mark     what the card outlines on screen: "bar" | "dock" | ""
 //   laptop   only where a touchpad is found
-//   place    "left" when the card would cover what the step opened
+//   place    where the card sits: next to the "bar", the "controlCenter"
+//            panel or the capture "toolbar"; "left" when the middle is
+//            taken (the launcher); otherwise above the dock
 var steps = [
     { id: "welcome", icon: "start-here", keys: [], mark: "" },
-    { id: "bar", icon: "cs-panel", keys: [], mark: "bar" },
-    { id: "controlCenter", icon: "preferences-system", keys: ["controlCenter"], mark: "" },
+    { id: "bar", icon: "cs-panel", keys: [], mark: "bar", place: "bar" },
+    { id: "controlCenter", icon: "preferences-system", keys: ["controlCenter"], mark: "", place: "controlCenter" },
     { id: "launcher", icon: "view-app-grid-symbolic", keys: ["launcher"], mark: "", place: "left" },
     { id: "dock", icon: "view-bottom-pane-symbolic", keys: [], mark: "dock" },
     { id: "overview", icon: "view-pages-overview", keys: ["overview", "switcher"], mark: "" },
     { id: "trackpad", icon: "input-touchpad", keys: [], mark: "", laptop: true },
     { id: "files", icon: "system-file-manager", keys: ["fileManager"], mark: "" },
-    { id: "screenshots", icon: "camera-photo", keys: ["screenshotRegion", "colorPicker"], mark: "" },
+    { id: "screenshots", icon: "camera-photo", keys: ["screenshotRegion", "colorPicker"], mark: "", place: "toolbar" },
     { id: "clipboard", icon: "edit-paste", keys: ["clipboard"], mark: "" },
     { id: "wallpaper", icon: "preferences-desktop-wallpaper", keys: ["wallpaperPicker"], mark: "" },
     { id: "customize", icon: "preferences-desktop-theme", keys: ["settings"], mark: "" },

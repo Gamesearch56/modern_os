@@ -147,6 +147,12 @@ Item {
                 onActionClicked: ConfigWrite.set("clipboard.enabled", true)
             }
 
+            // While the list loads, the title and search stay at the top.
+            Item {
+                Layout.fillHeight: true
+                visible: !list.visible && Clipboard.loading
+            }
+
             MText {
                 Layout.fillWidth: true
                 visible: root.shown.length > 0

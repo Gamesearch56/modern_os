@@ -60,6 +60,19 @@ Singleton {
             return;
         root.loading = true;
         lister.running = true;
+        listGiveUp.restart();
+    }
+
+    Timer {
+        id: listGiveUp
+        interval: Motion.processWatchMs
+        onTriggered: {
+            if (!lister.running)
+                return;
+            Logger.warn("Clipboard", "list did not finish, stopping it");
+            lister.running = false;
+            root.loading = false;
+        }
     }
 
     Process {
@@ -82,6 +95,12 @@ Singleton {
             }
         }
         onExited: root.loading = false
+        // A list that never started (or never ends) must not leave the
+        // panel waiting with no entries and no empty state.
+        onRunningChanged: {
+            if (!running)
+                root.loading = false;
+        }
     }
 
     // Puts the entry back on the clipboard, then closes the panel so

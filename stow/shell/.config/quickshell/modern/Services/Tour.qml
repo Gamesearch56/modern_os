@@ -7,6 +7,7 @@
 pragma Singleton
 
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import QtQuick
 import "../Commons"
@@ -131,90 +132,33 @@ Singleton {
             return;
         }
         root.cardShown = false;
-        switch (root.step.id) {
-        case "controlCenter":
-            Notifications.show();
-            break;
-        case "launcher":
-            Launcher.show();
-            break;
-        case "dock":
-            Dock.tourReveal = true;
-            break;
-        case "overview":
-            Overview.present();
-            break;
-        case "files":
-            Files.show("", false);
-            break;
-        case "screenshots":
-            Screenshot.pick("region");
-            break;
-        case "clipboard":
-            Clipboard.show();
-            break;
-        case "wallpaper":
-            Wallpaper.pick();
-            break;
-        case "customize":
-            Settings.openAt("design", "");
-            break;
-        case "store":
-            Store.show();
-            break;
-        case "updates":
-            Settings.openAt("system", "");
-            break;
-        case "phoneAi":
-            Settings.openAt("phone", "");
-            break;
-        case "shortcuts":
-            Cheatsheet.show();
-            break;
-        case "manual":
-            Quickshell.execDetached([Paths.script("modern-manual")]);
-            break;
-        }
+        // A panel can take a moment to map (the first launcher in a slow
+        // VM): wait for it, so the card does not show and get covered.
+        root._awaitLayer = stage.layerFor(String(root.step.id));
+        remap.interval = root._awaitLayer.length ? Motion.processWatchMs / 4 : Motion.durationLong;
+        stage.enter(String(root.step.id));
         remap.restart();
     }
 
     function _leave() {
-        switch (root.step.id) {
-        case "controlCenter":
-            Notifications.panelOpen = false;
-            break;
-        case "launcher":
-            Launcher.hide();
-            break;
-        case "dock":
-            Dock.tourReveal = false;
-            break;
-        case "overview":
-            Overview.dismiss();
-            break;
-        case "files":
-            Files.hide();
-            break;
-        case "screenshots":
-            Screenshot.cancelHud();
-            break;
-        case "clipboard":
-            Clipboard.hide();
-            break;
-        case "wallpaper":
-            Wallpaper.hide();
-            break;
-        case "customize":
-        case "updates":
-        case "phoneAi":
-            Settings.close();
-            break;
-        case "store":
-            Store.hide();
-            break;
-        case "shortcuts":
-            Cheatsheet.hide();
-            break;
+        root._awaitLayer = "";
+        stage.leave(String(root.step.id));
+    }
+
+    property string _awaitLayer: ""
+
+    readonly property TourStage stage: TourStage {}
+
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) {
+            if (!root.active || root.cardShown || !root._awaitLayer.length || !event || event.name !== "openlayer")
+                return;
+            if (String(event.data || "") !== root._awaitLayer)
+                return;
+            root._awaitLayer = "";
+            remap.interval = Motion.shortMs;
+            remap.restart();
         }
     }
 

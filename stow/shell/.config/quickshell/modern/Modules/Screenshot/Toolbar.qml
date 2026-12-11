@@ -16,6 +16,12 @@ Item {
     implicitWidth: card.width
     implicitHeight: card.height + root._barReserve
 
+    Binding {
+        target: Screenshot
+        property: "toolbarBottom"
+        value: root.implicitHeight
+    }
+
     Rectangle {
         id: card
         anchors.horizontalCenter: parent.horizontalCenter

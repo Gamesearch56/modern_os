@@ -44,15 +44,54 @@ Scope {
                 mark: String(Tour.step.mark || "")
             }
 
-            // Above the dock, in the middle or at the left when the middle
-            // is taken (the launcher).
+            // Next to what the step is about (the bar, the control panel,
+            // the capture toolbar); otherwise above the dock, in the middle
+            // or at the left when the middle is taken (the launcher).
             Card {
                 id: card
-                readonly property bool _left: Tour.step.place === "left"
-                x: card._left ? Tokens.spacing.xxl : (parent.width - width) / 2
-                y: parent.height - height - DockLayout.cross - DockLayout.screenGap - Tokens.spacing.xxl
-                width: card._left ? Math.min((parent.width - Tokens.spacing.xxl * 2) / 4, Tokens.panel.dialogWidth)
+                readonly property string _place: String(Tour.step.place || "")
+                readonly property real _gap: Tokens.spacing.lg
+                readonly property real _inset: BarLayout.windowInset
+                readonly property string _bar: BarLayout.position
+                // The control panel: its width and its gap to the screen side.
+                readonly property real _panelW: Tokens.spacing.xxl * 16
+                readonly property real _panelGap: BarLayout.endGap ?? Tokens.spacing.md
+                readonly property real _aboveDock: parent.height - height - DockLayout.cross - DockLayout.screenGap - Tokens.spacing.xxl
+
+                width: card._place === "left" || card._place === "controlCenter"
+                    ? Math.min((parent.width - Tokens.spacing.xxl * 2) / 4, Tokens.panel.dialogWidth)
                     : Math.min(parent.width - Tokens.spacing.xxl * 2, Tokens.panel.dialogWide)
+                x: {
+                    const mid = (parent.width - width) / 2;
+                    switch (card._place) {
+                    case "left":
+                        return Tokens.spacing.xxl;
+                    case "bar":
+                        return card._bar === "left" ? card._inset + card._gap
+                            : card._bar === "right" ? parent.width - card._inset - width - card._gap : mid;
+                    case "controlCenter": {
+                        const side = card._panelGap + card._panelW + card._gap;
+                        if (card._bar === "left")
+                            return card._inset + side;
+                        return parent.width - (card._bar === "right" ? card._inset : 0) - side - width;
+                    }
+                    }
+                    return mid;
+                }
+                y: {
+                    switch (card._place) {
+                    case "bar":
+                        return card._bar === "top" ? card._inset + card._gap
+                            : card._bar === "bottom" ? parent.height - card._inset - height - card._gap
+                            : (parent.height - height) / 2;
+                    case "controlCenter":
+                        return card._bar === "bottom" ? parent.height - card._inset - height
+                            : (card._bar === "top" ? card._inset : 0) + Tokens.spacing.xs;
+                    case "toolbar":
+                        return Math.max(card._inset, Screenshot.toolbarBottom) + card._gap;
+                    }
+                    return card._aboveDock;
+                }
                 focus: true
             }
         }
