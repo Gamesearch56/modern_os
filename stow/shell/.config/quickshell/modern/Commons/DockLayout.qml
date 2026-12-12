@@ -224,7 +224,13 @@ Singleton {
     readonly property bool vertical: root.position === "left" || root.position === "right"
     readonly property real nameBand: root.showNames && !root.vertical
         ? Typography.style("labelMedium").lineHeight + Tokens.spacing.sm : 0
-    readonly property real cross: root.pad * 2 + root.iconSize + root.nameBand
+    // With the background on, the panel hugs the icons (backMargin around
+    // each icon's own spacing) and the pad is the room outside it, between
+    // the panel and the screen edge and beyond it.
+    readonly property real backMargin: Tokens.spacing.sm
+    readonly property real backCross: root.iconSize + Tokens.spacing.sm + root.nameBand + root.backMargin * 2
+    readonly property real cross: root.background ? root.pad * 2 + root.backCross
+        : root.pad * 2 + root.iconSize + root.nameBand
     // Same gap Hyprland leaves around windows, above and below the dock.
     readonly property real screenGap: {
         void Config.generation;

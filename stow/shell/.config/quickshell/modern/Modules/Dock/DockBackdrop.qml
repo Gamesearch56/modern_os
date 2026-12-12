@@ -13,12 +13,14 @@ Item {
     property Item lane: null
 
     readonly property real _laneLen: root.lane ? (root.vertical ? root.lane.height : root.lane.width) : 0
-    readonly property real _margin: Tokens.spacing.sm
-    readonly property real _len: Math.min(root._laneLen, Dock.rowLength + root._margin * 2)
-    // Across: an icon, its name when shown, and the margin; never past the strip.
+    // Along the row the round ends need a little more room than above
+    // and below the icons, so the first and last icon sit evenly inside.
+    readonly property real _ends: DockLayout.backMargin + Tokens.spacing.sm
+    readonly property real _len: Math.min(root._laneLen, Dock.rowLength + root._ends * 2)
     readonly property real _crossFull: root.vertical ? (parent ? parent.width : 0) : (parent ? parent.height : 0)
-    readonly property real _cross: Math.min(root._crossFull,
-        DockLayout.iconSize + Tokens.spacing.sm + DockLayout.nameBand + root._margin * 2)
+    readonly property real _cross: Math.min(root._crossFull, DockLayout.backCross)
+    // A pill: fully round ends.
+    readonly property real _radius: Math.min(root.width, root.height) / 2
 
     visible: DockLayout.background && root._len > 0
     width: root.vertical ? root._cross : root._len
@@ -29,14 +31,14 @@ Item {
 
     Rectangle {
         anchors.fill: parent
-        radius: Math.min(Tokens.radius.large, Math.min(parent.width, parent.height) / 2)
+        radius: root._radius
         color: Colors.color.surface
         opacity: Chrome.washOpacity
     }
 
     Rectangle {
         anchors.fill: parent
-        radius: Math.min(Tokens.radius.large, Math.min(parent.width, parent.height) / 2)
+        radius: root._radius
         color: "transparent"
         border.color: Colors.color.outlineVariant
         border.width: Tokens.stroke.hairline
