@@ -16,7 +16,7 @@ Singleton {
     readonly property bool scheduled: String(root._cfg.schedule || "manual") === "schedule"
     readonly property string from: String(root._cfg.from || "21:00")
     readonly property string to: String(root._cfg.to || "07:00")
-    readonly property int temperature: Math.max(2500, Math.min(6500, Number(root._cfg.temperature) || 4000))
+    readonly property int temperature: Math.max(2500, Math.min(6500, Number(root._cfg.temperature) || 4800))
 
     // hyprsunset is installed (checked at start and after installing it).
     property bool available: false

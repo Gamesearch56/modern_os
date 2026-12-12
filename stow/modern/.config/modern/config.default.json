@@ -266,7 +266,7 @@
     "schedule": "manual",
     "from": "21:00",
     "to": "07:00",
-    "temperature": 4000
+    "temperature": 4800
   },
   "privacyIndicators": {
     "enabled": true

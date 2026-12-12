@@ -136,9 +136,9 @@ This page has five groups, with the wallpaper always at the top. Colors and wall
 
 **Night light** (Nachtlicht) makes all screens warmer, which is easier on the eyes in the evening.
 
-- **On** (Eingeschaltet) turns it on or off now.
+- **On** (Eingeschaltet) turns it on or off now. While it is off by hand, the options below are hidden.
 - **Turn on** (Einschalten): **By hand** (Von Hand), or **On a schedule** (Nach Zeitplan) with a **From** (Von) and **Until** (Bis) time, 21:00 to 07:00 at first. Turning it off by hand while the schedule has it on lasts until the schedule switches next.
-- **Warmth** (Wärme): from 2500 K (very warm) to 6000 K (barely warmer than normal). 4000 K at first.
+- **Warmth** (Wärme): from 2500 K (very warm) to 6000 K (barely warmer than normal). 4800 K at first.
 - It needs the hyprsunset program. If it is missing, an **Install** (Installieren) button installs it after asking for your password.
 
 **Windows** (Fenster)

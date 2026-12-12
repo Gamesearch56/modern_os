@@ -37,7 +37,7 @@ start() {
 
 case "${1:-}" in
     on)
-        temp="${2:-4000}"
+        temp="${2:-4800}"
         if ! [[ "$temp" =~ ^[0-9]+$ ]] || ((temp < 1000 || temp > 20000)); then
             echo "night-light: temperature must be 1000-20000" >&2
             exit 2

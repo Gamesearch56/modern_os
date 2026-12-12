@@ -299,7 +299,7 @@ Singleton {
                 property string schedule: "manual"
                 property string from: "21:00"
                 property string to: "07:00"
-                property int temperature: 4000
+                property int temperature: 4800
             }
 
             // A dot in the bar while the mic, a camera or the screen is in use.

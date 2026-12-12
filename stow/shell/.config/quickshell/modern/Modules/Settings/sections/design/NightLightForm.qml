@@ -52,7 +52,10 @@ ColumnLayout {
             }
         }
 
+        // Off and not on a schedule: only the switch. Turning it on
+        // brings back when and how warm.
         MField {
+            visible: NightLight.active || NightLight.scheduled
             labelKey: "nightLight.when"
             MSegmented {
                 value: NightLight.scheduled ? "schedule" : "manual"
@@ -92,6 +95,7 @@ ColumnLayout {
 
         // Left is warmer: 6500 K is neutral, 2500 K very warm.
         MField {
+            visible: NightLight.active || NightLight.scheduled
             labelKey: "nightLight.warmth"
             MSlider {
                 from: 2500
