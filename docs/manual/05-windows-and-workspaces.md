@@ -119,7 +119,7 @@ How workspaces are shared between screens is set in Settings → Display (Anzeig
 
 Some apps should keep running without taking up room on your workspaces. Mail, calendar and messenger are the usual examples, because they need to deliver notifications. ModernOS keeps such apps on a hidden background workspace.
 
-- The apps on the autostart list start in the background when you sign in. Out of the box that is Proton Mail, Proton Calendar and WhatsApp. You can change the list in Settings → Applications (Anwendungen) under Autostart.
+- The apps on the autostart list start in the background when you sign in. Out of the box that is Proton Mail, Proton Calendar and WhatsApp, if you picked them in the installer. You can change the list in Settings → Applications (Anwendungen) under Autostart.
 - To bring one up, open Applications (`SUPER + DELETE` or the window icon on the bar). Background apps are marked Background (Hintergrund). Click one, and it appears on the workspace you are on.
 - `SUPER + Q` sends such an app back to the background instead of closing it.
 - You can send any other window there too. In Applications, right-click it and choose Send to background (In den Hintergrund).

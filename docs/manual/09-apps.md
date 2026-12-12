@@ -213,13 +213,14 @@ ModernOS also includes a few popular apps, already set up:
 | Vivaldi | The web browser, themed to match the desktop | **SUPER + B**, private window **SUPER + Shift + B** |
 | Spotify | Music streaming | **SUPER + R** |
 | Steam | Games, see [Gaming](11-gaming.md) | |
-| Proton Pass | Password manager | |
 
 If the desktop ever misbehaves, **SUPER + Return** opens an emergency terminal.
 
 ### Web apps
 
-Proton Mail, Proton Calendar, Proton Drive and WhatsApp are included as web apps. Each opens in its own Vivaldi window, so it looks and behaves like a separate app. By default, Proton Mail, Proton Calendar and WhatsApp start hidden when you log in, so they can notify you. You can change this in Settings > **Applications** under **Autostart**.
+The installer's program list offers **Proton Suite** (Proton VPN, plus Proton Mail, Calendar, Drive and Pass) and **WhatsApp**. Mail, Calendar, Drive, Pass and WhatsApp are web apps: each opens in its own browser window, so it looks and behaves like a separate app. Proton Mail, Proton Calendar and WhatsApp start hidden when you log in, so they can notify you. You can change this in Settings > **Applications** under **Autostart**.
+
+Didn't tick them during installation? Add them later in a terminal: `modern webapps add proton-suite` or `modern webapps add whatsapp` (Proton VPN itself is in the App Store). `modern webapps list` shows what is there, `modern webapps remove …` takes one away.
 
 ### Default apps
 
@@ -231,9 +232,9 @@ Out of the box, ModernOS uses:
 |---|---|
 | Browser | Vivaldi |
 | Search engine (for `?` in the launcher) | Startpage, or DuckDuckGo, Google, Bing, Brave Search, Ecosia, Qwant, Yahoo or Kagi |
-| Mail | Proton Mail |
-| Calendar | Proton Calendar |
-| Messenger | WhatsApp |
+| Mail | Proton Mail, if installed |
+| Calendar | Proton Calendar, if installed |
+| Messenger | WhatsApp, if installed |
 | File manager | Files |
 | Video player | Mediaplayer |
 | Image viewer | Imageviewer |

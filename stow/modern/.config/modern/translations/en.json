@@ -598,7 +598,7 @@
       "animations": "Animations",
       "boot": "Boot screens",
       "wallpaperOnLock": "Wallpaper on lock screen",
-      "wallpaperOnVivaldi": "Wallpaper in Vivaldi",
+      "wallpaperOnVivaldi": "Wallpaper in the browser",
       "wifi": "Wi-Fi",
       "bluetoothPower": "Bluetooth",
       "workspaceMode": "Workspace arrangement",
@@ -1000,7 +1000,7 @@
       "censusHint": "Shows how many devices run each ModernOS release. Once a day, sends a random id and the version. No name, account, or address.",
       "clipboard": "Clipboard",
       "clipboardHistory": "Clipboard history",
-      "clipboardHint": "Keeps what you copy so you can paste it again later (SUPER + SHIFT + V). Passwords and one-time codes are never kept, also from Proton Pass and browser extensions.",
+      "clipboardHint": "Keeps what you copy so you can paste it again later (SUPER + SHIFT + V). Passwords and one-time codes are never kept, also from password managers and browser extensions.",
       "clipboardKeep": "Entries to keep",
       "clipboardClear": "Clear clipboard history",
       "mediaOnLock": "Music controls on the lock screen",
@@ -2415,8 +2415,10 @@
       "spotifyHint": "Music.",
       "discord": "Discord",
       "discordHint": "Chat.",
-      "protonVpn": "Proton VPN",
-      "protonVpnHint": "VPN client."
+      "protonSuite": "Proton Suite",
+      "protonSuiteHint": "VPN, Mail, Calendar, Drive and Pass.",
+      "whatsapp": "WhatsApp",
+      "whatsappHint": "Messenger."
     },
     "finished": {
       "done": "<h1>All done.</h1><br/>%1 is installed and ready.<br/>Restart to start using your new desktop."

@@ -98,6 +98,8 @@ source "$REPO_ROOT/install/lib/default-apps.sh"
 source "$REPO_ROOT/install/lib/gpu-stray.sh"
 # shellcheck source=lib/stow.sh
 source "$REPO_ROOT/install/lib/stow.sh"
+# shellcheck source=lib/webapps.sh
+source "$REPO_ROOT/install/lib/webapps.sh"
 # shellcheck source=lib/preflight.sh
 source "$REPO_ROOT/install/lib/preflight.sh"
 # shellcheck source=lib/greetd.sh
@@ -273,6 +275,11 @@ mapfile -t -O "${#stow_packages[@]}" stow_packages < <(default_app_stow)
 for pkg in "${stow_packages[@]}"; do
     stow_package "$pkg" "$TARGET"
 done
+# Web apps left the xdg package (optional since the Proton Suite tick):
+# keep the ones this account had as copies.
+if [ "${DRY_RUN:-0}" -ne 1 ]; then
+    webapps_keep "$TARGET"
+fi
 stow_retire "$TARGET"
 
 # The target user's live config.json starts as a copy of the tracked default,

@@ -598,7 +598,7 @@
       "animations": "Animationen",
       "boot": "Startbildschirme",
       "wallpaperOnLock": "Hintergrund auf dem Sperrbildschirm",
-      "wallpaperOnVivaldi": "Hintergrund in Vivaldi",
+      "wallpaperOnVivaldi": "Hintergrund im Browser",
       "wifi": "WLAN",
       "bluetoothPower": "Bluetooth",
       "workspaceMode": "Workspace-Anordnung",
@@ -1000,7 +1000,7 @@
       "censusHint": "Zeigt, wie viele Geräte welches ModernOS-Release nutzen. Einmal am Tag eine zufällige Kennung und die Version. Kein Name, kein Konto, keine Adresse.",
       "clipboard": "Zwischenablage",
       "clipboardHistory": "Verlauf der Zwischenablage",
-      "clipboardHint": "Merkt sich, was du kopierst, damit du es später erneut einfügen kannst (SUPER + UMSCHALT + V). Passwörter und Einmalcodes werden nie gespeichert, auch nicht aus Proton Pass und Browser-Erweiterungen.",
+      "clipboardHint": "Merkt sich, was du kopierst, damit du es später erneut einfügen kannst (SUPER + UMSCHALT + V). Passwörter und Einmalcodes werden nie gespeichert, auch nicht aus Passwort-Managern und Browser-Erweiterungen.",
       "clipboardKeep": "Einträge behalten",
       "clipboardClear": "Verlauf der Zwischenablage löschen",
       "mediaOnLock": "Musiksteuerung auf dem Sperrbildschirm",
@@ -2415,8 +2415,10 @@
       "spotifyHint": "Musik.",
       "discord": "Discord",
       "discordHint": "Chat.",
-      "protonVpn": "Proton VPN",
-      "protonVpnHint": "VPN-Client."
+      "protonSuite": "Proton Suite",
+      "protonSuiteHint": "VPN, Mail, Kalender, Drive und Pass.",
+      "whatsapp": "WhatsApp",
+      "whatsappHint": "Messenger."
     },
     "finished": {
       "done": "<h1>Alles erledigt.</h1><br/>%1 ist installiert und einsatzbereit.<br/>Starte neu, um deinen neuen Desktop zu nutzen."

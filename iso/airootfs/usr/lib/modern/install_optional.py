@@ -15,8 +15,15 @@ CHOICES = {
     "steam": ("steam",),
     "spotify-launcher": ("spotify-launcher",),
     "discord": ("discord",),
-    "proton-vpn-gtk-app": ("proton-vpn-gtk-app",),
+    "proton-suite": ("proton-vpn-gtk-app",),
     "nvidia-proprietary": ("nvidia-open-dkms", "nvidia-utils"),
+}
+
+# Web apps (Vivaldi --app windows) per tick. Their launcher entries are
+# in the cloned repo's install/webapps (scripts/webapps.sh adds them later).
+WEBAPPS = {
+    "proton-suite": ("proton-mail", "proton-calendar", "proton-drive", "proton-pass"),
+    "whatsapp": ("whatsapp",),
 }
 
 BATTLENET = "battlenet"
@@ -34,7 +41,7 @@ def packages_for(selected):
     chosen = list(selected or [])
     out = []
     seen = set()
-    for key in ("nvidia-proprietary", "steam", "spotify-launcher", "discord", "proton-vpn-gtk-app"):
+    for key in ("nvidia-proprietary", "steam", "spotify-launcher", "discord", "proton-suite"):
         if key not in chosen:
             continue
         names = list(CHOICES[key])
@@ -131,3 +138,50 @@ def fetch_battlenet(root, user, run=None):
         ):
             _own(path, uid, gid, mode)
     return _launcher(root, user, uid, gid)
+
+
+def webapps_for(selected):
+    """Web app ids for the ticked choices, in a stable order."""
+    chosen = list(selected or [])
+    out = []
+    for key in ("proton-suite", "whatsapp"):
+        if key in chosen:
+            out.extend(i for i in WEBAPPS[key] if i not in out)
+    return out
+
+
+def add_webapps(root, user, ids):
+    """Copy the web apps' launcher entries into the new account.
+
+    Returns None, or a (title, detail) pair the installer can show.
+    """
+    if not ids:
+        return None
+    if not root or not user or "/" in user or user in (".", ".."):
+        return ("Could not add the web apps", "the new account is not ready")
+    found = _ids(root, user)
+    if found is None:
+        return ("Could not add the web apps", "the new account is not ready")
+    uid, gid = found
+    home = os.path.join(root, "home", user)
+    src_dir = os.path.join(home, "modern_os", "install", "webapps")
+    dest_dir = os.path.join(home, ".local", "share", "applications")
+    os.makedirs(dest_dir, mode=0o755, exist_ok=True)
+    walk = dest_dir
+    while walk.startswith(home) and walk != home:
+        _own(walk, uid, gid, 0o755)
+        walk = os.path.dirname(walk)
+    missing = []
+    for app in ids:
+        src = os.path.join(src_dir, app + ".desktop")
+        if not os.path.isfile(src):
+            missing.append(app)
+            continue
+        dest = os.path.join(dest_dir, app + ".desktop")
+        if os.path.islink(dest):
+            os.unlink(dest)
+        shutil.copyfile(src, dest)
+        _own(dest, uid, gid, 0o644)
+    if missing:
+        return ("Could not add the web apps", " ".join(missing))
+    return None

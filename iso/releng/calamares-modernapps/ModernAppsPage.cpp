@@ -75,9 +75,14 @@ ModernAppsPage::ModernAppsPage( QWidget* parent )
             tr( "Chat." ),
             false,
             false );
-    addRow( QStringLiteral( "proton-vpn-gtk-app" ),
-            tr( "Proton VPN" ),
-            tr( "VPN client." ),
+    addRow( QStringLiteral( "proton-suite" ),
+            tr( "Proton Suite" ),
+            tr( "VPN, Mail, Calendar, Drive and Pass." ),
+            false,
+            false );
+    addRow( QStringLiteral( "whatsapp" ),
+            tr( "WhatsApp" ),
+            tr( "Messenger." ),
             false,
             false );
 

@@ -245,13 +245,32 @@ local function arm_background_retries()
     end
 end
 
+-- Web apps are optional (installer ticks, `modern webapps add`): an
+-- autostart id whose launcher entry is not installed must not open a
+-- Vivaldi --app window anyway.
+local function desktop_present(name)
+    local home = os.getenv("HOME") or ""
+    local dirs = { (os.getenv("XDG_DATA_HOME") or (home .. "/.local/share")) }
+    for d in string.gmatch(os.getenv("XDG_DATA_DIRS") or "/usr/local/share:/usr/share", "[^:]+") do
+        dirs[#dirs + 1] = d
+    end
+    for _, d in ipairs(dirs) do
+        local f = io.open(d .. "/applications/" .. name .. ".desktop", "r")
+        if f then
+            f:close()
+            return true
+        end
+    end
+    return false
+end
+
 local function start_apps()
     pin_background()
     local list = autostart_ids()
     local delay = 0
     for _, id in ipairs(list) do
         local name = match.stem(id)
-        if name ~= "" then
+        if name ~= "" and desktop_present(name) then
             local wait = delay
             if wait <= 0 then
                 launch_name(name)

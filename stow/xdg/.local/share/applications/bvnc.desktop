@@ -1,0 +1,6 @@
+[Desktop Entry]
+# Hidden: Avahi (installed for printer discovery) ships this developer tool.
+Type=Application
+Name=Avahi VNC Server Browser
+Exec=bvnc
+NoDisplay=true

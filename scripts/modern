@@ -38,6 +38,7 @@ $(t cli.usage)
   modern device
   modern battlenet
   modern vivaldi
+  modern webapps list|add|remove [proton-suite|whatsapp|proton-mail|...]
   modern backup [--encrypt] [--with-keys] [--wallpapers DIR]
   modern restore FILE
   modern dev-setup [--from FILE]
@@ -75,6 +76,9 @@ priv() {
 }
 
 case "$TARGET" in
+    webapps)
+        exec "$SCRIPT_DIR/webapps.sh" "$@"
+        ;;
     backup)
         exec "$SCRIPT_DIR/dev-backup.sh" backup "$@"
         ;;

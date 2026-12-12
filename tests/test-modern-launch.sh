@@ -211,9 +211,9 @@ else
     err "session_apps must launch Vivaldi --app on the main profile and pin special:background"
 fi
 
-WA_DESK="$ROOT/stow/xdg/.local/share/applications/whatsapp.desktop"
-MAIL_DESK="$ROOT/stow/xdg/.local/share/applications/proton-mail.desktop"
-CAL_DESK="$ROOT/stow/xdg/.local/share/applications/proton-calendar.desktop"
+WA_DESK="$ROOT/install/webapps/whatsapp.desktop"
+MAIL_DESK="$ROOT/install/webapps/proton-mail.desktop"
+CAL_DESK="$ROOT/install/webapps/proton-calendar.desktop"
 if grep -Fq -- '--app=https://web.whatsapp.com' "$WA_DESK" \
     && grep -Fq -- '--app=https://mail.proton.me' "$MAIL_DESK" \
     && grep -Fq -- '--app=https://calendar.proton.me' "$CAL_DESK" \
