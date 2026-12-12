@@ -3,5 +3,5 @@
   "icon": "printer",
   "key": "settings.sections.printers",
   "order": 166,
-  "keywords": ["print", "drucken", "drucker", "cups", "scanner", "wlan", "wifi", "usb", "ipp", "airprint"]
+  "keywords": ["print", "drucken", "drucker", "cups", "usb", "ipp", "airprint"]
 }
