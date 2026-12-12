@@ -675,7 +675,7 @@
       "textAndMotion": "Text, pointer and animations",
       "gameProton": "Proton version for Battle.net",
       "dockBackground": "Show background",
-      "dockAllApps": "Show all-apps button"
+      "dockAllApps": "Show all apps"
     },
     "dock": {
       "enable": "Show dock",

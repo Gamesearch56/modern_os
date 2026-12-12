@@ -193,8 +193,8 @@ Some widgets have their own options and show a small edit mark. Click the widget
 
 The dock is on when you first sign in. **Show dock** (Dock anzeigen) turns it off. It sits on the screen edge opposite the bar.
 
-- **Show background** (Hintergrund anzeigen): a glass panel behind the icons. Off at first.
-- **Show all-apps button** (Alle-Apps-Taste anzeigen): the grid button at the end of the dock that opens all applications. On at first.
+- **Show background** (Hintergrund anzeigen): a rounded glass panel close around the icons; **Top and bottom padding** (Abstand oben und unten) moves it away from the screen edge. Off at first.
+- **Show all apps** (Alle Apps anzeigen): the grid button at the end of the dock that opens all applications. On at first.
 - **Show names** (Namen anzeigen): shows app names under the icons.
 - **Auto-hide** (Automatisch ausblenden): the dock hides until you move to its edge.
 - **Style** (Stil): **Floating** (Schwebend), **Edge dash** (Kantenstrich) or **Plate** (Platte).

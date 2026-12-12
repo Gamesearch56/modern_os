@@ -675,7 +675,7 @@
       "textAndMotion": "Text, Mauszeiger und Animationen",
       "gameProton": "Proton-Version für Battle.net",
       "dockBackground": "Hintergrund anzeigen",
-      "dockAllApps": "Alle-Apps-Taste anzeigen"
+      "dockAllApps": "Alle Apps anzeigen"
     },
     "dock": {
       "enable": "Dock anzeigen",

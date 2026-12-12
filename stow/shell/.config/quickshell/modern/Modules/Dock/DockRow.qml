@@ -144,7 +144,8 @@ Item {
         // Over the trash: the drop would happen here.
         readonly property bool _aimed: Dock.dragActive && Dock.hoverKind === "trash"
             && (Dock.hoverScreen === root.screenName || Dock.hoverScreen.length === 0)
-        width: DockLayout.iconSize
+        // Smaller than an app icon: a tool, not an app.
+        width: Math.round(DockLayout.iconSize * 0.75)
         height: width
         scale: trash._aimed && !root._blocked ? 1.12 : 1
         Behavior on scale { NumberAnimation { duration: Motion.shortMs; easing.type: Easing.OutCubic } }
@@ -212,7 +213,8 @@ Item {
     Item {
         id: allApps
         visible: DockLayout.allApps
-        width: DockLayout.iconSize
+        // Smaller than an app icon: a tool, not an app.
+        width: Math.round(DockLayout.iconSize * 0.75)
         height: width
         x: root.vertical ? (root.width - width) / 2 : host.x + host.implicitWidth + root._gap
         y: root.vertical ? host.y + host.implicitHeight + root._gap : (root.height - height) / 2
