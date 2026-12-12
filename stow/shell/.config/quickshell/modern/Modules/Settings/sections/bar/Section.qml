@@ -127,7 +127,6 @@ ColumnLayout {
 
     MField {
         labelKey: "settings.fields.barHeight"
-        hintKey: "settings.hints.barHeight"
         MSlider {
             from: 28
             to: 56
@@ -136,21 +135,6 @@ ColumnLayout {
             showValue: true
             onMoved: (v) => { BarLayout.liveHeight = Math.round(v); }
             onCommitted: (v) => ConfigWrite.set("bar.height", Math.round(v))
-        }
-    }
-    // Room around each widget's icon or text inside its pill; Höhe
-    // above scales the widgets together with it.
-    MField {
-        labelKey: "settings.fields.barPadding"
-        hintKey: "settings.hints.barPadding"
-        MSlider {
-            from: 2
-            to: 16
-            decimals: 0
-            value: Config.bar.padding ?? 8
-            showValue: true
-            onMoved: (v) => { BarLayout.livePadding = Math.round(v); }
-            onCommitted: (v) => ConfigWrite.set("bar.padding", Math.round(v))
         }
     }
     MField {

@@ -92,9 +92,9 @@ Singleton {
         root._seenAutoHide = hide;
     }
 
-    // Settings → Bar: "Höhe" (bar.height, px at the default padding)
-    // scales the widgets as a whole; "Innenabstand" (bar.padding) is the
-    // room around each widget's icon or text inside its pill.
+    // Settings → Bar → Skalieren (bar.height, px at 100 %) scales the
+    // widgets as a whole. bar.padding, the room around each widget's icon
+    // or text inside its pill, has no control in Settings (default 8).
     readonly property real size: {
         void Config.generation;
         const saved = Number(Config.bar.height || 36);

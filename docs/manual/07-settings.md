@@ -160,7 +160,7 @@ This page has five groups, with the wallpaper always at the top. Colors and wall
 ### Bar (Leiste)
 
 - **Bar position** (Leistenposition): **Top** (Oben), **Bottom** (Unten), **Left** (Links) or **Right** (Rechts).
-- **Height** (Höhe) makes the whole bar bigger or smaller: icons, text and pills together. **Inner padding** (Innenabstand) is the room around the icons and text inside each pill. **Top and bottom padding** (Abstand oben und unten) and **Left and right padding** (Abstand links und rechts) are the space around the bar. Text size for the whole desktop is under Design → **Font size**.
+- **Scale** (Skalieren) makes the whole bar bigger or smaller: icons, text and pills together. **Top and bottom padding** (Abstand oben und unten) and **Left and right padding** (Abstand links und rechts) are the space around the bar. Text size for the whole desktop is under Design → **Font size**.
 - **Auto-hide** (Automatisch ausblenden): the bar slides away and comes back when you move the pointer to that screen edge. It stays visible while one of its menus is open.
 
 **Widgets Position** (Widget-Position) shows the three parts of the bar: **Left island** (Linke Insel), **Middle island** (Mittlere Insel) and **Right island** (Rechte Insel). Drag widgets to move or reorder them.
