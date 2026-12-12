@@ -91,6 +91,8 @@
     "autoHide": false,
     "iconSize": 48,
     "showNames": false,
+    "background": false,
+    "allApps": true,
     "pad": 8,
     "gap": 8,
     "theme": "floating",

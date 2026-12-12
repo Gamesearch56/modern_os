@@ -26,10 +26,15 @@ Item {
     on_GapChanged: layout()
     onVerticalChanged: layout()
 
-    // The trash sits past the last pin. Without it in the size, a full
-    // column clips the target and scrolling never reaches it.
-    implicitWidth: host.implicitWidth + (!root.vertical && root._trash ? trash.width + Tokens.spacing.md : 0)
-    implicitHeight: host.implicitHeight + (root.vertical && root._trash ? trash.height + Tokens.spacing.md : 0)
+    // The trash shows before the first pin while a pin is dragged, and the
+    // all-apps button sits past the last one. Both count in the size, or a
+    // full column clips them and scrolling never reaches them.
+    readonly property real _lead: root._trash ? trash.width + Tokens.spacing.md : 0
+    readonly property real _tail: DockLayout.allApps ? allApps.width + root._gap : 0
+    implicitWidth: root.vertical ? Math.max(host.implicitWidth, trash.width, allApps.width)
+        : root._lead + host.implicitWidth + root._tail
+    implicitHeight: root.vertical ? root._lead + host.implicitHeight + root._tail
+        : Math.max(host.implicitHeight, trash.height, allApps.height)
 
     function layout() {
         let cursor = 0;
@@ -61,7 +66,7 @@ Item {
         const n = pins.count;
         if (n === 0)
             return 0;
-        const along = root.vertical ? y : x;
+        const along = root.vertical ? y - host.y : x - host.x;
         for (let i = 0; i < n; i++) {
             const item = pins.itemAt(i);
             if (!item)
@@ -101,6 +106,8 @@ Item {
 
     Item {
         id: host
+        x: root.vertical ? (root.width - host.implicitWidth) / 2 : root._lead
+        y: root.vertical ? root._lead : (root.height - host.implicitHeight) / 2
 
         Repeater {
             id: pins
@@ -126,8 +133,8 @@ Item {
         height: root.vertical ? Tokens.spacing.xs : Math.max(host.implicitHeight, DockLayout.iconSize)
         radius: Tokens.radius.full
         color: Colors.color.primary
-        x: root.vertical ? 0 : root._markAt(root._dropAt) - width / 2
-        y: root.vertical ? root._markAt(root._dropAt) - height / 2 : (host.implicitHeight - height) / 2
+        x: root.vertical ? host.x : host.x + root._markAt(root._dropAt) - width / 2
+        y: root.vertical ? host.y + root._markAt(root._dropAt) - height / 2 : host.y + (host.implicitHeight - height) / 2
         z: 2
     }
 
@@ -136,8 +143,8 @@ Item {
         visible: root._trash
         width: DockLayout.iconSize - Tokens.spacing.md
         height: width
-        x: root.vertical ? (host.implicitWidth - width) / 2 : host.implicitWidth + Tokens.spacing.md
-        y: root.vertical ? host.implicitHeight + Tokens.spacing.md : (host.implicitHeight - height) / 2
+        x: root.vertical ? (root.width - width) / 2 : 0
+        y: root.vertical ? 0 : (root.height - height) / 2
         z: 3
         Accessible.role: Accessible.Button
         Accessible.name: I18n.t(Dock.dragFromGrid ? "launcher.uninstall.trash" : "settings.dock.trash")
@@ -180,6 +187,36 @@ Item {
                 duration: Motion.shortMs
                 easing.type: Easing.InOutQuad
             }
+        }
+    }
+
+    // Every app, like the launcher's grid button: opens the launcher with
+    // its app grid (a second click closes it).
+    Item {
+        id: allApps
+        visible: DockLayout.allApps
+        width: DockLayout.iconSize
+        height: width
+        x: root.vertical ? (root.width - width) / 2 : host.x + host.implicitWidth + root._gap
+        y: root.vertical ? host.y + host.implicitHeight + root._gap : (root.height - height) / 2
+        z: 3
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Tokens.radius.full
+            color: Colors.color.surface
+            opacity: Chrome.washOpacity
+        }
+
+        MIconButton {
+            anchors.fill: parent
+            size: parent.width
+            iconSize: Math.round(parent.width * 0.55)
+            iconName: "view-app-grid-symbolic"
+            key: "launcher.allApps"
+            tip: false
+            checked: Launcher.open
+            onClicked: Launcher.open ? Launcher.hide() : Launcher.showApps()
         }
     }
 }

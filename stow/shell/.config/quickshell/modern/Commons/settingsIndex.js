@@ -28,7 +28,7 @@ var byId = {
     bar: { icon: "cs-panel", order: 22, group: "appearance", keywords: ["widgets", "layout", "topbar", "clock", "calendar", "date"], restore: ["bar", "widgets", "typography"] },
     // The enable switch and the pinned apps stay out of this list,
     // so Restore cannot replace either.
-    dock: { icon: "view-bottom-pane-symbolic", order: 23, group: "appearance", keywords: ["icons", "pins", "theme", "autohide", "applications"], restore: ["dock.autoHide", "dock.iconSize", "dock.showNames", "dock.pad", "dock.gap", "dock.theme", "dock.hover"] },
+    dock: { icon: "view-bottom-pane-symbolic", order: 23, group: "appearance", keywords: ["icons", "pins", "theme", "autohide", "applications"], restore: ["dock.autoHide", "dock.background", "dock.allApps", "dock.iconSize", "dock.showNames", "dock.pad", "dock.gap", "dock.theme", "dock.hover"] },
     launcher: { icon: "view-app-grid-symbolic", order: 24, group: "appearance", keywords: ["frecency", "icons", "results", "search"], restore: ["launcher.frecencyEnabled", "launcher.showIcons", "launcher.showDescriptions", "launcher.resultCount", "launcher.mostUsedGridSize"] },
     applications: { icon: "applications-other", order: 30, group: "apps", keywords: ["autostart", "browser", "calendar", "mail", "messenger", "video", "image", "text", "editor", "search engine", "suchmaschine", "startpage", "google"], restore: ["apps.defaults", "general.autostart", "launcher.searchUrl"] },
     screenshots: { icon: "video-x-generic", order: 32, group: "apps", keywords: ["capture", "grim", "png", "jpeg", "webp", "clipboard", "video", "mp4", "wf-recorder"], restore: ["screenshots"] },

@@ -634,7 +634,7 @@
       "bitrate": "Bitrate",
       "mirrorCountry": "Mirror-Land",
       "showIcons": "Symbole anzeigen",
-      "autoHide": "Leiste automatisch ausblenden",
+      "autoHide": "Automatisch ausblenden",
       "dockAutoHide": "Automatisch ausblenden",
       "dockIconSize": "Symbolgröße",
       "dockShowNames": "Namen anzeigen",
@@ -673,7 +673,9 @@
       "scrollStepFine": "Feiner Scrollschritt",
       "providerPrefix": "Präfix",
       "textAndMotion": "Text, Mauszeiger und Animationen",
-      "gameProton": "Proton-Version für Battle.net"
+      "gameProton": "Proton-Version für Battle.net",
+      "dockBackground": "Hintergrund anzeigen",
+      "dockAllApps": "Alle-Apps-Taste anzeigen"
     },
     "dock": {
       "enable": "Dock anzeigen",

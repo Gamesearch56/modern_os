@@ -141,6 +141,9 @@ Singleton {
                 property bool autoHide: false
                 property int iconSize: 48
                 property bool showNames: false
+                // A panel behind the icons, and the all-apps button at the end.
+                property bool background: false
+                property bool allApps: true
                 property int pad: 8
                 property int gap: 8
                 property string theme: "floating"

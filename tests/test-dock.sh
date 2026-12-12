@@ -88,7 +88,7 @@ for key in settings.sections.dock settings.dock.enable settings.dock.trash setti
 done
 ok "dock strings exist in English and German"
 
-if grep -Fq 'restore: ["dock.autoHide", "dock.iconSize", "dock.showNames", "dock.pad", "dock.gap", "dock.theme", "dock.hover"]' "$CATALOG" \
+if grep -Fq 'restore: ["dock.autoHide", "dock.background", "dock.allApps", "dock.iconSize", "dock.showNames", "dock.pad", "dock.gap", "dock.theme", "dock.hover"]' "$CATALOG" \
     && ! grep -Fq 'dock.enabled' "$CATALOG" \
     && grep -Fq 'on_GenerationChanged' "$LAYOUT"; then
     ok "dock restore resets the switches, keeps the dock switch, and keeps pinned applications"

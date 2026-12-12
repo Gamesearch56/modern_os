@@ -161,7 +161,7 @@ This page has five groups, with the wallpaper always at the top. Colors and wall
 
 - **Bar position** (Leistenposition): **Top** (Oben), **Bottom** (Unten), **Left** (Links) or **Right** (Rechts).
 - **Height** (Höhe), **Font size** (the same setting as on Design), **Top and bottom padding** (Abstand oben und unten) and **Left and right padding** (Abstand links und rechts).
-- **Auto-hide bar** (Leiste automatisch ausblenden): the bar slides away and comes back when you move the pointer to that screen edge. It stays visible while one of its menus is open.
+- **Auto-hide** (Automatisch ausblenden): the bar slides away and comes back when you move the pointer to that screen edge. It stays visible while one of its menus is open.
 
 **Widgets Position** (Widget-Position) shows the three parts of the bar: **Left island** (Linke Insel), **Middle island** (Mittlere Insel) and **Right island** (Rechte Insel). Drag widgets to move or reorder them.
 
@@ -193,8 +193,10 @@ Some widgets have their own options and show a small edit mark. Click the widget
 
 The dock is on when you first sign in. **Show dock** (Dock anzeigen) turns it off. It sits on the screen edge opposite the bar.
 
-- **Auto-hide** (Automatisch ausblenden): the dock hides until you move to its edge.
+- **Show background** (Hintergrund anzeigen): a glass panel behind the icons. Off at first.
+- **Show all-apps button** (Alle-Apps-Taste anzeigen): the grid button at the end of the dock that opens all applications. On at first.
 - **Show names** (Namen anzeigen): shows app names under the icons.
+- **Auto-hide** (Automatisch ausblenden): the dock hides until you move to its edge.
 - **Style** (Stil): **Floating** (Schwebend), **Edge dash** (Kantenstrich) or **Plate** (Platte).
 - **Hover animation** (Hover-Animation): Zoom, Color (Farbwechsel), Bounce (Federn), Lift (Anheben) or None (Keine).
 - **Icon size** (Symbolgröße), **Top and bottom padding** and **Spacing between applications** (Abstand zwischen Anwendungen).

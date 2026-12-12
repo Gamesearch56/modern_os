@@ -634,7 +634,7 @@
       "bitrate": "Link bitrate",
       "mirrorCountry": "Mirror country",
       "showIcons": "Show icons",
-      "autoHide": "Auto-hide bar",
+      "autoHide": "Auto-hide",
       "dockAutoHide": "Auto-hide",
       "dockIconSize": "Icon size",
       "dockShowNames": "Show names",
@@ -673,7 +673,9 @@
       "scrollStepFine": "Fine scroll step",
       "providerPrefix": "Prefix",
       "textAndMotion": "Text, pointer and animations",
-      "gameProton": "Proton version for Battle.net"
+      "gameProton": "Proton version for Battle.net",
+      "dockBackground": "Show background",
+      "dockAllApps": "Show all-apps button"
     },
     "dock": {
       "enable": "Show dock",

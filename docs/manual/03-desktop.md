@@ -201,7 +201,8 @@ Out of the box the dock holds Vivaldi, WhatsApp, Spotify, Steam, the terminal (K
 To change what is in the dock:
 
 - Open the launcher (`SUPER + SPACE`) and drag an app from the results or from All applications onto the dock.
-- While the launcher is open, you can also drag dock icons to reorder them, or drop one on the trash to remove it.
+- While the launcher is open, you can also drag dock icons to reorder them, or drop one on the trash to remove it. The trash appears at the start of the dock while you drag.
+- The button with the grid at the end of the dock opens the launcher with **All applications** (Alle Anwendungen); a second click closes it.
 - Settings → Dock has the same list under Applications in the dock (Anwendungen im Dock). You can rearrange it there without opening the launcher.
 
 Settings → Dock also offers:

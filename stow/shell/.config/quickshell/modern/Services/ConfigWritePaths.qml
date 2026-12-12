@@ -152,6 +152,10 @@ QtObject {
             DockLayout.liveTheme = "";
         if (self.covers(list, "dock.hover"))
             DockLayout.liveHover = "";
+        if (self.covers(list, "dock.background"))
+            DockLayout.liveBackground = -1;
+        if (self.covers(list, "dock.allApps"))
+            DockLayout.liveAllApps = -1;
     }
 
     // Slider drags only call set() on release. Closing Settings (or a
@@ -189,5 +193,9 @@ QtObject {
             writer.set("dock.theme", DockLayout.liveTheme);
         if (DockLayout.liveHover.length > 0)
             writer.set("dock.hover", DockLayout.liveHover);
+        if (DockLayout.liveBackground >= 0)
+            writer.set("dock.background", DockLayout.liveBackground === 1);
+        if (DockLayout.liveAllApps >= 0)
+            writer.set("dock.allApps", DockLayout.liveAllApps === 1);
     }
 }

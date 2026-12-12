@@ -17,6 +17,24 @@ Singleton {
     property int liveShowNames: -1
     property string liveTheme: ""
     property string liveHover: ""
+    // Instant preview for the two switches; dropped once the file agrees.
+    property int liveBackground: -1
+    property int liveAllApps: -1
+    readonly property bool background: root.liveBackground >= 0 ? root.liveBackground === 1
+        : !!(Config.dock && Config.dock.background === true)
+    readonly property bool allApps: root.liveAllApps >= 0 ? root.liveAllApps === 1
+        : !(Config.dock && Config.dock.allApps === false)
+    readonly property Connections _switchesSaved: Connections {
+        target: Config
+        function onGenerationChanged() { root._settleSwitches(); }
+    }
+    function _settleSwitches() {
+        const node = Config.dock || {};
+        if (root.liveBackground >= 0 && (node.background === true) === (root.liveBackground === 1))
+            root.liveBackground = -1;
+        if (root.liveAllApps >= 0 && (node.allApps !== false) === (root.liveAllApps === 1))
+            root.liveAllApps = -1;
+    }
 
     // A preview stays only while the file still has the value from the
     // previous load (the write has not landed). When the file moves —

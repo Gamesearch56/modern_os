@@ -247,6 +247,8 @@ PanelWindow {
             x: root.vertical ? root._slide * (root._edge === "right" ? root._full : -root._full) : 0
             y: root.vertical ? 0 : root._lead + root._slide * (root._edge === "bottom" ? root._full : -root._full)
 
+            DockBackdrop { vertical: root.vertical; lane: scroller }
+
             FocusScope {
                 id: scope
                 anchors.fill: parent

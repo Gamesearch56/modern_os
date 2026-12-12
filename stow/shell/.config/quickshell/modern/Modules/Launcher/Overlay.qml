@@ -26,7 +26,24 @@ Item {
     property bool _entered: false
     readonly property bool _shown: root._entered
 
-    Component.onCompleted: root._entered = true
+    Component.onCompleted: {
+        root._entered = true;
+        root._takeAppsRequest();
+    }
+
+    function _takeAppsRequest() {
+        if (!Launcher.appsRequested)
+            return;
+        Launcher.appsRequested = false;
+        root.appsOpen = true;
+        root._buttonOn = false;
+        root.appsIndex = 0;
+    }
+
+    Connections {
+        target: Launcher
+        function onAppsRequestedChanged() { root._takeAppsRequest(); }
+    }
 
     function focusSearch() {
         search.forceActiveFocus();
