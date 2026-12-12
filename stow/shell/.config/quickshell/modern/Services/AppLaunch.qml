@@ -36,14 +36,20 @@ Singleton {
     }
 
     // Window classes that count as this program: its id, the id's last
-    // part, StartupWMClass and the program's file name.
+    // part, StartupWMClass and the program's file name. A browser web app
+    // (--app=https://drive.proton.me) is its host instead: the window is
+    // vivaldi-drive.proton.me__-Default, and the browser's own name would
+    // match every browser window.
     function _hints(stem: string, entry: var): var {
         const out = [stem.toLowerCase(), stem.split(".").pop().toLowerCase()];
         const e = entry || DesktopEntries.byId(stem);
         if (e && e.startupClass)
             out.push(String(e.startupClass).toLowerCase());
         const cmd = e && e.command ? e.command : [];
-        if (cmd.length) {
+        const app = cmd.map(a => /^--app=(?:[a-z]+:\/\/)?([^\/?#]+)/i.exec(String(a))).find(m => !!m);
+        if (app)
+            out.push(app[1].toLowerCase());
+        else if (cmd.length && String(cmd[0]).split("/").pop() !== "modern") {
             const exe = String(cmd[0] === "env" || cmd[0] === "flatpak" ? cmd[cmd.length - 1] : cmd[0]).split("/").pop();
             if (exe.length)
                 out.push(exe.toLowerCase());

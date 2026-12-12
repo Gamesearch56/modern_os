@@ -32,6 +32,11 @@ QtObject {
         if (needle.indexOf("whatsapp") !== -1
                 && (fieldn.indexOf("whatsapp") !== -1 || fieldn.indexOf("webwhatsapp") !== -1))
             return true;
+        // Any other Proton web app: proton-drive is drive.proton.me,
+        // proton-pass pass.proton.me (vivaldi-drive.proton.me__-Default).
+        const proton = /^proton([a-z]{3,})$/.exec(needle);
+        if (proton && fieldn.indexOf(proton[1] + "protonme") !== -1)
+            return true;
         return false;
     }
 

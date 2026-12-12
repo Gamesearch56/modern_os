@@ -458,6 +458,16 @@ else
     err "modern-launch must report starts (launching begin, cursor --for) and skip them for --background"
 fi
 
+# Proton Drive (a Vivaldi --app window) stayed "opening" until the
+# timeout: its window class was never recognised.
+if command -v node >/dev/null 2>&1; then
+    if node "$ROOT/tests/lib/launch-match.mjs" "$HYPR_AS" "$APPLAUNCH"; then
+        ok "web app windows end their start and match their desktop id"
+    else
+        err "window matching for web apps (launch-match.mjs above)"
+    fi
+fi
+
 if [ "$FAIL" -ne 0 ]; then
     exit 1
 fi
