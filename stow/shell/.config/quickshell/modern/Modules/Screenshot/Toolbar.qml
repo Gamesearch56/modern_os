@@ -10,8 +10,9 @@ import "../../Services"
 Item {
     id: root
 
+    // The same gap below the bar as the drag hint keeps above the dock.
     readonly property real _barReserve: BarLayout.position !== "top"
-        ? Tokens.spacing.xl : BarLayout.windowInset
+        ? Tokens.spacing.xl : BarLayout.windowInset + Tokens.spacing.xl
 
     implicitWidth: card.width
     implicitHeight: card.height + root._barReserve
