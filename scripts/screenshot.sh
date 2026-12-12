@@ -70,7 +70,8 @@ mkdir -p "$DIR"
 # picked JPEG/WebP. grim on this stack cannot write WebP.
 FILE="$DIR/$(date +"$TEMPLATE").png"
 
-GRIM=(grim)
+# Strongest lossless PNG compression: smaller files, the same pixels.
+GRIM=(grim -l 9)
 if [ "$CURSOR" = "true" ]; then
     GRIM+=(-c)
 fi
@@ -108,7 +109,13 @@ case "$MODE" in
         "${GRIM[@]}" -g "$geom" "$FILE"
         ;;
     full)
-        "${GRIM[@]}" "$FILE"
+        # The active monitor only, not every screen side by side.
+        out="${OUTPUT_ARG:-$(focused_output)}"
+        if [ -n "$out" ]; then
+            "${GRIM[@]}" -o "$out" "$FILE"
+        else
+            "${GRIM[@]}" "$FILE"
+        fi
         ;;
     *)
         echo "screenshot: unknown mode '$MODE'" >&2

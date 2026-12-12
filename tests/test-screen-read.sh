@@ -26,7 +26,7 @@ stub hyprctl 'echo "[]"'
 # Only the stubs and the plain tools the script needs, so a real
 # tesseract or zbarimg on this computer stays out of the way.
 mkdir -p "$tmp/sys"
-for t in bash jq sed cat grep tail mktemp dirname env seq sleep ls chmod; do
+for t in bash jq sed cat grep head tail mktemp dirname env seq sleep ls chmod; do
     ln -s "$(command -v "$t")" "$tmp/sys/$t"
 done
 # The coreutils binary itself, not any rm wrapper on this PATH.

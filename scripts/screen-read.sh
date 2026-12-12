@@ -72,7 +72,12 @@ case "$MODE" in
         ;;
     full)
         wait_hud_gone
-        "${GRIM[@]}" "$img"
+        out="${OUTPUT_ARG:-$(focused_output)}"
+        if [ -n "$out" ]; then
+            "${GRIM[@]}" -o "$out" "$img"
+        else
+            "${GRIM[@]}" "$img"
+        fi
         ;;
     *)
         echo "screen-read: unknown mode '$MODE'" >&2

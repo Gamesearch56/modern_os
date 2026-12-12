@@ -287,11 +287,11 @@ In Settings → Design you can choose how the desktop changes to a new wallpaper
 |---|---|
 | `PRINT` | Opens the selection screen |
 | `SHIFT + PRINT` | Captures the active window right away |
-| `SUPER + PRINT` | Captures the whole screen right away |
+| `SUPER + PRINT` | Captures the whole screen you are working on right away (with several monitors, only that one) |
 
 The Capture tile in the control panel opens the same selection screen as `PRINT`.
 
-On the selection screen, drag across the area you want (Drag to select / Zum Auswählen ziehen). A small toolbar lets you switch between Capture (Aufnahme) for a still picture and Record (Aufnehmen) for a video. You can also pick Region (Bereich), Window (Fenster) or Full screen (Ganzer Bildschirm). Press Esc to cancel.
+On the selection screen, drag across the area you want (Drag to select / Zum Auswählen ziehen). A small toolbar lets you switch between Capture (Aufnahme) for a still picture and Record (Aufnehmen) for a video. You can also pick Region (Bereich), Window (Fenster) or Full screen (Ganzer Bildschirm); with several monitors, Full screen takes only the one you are working on. Press Esc to cancel.
 
 The same toolbar has three screen tools:
 

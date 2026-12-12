@@ -30,6 +30,11 @@ region_to_global() {
     printf '%s,%s %sx%s\n' "$((x + ox))" "$((y + oy))" "$w" "$h"
 }
 
+# The monitor in use (Hyprland's focused one); "full" captures only it.
+focused_output() {
+    hyprctl monitors -j 2>/dev/null | jq -r '.[] | select(.focused == true) | .name' | head -n1
+}
+
 wait_hud_gone() {
     for _ in $(seq 1 24); do
         if ! hyprctl layers -j 2>/dev/null | jq -e '
