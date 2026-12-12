@@ -62,19 +62,38 @@ PanelWindow {
     // mapToGlobal on a layer-shell window stays at the screen origin
     // under the software scene graph, so every panel opened at the
     // top-left. The layout x/y chain is the widget's real place.
+    // Bar widgets are drawn scaled (BarIsland's Scale transform): each
+    // step's offset counts at the scale of the items above it.
     function _local(item: var): point {
-        let x = 0;
-        let y = 0;
+        const r = root._loc(item);
+        return Qt.point(r.x, r.y);
+    }
+
+    function _loc(item: var): var {
+        const chain = [];
         let it = item;
         const win = item && item.Window ? item.Window.window : null;
         const stop = win ? win.contentItem : null;
         while (it && it !== stop) {
-            x += it.x;
-            y += it.y;
+            chain.push(it);
             it = it.parent;
         }
-        return Qt.point(x, y);
+        let x = 0;
+        let y = 0;
+        let k = 1;
+        for (let i = chain.length - 1; i >= 0; i--) {
+            x += chain[i].x * k;
+            y += chain[i].y * k;
+            const t = chain[i].transform;
+            if (t && t.length && t[0].xScale !== undefined)
+                k *= t[0].xScale;
+        }
+        return { x: x, y: y, k: k };
     }
+
+    // The anchor's size on screen.
+    function _pw(p: var): real { return p.width * root._loc(p).k; }
+    function _ph(p: var): real { return p.height * root._loc(p).k; }
 
     function _place(): point {
         root.open;
@@ -101,15 +120,15 @@ PanelWindow {
             else if (root._barLeft)
                 x = root._gap;
             else if (root.hAlign === Qt.AlignRight)
-                x = ax + p.width - root.panelWidth;
+                x = ax + root._pw(p) - root.panelWidth;
             else if (root.hAlign === Qt.AlignHCenter)
-                x = ax + (p.width - root.panelWidth) / 2;
+                x = ax + (root._pw(p) - root.panelWidth) / 2;
             else
                 x = ax;
             if (root._barBottom)
                 y = ay - root.panelHeight;
             else if (!root._side)
-                y = ay + p.height + root._gap;
+                y = ay + root._ph(p) + root._gap;
             else
                 y = ay;
         }
@@ -131,9 +150,9 @@ PanelWindow {
         const loc = root._anchorLocal();
         let x = loc.x;
         if (root.hAlign === Qt.AlignRight)
-            x = loc.x + p.width - w;
+            x = loc.x + root._pw(p) - w;
         else if (root.hAlign === Qt.AlignHCenter)
-            x = loc.x + (p.width - w) / 2;
+            x = loc.x + (root._pw(p) - w) / 2;
         return Math.max(root._gap, Math.min(x, maxX));
     }
 

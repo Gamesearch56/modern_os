@@ -14,8 +14,11 @@ Item {
 
     visible: !root.empty
     clip: true
-    implicitHeight: root.vertical ? Math.max(BarLayout.height, inner.implicitHeight) : BarLayout.height
-    implicitWidth: root.vertical ? BarLayout.height : Math.max(BarLayout.height, inner.implicitWidth)
+    // The widgets lay out at BarLayout.height and are drawn scaled
+    // (Settings → Bar → Höhe); the pill is their scaled size.
+    readonly property real _s: BarLayout.scale
+    implicitHeight: Math.round((root.vertical ? Math.max(BarLayout.height, inner.implicitHeight) : BarLayout.height) * root._s)
+    implicitWidth: Math.round((root.vertical ? BarLayout.height : Math.max(BarLayout.height, inner.implicitWidth)) * root._s)
     // Parent is a layout. Hints follow the pill so a late chip width
     // pushes the neighbors over instead of drawing under them.
     Layout.preferredWidth: implicitWidth
@@ -58,10 +61,14 @@ Item {
     // drops a width binding, which left the battery slot at 0.
     Grid {
         id: inner
-        anchors.horizontalCenter: root.vertical ? parent.horizontalCenter : undefined
-        anchors.left: root.vertical ? undefined : parent.left
-        anchors.verticalCenter: root.vertical ? undefined : parent.verticalCenter
-        anchors.top: root.vertical ? parent.top : undefined
+        // Centred across the bar, from the start along it, then scaled
+        // from the top-left corner (input follows the transform).
+        x: root.vertical ? (root.width - inner.implicitWidth * root._s) / 2 : 0
+        y: root.vertical ? 0 : (root.height - inner.implicitHeight * root._s) / 2
+        transform: Scale {
+            xScale: root._s
+            yScale: root._s
+        }
         columns: root.vertical ? 1 : 32
         rows: root.vertical ? 32 : 1
         columnSpacing: 0

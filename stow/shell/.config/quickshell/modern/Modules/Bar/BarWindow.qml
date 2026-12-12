@@ -212,7 +212,7 @@ PanelWindow {
             RowLayout {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                height: BarLayout.height
+                height: BarLayout.thickness
                 spacing: Tokens.spacing.sm
 
                 IslandRow {
@@ -245,7 +245,7 @@ PanelWindow {
             ColumnLayout {
                 anchors.top: parent.top
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: BarLayout.height
+                width: BarLayout.thickness
                 spacing: Tokens.spacing.sm
 
                 IslandRow {

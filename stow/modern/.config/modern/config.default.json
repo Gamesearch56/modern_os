@@ -61,6 +61,7 @@
     "position": "top",
     "style": "floating",
     "height": 36,
+    "padding": 8,
     "edgeGap": 8,
     "endGap": 8,
     "autoHide": false,

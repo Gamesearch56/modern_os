@@ -36,6 +36,7 @@ ColumnLayout {
             position: Config.bar.position || "top",
             style: "floating",
             height: Config.bar.height || 36,
+            padding: Config.bar.padding ?? 8,
             edgeGap: Config.bar.edgeGap ?? 8,
             endGap: Config.bar.endGap ?? 8,
             autoHide: !!(Config.bar.autoHide),
@@ -126,6 +127,7 @@ ColumnLayout {
 
     MField {
         labelKey: "settings.fields.barHeight"
+        hintKey: "settings.hints.barHeight"
         MSlider {
             from: 28
             to: 56
@@ -136,16 +138,19 @@ ColumnLayout {
             onCommitted: (v) => ConfigWrite.set("bar.height", Math.round(v))
         }
     }
+    // Room around each widget's icon or text inside its pill; Höhe
+    // above scales the widgets together with it.
     MField {
-        labelKey: "settings.fields.typeScale"
+        labelKey: "settings.fields.barPadding"
+        hintKey: "settings.hints.barPadding"
         MSlider {
-            from: 80
-            to: 140
-            value: Math.round((Config.typography.scale ?? 1) * 100)
+            from: 2
+            to: 16
+            decimals: 0
+            value: Config.bar.padding ?? 8
             showValue: true
-            suffix: "%"
-            onMoved: (v) => { Typography.liveScale = Math.round(v) / 100; }
-            onCommitted: (v) => ConfigWrite.set("typography.scale", Math.round(v) / 100)
+            onMoved: (v) => { BarLayout.livePadding = Math.round(v); }
+            onCommitted: (v) => ConfigWrite.set("bar.padding", Math.round(v))
         }
     }
     MField {

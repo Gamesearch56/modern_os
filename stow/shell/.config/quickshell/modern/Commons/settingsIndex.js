@@ -25,7 +25,7 @@ var byId = {
     phone: { icon: "phone", order: 15, group: "general", keywords: ["kdeconnect", "phone", "smartphone", "handy", "telefon", "android", "iphone", "pair", "koppeln", "commands", "befehle", "clipboard", "notifications"], restore: ["kdeconnect"] },
     power: { icon: "battery", order: 16, group: "general", keywords: ["lid", "suspend", "energy", "idle", "battery", "charge", "remaining", "health"], restore: ["power", "general.idleTimings"] },
     design: { icon: "preferences-desktop-theme", order: 20, group: "appearance", keywords: ["theme", "motion", "wallpaper", "windows", "gaps", "cursor", "4k", "provider", "palette", "night light", "nachtlicht", "blue light", "blaulicht", "warm"], restore: ["design", "typography", "motion", "windows", "nightLight"] },
-    bar: { icon: "cs-panel", order: 22, group: "appearance", keywords: ["widgets", "layout", "topbar", "clock", "calendar", "date"], restore: ["bar", "widgets", "typography"] },
+    bar: { icon: "cs-panel", order: 22, group: "appearance", keywords: ["widgets", "layout", "topbar", "clock", "calendar", "date", "height", "höhe", "size", "padding", "innenabstand"], restore: ["bar", "widgets"] },
     // The enable switch and the pinned apps stay out of this list,
     // so Restore cannot replace either.
     dock: { icon: "view-bottom-pane-symbolic", order: 23, group: "appearance", keywords: ["icons", "pins", "theme", "autohide", "applications"], restore: ["dock.autoHide", "dock.background", "dock.allApps", "dock.iconSize", "dock.showNames", "dock.pad", "dock.gap", "dock.theme", "dock.hover"] },

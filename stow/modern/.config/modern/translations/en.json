@@ -618,6 +618,7 @@
       "typeScale": "Font size",
       "barPosition": "Bar position",
       "barHeight": "Height",
+      "barPadding": "Inner padding",
       "edgeGap": "Top and bottom padding",
       "endGap": "Left and right padding",
       "gapsIn": "Inner gaps",
@@ -898,7 +899,9 @@
       "autologin": "After the next restart this account opens the desktop without a login prompt. Turning it off asks for a password again at boot.",
       "firewallActive": "Incoming connections are denied except the allow rules below. Outgoing traffic is allowed.",
       "firewallInactive": "UFW is installed but not filtering. Turning it on sets deny incoming, allow outgoing, deny routed.",
-      "firewallMissing": "UFW is not installed. The firewall package is in the base manifest and is not applied from Settings."
+      "firewallMissing": "UFW is not installed. The firewall package is in the base manifest and is not applied from Settings.",
+      "barHeight": "Makes the whole bar bigger or smaller: icons, text and pills together.",
+      "barPadding": "Room around the icons and text inside each pill."
     },
     "users": {
       "editTitle": "Edit user",

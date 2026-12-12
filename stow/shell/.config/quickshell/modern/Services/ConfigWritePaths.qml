@@ -128,6 +128,8 @@ QtObject {
             Typography.liveScale = -1;
         if (self.covers(list, "bar.height"))
             BarLayout.liveHeight = -1;
+        if (self.covers(list, "bar.padding"))
+            BarLayout.livePadding = -1;
         if (self.covers(list, "bar.edgeGap"))
             BarLayout.liveEdge = -1;
         if (self.covers(list, "bar.endGap"))
@@ -169,6 +171,8 @@ QtObject {
             writer.set("typography.scale", Typography.liveScale);
         if (BarLayout.liveHeight >= 0)
             writer.set("bar.height", Math.round(BarLayout.liveHeight));
+        if (BarLayout.livePadding >= 0)
+            writer.set("bar.padding", Math.round(BarLayout.livePadding));
         if (BarLayout.liveEdge >= 0)
             writer.set("bar.edgeGap", Math.round(BarLayout.liveEdge));
         if (BarLayout.liveEnd >= 0)

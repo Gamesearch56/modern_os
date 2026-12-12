@@ -27,14 +27,17 @@ PopupWindow {
 
     readonly property real _popupW: root.implicitWidth
     readonly property real _gap: BarLayout.popupGap
+    // The anchor rect is in the widget's own units, which BarIsland
+    // draws scaled: screen sizes go in divided by that scale.
+    readonly property real _k: Math.max(0.1, BarLayout.scale)
     readonly property real _originX: {
         const p = root.anchorItem;
         if (!p)
             return 0;
         if (root.hAlign === Qt.AlignRight)
-            return p.width - root._popupW;
+            return p.width - root._popupW / root._k;
         if (root.hAlign === Qt.AlignHCenter)
-            return (p.width - root._popupW) / 2;
+            return (p.width - root._popupW / root._k) / 2;
         return 0;
     }
 
@@ -47,7 +50,7 @@ PopupWindow {
     anchor.gravity: Edges.Bottom | Edges.Right
     anchor.adjustment: PopupAdjustment.Slide | PopupAdjustment.Flip
     anchor.rect.x: root._originX
-    anchor.rect.y: (root.anchorItem ? root.anchorItem.height : 0) + (root.hoverBridge ? 0 : root._gap)
+    anchor.rect.y: (root.anchorItem ? root.anchorItem.height : 0) + (root.hoverBridge ? 0 : root._gap / root._k)
     anchor.rect.width: 1
     anchor.rect.height: 1
 

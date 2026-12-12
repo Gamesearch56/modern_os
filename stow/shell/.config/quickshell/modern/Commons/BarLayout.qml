@@ -13,6 +13,7 @@ Singleton {
     id: root
 
     property real liveHeight: -1
+    property real livePadding: -1
     property real liveEdge: -1
     property real liveEnd: -1
     property string livePosition: ""
@@ -21,6 +22,7 @@ Singleton {
     // the file still has that value (the write has not landed). When the
     // file moves — the write catching up, or Restore — the preview drops.
     property real _seenHeight: -1
+    property real _seenPadding: -1
     property real _seenEdge: -1
     property real _seenEnd: -1
     property string _seenPosition: ""
@@ -32,12 +34,15 @@ Singleton {
 
     function _capture() {
         const height = Number(Config.bar.height || 36);
+        const pad = Number(Config.bar.padding ?? 8);
         const edge = Number(Config.bar.edgeGap ?? 8);
         const end = Number(Config.bar.endGap ?? 8);
         const pos = String(Config.bar.position || "top");
         const hide = Config.bar.autoHide === true ? 1 : 0;
         if (root.liveHeight >= 0 && Math.round(root.liveHeight) !== Math.round(height))
             root.liveHeight = -1;
+        if (root.livePadding >= 0 && Math.round(root.livePadding) !== Math.round(pad))
+            root.livePadding = -1;
         if (root.liveEdge >= 0 && Math.round(root.liveEdge) !== Math.round(edge))
             root.liveEdge = -1;
         if (root.liveEnd >= 0 && Math.round(root.liveEnd) !== Math.round(end))
@@ -47,6 +52,7 @@ Singleton {
         if (root.liveAutoHide >= 0 && root.liveAutoHide !== hide)
             root.liveAutoHide = -1;
         root._seenHeight = height;
+        root._seenPadding = pad;
         root._seenEdge = edge;
         root._seenEnd = end;
         root._seenPosition = pos;
@@ -63,11 +69,13 @@ Singleton {
 
     function _settle() {
         const height = Number(Config.bar.height || 36);
+        const pad = Number(Config.bar.padding ?? 8);
         const edge = Number(Config.bar.edgeGap ?? 8);
         const end = Number(Config.bar.endGap ?? 8);
         const pos = String(Config.bar.position || "top");
         const hide = Config.bar.autoHide === true ? 1 : 0;
         root.liveHeight = root._dropNum(root.liveHeight, height, root._seenHeight);
+        root.livePadding = root._dropNum(root.livePadding, pad, root._seenPadding);
         root.liveEdge = root._dropNum(root.liveEdge, edge, root._seenEdge);
         root.liveEnd = root._dropNum(root.liveEnd, end, root._seenEnd);
         if (root.livePosition.length > 0 && root._seenPosition.length > 0
@@ -77,19 +85,38 @@ Singleton {
                 && ((root.liveAutoHide === 1) === (hide === 1) || hide !== root._seenAutoHide))
             root.liveAutoHide = -1;
         root._seenHeight = height;
+        root._seenPadding = pad;
         root._seenEdge = edge;
         root._seenEnd = end;
         root._seenPosition = pos;
         root._seenAutoHide = hide;
     }
 
-    readonly property real height: {
+    // Settings → Bar: "Höhe" (bar.height, px at the default padding)
+    // scales the widgets as a whole; "Innenabstand" (bar.padding) is the
+    // room around each widget's icon or text inside its pill.
+    readonly property real size: {
         void Config.generation;
         const saved = Number(Config.bar.height || 36);
         if (root.liveHeight >= 0 && Math.round(root.liveHeight) !== Math.round(saved))
             return root.liveHeight;
         return saved;
     }
+    readonly property real padding: {
+        void Config.generation;
+        const saved = Number(Config.bar.padding ?? 8);
+        if (root.livePadding >= 0 && Math.round(root.livePadding) !== Math.round(saved))
+            return root.livePadding;
+        return saved;
+    }
+    // A widget's icon or text line, before scaling.
+    readonly property real content: 20
+    // What the widgets lay out in (unscaled): content plus padding.
+    readonly property real height: root.content + root.padding * 2
+    // BarIsland scales its widgets by this; 36 px is 100 %.
+    readonly property real scale: Math.max(0.5, root.size / 36)
+    // The pills' real thickness on screen.
+    readonly property real thickness: Math.round(root.height * root.scale)
     readonly property real edgeGap: {
         void Config.generation;
         const saved = Number(Config.bar.edgeGap ?? 8);
@@ -121,7 +148,7 @@ Singleton {
     }
 
     readonly property real edge: root.edgeGap
-    readonly property real strip: root.height + root.edge * 2
+    readonly property real strip: root.thickness + root.edge * 2
     readonly property real windowPad: Tokens.spacing.xxs + Tokens.stroke.hairline
     // Hyprland's gap on the bar's edge (top, bottom, or the sides).
     readonly property real screenGap: {

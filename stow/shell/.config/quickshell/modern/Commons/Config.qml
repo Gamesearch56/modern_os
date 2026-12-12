@@ -124,6 +124,7 @@ Singleton {
                 property string position: "top"
                 property string style: "floating"
                 property int height: 36
+                property int padding: 8
                 property int edgeGap: 8
                 property int endGap: 8
                 property bool autoHide: false
