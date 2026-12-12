@@ -199,7 +199,7 @@ assistant, the keyboard shortcuts, and this Manual.
 The tour runs on an empty workspace, so your open windows stay out of the way; when it ends you are taken back, unless the Manual is still open there.
 
 Press Enter or **Next** (**Weiter**) to go on, **Back** (**Zurück**) to
-go back, and Esc or **End tour** (**Tour beenden**) to stop. The tour
+go back, and **End tour** (**Tour beenden**) to stop. The tour
 shows up by itself only once. To see it again, open the Manual
 (`SUPER + Y`) and click **Start tour** (**Tour starten**) in its title
 bar.

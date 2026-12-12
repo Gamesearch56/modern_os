@@ -21,10 +21,10 @@ MPanelSurface {
     Accessible.name: I18n.t("tour." + root.step.id + ".title")
     Accessible.description: I18n.t("tour." + root.step.id + ".body", { minutes: Tour.minutes })
 
+    // Esc does not end the tour (an Esc meant for an open panel or a
+    // stray key would throw it away); "End tour" does.
     Keys.onPressed: (event) => {
-        if (event.key === Qt.Key_Escape)
-            Tour.end();
-        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Right)
+        if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Right)
             Tour.next();
         else if (event.key === Qt.Key_Left)
             Tour.back();
