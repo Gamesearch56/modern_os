@@ -803,7 +803,12 @@ printf 'extra\n' >"$overlay_tmp/tree/scripts/extra.sh"
 printf 'secret\n' >"$overlay_tmp/tree/scripts/secret.key"
 printf 'secret.key\n' >"$overlay_tmp/tree/.gitignore"
 git -C "$overlay_tmp/tree" init -q
-git -C "$overlay_tmp/tree" add stow/shell/Widget.qml install/keep.sh .gitignore
+printf 'moved\n' >"$overlay_tmp/tree/stow/shell/Moved.qml"
+printf 'moved\n' >"$overlay_tmp/bundle/stow/shell/Moved.qml"
+git -C "$overlay_tmp/bundle" add -A
+git -C "$overlay_tmp/tree" add stow/shell/Widget.qml stow/shell/Moved.qml install/keep.sh .gitignore
+# Still in the index, deleted in the tree (a move not committed yet).
+rm "$overlay_tmp/tree/stow/shell/Moved.qml"
 overlay_worktree_bundle "$overlay_tmp/tree" "$overlay_tmp/bundle"
 if [ "$(cat "$overlay_tmp/bundle/stow/shell/Widget.qml")" = artwork ] \
     && [ "$(cat "$overlay_tmp/bundle/install/keep.sh")" = local ] \
@@ -811,6 +816,7 @@ if [ "$(cat "$overlay_tmp/bundle/stow/shell/Widget.qml")" = artwork ] \
     && [ ! -e "$overlay_tmp/bundle/stow/shell/Old.qml" ] \
     && [ ! -e "$overlay_tmp/bundle/scripts/gone.sh" ] \
     && [ ! -e "$overlay_tmp/bundle/scripts/secret.key" ] \
+    && [ ! -e "$overlay_tmp/bundle/stow/shell/Moved.qml" ] \
     && grep -F 'overlay_worktree_bundle' "$BUILD" >/dev/null \
     && grep -F 'ALLOW_STALE_BUNDLE' "$BUILD" >/dev/null; then
     ok "stale bundle installs this working tree's install, stow and scripts"
