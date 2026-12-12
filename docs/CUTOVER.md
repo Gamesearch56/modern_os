@@ -94,3 +94,22 @@ stow -D -t "$HOME" hypr shell theme kitty gtk qt bash git modern systemd xdg fon
 ```
 
 Then start another session of your choice.
+
+## Move a development machine to a fresh install
+
+`scripts/dev-backup.sh` (`modern backup`) packs what the repo does not
+hold: `~/.config/modern` without the installer's links (settings,
+`secrets.json`, `report-token`, `battlenet.env`, `bashrc.local`),
+machine-local files in `~/.config/hypr`, a few files from
+`~/.local/state/modern` (install id, launcher and AI history), and the
+working copy as a git bundle with its uncommitted changes and new files.
+`--with-keys` adds `~/.ssh`, `~/.gitconfig` and the GitHub CLI login,
+`--wallpapers DIR` a folder, `--encrypt` locks the archive with gpg.
+
+On the fresh install, `scripts/dev-setup.sh --from FILE`
+(`modern dev-setup`) rebuilds the working copy from the bundle (every
+branch and unpushed commit), points `~/.config/modern/repo` at it,
+installs the git hooks, relinks the dotfiles with
+`install.sh --dotfiles-only` and restores the archive. Without `--from`
+it clones `dev` from GitHub. `restore` never deletes: a replaced file
+stays as `NAME.before-restore-<time>`. Tested by `tests/test-dev-setup.sh`.

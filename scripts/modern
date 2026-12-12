@@ -38,6 +38,9 @@ $(t cli.usage)
   modern device
   modern battlenet
   modern vivaldi
+  modern backup [--encrypt] [--with-keys] [--wallpapers DIR]
+  modern restore FILE
+  modern dev-setup [--from FILE]
 EOF
 }
 
@@ -72,6 +75,15 @@ priv() {
 }
 
 case "$TARGET" in
+    backup)
+        exec "$SCRIPT_DIR/dev-backup.sh" backup "$@"
+        ;;
+    restore)
+        exec "$SCRIPT_DIR/dev-backup.sh" restore "$@"
+        ;;
+    dev-setup)
+        exec "$SCRIPT_DIR/dev-setup.sh" "$@"
+        ;;
     update)
         modern_update
         ;;
