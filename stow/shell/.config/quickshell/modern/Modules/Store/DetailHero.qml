@@ -13,6 +13,8 @@ RowLayout {
     readonly property bool on: !!(info && info.installed)
     readonly property string iconName: Store.iconForPkg(root.pkgName)
     readonly property bool update: Store.hasUpdate(root.pkgName)
+    // A web app (webapp-*): a browser window, not a package.
+    readonly property bool web: String(root.info && root.info.repo || "") === "web"
     readonly property bool adminKnown: Passwd.groups.length > 0
     readonly property var _ids: root.info && root.info.desktop ? root.info.desktop : []
     // The launcher entry this package installed; empty for a library.
@@ -50,11 +52,11 @@ RowLayout {
             spacing: Tokens.spacing.sm
             MChip {
                 value: String(root.info.repo || "")
-                visible: String(root.info.repo || "").length > 0
+                visible: String(root.info.repo || "").length > 0 && !root.web
                 interactive: false
             }
             MChip {
-                key: "store.official"
+                key: root.web ? "store.webApp" : "store.official"
                 interactive: false
             }
             MChip {

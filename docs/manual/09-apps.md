@@ -220,7 +220,7 @@ If the desktop ever misbehaves, **SUPER + Return** opens an emergency terminal.
 
 The installer's program list offers **Proton Suite** (Proton VPN, plus Proton Mail, Calendar, Drive and Pass) and **WhatsApp**. Mail, Calendar, Drive, Pass and WhatsApp are web apps: each opens in its own browser window, so it looks and behaves like a separate app. Proton Mail, Proton Calendar and WhatsApp start hidden when you log in, so they can notify you. You can change this in Settings > **Applications** under **Autostart**.
 
-Didn't tick them during installation? Add them later in a terminal: `modern webapps add proton-suite` or `modern webapps add whatsapp` (Proton VPN itself is in the App Store). `modern webapps list` shows what is there, `modern webapps remove …` takes one away.
+Didn't tick them during installation? Each one is in the **App Store** (search for Proton or WhatsApp, or look under Communication, Office and Utilities), marked **Web app** (Web-App); **Install** adds it and the trash button removes it, without a password. Proton VPN is in the App Store as a normal app. In a terminal, `modern webapps add proton-suite`, `modern webapps list` and `modern webapps remove …` do the same.
 
 ### Default apps
 

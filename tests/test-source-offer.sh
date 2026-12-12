@@ -129,6 +129,22 @@ HOME="$H" "$ROOT/scripts/webapps.sh" add proton-suite
 if [ -f "$H/.local/share/applications/proton-pass.desktop" ]; then ok "modern webapps add proton-suite"; else err "webapps.sh add proton-suite"; fi
 if HOME="$H" "$ROOT/scripts/webapps.sh" add ../x 2>/dev/null; then err "webapps.sh accepted a path"; else ok "webapps.sh refuses an unknown name"; fi
 rm -rf "$H"
+# The App Store lists them as webapp-<id>: install and remove without pacman.
+H2="$(mktemp -d)"
+row() { HOME="$H2" XDG_DATA_HOME="$H2/.local/share" "$ROOT/scripts/pkg-info.sh" webapp-whatsapp; }
+if row | grep -q '"installed": false' \
+    && HOME="$H2" XDG_DATA_HOME="$H2/.local/share" "$ROOT/scripts/pkg-mutate.sh" install webapp-whatsapp \
+    && row | grep -q '"installed": true' \
+    && HOME="$H2" XDG_DATA_HOME="$H2/.local/share" "$ROOT/scripts/pkg-explicit.sh" | grep -q 'webapp-whatsapp' \
+    && HOME="$H2" XDG_DATA_HOME="$H2/.local/share" "$ROOT/scripts/pkg-detail.sh" webapp-whatsapp | grep -q '"desktop": \["whatsapp"\]' \
+    && HOME="$H2" XDG_DATA_HOME="$H2/.local/share" "$ROOT/scripts/pkg-mutate.sh" remove webapp-whatsapp \
+    && row | grep -q '"installed": false'; then
+    ok "the App Store installs and removes a web app without pacman"
+else
+    err "web apps in the App Store: $(row)"
+fi
+if HOME="$H2" "$ROOT/scripts/pkg-mutate.sh" install webapp-nope 2>/dev/null; then err "an unknown web app was accepted"; else ok "an unknown web app is refused"; fi
+rm -rf "$H2"
 
 if [ -e "$ROOT/stow/xdg/.local/share/applications/battlenet.desktop" ]; then
     err "Battle.net must not ship in the desktop for every install"

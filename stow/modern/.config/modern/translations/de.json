@@ -1444,6 +1444,11 @@
       "popular": "Beliebt"
     },
     "apps": {
+      "webapp_proton_mail": "Verschlüsselte E-Mail von Proton, als Web-App",
+      "webapp_proton_calendar": "Verschlüsselter Kalender von Proton, als Web-App",
+      "webapp_proton_drive": "Verschlüsselter Cloud-Speicher von Proton, als Web-App",
+      "webapp_proton_pass": "Passwort-Manager von Proton, als Web-App",
+      "webapp_whatsapp": "WhatsApp-Messenger, als Web-App",
       "firefox": "Schneller, privater Webbrowser",
       "chromium": "Open-Source-Browser, Basis von Chrome",
       "torbrowser_launcher": "Anonym surfen über das Tor-Netzwerk",
@@ -1596,7 +1601,10 @@
     },
     "addToDock": "Zum Dock hinzufügen",
     "removeFromDock": "Aus dem Dock entfernen",
-    "open": "Öffnen"
+    "open": "Öffnen",
+    "webApp": "Web-App",
+    "address": "Adresse",
+    "confirmInstallWebBody": "{name} öffnet sich in einem eigenen Browserfenster, wie eine eigene App. Es ist kein Passwort nötig, und du kannst es später wieder entfernen."
   },
   "battlenet": {
     "title": "Battle.net",

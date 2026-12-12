@@ -29,6 +29,16 @@ if ! valid_pkg_name "$name"; then
     printf 'invalid package name\n' >&2
     exit 2
 fi
+# A web app (webapp-<id>) is a launcher entry in this account: no pacman,
+# no password (lib/webapp_pkgs.py, webapps.sh).
+if [[ "$name" == webapp-* ]]; then
+    python3 "$ROOT/lib/webapp_pkgs.py" is "$name" || { printf 'unknown web app: %s\n' "$name" >&2; exit 3; }
+    case "$action" in
+        install) exec "$ROOT/webapps.sh" add "${name#webapp-}" ;;
+        remove) exec "$ROOT/webapps.sh" remove "${name#webapp-}" ;;
+        update) exit 0 ;;
+    esac
+fi
 if [ ! -x "$PACMAN" ]; then
     printf 'pacman missing\n' >&2
     exit 1

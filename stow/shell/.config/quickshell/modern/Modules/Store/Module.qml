@@ -141,11 +141,13 @@ Scope {
                 titleKey: ask.action === "remove"
                     ? "store.confirmRemove"
                     : (ask.action === "update" ? "store.confirmUpdate" : "store.confirmInstall")
-                titleParams: ({ name: ask.pkgName })
-                bodyKey: ask.action === "remove"
+                titleParams: ({ name: Store.titleFor(ask.pkgName) })
+                // A web app is a browser window added to your apps.
+                bodyKey: ask.pkgName.indexOf("webapp-") === 0 && ask.action === "install" ? "store.confirmInstallWebBody"
+                    : ask.action === "remove"
                     ? "store.confirmRemoveBody"
                     : (ask.action === "update" ? "store.confirmUpdateBody" : "store.confirmInstallBody")
-                bodyParams: ({ name: ask.pkgName })
+                bodyParams: ({ name: Store.titleFor(ask.pkgName) })
                 confirmKey: ask.action === "remove"
                     ? "store.remove"
                     : (ask.action === "update" ? "store.update" : "store.install")
