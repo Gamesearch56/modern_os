@@ -15,6 +15,11 @@ overlay_worktree_bundle() {
         dest="$bundle/$rel"
         mkdir -p "$(dirname "$dest")"
         cp -a "$root/$rel" "$dest"
+        # Files written through a share or by an editor can be 0600/0700:
+        # the installed user (another uid) then got "Permission denied".
+        if [ ! -L "$dest" ]; then
+            if [ -x "$root/$rel" ]; then chmod 0755 "$dest"; else chmod 0644 "$dest"; fi
+        fi
     done < <(git -C "$root" ls-files -z --cached --others --exclude-standard -- install stow scripts docs)
     # A file the pin still has and this tree removed must not be installed.
     while IFS= read -r -d '' rel; do

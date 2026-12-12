@@ -800,6 +800,8 @@ git -C "$overlay_tmp/bundle" add -A
 printf 'artwork\n' >"$overlay_tmp/tree/stow/shell/Widget.qml"
 printf 'local\n' >"$overlay_tmp/tree/install/keep.sh"
 printf 'extra\n' >"$overlay_tmp/tree/scripts/extra.sh"
+chmod 0700 "$overlay_tmp/tree/scripts/extra.sh"
+chmod 0600 "$overlay_tmp/tree/install/keep.sh"
 printf 'secret\n' >"$overlay_tmp/tree/scripts/secret.key"
 printf 'secret.key\n' >"$overlay_tmp/tree/.gitignore"
 git -C "$overlay_tmp/tree" init -q
@@ -817,6 +819,8 @@ if [ "$(cat "$overlay_tmp/bundle/stow/shell/Widget.qml")" = artwork ] \
     && [ ! -e "$overlay_tmp/bundle/scripts/gone.sh" ] \
     && [ ! -e "$overlay_tmp/bundle/scripts/secret.key" ] \
     && [ ! -e "$overlay_tmp/bundle/stow/shell/Moved.qml" ] \
+    && [ "$(stat -c %a "$overlay_tmp/bundle/scripts/extra.sh")" = 755 ] \
+    && [ "$(stat -c %a "$overlay_tmp/bundle/install/keep.sh")" = 644 ] \
     && grep -F 'overlay_worktree_bundle' "$BUILD" >/dev/null \
     && grep -F 'ALLOW_STALE_BUNDLE' "$BUILD" >/dev/null; then
     ok "stale bundle installs this working tree's install, stow and scripts"

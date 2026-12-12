@@ -34,8 +34,11 @@ fi
 if [[ "$name" == webapp-* ]]; then
     python3 "$ROOT/lib/webapp_pkgs.py" is "$name" || { printf 'unknown web app: %s\n' "$name" >&2; exit 3; }
     case "$action" in
-        install) exec "$ROOT/webapps.sh" add "${name#webapp-}" ;;
-        remove) exec "$ROOT/webapps.sh" remove "${name#webapp-}" ;;
+        # bash, not the file's own mode: a checkout that lost the
+        # executable bit answered "Permission denied" (shown as a
+        # cancelled password prompt).
+        install) exec bash "$ROOT/webapps.sh" add "${name#webapp-}" ;;
+        remove) exec bash "$ROOT/webapps.sh" remove "${name#webapp-}" ;;
         update) exit 0 ;;
     esac
 fi
