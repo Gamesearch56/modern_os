@@ -1,0 +1,6 @@
+[Desktop Entry]
+# Hidden: a webcam test tool from v4l-utils, pulled in as a dependency.
+Type=Application
+Name=Qt V4L2 test Utility
+Exec=qv4l2
+NoDisplay=true
