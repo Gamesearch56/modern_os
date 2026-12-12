@@ -86,7 +86,15 @@ RowLayout {
             kind: "filled"
             iconName: "media-playback-start"
             key: "store.open"
-            onClicked: Apps.launchId(root._appId)
+            // Spins from the click until the app's window is there.
+            busy: AppLaunch.ids.indexOf(root._appId.replace(/\.desktop$/i, "")) >= 0
+            enabled: !busy
+            onClicked: {
+                AppLaunch.note(root._appId, "store");
+                // As the dock: a running app comes forward, else it starts.
+                if (!Hypr.raiseDesktopOrLaunch(root._appId, Apps._entryById(root._appId)))
+                    Apps.launchId(root._appId);
+            }
         }
         DockAction {
             installed: root.on
