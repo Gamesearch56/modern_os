@@ -25,7 +25,7 @@ RowLayout {
     MTextField {
         id: search
         Layout.fillWidth: true
-        trailingIcon: "edit-find-symbolic"
+        trailingIcon: "edit-find-symbolic"; trailingClickable: true
         placeholderKey: "files.search.placeholder"
         captureEscape: true
         selectAllOnPress: search.text === root.locationText(); copyWhole: search.text === root.locationText()
@@ -42,7 +42,7 @@ RowLayout {
         }
         onUpPressed: root._move(-1)
         onDownPressed: root._move(1)
-        onAccepted: root._submit()
+        onAccepted: root._submit(); onTrailingClicked: root._submit()
         onEscaped: {
             if (suggest.open || FilesSearch.popup) {
                 root._closeQuick();
@@ -67,8 +67,8 @@ RowLayout {
         }
 
         // A short drag moves the window. A click still edits the path.
-        MTitleDrag {
-            anchors.fill: parent
+        MTitleDrag { // leaves the magnifier free to click
+            anchors.fill: parent; anchors.rightMargin: Tokens.spacing.xxl + Tokens.spacing.xs
             z: 10
             cursor: Qt.IBeamCursor
             threshold: Tokens.spacing.sm

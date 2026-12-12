@@ -12,6 +12,8 @@ Item {
     property string placeholderKey: ""
     property string iconName: ""
     property string trailingIcon: ""
+    // The trailing icon is a button (a search field's magnifier submits).
+    property bool trailingClickable: false
     property int echoMode: TextInput.Normal
     property bool enabled: true
     property int maximumLength: 32767
@@ -30,6 +32,8 @@ Item {
     readonly property bool _a11yFocus: input.activeFocus && (root.holdFocus || !root._pointer)
 
     signal accepted()
+    // The trailing icon was clicked (only with trailingClickable).
+    signal trailingClicked()
     signal textEdited()
     signal editingFinished()
     signal escaped()
@@ -110,8 +114,18 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         name: root.trailingIcon
         size: Tokens.icon.md
-        color: Colors.color.onSurfaceVariant
+        color: trailingMa.containsMouse ? Colors.color.primary : Colors.color.onSurfaceVariant
         tint: true
+
+        MouseArea {
+            id: trailingMa
+            enabled: root.trailingClickable
+            anchors.fill: parent
+            anchors.margins: -Tokens.spacing.xs
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: root.trailingClicked()
+        }
     }
 
     TextInput {
