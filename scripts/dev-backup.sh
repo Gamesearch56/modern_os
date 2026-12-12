@@ -37,6 +37,16 @@ SKIP_RE='(\.lock|/tokens\.json|\.before-restore-[0-9-]+|/\.config/modern/repo)$'
 _TMP=""
 _cleanup() { [ -z "$_TMP" ] || rm -rf "$_TMP"; }
 say() { printf 'dev-backup: %s\n' "$*"; }
+
+# gpg asks for the passphrase on this terminal (loopback), or reads it
+# from MODERN_BACKUP_PASSPHRASE when nothing is there to type into.
+run_gpg() {
+    if [ -n "${MODERN_BACKUP_PASSPHRASE:-}" ]; then
+        gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 "$@" 3<<<"$MODERN_BACKUP_PASSPHRASE"
+    else
+        gpg --yes --pinentry-mode loopback "$@" </dev/tty
+    fi
+}
 die() { printf 'dev-backup: %s\n' "$*" >&2; exit 1; }
 
 usage() {
@@ -127,7 +137,7 @@ cmd_backup() {
     (umask 077 && tar -C "$stage" -czf "$out" .)
     if [ "$encrypt" -eq 1 ]; then
         command -v gpg >/dev/null 2>&1 || die "--encrypt needs gpg"
-        gpg --batch --yes --symmetric --cipher-algo AES256 -o "$out.gpg" "$out" </dev/tty \
+        run_gpg --symmetric --cipher-algo AES256 -o "$out.gpg" "$out" \
             || { rm -f "$out.gpg"; die "encryption failed; the plain archive is $out"; }
         rm -f "$out"
         out="$out.gpg"
@@ -146,7 +156,7 @@ unpack() {
     case "$file" in
         *.gpg)
             command -v gpg >/dev/null 2>&1 || die "this backup is encrypted; install gnupg"
-            gpg --batch --decrypt "$file" </dev/tty 2>/dev/null | tar -C "$dir" -xzf - \
+            run_gpg --decrypt "$file" | tar -C "$dir" -xzf - \
                 || die "could not decrypt $file"
             ;;
         *) tar -C "$dir" -xzf "$file" ;;

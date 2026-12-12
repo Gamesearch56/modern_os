@@ -62,10 +62,20 @@ trap cleanup EXIT
 if [ -n "$FROM" ]; then
     [ -f "$FROM" ] || die "no such backup: $FROM"
     work="$(mktemp -d "${TMPDIR:-/tmp}/modern-devsetup-XXXXXX")"
+    # An encrypted backup is opened once; the restore below reuses it.
     case "$FROM" in
-        *.gpg) gpg --batch --decrypt "$FROM" </dev/tty 2>/dev/null | tar -C "$work" -xzf - ./repo 2>/dev/null || true ;;
-        *) tar -C "$work" -xzf "$FROM" ./repo 2>/dev/null || true ;;
+        *.gpg)
+            plain="$work/backup.tar.gz"
+            if [ -n "${MODERN_BACKUP_PASSPHRASE:-}" ]; then
+                (umask 077 && gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 \
+                    -o "$plain" --decrypt "$FROM" 3<<<"$MODERN_BACKUP_PASSPHRASE")
+            else
+                (umask 077 && gpg --yes --pinentry-mode loopback -o "$plain" --decrypt "$FROM" </dev/tty)
+            fi || die "could not decrypt $FROM"
+            FROM="$plain"
+            ;;
     esac
+    tar -C "$work" -xzf "$FROM" ./repo 2>/dev/null || true
 fi
 bundle="${work:+$work/repo/repo.bundle}"
 

@@ -129,6 +129,26 @@ else
     err "fresh clone path"
 fi
 
+# Encrypted: one passphrase, the same result.
+if command -v gpg >/dev/null 2>&1; then
+    export GNUPGHOME="$TMP/gnupg"
+    mkdir -m 700 "$GNUPGHOME"
+    enc="$TMP/enc.tar.gz"
+    HOME="$OLD" XDG_CONFIG_HOME="$OLD/.config" XDG_STATE_HOME="$OLD/.local/state" MODERN_BACKUP_PASSPHRASE=pw \
+        "$ROOT/scripts/dev-backup.sh" backup --out "$enc" --encrypt >/dev/null 2>&1 || err "encrypted backup failed"
+    ENC="$TMP/enchome"
+    mkdir -p "$ENC/.config/modern"
+    HOME="$ENC" XDG_CONFIG_HOME="$ENC/.config" XDG_STATE_HOME="$ENC/.local/state" MODERN_DEV_INSTALLER="$TMP/installer" \
+        MODERN_BACKUP_PASSPHRASE=pw "$ROOT/scripts/dev-setup.sh" --from "$enc.gpg" --yes >"$TMP/enc.log" 2>&1 || err "encrypted dev-setup: $(cat "$TMP/enc.log")"
+    if [ ! -e "$enc" ] && [ -f "$enc.gpg" ] && ! tar -tzf "$enc.gpg" >/dev/null 2>&1 \
+        && [ -f "$ENC/CursorProjects/modern_dotfile/feature.txt" ] && grep -q hdrSession "$ENC/.config/modern/config.json" \
+        && ! HOME="$ENC" MODERN_BACKUP_PASSPHRASE=wrong "$ROOT/scripts/dev-backup.sh" list "$enc.gpg" >/dev/null 2>&1; then
+        ok "encrypted backup: only the .gpg is left, it opens with the passphrase and not without"
+    else
+        err "encrypted round trip: $(cat "$TMP/enc.log")"
+    fi
+fi
+
 # Asks first; without a terminal and without --yes it changes nothing.
 if ! HOME="$TMP/none" setsid -w "$ROOT/scripts/dev-setup.sh" --url "$github" </dev/null >/dev/null 2>&1 \
     && [ ! -e "$TMP/none" ] \
