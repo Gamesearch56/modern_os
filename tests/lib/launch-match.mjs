@@ -53,4 +53,15 @@ expect("no wrapper or browser hint", h.includes("modern") || h.includes("vivaldi
 entries["firefox"] = { command: ["/usr/lib/firefox/firefox", "%u"] };
 expect("a program keeps its file name hint", hints("firefox", null).includes("firefox"), true);
 
+// Tray-only programs: a new tray icon ends the start, an old one does not.
+const Tray = { items: [] };
+const tray = new Function("root", "Tray", "return " + extract(al, "_tray"))(root, Tray);
+const indicator = ["org.kde.kdeconnect.nonplasma", "nonplasma", "kdeconnect-indicator"];
+expect("no tray icon yet", tray(indicator, []), "");
+Tray.items = [{ id: "kdeconnect-indicator", title: "KDE Connect" }];
+expect("the indicator's icon ends its start", tray(indicator, []) !== "", true);
+expect("an icon that was there before does not", tray(indicator, ["kdeconnectindicator", "kdeconnect"]), "");
+Tray.items = [{ id: "spotify", title: "Spotify" }];
+expect("another program's icon does not", tray(indicator, []), "");
+
 process.exit(failed ? 1 : 0);

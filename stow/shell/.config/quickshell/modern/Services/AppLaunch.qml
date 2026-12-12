@@ -57,6 +57,24 @@ Singleton {
         return out.filter((h, i) => h.length && out.indexOf(h) === i);
     }
 
+    // Tray-only programs (KDE Connect's indicator) open no window: a new
+    // tray icon (not in `before`) ends their start. Returns its name.
+    function _tray(hints: var, before: var): string {
+        const norm = s => String(s || "").toLowerCase().replace(/[\s._-]+/g, "");
+        for (const it of (Tray.items || [])) {
+            for (const n of [norm(it.id), norm(it.title)]) {
+                if (n.length < 3 || (before || []).indexOf(n) >= 0)
+                    continue;
+                for (const h of hints) {
+                    const hn = norm(h);
+                    if (n === hn || (n.length >= 5 && hn.indexOf(n) >= 0) || (hn.length >= 5 && n.indexOf(hn) >= 0))
+                        return n;
+                }
+            }
+        }
+        return "";
+    }
+
     function _ours(launch: var, cls: string, address: string, title: string): bool {
         // A ModernOS window inside the shell (Files) carries the shell's
         // class; its title is its desktop id.
@@ -99,13 +117,17 @@ Singleton {
         const source = noted && Date.now() - noted.at < Motion.launchGiveUpMs ? noted.source : "other";
         // A program that already has a window usually only brings it
         // forward: wait the shorter focus time and never call it slow.
-        const already = Hypr.toplevelList.some(t => Hypr.matchesDesktopClass(t, stem));
+        const hints = root._hints(stem, e);
+        // Its tray icon is up: the program runs, a click only raises it.
+        const already = Hypr.toplevelList.some(t => Hypr.matchesDesktopClass(t, stem))
+            || root._tray(hints, []).length > 0;
         const fw = Hypr.focusedWorkspace;
         root.pending = root.pending.concat([{
             id: stem,
             name: String((e && e.name) || stem),
             icon: String((e && e.icon) || "application-x-executable"),
-            hints: root._hints(stem, e),
+            hints: hints,
+            trayBefore: (Tray.items || []).map(it => String(it.id || "").toLowerCase().replace(/[\s._-]+/g, "")),
             source: source,
             since: Date.now(),
             slow: false,
@@ -238,7 +260,7 @@ Singleton {
             let changed = false;
             const keep = [];
             for (const p of root.pending) {
-                if (now - p.since >= p.giveUp) {
+                if (now - p.since >= p.giveUp || root._tray(p.hints, p.trayBefore).length) {
                     Qt.callLater(root.end, p.id, "");
                     keep.push(p);
                     continue;

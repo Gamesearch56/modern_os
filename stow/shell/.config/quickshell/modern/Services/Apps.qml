@@ -219,21 +219,24 @@ Singleton {
         return true;
     }
 
-    function runInTerminal(argv: var): bool {
+    // appId: the window's class (the program's desktop id), so its start
+    // ends when it is up and the dock and Overview show it as itself.
+    function runInTerminal(argv: var, appId: string): bool {
         const args = argv || [];
         if (args.length === 0)
             return false;
         try {
             const id = String(root.desktopId("terminal") || "").replace(/\.desktop$/, "").toLowerCase();
+            const cls = String(appId || "").length ? ["--class", String(appId)] : [];
             let cmd = [];
             if (id.indexOf("foot") !== -1)
-                cmd = ["foot"].concat(args);
+                cmd = ["foot"].concat(cls.length ? ["--app-id=" + cls[1]] : []).concat(args);
             else if (id.indexOf("alacritty") !== -1)
-                cmd = ["alacritty", "-e"].concat(args);
+                cmd = ["alacritty"].concat(cls, ["-e"], args);
             else if (id.indexOf("wezterm") !== -1)
-                cmd = ["wezterm", "start", "--"].concat(args);
+                cmd = ["wezterm", "start"].concat(cls, ["--"], args);
             else if (id.indexOf("kitty") !== -1 || id.length === 0)
-                cmd = ["kitty", "-e"].concat(args);
+                cmd = ["kitty"].concat(cls, ["-e"], args);
             else
                 cmd = [id.split(".").pop() || id, "-e"].concat(args);
             Quickshell.execDetached([Paths.script("launch-exec.sh")].concat(cmd));
