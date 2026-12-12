@@ -76,22 +76,6 @@ RowLayout {
         Layout.alignment: Qt.AlignVCenter
         spacing: Tokens.spacing.sm
 
-        // Remove is a trash button next to the others; install and
-        // update stay labelled (PkgAction without removable).
-        MIconButton {
-            visible: root.on && Store.canMutate && !Store.isSystem(root.pkgName)
-            iconName: "user-trash"
-            key: "store.remove"
-            glyphColor: Colors.color.error
-            layerColor: Colors.color.error
-            enabled: Store.mutating.length === 0
-            onClicked: Store.requestRemove(root.pkgName)
-        }
-        DockAction {
-            installed: root.on
-            pkgName: root.pkgName
-            desktopIds: root._ids
-        }
         PkgAction {
             pkgName: root.pkgName
             installed: root.on
@@ -103,6 +87,22 @@ RowLayout {
             iconName: "media-playback-start"
             key: "store.open"
             onClicked: Apps.launchId(root._appId)
+        }
+        DockAction {
+            installed: root.on
+            pkgName: root.pkgName
+            desktopIds: root._ids
+        }
+        // Remove is a trash button, last; install and update stay
+        // labelled (PkgAction without removable) and come first.
+        MIconButton {
+            visible: root.on && Store.canMutate && !Store.isSystem(root.pkgName)
+            iconName: "user-trash"
+            key: "store.remove"
+            glyphColor: Colors.color.error
+            layerColor: Colors.color.error
+            enabled: Store.mutating.length === 0
+            onClicked: Store.requestRemove(root.pkgName)
         }
     }
 }
