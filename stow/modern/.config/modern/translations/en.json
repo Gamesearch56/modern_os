@@ -386,6 +386,7 @@
       "mouseResizeSuper": "Resize window",
       "mouseWorkspaceScroll": "Next or previous workspace",
       "mouseResizeBorder": "Resize window from edge",
+      "scrollColumns": "Scroll through columns (Columns layout)",
       "mouseMoveSide": "Move window",
       "mouseResizeSide": "Resize window",
       "mouseCloseSide": "Close window",

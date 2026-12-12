@@ -43,16 +43,72 @@ Singleton {
         lockScreen: "system", exitSession: "system"
     })
 
-    // Binds added after a config.json was first written. The live keybinds
-    // object replaces the defaults wholesale, so a missing key would
-    // otherwise never appear on the sheet. A saved combo still wins.
+    // Every shipped bind (config.default.json keybinds; test-cheatsheet keeps
+    // them equal). The live keybinds object replaces the defaults wholesale,
+    // so a bind added after a config.json was first written (SUPER + X)
+    // would otherwise never appear on the sheet. A saved combo still wins.
     readonly property var shipped: ({
-        bugReport: "SUPER + #",
-        manual: "SUPER + Y",
-        clipboard: "SUPER + SHIFT + V",
+        launcher: "SUPER + SPACE",
+        aiChat: "SUPER + A",
+        powerMenu: "SUPER + M",
+        controlCenter: "SUPER + N",
+        lockScreen: "SUPER + L",
+        exitSession: "SUPER + SHIFT + M",
+        cheatsheet: "SUPER + K",
+        settings: "SUPER + I",
+        wallpaperPicker: "SUPER + W",
+        taskbar: "SUPER + DELETE",
+        hideUi: "SUPER + X",
+        overview: "SUPER + TAB",
         switcher: "ALT + TAB",
         switcherBack: "ALT + SHIFT + TAB",
-        workspaceLayout: "SUPER + SHIFT + L"
+        workspaceLayout: "SUPER + SHIFT + L",
+        terminal: "SUPER + T",
+        browser: "SUPER + B",
+        browserIncognito: "SUPER + SHIFT + B",
+        fileManager: "SUPER + E",
+        spotify: "SUPER + R",
+        closeWindow: "SUPER + Q",
+        fullscreen: "SUPER + F",
+        toggleFloating: "SUPER + V",
+        pseudoTile: "SUPER + P",
+        toggleSplit: "SUPER + J",
+        moveFocusLeft: "SUPER + LEFT",
+        moveFocusRight: "SUPER + RIGHT",
+        moveFocusUp: "SUPER + UP",
+        moveFocusDown: "SUPER + DOWN",
+        moveWindowLeft: "SUPER + SHIFT + LEFT",
+        moveWindowRight: "SUPER + SHIFT + RIGHT",
+        moveWindowUp: "SUPER + SHIFT + UP",
+        moveWindowDown: "SUPER + SHIFT + DOWN",
+        workspace1: "SUPER + 1",
+        workspace2: "SUPER + 2",
+        workspace3: "SUPER + 3",
+        workspace4: "SUPER + 4",
+        workspace5: "SUPER + 5",
+        workspace6: "SUPER + 6",
+        workspace7: "SUPER + 7",
+        workspace8: "SUPER + 8",
+        workspace9: "SUPER + 9",
+        workspace10: "SUPER + 0",
+        moveToWorkspace1: "SUPER + SHIFT + 1",
+        moveToWorkspace2: "SUPER + SHIFT + 2",
+        moveToWorkspace3: "SUPER + SHIFT + 3",
+        moveToWorkspace4: "SUPER + SHIFT + 4",
+        moveToWorkspace5: "SUPER + SHIFT + 5",
+        moveToWorkspace6: "SUPER + SHIFT + 6",
+        moveToWorkspace7: "SUPER + SHIFT + 7",
+        moveToWorkspace8: "SUPER + SHIFT + 8",
+        moveToWorkspace9: "SUPER + SHIFT + 9",
+        moveToWorkspace10: "SUPER + SHIFT + 0",
+        screenshotRegion: "PRINT",
+        screenshotWindow: "SHIFT + PRINT",
+        screenshotFull: "SUPER + PRINT",
+        colorPicker: "SUPER + SHIFT + C",
+        clipboard: "SUPER + SHIFT + V",
+        manual: "SUPER + Y",
+        filePreview: "SPACE",
+        bugReport: "SUPER + #"
     })
 
     // Not in keybinds: the emergency terminal, hardware keys, and mouse
@@ -72,6 +128,7 @@ Singleton {
         { action: "mouseMoveSuper", combo: "SUPER + LMB", category: "mouse" },
         { action: "mouseResizeSuper", combo: "SUPER + RMB", category: "mouse" },
         { action: "mouseResizeBorder", combo: "BORDER + LMB", category: "mouse" },
+        { action: "scrollColumns", combo: "SUPER + WHEEL", category: "mouse" },
         { action: "mouseMoveSide", combo: "MB4 + DRAG", category: "mouse", side: true },
         { action: "mouseResizeSide", combo: "MB5 + DRAG", category: "mouse", side: true },
         { action: "mouseCloseSide", combo: "MB4 + MB5", category: "mouse", side: true },

@@ -118,6 +118,7 @@ Use the number keys in the row above the letters, not the number pad.
 | `SUPER` + left button, drag | Move window (Fenster verschieben) |
 | `SUPER` + right button, drag | Resize window (Fenstergröße ändern) |
 | Drag a window border | Resize window from edge (Fenster am Rand skalieren) |
+| `SUPER` + mouse wheel | Scroll through columns (Spalten durchblättern), in the Columns arrangement |
 | Middle button on an entry in Applications | Close in Applications (In Anwendungen schließen) |
 | Hold MB4, move the mouse | Move window (side button) |
 | Hold MB5, move the mouse | Resize window (side button) |
