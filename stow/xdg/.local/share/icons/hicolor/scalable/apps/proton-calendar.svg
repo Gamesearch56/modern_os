@@ -1,5 +1,5 @@
-<svg width="552" height="552" viewBox="0 0 552 552" fill="none" xmlns="http://www.w3.org/2000/svg">
-<path d="M0 130C0 58.203 58.203 0 130 0H422C493.797 0 552 58.203 552 130V422C552 493.797 493.797 552 422 552H130C58.203 552 0 493.797 0 422V130Z" fill="white"/>
+<svg width="64" height="64" viewBox="90 90 372 372" fill="none" xmlns="http://www.w3.org/2000/svg">
+<!-- Proton Calendar, without its white tile, to sit with Papirus' flat proton-mail, proton-pass and Proton VPN icons. -->
 <path fill-rule="evenodd" clip-rule="evenodd" d="M138 132C118.1 132 102 148.1 102 168V384C102 403.9 118.1 420 138 420H321.5V333.7C321.5 311.3 339.6 293.2 362 293.2H450V168C450 148.1 433.9 132 414 132H138Z" fill="#6D49FF"/>
 <path fill-rule="evenodd" clip-rule="evenodd" d="M102 168C102 148.1 118.1 132 138 132H414C433.9 132 450 148.1 450 168V293.2H362C339.6 293.2 321.5 311.3 321.5 333.7V420H138C118.1 420 102 403.9 102 384V168Z" fill="url(#paint0_radial_213_165)"/>
 <path fill-rule="evenodd" clip-rule="evenodd" d="M102 168C102 148.1 118.1 132 138 132H414C433.9 132 450 148.1 450 168V293.2H376V203C376 187.5 363.5 175 348 175H102V168Z" fill="url(#paint1_linear_213_165)"/>
