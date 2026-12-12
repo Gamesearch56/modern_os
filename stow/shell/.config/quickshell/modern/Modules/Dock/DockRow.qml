@@ -141,26 +141,43 @@ Item {
     Item {
         id: trash
         visible: root._trash
-        width: DockLayout.iconSize - Tokens.spacing.md
+        // Over the trash: the drop would happen here.
+        readonly property bool _aimed: Dock.dragActive && Dock.hoverKind === "trash"
+            && (Dock.hoverScreen === root.screenName || Dock.hoverScreen.length === 0)
+        width: DockLayout.iconSize
         height: width
+        scale: trash._aimed && !root._blocked ? 1.12 : 1
+        Behavior on scale { NumberAnimation { duration: Motion.shortMs; easing.type: Easing.OutCubic } }
         x: root.vertical ? (root.width - width) / 2 : 0
         y: root.vertical ? 0 : (root.height - height) / 2
         z: 3
         Accessible.role: Accessible.Button
         Accessible.name: I18n.t(Dock.dragFromGrid ? "launcher.uninstall.trash" : "settings.dock.trash")
 
+        // The same glass circle as the all-apps button; it fills with the
+        // error colour once a pin is held over it.
         Rectangle {
             anchors.fill: parent
-            radius: width / 2
-            color: root._blocked ? Colors.color.surfaceContainerHighest : Colors.color.errorContainer
+            radius: Tokens.radius.full
+            color: Colors.color.surface
+            opacity: trash._aimed && !root._blocked ? 0 : Chrome.washOpacity
+        }
+        Rectangle {
+            anchors.fill: parent
+            radius: Tokens.radius.full
+            color: trash._aimed && !root._blocked ? Colors.color.errorContainer : "transparent"
+            border.color: root._blocked ? Colors.color.outlineVariant : Colors.color.error
+            border.width: Tokens.stroke.hairline
+            Behavior on color { ColorAnimation { duration: Motion.shortMs } }
         }
 
         MIcon {
             id: glyph
             anchors.centerIn: parent
             name: "user-trash"
-            size: trash.width - Tokens.spacing.md
-            color: root._blocked ? Colors.color.onSurface : Colors.color.onErrorContainer
+            size: Math.round(trash.width * 0.5)
+            color: root._blocked ? Colors.color.onSurfaceVariant
+                : trash._aimed ? Colors.color.onErrorContainer : Colors.color.error
             opacity: root._blocked ? Tokens.dimmedOpacity : 1
             tint: true
         }
