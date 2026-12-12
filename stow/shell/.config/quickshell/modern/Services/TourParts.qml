@@ -40,7 +40,9 @@ QtObject {
                 Launcher.demo(root._queries[part] || "");
             break;
         case "files":
-            Files.tourMenu = ["new", "sort", "details"].indexOf(part) >= 0 ? part : "";
+            // Opens that toolbar menu and lights up its button ("view" only
+            // lights up the view button).
+            Files.tourMenu = ["new", "sort", "details", "view"].indexOf(part) >= 0 ? part : "";
             if (part === "view") {
                 root._filesView = Files.view;
                 Files.setView(Files.view === "grid" ? "list" : "grid");

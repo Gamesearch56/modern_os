@@ -2785,9 +2785,9 @@
       "title": "App Store",
       "discover": "Entdecken zeigt beliebte Apps. Ein Klick auf eine App zeigt Bilder und Details, dann Installieren. Du wirst nach deinem Passwort gefragt; sonst ist nichts einzurichten.",
       "category": "Die Kategorien links ordnen Apps nach ihrem Zweck: Grafik, Büro, Spiele, Entwicklung und mehr.",
-      "search": "Suche nach dem Namen oder danach, was du tun möchtest, zum Beispiel ein Fotoeditor.",
+      "search": "Suche nach dem Namen oder danach, was du tun möchtest, zum Beispiel WhatsApp oder Bildbearbeitung. Web-Apps wie WhatsApp und die Proton-Apps findest du hier auch.",
       "installed": "Installiert listet alles, was du hinzugefügt hast. Öffne eine App von hier, hefte sie ans Dock oder entferne sie mit dem Papierkorb-Knopf.",
-      "searchWord": "Fotoeditor"
+      "searchWord": "WhatsApp"
     },
     "settings": {
       "title": "Einstellungen für den Alltag",

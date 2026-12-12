@@ -2785,9 +2785,9 @@
       "title": "App Store",
       "discover": "Discover shows popular apps. Click an app for pictures and details, then Install. You are asked for your password; nothing else to set up.",
       "category": "Categories on the left sort apps by what they do: graphics, office, games, development and more.",
-      "search": "Search by name or by what you want to do, for example a photo editor.",
+      "search": "Search by name or by what you want to do, for example WhatsApp or a photo editor. Web apps like WhatsApp and the Proton apps are here too.",
       "installed": "Installed lists everything you added. Open an app from here, pin it to the dock, or remove it with the trash button.",
-      "searchWord": "photo editor"
+      "searchWord": "WhatsApp"
     },
     "settings": {
       "title": "Settings for everyday work",
