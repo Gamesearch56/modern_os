@@ -33,10 +33,12 @@ printf 'x' >"$TMP/rec.mp4"
 printf 'x' >"$TMP/song.mp3"
 same "$ROOT/scripts/modern-mediaplayer --edit $TMP/rec.mp4" \
     "$(MODERN_EDIT_DRY=1 "$ROOT/scripts/edit-open.sh" "$TMP/rec.mp4")" "a video opens in the player's edit mode"
+same "$ROOT/scripts/modern-mediaplayer $TMP/rec.mp4" \
+    "$(MODERN_EDIT_DRY=1 "$ROOT/scripts/edit-open.sh" --view "$TMP/rec.mp4")" "the recording notification opens the video to watch"
 if "$ROOT/scripts/edit-open.sh" --can "$TMP/song.mp3"; then err "a song should not be editable"; else ok "a song falls back to the file manager"; fi
 want_videos="$(cd "$ROOT/scripts/lib" && python3 -c 'import player_formats as f; print("|" + "|".join(sorted(e for e, v in f.FORMATS.items() if v[1] == "video")) + "|")')"
 has "_videos: \"$want_videos\"" "$QS/Services/MediaEdit.qml" "Edit is offered for exactly the videos the player plays"
-has 'Notifications.toastEdit(\s*$' "$QS/Modules/Screenshot/Module.qml" "the recording notification opens the edit mode"
+has 'Notifications.toastEdit(\s*$' "$QS/Modules/Screenshot/Module.qml" "the recording notification opens its file"
 same "start [\"$TMP/dir with space/a b.mkv\"]" "$(run "dir with space/a b.mkv")" "a relative path opens against the working folder"
 same "start [\"$TMP/b[0] #1.mp4\"]" "$(run "file://$TMP/b%5B0%5D%20%231.mp4")" "a file:// URI is decoded"
 same "start []" "$(run)" "no argument starts with the chooser"

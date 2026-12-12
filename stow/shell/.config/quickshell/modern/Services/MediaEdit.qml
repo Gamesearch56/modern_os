@@ -5,9 +5,9 @@ import Quickshell.Io
 import QtQuick
 import "../Commons"
 
-// Opens a file in its app's edit mode: a picture in the Imageviewer, a
-// video in the Mediaplayer. Used by the screenshot and recording
-// notifications and the Files context menu.
+// Opens a file in its app: a picture in the Imageviewer, a video in the
+// Mediaplayer. open() starts in edit mode (Files context menu), view()
+// in view mode (the screenshot and recording notifications).
 // scripts/edit-open.sh decides; a file it cannot edit (it answers 3) is
 // shown in the file manager instead, as the notification always did.
 Singleton {
@@ -33,6 +33,14 @@ Singleton {
     }
 
     function open(path: string) {
+        root._start(path, false);
+    }
+
+    function view(path: string) {
+        root._start(path, true);
+    }
+
+    function _start(path: string, viewOnly: bool) {
         let p = String(path || "");
         if (p.indexOf("file://") === 0)
             p = decodeURIComponent(p.slice(7));
@@ -43,7 +51,7 @@ Singleton {
             return;
         }
         root._path = p;
-        proc.command = [Paths.script("edit-open.sh"), p];
+        proc.command = viewOnly ? [Paths.script("edit-open.sh"), "--view", p] : [Paths.script("edit-open.sh"), p];
         proc.running = true;
     }
 

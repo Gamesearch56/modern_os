@@ -306,7 +306,7 @@ After a screenshot, a notification says Screenshot saved (Screenshot gespeichert
 - saved as a PNG in Pictures/Screenshots
 - copied to the clipboard, so you can paste it straight into a chat or document
 
-Click the notification to mark up the screenshot in the Imageviewer: draw, highlight, add arrows or text, pixelate private details, or crop it (see [Apps → Imageviewer](09-apps.md#marking-up-a-picture)). If the picture cannot be edited there, the click shows it in Files instead.
+Click the notification to open the screenshot in the Imageviewer. Press **E** there to mark it up: draw, highlight, add arrows or text, pixelate private details, or crop it (see [Apps → Imageviewer](09-apps.md#marking-up-a-picture)). If the Imageviewer cannot open it, the click shows it in Files instead.
 
 **Recording.** Choose Record (Aufnehmen) in the toolbar, then a region, window or the full screen, and a Stop (Stopp) button appears at the top of the screen, with a hint just above the dock. Both fade out after a few seconds, and only then does recording start, so neither the toolbar nor these appear in your video. Pressing Stop or a screenshot key before that cancels it. Move the pointer to the top edge to bring them back; while they show, they are in the video. The dock stays clickable.
 
@@ -319,7 +319,7 @@ To stop a recording, do any of these:
 - press any other screenshot key
 - click the Capture tile
 
-The video is saved as an MP4 file in Videos/Recordings, and a Recording saved (Aufnahme gespeichert) notification appears. Click it to add marks to the video in the Mediaplayer (see [Apps → Mediaplayer](09-apps.md#marking-up-a-video)). Your microphone is recorded along with the screen unless you turn that off.
+The video is saved as an MP4 file in Videos/Recordings, and a Recording saved (Aufnahme gespeichert) notification appears. Click it to watch the video in the Mediaplayer; press **E** there to add marks (see [Apps → Mediaplayer](09-apps.md#marking-up-a-video)). Your microphone is recorded along with the screen unless you turn that off.
 
 Settings → Recording (Aufnahme) has the options for both:
 

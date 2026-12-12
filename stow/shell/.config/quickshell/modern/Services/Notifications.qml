@@ -591,8 +591,10 @@ Singleton {
                 return true;
             }
             const file = root._openablePath(root._str(live.image));
+            // Screenshots and recordings open in the Imageviewer or the
+            // Mediaplayer to look at; editing is one click away there.
             if (live.edit === true && file.length > 0) {
-                MediaEdit.open(file);
+                MediaEdit.view(file);
                 root.hide();
                 root.dismiss(live);
                 return true;

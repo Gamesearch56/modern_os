@@ -104,7 +104,7 @@ Turning a picture only changes the view until you press **Ctrl + S**. The contro
 
 ### Marking up a picture
 
-Press **E** or the pencil button (**Edit** / Bearbeiten) to draw on the picture. Clicking a screenshot notification, or choosing **Edit** in the Files right-click menu, opens a picture this way straight away.
+Press **E** or the pencil button (**Edit** / Bearbeiten) to draw on the picture. Choosing **Edit** in the Files right-click menu opens a picture this way straight away.
 
 The bar at the bottom has:
 
@@ -145,7 +145,7 @@ The Mediaplayer plays both videos and music. When you open a file, the other fil
 
 ### Marking up a video
 
-Press **E** or the pencil button in the top bar (**Edit** / Bearbeiten) to draw on a video. Clicking a recording notification, or choosing **Edit** in the Files right-click menu, opens a video this way straight away.
+Press **E** or the pencil button in the top bar (**Edit** / Bearbeiten) to draw on a video. Choosing **Edit** in the Files right-click menu opens a video this way straight away.
 
 The video pauses when you start drawing. Every mark stays on screen for a few seconds from that moment: choose **2 s**, **4 s** or **8 s** next to **Shown for** (Sichtbar für) before you draw. Press **Space** to play on to the next spot. The tools are the same as in the Imageviewer: pen, highlighter, rectangle, ellipse, arrow, text and pixelate, in eight colors and three thicknesses.
 
