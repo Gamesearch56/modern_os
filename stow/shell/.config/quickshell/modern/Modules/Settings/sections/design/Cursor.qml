@@ -26,7 +26,7 @@ ColumnLayout {
 
     function _pick(id: string) {
         ConfigWrite.set("design.cursorTheme", id);
-        Hypr.setCursor(id, Config.design.cursorSize ?? 24);
+        Hypr.setCursor(id, Config.design.cursorSize ?? 28);
     }
 
     function _look(theme: var): string {

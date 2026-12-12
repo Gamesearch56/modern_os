@@ -246,7 +246,7 @@ Singleton {
             if (exitCode === 0 && root._restoreChrome)
                 follow.requestChrome();
             if (exitCode === 0 && root._restoreCursor)
-                Hypr.setCursor(Config.design.cursorTheme ?? "", Config.design.cursorSize ?? 24);
+                Hypr.setCursor(Config.design.cursorTheme ?? "", Config.design.cursorSize ?? 28);
             if (exitCode === 0 && root._restoreMime)
                 follow.enqueue([Paths.script("mime-defaults.sh")]);
             if (exitCode === 0)

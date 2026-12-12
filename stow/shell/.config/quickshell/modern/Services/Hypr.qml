@@ -352,13 +352,13 @@ Singleton {
         const design = (p === "design" && value && typeof value === "object")
             ? value : (Config.design || {});
         if (p === "windows.gapsIn")
-            root.keyword("general:gaps_in", String(value ?? win.gapsIn ?? 5));
+            root.keyword("general:gaps_in", String(value ?? win.gapsIn ?? 6));
         else if (p === "windows.gapsOut" || p === "windows.gapsVertical")
             root.setGapsOut(Config.windows || {});
         else if (p === "windows.opacity")
             root.setWindowOpacity(value ?? win.opacity ?? 1);
         else if (p === "windows") {
-            root.keyword("general:gaps_in", String(win.gapsIn ?? 5));
+            root.keyword("general:gaps_in", String(win.gapsIn ?? 6));
             root.setGapsOut(win);
             root.setWindowOpacity(win.opacity ?? 1);
         } else if (p === "design.cornerRounding") {
@@ -369,12 +369,12 @@ Singleton {
                 ? String(value || design.cursorTheme || "")
                 : String(design.cursorTheme || "");
             const size = p === "design.cursorSize"
-                ? (value || 24) : (design.cursorSize ?? 24);
+                ? (value || 28) : (design.cursorSize ?? 28);
             root.setCursor(theme, size);
         } else if (p === "design") {
             const r = design.cornerRounding ?? 1;
             root.keyword("decoration:rounding", String(Math.floor(16 * r)));
-            root.setCursor(String(design.cursorTheme || ""), design.cursorSize ?? 24);
+            root.setCursor(String(design.cursorTheme || ""), design.cursorSize ?? 28);
         }
     }
 

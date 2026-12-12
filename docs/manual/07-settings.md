@@ -103,8 +103,8 @@ On a laptop, a battery section shows the remaining time (or time until full), th
 |---|---|---|
 | Inhibit idle on fullscreen (Idle bei Vollbild unterdrücken) | Never dims or locks while a window is fullscreen | On |
 | Inhibit idle while media plays (Idle bei Wiedergabe unterdrücken) | Never dims or locks while audio or video plays | On |
-| Dim after (Abdunkeln nach) | Dims the screen when you are away | 2 min |
-| Screen off (Bildschirm aus) | Turns the screen off | 5 min |
+| Dim after (Abdunkeln nach) | Dims the screen when you are away | 5 min |
+| Screen off (Bildschirm aus) | Turns the screen off | 10 min |
 | Lock (Sperren) | Locks the session | 10 min |
 | Sleep (Schlafmodus) | Puts the computer to sleep | 30 min |
 
@@ -125,7 +125,7 @@ This page has five groups, with the wallpaper always at the top. Colors and wall
 
 - The large tile is your current wallpaper. Next to it are random suggestions from your library. Click one to apply it.
 - **Browse wallpapers** (Hintergründe durchsuchen) opens the full wallpaper picker.
-- **Wallpaper animation** (Hintergrund-Animation): how the new wallpaper appears. Choose Fade (Überblenden), Grow (Wachsen), Wipe (Wischen), Wave (Welle), Outer (Nach innen), Grow (random) (Wachsen (zufällig)), Instant fade (Sofort) or Random (Zufällig). Picking one plays it once as a preview.
+- **Wallpaper animation** (Hintergrund-Animation): how the new wallpaper appears. Choose Fade (Überblenden), Grow (Wachsen), Wipe (Wischen), Wave (Welle), Outer (Nach innen), Grow (random) (Wachsen (zufällig)), Instant fade (Sofort) or Random (Zufällig), the default. Picking one plays it once as a preview.
 - **Wallpaper Provider** (Hintergrund-Anbieter): the website the picker opens when you click "Get wallpapers".
 
 **System colors** (Systemfarben)
@@ -154,7 +154,7 @@ This page has five groups, with the wallpaper always at the top. Colors and wall
 
 - **Font size** (Schriftgröße): makes all text in the desktop larger or smaller.
 - **Pointer style** (Mauszeiger-Stil): one card per pointer theme installed on your computer. Each card shows its arrow, hand, text and busy pointer, with a plain name and what it looks like, for example "Bibata, Rounded · Black" (Abgerundet · Schwarz). Click a card or press Enter on it to use it.
-- **Pointer size** (Mauszeiger-Größe): from 16 to 48. The default is 24.
+- **Pointer size** (Mauszeiger-Größe): from 16 to 48. The default is 28.
 - **Animations** (Animationen): how long menus, the bar and windows take to move. **Off** (Aus) is instant, **Default** (Standard) is normal and **Slow** (Langsam) is calmer.
 
 ### Bar (Leiste)

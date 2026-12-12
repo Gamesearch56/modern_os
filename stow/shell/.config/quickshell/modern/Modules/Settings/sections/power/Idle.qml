@@ -79,7 +79,7 @@ ColumnLayout {
         MSelect {
             Layout.preferredWidth: Tokens.spacing.xxl * 8
             model: root.durations
-            value: root._snap(Config.general.idleTimings.dimSec ?? 120)
+            value: root._snap(Config.general.idleTimings.dimSec ?? 300)
             onSelected: (v) => ConfigWrite.set("general.idleTimings.dimSec", Number(v))
         }
     }
@@ -95,7 +95,7 @@ ColumnLayout {
         MSelect {
             Layout.preferredWidth: Tokens.spacing.xxl * 8
             model: root.durations
-            value: root._snap(Config.general.idleTimings.screenOffSec ?? 300)
+            value: root._snap(Config.general.idleTimings.screenOffSec ?? 600)
             onSelected: (v) => ConfigWrite.set("general.idleTimings.screenOffSec", Number(v))
         }
     }

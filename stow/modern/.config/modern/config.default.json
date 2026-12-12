@@ -9,8 +9,8 @@
       "to": "07:00"
     },
     "idleTimings": {
-      "dimSec": 120,
-      "screenOffSec": 300,
+      "dimSec": 300,
+      "screenOffSec": 600,
       "lockSec": 600,
       "suspendSec": 1800
     },
@@ -35,9 +35,9 @@
     "blurStrength": 40,
     "iconTheme": "Papirus-Dark",
     "cursorTheme": "Bibata-Modern-Classic",
-    "cursorSize": 24,
+    "cursorSize": 28,
     "wallpaperProvider": "https://4kwallpapers.com",
-    "wallpaperTransition": "fade",
+    "wallpaperTransition": "random",
     "bootScreen": {
       "mode": "static",
       "wallpaperOnSplash": true,
@@ -60,7 +60,7 @@
   "bar": {
     "position": "top",
     "style": "floating",
-    "height": 36,
+    "height": 38,
     "padding": 8,
     "edgeGap": 8,
     "endGap": 8,
@@ -90,9 +90,9 @@
   "dock": {
     "enabled": true,
     "autoHide": false,
-    "iconSize": 48,
+    "iconSize": 60,
     "showNames": false,
-    "background": false,
+    "background": true,
     "allApps": true,
     "pad": 8,
     "gap": 8,
@@ -100,13 +100,15 @@
     "hover": "zoom",
     "apps": [
       "vivaldi-stable",
-      "whatsapp",
-      "spotify-launcher",
-      "steam",
-      "kitty",
       "shell:files",
-      "modern.manual",
+      "proton-calendar",
+      "proton-mail",
+      "whatsapp",
+      "kitty",
+      "modern.wallpaper",
       "shell:store",
+      "modern.manual",
+      "modern.bugreport",
       "shell:settings"
     ]
   },
@@ -421,7 +423,7 @@
   },
   "windows": {
     "opacity": 1.0,
-    "gapsIn": 5,
+    "gapsIn": 6,
     "gapsOut": 10,
     "gapsVertical": 10,
     "layout": "dwindle",

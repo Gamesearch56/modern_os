@@ -35,7 +35,7 @@ ColumnLayout {
         let bar = {
             position: Config.bar.position || "top",
             style: "floating",
-            height: Config.bar.height || 36,
+            height: Config.bar.height || 38,
             padding: Config.bar.padding ?? 8,
             edgeGap: Config.bar.edgeGap ?? 8,
             endGap: Config.bar.endGap ?? 8,

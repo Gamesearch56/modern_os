@@ -119,7 +119,7 @@ ColumnLayout {
             from: 0
             to: 24
             decimals: 0
-            value: Config.windows?.gapsIn ?? 5
+            value: Config.windows?.gapsIn ?? 6
             showValue: true
             onMoved: (v) => Hypr.keyword("general:gaps_in", String(Math.round(v)))
             onCommitted: (v) => ConfigWrite.set("windows.gapsIn", Math.round(v))

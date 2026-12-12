@@ -88,7 +88,7 @@ local blur_on = not soft and not light and blur > 0
 -- Without blur a see-through window only shows the clutter behind it,
 -- and blending it costs fill rate.
 local win_alpha = light and 1 or math.max(0, math.min(1, config.value("windows.opacity", 1.0)))
-local gaps_in = config.value("windows.gapsIn", 5)
+local gaps_in = config.value("windows.gapsIn", 6)
 -- Settings → Design → Windows: one gap left and right (gapsOut), one top
 -- and bottom (gapsVertical; an older config without it keeps gapsOut).
 local gaps_side = config.value("windows.gapsOut", 10)

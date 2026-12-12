@@ -39,7 +39,7 @@ read_theme() {
         size=24
         if [[ -r "$cfg" ]] && command -v jq >/dev/null 2>&1; then
             theme=$(jq -r '.design.cursorTheme // "Bibata-Modern-Classic"' "$cfg")
-            size=$(jq -r '.design.cursorSize // 24' "$cfg")
+            size=$(jq -r '.design.cursorSize // 28' "$cfg")
         fi
     fi
     if [[ -z "$theme" || "$theme" == "null" ]]; then

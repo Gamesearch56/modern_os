@@ -33,7 +33,7 @@ Singleton {
     Component.onCompleted: root._capture()
 
     function _capture() {
-        const height = Number(Config.bar.height || 36);
+        const height = Number(Config.bar.height || 38);
         const pad = Number(Config.bar.padding ?? 8);
         const edge = Number(Config.bar.edgeGap ?? 8);
         const end = Number(Config.bar.endGap ?? 8);
@@ -68,7 +68,7 @@ Singleton {
     }
 
     function _settle() {
-        const height = Number(Config.bar.height || 36);
+        const height = Number(Config.bar.height || 38);
         const pad = Number(Config.bar.padding ?? 8);
         const edge = Number(Config.bar.edgeGap ?? 8);
         const end = Number(Config.bar.endGap ?? 8);
@@ -97,7 +97,7 @@ Singleton {
     // or text inside its pill, has no control in Settings (default 8).
     readonly property real size: {
         void Config.generation;
-        const saved = Number(Config.bar.height || 36);
+        const saved = Number(Config.bar.height || 38);
         if (root.liveHeight >= 0 && Math.round(root.liveHeight) !== Math.round(saved))
             return root.liveHeight;
         return saved;

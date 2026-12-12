@@ -26,13 +26,13 @@ theme="$(jq -r '.dock.theme' "$DEFAULT")"
 icon_size="$(jq -r '.dock.iconSize' "$DEFAULT")"
 apps="$(jq -c '.dock.apps' "$DEFAULT")"
 
-want_apps='["vivaldi-stable","whatsapp","spotify-launcher","steam","kitty","shell:files","modern.manual","shell:store","shell:settings"]'
+want_apps='["vivaldi-stable","shell:files","proton-calendar","proton-mail","whatsapp","kitty","modern.wallpaper","shell:store","modern.manual","modern.bugreport","shell:settings"]'
 if [ "$enabled" = "true" ] && [ "$auto_hide" = "false" ] && [ "$show_names" = "false" ] \
-    && [ "$theme" = "floating" ] && [ "$icon_size" = "48" ] && [ "$apps" = "$want_apps" ] \
+    && [ "$theme" = "floating" ] && [ "$icon_size" = "60" ] && [ "$apps" = "$want_apps" ] \
     && grep -A1 'property JsonObject dock: JsonObject' "$CONFIG" | grep -Fq 'property bool enabled: true' \
-    && grep -Fq '"vivaldi-stable", "whatsapp", "spotify-launcher", "steam"' "$CONFIG" \
-    && grep -Fq '"kitty", "shell:files", "modern.manual", "shell:store", "shell:settings"' "$CONFIG"; then
-    ok "dock defaults are on, floating, icon size 48, and the nine pinned apps"
+    && grep -Fq '"vivaldi-stable", "shell:files", "proton-calendar", "proton-mail", "whatsapp", "kitty",' "$CONFIG" \
+    && grep -Fq '"modern.wallpaper", "shell:store", "modern.manual", "modern.bugreport", "shell:settings"' "$CONFIG"; then
+    ok "dock defaults are on, floating, icon size 60, and the eleven pinned apps"
 
 if grep -Fq 'readonly property alias dock: adapter.dock' "$CONFIG"; then
     ok "dock settings are read from config.json"

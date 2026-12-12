@@ -609,7 +609,7 @@ local function arm()
         bar_auto = config.value("bar.autoHide", false) == true,
         bar_pos = tostring(config.value("bar.position", "top")),
         -- BarLayout.strip: (20 + 2 * padding) scaled by height / 36.
-        bar_band = math.floor((tonumber(config.value("bar.height", 36)) or 36) / 36
+        bar_band = math.floor((tonumber(config.value("bar.height", 38)) or 38) / 36
             * (20 + 2 * (tonumber(config.value("bar.padding", 8)) or 8)) + 0.5)
             + 2 * (tonumber(config.value("bar.edgeGap", 8)) or 8),
     }

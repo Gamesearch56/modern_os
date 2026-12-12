@@ -75,8 +75,8 @@ append_listener() {
     printf '%s\n' "}"
 }
 
-dim="$(read_sec dimSec 120)"
-off="$(read_sec screenOffSec 300)"
+dim="$(read_sec dimSec 300)"
+off="$(read_sec screenOffSec 600)"
 lock="$(read_sec lockSec 600)"
 suspend="$(read_sec suspendSec 1800)"
 

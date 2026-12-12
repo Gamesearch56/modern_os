@@ -10,9 +10,9 @@ hl.env("QT_WAYLAND_DISABLE_WINDOWDECORATION", "1")
 hl.env("QT_QPA_PLATFORMTHEME", "qt6ct")
 hl.env("QS_ICON_THEME", config.value("design.iconTheme", "Papirus-Dark"))
 hl.env("XCURSOR_THEME", config.value("design.cursorTheme", "Bibata-Modern-Classic"))
-hl.env("XCURSOR_SIZE", tostring(config.value("design.cursorSize", 24)))
+hl.env("XCURSOR_SIZE", tostring(config.value("design.cursorSize", 28)))
 hl.env("HYPRCURSOR_THEME", config.value("design.cursorTheme", "Bibata-Modern-Classic"))
-hl.env("HYPRCURSOR_SIZE", tostring(config.value("design.cursorSize", 24)))
+hl.env("HYPRCURSOR_SIZE", tostring(config.value("design.cursorSize", 28)))
 
 -- Hyprland exec and qs inherit this, not ~/.bashrc. Keep repo scripts
 -- (modern, theme-apply.sh, screenshot.sh) resolvable without a login shell.

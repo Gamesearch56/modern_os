@@ -66,8 +66,8 @@ Singleton {
                     property string to: "07:00"
                 }
                 property JsonObject idleTimings: JsonObject {
-                    property int dimSec: 120
-                    property int screenOffSec: 300
+                    property int dimSec: 300
+                    property int screenOffSec: 600
                     property int lockSec: 600
                     property int suspendSec: 1800
                 }
@@ -96,9 +96,9 @@ Singleton {
                 property int blurStrength: 40
                 property string iconTheme: "Papirus-Dark"
                 property string cursorTheme: "Bibata-Modern-Classic"
-                property int cursorSize: 24
+                property int cursorSize: 28
                 property string wallpaperProvider: "https://4kwallpapers.com"
-                property string wallpaperTransition: "fade"
+                property string wallpaperTransition: "random"
                 property JsonObject bootScreen: JsonObject {
                     property string mode: "static"
                     property bool wallpaperOnSplash: true
@@ -123,7 +123,7 @@ Singleton {
             property JsonObject bar: JsonObject {
                 property string position: "top"
                 property string style: "floating"
-                property int height: 36
+                property int height: 38
                 property int padding: 8
                 property int edgeGap: 8
                 property int endGap: 8
@@ -140,18 +140,18 @@ Singleton {
             property JsonObject dock: JsonObject {
                 property bool enabled: true
                 property bool autoHide: false
-                property int iconSize: 48
+                property int iconSize: 60
                 property bool showNames: false
                 // A panel behind the icons, and the all-apps button at the end.
-                property bool background: false
+                property bool background: true
                 property bool allApps: true
                 property int pad: 8
                 property int gap: 8
                 property string theme: "floating"
                 property string hover: "zoom"
                 property list<string> apps: [
-                    "vivaldi-stable", "whatsapp", "spotify-launcher", "steam",
-                    "kitty", "shell:files", "modern.manual", "shell:store", "shell:settings"
+                    "vivaldi-stable", "shell:files", "proton-calendar", "proton-mail", "whatsapp", "kitty",
+                    "modern.wallpaper", "shell:store", "modern.manual", "modern.bugreport", "shell:settings"
                 ]
             }
 
@@ -194,7 +194,7 @@ Singleton {
 
             property JsonObject windows: JsonObject {
                 property real opacity: 1.0
-                property int gapsIn: 5
+                property int gapsIn: 6
                 // To the screen edges: left and right, top and bottom.
                 property int gapsOut: 10
                 property int gapsVertical: 10

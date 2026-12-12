@@ -61,9 +61,8 @@ fi
 
 printf '%s\n' '{"general":{}}' >"$MODERN_CONFIG_JSON"
 "$SCRIPT" --no-restart
-if grep -q 'timeout = 120' "$MODERN_HYPRIDLE_CONF" \
-    && grep -q 'timeout = 300' "$MODERN_HYPRIDLE_CONF" \
-    && grep -q 'timeout = 600' "$MODERN_HYPRIDLE_CONF" \
+if grep -q 'timeout = 300' "$MODERN_HYPRIDLE_CONF" \
+    && [ "$(grep -c 'timeout = 600' "$MODERN_HYPRIDLE_CONF")" = 2 ] \
     && grep -q 'timeout = 1800' "$MODERN_HYPRIDLE_CONF"; then
     ok "missing keys use defaults"
 else
