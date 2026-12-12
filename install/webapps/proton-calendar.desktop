@@ -7,7 +7,7 @@ Comment=Proton Calendar web app
 Comment[de]=Proton Kalender als Web-App
 Exec=modern vivaldi --app=https://calendar.proton.me
 TryExec=vivaldi-stable
-Icon=proton-pass
+Icon=proton-calendar
 Terminal=false
 StartupNotify=true
 Categories=Office;Calendar;

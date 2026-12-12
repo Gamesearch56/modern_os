@@ -7,7 +7,7 @@ Comment=Proton Mail web app
 Comment[de]=Proton Mail als Web-App
 Exec=modern vivaldi --app=https://mail.proton.me
 TryExec=vivaldi-stable
-Icon=proton-pass
+Icon=proton-mail
 Terminal=false
 StartupNotify=true
 Categories=Network;Email;

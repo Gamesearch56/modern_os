@@ -35,17 +35,21 @@ webapps_add() {
 }
 
 # webapps_keep HOME — a link the old xdg package left (now dangling) is
-# replaced by a copy, before stow_retire would sweep it away.
+# replaced by a copy, before stow_retire would sweep it away; a copy that
+# is older than install/webapps (a new icon) is brought up to date.
 webapps_keep() {
     local home="$1" id link to
     for id in $(webapps_ids); do
         link="$home/.local/share/applications/$id.desktop"
-        [ -L "$link" ] || continue
-        to="$(readlink "$link")"
-        case "$to" in
-            */stow/xdg/.local/share/applications/"$id".desktop)
-                webapps_add "$home" "$id"
-                ;;
-        esac
+        if [ -L "$link" ]; then
+            to="$(readlink "$link")"
+            case "$to" in
+                */stow/xdg/.local/share/applications/"$id".desktop)
+                    webapps_add "$home" "$id"
+                    ;;
+            esac
+        elif [ -f "$link" ] && ! cmp -s "$link" "$WEBAPPS_DIR/$id.desktop"; then
+            webapps_add "$home" "$id"
+        fi
     done
 }
