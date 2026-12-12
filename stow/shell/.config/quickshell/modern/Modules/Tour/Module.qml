@@ -4,11 +4,16 @@ import QtQuick
 import "../../Commons"
 import "../../Services"
 
-// First-run tour (Services/Tour): a card near the bottom of the screen,
-// and an outline around the bar or the dock when a step is about them.
-// Only the card takes clicks; everything around it stays usable, so the
-// part of the desktop a step opened can be tried right away.
+// First-run tour (Services/Tour): a dimmed, blurred backdrop that leaves
+// clear what the step is about (Backdrop), and the card beside it. Only
+// the card takes clicks; everything around it stays usable, so the part
+// of the desktop a step opened can be tried right away.
 Scope {
+    LazyLoader {
+        active: Tour.active
+        Backdrop {}
+    }
+
     LazyLoader {
         // Re-created per step that opens something, so it maps last and
         // sits above what that step opened.
@@ -39,9 +44,10 @@ Scope {
                     Popups.tourHost = null;
             }
 
-            Marks {
-                anchors.fill: parent
-                mark: String(Tour.step.mark || "")
+            SpotRect {
+                id: spot
+                width: win.width
+                height: win.height
             }
 
             // Next to what the step is about (the bar, the control panel,
@@ -58,10 +64,30 @@ Scope {
                 readonly property real _panelGap: BarLayout.endGap ?? Tokens.spacing.md
                 readonly property real _aboveDock: parent.height - height - DockLayout.cross - DockLayout.screenGap - Tokens.spacing.xxl
 
-                width: card._place === "left" || card._place === "controlCenter"
+                width: card._place === "left" || card._place === "controlCenter" || Tour.mark === "window"
                     ? Math.min((parent.width - Tokens.spacing.xxl * 2) / 4, Tokens.panel.dialogWidth)
                     : Math.min(parent.width - Tokens.spacing.xxl * 2, Tokens.panel.dialogWide)
+                // Beside the marked window, on the side with room; over its
+                // lower part when it fills the screen.
+                readonly property var _side: {
+                    const r = Tour.mark === "window" ? spot.rect : null;
+                    if (!r)
+                        return null;
+                    const g = card._gap, W = parent.width, H = parent.height, w = width, h = height;
+                    const y = Math.max(card._inset + g, Math.min(r.y + (r.h - h) / 2, H - h - g));
+                    if (r.x + r.w + g + w <= W - g)
+                        return { x: r.x + r.w + g, y: y };
+                    if (r.x - g - w >= g)
+                        return { x: r.x - g - w, y: y };
+                    if (r.y + r.h + g + h <= H - g)
+                        return { x: (W - w) / 2, y: r.y + r.h + g };
+                    return { x: (W - w) / 2, y: Math.min(card._aboveDock, r.y + r.h - h - g) };
+                }
+                Behavior on x { NumberAnimation { duration: Motion.mediumMs; easing.bezierCurve: Motion.easingEmphasized } }
+                Behavior on y { NumberAnimation { duration: Motion.mediumMs; easing.bezierCurve: Motion.easingEmphasized } }
                 x: {
+                    if (card._side)
+                        return card._side.x;
                     const mid = (parent.width - width) / 2;
                     switch (card._place) {
                     case "left":
@@ -79,6 +105,8 @@ Scope {
                     return mid;
                 }
                 y: {
+                    if (card._side)
+                        return card._side.y;
                     switch (card._place) {
                     case "bar":
                         return card._bar === "top" ? card._inset + card._gap

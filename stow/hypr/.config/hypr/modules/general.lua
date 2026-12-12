@@ -267,5 +267,13 @@ if hl.layer_rule then
             blur = true,
             ignore_alpha = 0.2,
         })
+        -- The tour's backdrop blurs the desktop except the clear hole
+        -- around what a step is about (alpha 0 there).
+        hl.layer_rule({
+            name = "modern-tour-blur",
+            match = { namespace = "modern-tour-backdrop" },
+            blur = true,
+            ignore_alpha = 0.1,
+        })
     end
 end

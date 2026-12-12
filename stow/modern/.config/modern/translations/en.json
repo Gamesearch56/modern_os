@@ -2708,23 +2708,32 @@
     "startAgain": "Start tour",
     "welcome": {
       "title": "Welcome to ModernOS",
-      "body": "A short look around, about {minutes} minutes, with live examples: each step opens what it talks about, so you can try it right away. Shortcuts use the SUPER key: that is the Windows key on your keyboard (⌘ on a Mac keyboard)."
+      "body": "A guided look around, about {minutes} minutes. Every step opens the real thing it talks about, so you can try it right away; Next shows the next part. Shortcuts use the SUPER key: the Windows key on your keyboard (⌘ on a Mac keyboard)."
     },
     "bar": {
       "title": "The top bar",
-      "body": "Workspaces on the left, the time in the middle, and on the right Wi-Fi, sound, battery and notifications. Click any of them for more. Settings → Bar decides what sits where."
+      "left": "On the left: the grid button opens the launcher, the robot opens the assistant, the numbers are your workspaces (click one to switch, + adds one), and whatever is playing has its own controls.",
+      "clock": "In the middle: the date and time. Click it for the calendar; connect your calendar there to see your events.",
+      "right": "On the right: weather, Wi-Fi and Bluetooth, the volume, your open apps, the battery, the control panel and the power button. Click any of them for more. Settings → Bar decides what sits where."
     },
     "controlCenter": {
       "title": "Control panel",
-      "body": "Wi-Fi, Bluetooth, Do not disturb, an alarm, power mode, volume and brightness, all in one place, with your notifications below."
+      "tiles": "Tiles for Wi-Fi, Bluetooth, Do not disturb, an alarm, the power mode and a screenshot. Click a tile to switch it on or off.",
+      "levels": "Below the tiles: volume and screen brightness, and how busy your computer is. The buttons at the top open the keyboard shortcuts, the App Store and Settings.",
+      "inbox": "Your notifications collect at the bottom. Click one to open the app it came from, or clear them all."
     },
     "launcher": {
       "title": "Find and start apps",
-      "body": "Type a few letters to start an app or open a Settings page. A sign in front searches more: = calculates, : finds emoji, / opens files, ? searches the web. The ? in the field lists them all."
+      "search": "Type a few letters to find an app or a Settings page, then press Enter. You do not need to type the whole name.",
+      "calc": "Start with = to calculate. The result appears as you type.",
+      "emoji": "Start with : to find an emoji by its name, then pick it to copy it.",
+      "files": "Start with / to search the files in your home folder by name. Enter opens the file.",
+      "web": "Start with ? to search the web in your browser. The search engine is set in Settings → Applications.",
+      "apps": "The grid shows every installed app. Drag an app onto the dock to pin it there."
     },
     "dock": {
       "title": "The dock",
-      "body": "Your favourite apps at the bottom. Drag an app here from the launcher to pin it; drag it out to remove it. A dot shows what is open."
+      "body": "Your favourite apps at the bottom. Click to open or switch to an app; a dot shows it is open. Drag an app from the launcher onto the dock to pin it, or drag it off the dock to unpin it. Dropping an app on the trash at the end uninstalls it. Settings → Dock changes how it looks."
     },
     "overview": {
       "title": "Every window at a glance",
@@ -2735,44 +2744,66 @@
       "body": "Swipe three fingers up to open the Overview and down to close it. Swipe three fingers left or right to move between workspaces. Two fingers scroll."
     },
     "files": {
-      "title": "Files, and what opens them",
-      "body": "The file manager opens here. Videos and music play in the media player, pictures open in the image viewer, and text files in the text editor, all part of ModernOS."
+      "title": "Files",
+      "places": "The file manager. On the left: your home folder, favourites, Downloads, pictures, videos, your drives and the trash. The field at the top shows where you are: type a folder path to go there, or a name to search. Space shows a quick preview of a file.",
+      "new": "+ creates a new folder or an empty file here. Copy, cut and paste work with the usual keys, and Ctrl + Z undoes your last step.",
+      "sort": "Sort by name, date created, date changed or size, upwards or downwards. Here you also choose folders first and whether hidden files are shown.",
+      "details": "Options: which details are shown under each file (size, created, changed, type), and whether Recent and Network appear on the left.",
+      "view": "This button switches between large tiles and a compact list. Right-click a file for everything else: open with, rename, compress, properties and more."
     },
     "screenshots": {
       "title": "Screenshots and screen tools",
-      "body": "Print picks an area to capture; the toolbar also records video, copies text off the screen, reads QR codes and picks a colour. Everything lands on the clipboard too."
+      "capture": "Print opens these tools. Capture takes a picture: drag over an area, or choose Window or Full screen above. The picture is saved and copied, ready to paste.",
+      "record": "Record makes a video of an area, a window or the screen. A stop button appears at the top; press Print again to stop.",
+      "text": "Copy text: drag over any text on screen, even in a picture, and it is copied as text you can paste.",
+      "qr": "Read a QR code: drag over the code and its content, for example a link, is copied. The pipette next to the tools picks a colour from the screen."
     },
     "clipboard": {
       "title": "Clipboard history",
-      "body": "Everything you copied, to paste again later. Passwords and one-time codes are never kept. Turn it off under Settings → Privacy."
+      "body": "Everything you copied, to paste again later: click an entry to copy it once more. Passwords and one-time codes are never kept. Turn the history off under Settings → Privacy."
     },
     "wallpaper": {
       "title": "Change the wallpaper",
-      "body": "Pick a picture, or fetch new ones. The colours of the whole desktop follow the wallpaper you choose."
+      "body": "Pick a picture, or fetch new ones. The colours of the whole desktop, from the bar to your apps, follow the wallpaper you choose."
     },
     "customize": {
       "title": "Make it yours",
-      "body": "Settings → Design: light or dark, colour style, night light, how windows are arranged, rounded corners, transparency, font size, pointer style and animations. Bar, Dock and Launcher have their own pages."
+      "design": "Settings → Design: light or dark, the colour style, night light, how windows are arranged, rounded corners, transparency, font and pointer size, and animations.",
+      "bar": "Settings → Bar: where the bar sits, what it shows on the left, in the middle and on the right, and the clock and calendar.",
+      "dock": "Settings → Dock: turn the dock on or off, its background, the all-apps button, names under the icons, and whether it hides by itself.",
+      "launcher": "Settings → Launcher: which kinds of results it finds and the signs that start them, like = for the calculator."
     },
     "store": {
       "title": "App Store",
-      "body": "Find and install apps, see what is installed and remove what you do not need, all without a terminal."
+      "discover": "Discover shows popular apps. Click an app for pictures and details, then Install. You are asked for your password; nothing else to set up.",
+      "category": "Categories on the left sort apps by what they do: graphics, office, games, development and more.",
+      "search": "Search by name or by what you want to do, for example a photo editor.",
+      "installed": "Installed lists everything you added. Open an app from here, pin it to the dock, or remove it with the trash button.",
+      "searchWord": "photo editor"
     },
-    "updates": {
-      "title": "System updates",
-      "body": "Settings → Update shows when updates are ready and installs them, ModernOS and your apps together. A snapshot is taken first, so a bad update can be undone."
+    "settings": {
+      "title": "Settings for everyday work",
+      "apps": "Applications: which app opens what (browser, mail, files, pictures, videos, text), and which apps start when you sign in.",
+      "network": "Network: Wi-Fi networks, the cable connection, and a speed test.",
+      "bluetooth": "Bluetooth: pair headphones, mice and keyboards. Click a device to connect or forget it.",
+      "printers": "Printers: printers on your network or USB are found by themselves and work without a driver. Add one, print a test page or set your default.",
+      "keyboard": "Keyboard & Mouse: your keyboard layout, key repeat, and an overview of all shortcuts.",
+      "privacy": "Privacy: notifications and quiet hours, the clipboard history, and the services connected to this computer.",
+      "backup": "Backup: snapshots of the system, which can be taken before every update, so you can go back to an earlier state.",
+      "update": "Update: shows when updates are ready and installs ModernOS and your apps together."
     },
     "phoneAi": {
       "title": "Your phone and the assistant",
-      "body": "Settings → Smartphone pairs your phone: shared clipboard, its notifications here, and commands it can run on this computer. The assistant answers questions and helps with tasks."
+      "phone": "Settings → Smartphone pairs your phone through KDE Connect: a shared clipboard, its notifications here, and commands it can run on this computer.",
+      "ai": "Settings → AI chooses who answers: an AI on this computer, or Gemini or ChatGPT with your own account. Open the assistant with SUPER + A or the robot in the bar."
     },
     "shortcuts": {
       "title": "Keyboard shortcuts",
-      "body": "This list shows every keyboard shortcut. You can change any of them under Settings → Keyboard & Mouse."
+      "body": "This list shows every keyboard shortcut, sorted by what they do. Open it any time with SUPER + K."
     },
     "manual": {
       "title": "The Manual",
-      "body": "Everything about ModernOS, step by step, in English and German, with a search. Start tour in its title bar shows this tour again."
+      "body": "Everything about ModernOS, step by step, with a search. SUPER + Y opens it; Start tour in its title bar shows this tour again. Have fun!"
     }
   },
   "privacy": {

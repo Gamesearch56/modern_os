@@ -5,12 +5,13 @@ import "../../Widgets"
 import "../../Services"
 
 // One tour step: where we are, what this part does, the keys for it, and
-// Back / Next. Enter or Right goes on, Left goes back, Esc ends the tour.
+// Back / Next. Next walks the step's parts (dots) before the next step.
+// Enter or Right goes on, Left goes back; Esc does nothing.
 MPanelSurface {
     id: root
 
     readonly property var step: Tour.step
-    readonly property bool last: Tour.index >= Tour.count - 1
+    readonly property bool last: Tour.index >= Tour.count - 1 && Tour.part >= Tour.parts.length - 1
     // keybinds.* combos as the user set them; fileManager has its own key.
     readonly property var combos: (root.step.keys || []).map(k => String((Config.keybinds || {})[k] || ""))
         .filter(c => c.length > 0)
@@ -19,7 +20,7 @@ MPanelSurface {
 
     Accessible.role: Accessible.Dialog
     Accessible.name: I18n.t("tour." + root.step.id + ".title")
-    Accessible.description: I18n.t("tour." + root.step.id + ".body", { minutes: Tour.minutes })
+    Accessible.description: I18n.t(Tour.bodyKey, { minutes: Tour.minutes })
 
     // Esc does not end the tour (an Esc meant for an open panel or a
     // stray key would throw it away); "End tour" does.
@@ -69,7 +70,7 @@ MPanelSurface {
         }
 
         MText {
-            key: "tour." + root.step.id + ".body"
+            key: Tour.bodyKey
             params: ({ minutes: Tour.minutes })
             styleName: "bodyMedium"
             color: Colors.color.onSurfaceVariant
@@ -86,6 +87,23 @@ MPanelSurface {
                 MKeycap {
                     required property string modelData
                     value: modelData
+                }
+            }
+        }
+
+        // The parts of this step: one dot each, the current one long.
+        Row {
+            visible: Tour.parts.length > 1
+            spacing: Tokens.spacing.xs
+            Repeater {
+                model: Tour.parts.length
+                Rectangle {
+                    required property int index
+                    width: index === Tour.part ? Tokens.spacing.lg : Tokens.spacing.sm
+                    height: Tokens.spacing.sm
+                    radius: height / 2
+                    color: index <= Tour.part ? Colors.color.primary : Colors.color.outlineVariant
+                    Behavior on width { NumberAnimation { duration: Motion.shortMs } }
                 }
             }
         }
@@ -107,7 +125,7 @@ MPanelSurface {
                 Layout.fillWidth: true
             }
             MButton {
-                visible: Tour.index > 0
+                visible: Tour.index > 0 || Tour.part > 0
                 kind: "text"
                 key: "tour.back"
                 onClicked: Tour.back()

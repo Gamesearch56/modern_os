@@ -93,6 +93,8 @@ singleton Battery 1.0 Battery.qml
 singleton Alarm 1.0 Alarm.qml
 singleton Taskbar 1.0 Taskbar.qml
 singleton Tour 1.0 Tour.qml
+TourParts 1.0 TourParts.qml
+TourSpot 1.0 TourSpot.qml
 TourStage 1.0 TourStage.qml
 singleton Tray 1.0 Tray.qml
 TrayRoster 1.0 TrayRoster.qml

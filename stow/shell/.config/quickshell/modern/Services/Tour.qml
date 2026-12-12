@@ -31,7 +31,16 @@ Singleton {
 
     readonly property var step: root.steps[root.index] || ({})
     readonly property int count: root.steps.length
-    readonly property int minutes: Steps.minutes(root.count, 17)
+    readonly property int minutes: Steps.minutes(Steps.pages(root.steps), 8)
+    // Inside a step: Next first walks its parts (TourParts), each with its
+    // own text and the page, menu or mode it opens.
+    property int part: 0
+    readonly property var parts: root.step.parts || []
+    readonly property string partId: String(root.parts[root.part] || "")
+    readonly property string bodyKey: root.partId.length
+        ? "tour." + root.step.id + "." + root.partId : "tour." + root.step.id + ".body"
+    // What the backdrop leaves clear: "bar" | "dock" | "window" | "".
+    readonly property string mark: String(root.step.mark || "")
     // Steps whose panel holds the keyboard: the card leaves it there.
     readonly property bool panelStep: ["controlCenter", "launcher", "overview", "screenshots", "clipboard"].indexOf(String(root.step.id)) >= 0
 
@@ -58,26 +67,45 @@ Singleton {
         root.screen = root._focusedScreen();
         root._blankDesktop();
         root.index = 0;
+        root.part = 0;
         root.active = true;
         root._enter();
     }
 
     function next() {
+        if (root.part < root.parts.length - 1) {
+            root._partTo(root.part + 1);
+            return;
+        }
         if (root.index >= root.count - 1) {
             root.end();
             return;
         }
         root._leave();
         root.index++;
+        root.part = 0;
         root._enter();
     }
 
     function back() {
+        if (root.part > 0) {
+            root._partTo(root.part - 1);
+            return;
+        }
         if (root.index <= 0)
             return;
         root._leave();
         root.index--;
+        root.part = Math.max(0, root.parts.length - 1);
         root._enter();
+    }
+
+    function _partTo(n: int) {
+        runner.leave(String(root.step.id), root.partId);
+        root.part = n;
+        runner.enter(String(root.step.id), root.partId);
+        if (root.mark === "window")
+            spot.settle();
     }
 
     function end() {
@@ -125,6 +153,8 @@ Singleton {
     }
 
     function _enter() {
+        spot.clear();
+        spot.screen = root.screen;
         const quiet = ["welcome", "bar", "trackpad"];
         // Steps that open something map the card again after it, on top.
         if (quiet.indexOf(root.step.id) >= 0) {
@@ -137,17 +167,24 @@ Singleton {
         root._awaitLayer = stage.layerFor(String(root.step.id));
         remap.interval = root._awaitLayer.length ? Motion.processWatchMs / 4 : Motion.durationLong;
         stage.enter(String(root.step.id));
+        if (root.partId.length)
+            runner.enter(String(root.step.id), root.partId);
         remap.restart();
     }
 
     function _leave() {
         root._awaitLayer = "";
+        if (root.partId.length)
+            runner.leave(String(root.step.id), root.partId);
         stage.leave(String(root.step.id));
+        spot.clear();
     }
 
     property string _awaitLayer: ""
 
     readonly property TourStage stage: TourStage {}
+    readonly property TourParts runner: TourParts {}
+    readonly property TourSpot spot: TourSpot {}
 
     Connections {
         target: Hyprland
@@ -191,7 +228,11 @@ Singleton {
     Timer {
         id: remap
         interval: Motion.durationLong
-        onTriggered: root.cardShown = root.active
+        onTriggered: {
+            root.cardShown = root.active;
+            if (root.active && root.mark === "window")
+                spot.settle();
+        }
     }
 
     FileView {

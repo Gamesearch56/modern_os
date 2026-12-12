@@ -187,14 +187,22 @@ personal settings file is missing; it ends by opening System Settings.
 
 ### The welcome tour
 
-Shortly after you reach the desktop for the first time, a card at the
-bottom of the screen offers a short tour with live examples, about five
-minutes. Each step opens the part of the desktop it talks about, so you
-can try it right away: the top bar, the control panel, the launcher, the dock, the
-Overview, touchpad gestures (on laptops), Files with its player, viewer
-and editor, screenshots and screen tools, the clipboard history, the
-wallpaper, Design settings, the App Store, updates, your phone and the
-assistant, the keyboard shortcuts, and this Manual.
+Shortly after you reach the desktop for the first time, a tour starts,
+about six minutes. The rest of the screen dims and blurs, so the card
+and the part it talks about stand out; that part stays sharp, with an
+outline around it, and the card sits next to it. Each step opens what it
+talks about, so you can try it right away, and inside a step **Next**
+shows more of it: the launcher's search signs, the menus of Files, the
+capture tools, and the pages of Settings and the App Store. The dots on
+the card show how much of a step is left.
+
+The steps: the top bar, the control panel, the launcher, the dock, the
+Overview, touchpad gestures (on laptops), Files, screenshots and screen
+tools, the clipboard history, the wallpaper, making it yours (Design,
+Bar, Dock, Launcher), the App Store, the settings for everyday work
+(apps, network, Bluetooth, printers, keyboard, privacy, backup,
+updates), your phone and the assistant, the keyboard shortcuts, and
+this Manual.
 
 The tour runs on an empty workspace, so your open windows stay out of the way; when it ends you are taken back, unless the Manual is still open there.
 

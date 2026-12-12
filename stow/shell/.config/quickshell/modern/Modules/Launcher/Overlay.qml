@@ -43,6 +43,12 @@ Item {
     Connections {
         target: Launcher
         function onAppsRequestedChanged() { root._takeAppsRequest(); }
+        // The tour's examples: as if typed.
+        function onDemoRevChanged() {
+            root.appsOpen = false;
+            search.text = Launcher.demoQuery;
+            root.queryEdited(Launcher.demoQuery);
+        }
     }
 
     function focusSearch() {

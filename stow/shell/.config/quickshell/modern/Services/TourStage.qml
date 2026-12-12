@@ -56,8 +56,8 @@ QtObject {
         case "store":
             Store.show();
             break;
-        case "updates":
-            Settings.openAt("system", "");
+        case "settings":
+            Settings.openAt("applications", "");
             break;
         case "phoneAi":
             Settings.openAt("phone", "");
@@ -102,7 +102,7 @@ QtObject {
             Wallpaper.hide();
             break;
         case "customize":
-        case "updates":
+        case "settings":
         case "phoneAi":
             Settings.close();
             break;

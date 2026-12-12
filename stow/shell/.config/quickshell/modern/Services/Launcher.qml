@@ -53,6 +53,13 @@ Singleton {
     function hide() { root.open = false; }
     // The dock's all-apps button: the launcher with its app grid open.
     property bool appsRequested: false
+    // The tour types into the search field (Overlay applies it).
+    property string demoQuery: ""
+    property int demoRev: 0
+    function demo(text: string) {
+        root.demoQuery = String(text || "");
+        root.demoRev++;
+    }
     function showApps() {
         root.appsRequested = true;
         root.show();

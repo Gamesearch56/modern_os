@@ -2708,71 +2708,102 @@
     "startAgain": "Tour starten",
     "welcome": {
       "title": "Willkommen bei ModernOS",
-      "body": "Ein kurzer Rundgang, etwa {minutes} Minuten, mit Live-Beispielen: Jeder Schritt öffnet, worum es geht, damit du es gleich ausprobieren kannst. Tastenkombinationen nutzen die SUPER-Taste: Das ist die Windows-Taste auf deiner Tastatur (⌘ bei einer Mac-Tastatur)."
+      "body": "Ein geführter Rundgang, etwa {minutes} Minuten. Jeder Schritt öffnet, worum es geht, damit du es gleich ausprobieren kannst; Weiter zeigt den nächsten Teil. Tastenkürzel nutzen die SUPER-Taste: die Windows-Taste auf deiner Tastatur (⌘ auf einer Mac-Tastatur)."
     },
     "bar": {
-      "title": "Die Leiste oben",
-      "body": "Links die Arbeitsflächen, in der Mitte die Uhrzeit, rechts WLAN, Ton, Akku und Benachrichtigungen. Ein Klick zeigt jeweils mehr. Unter Einstellungen → Leiste legst du fest, was wo sitzt."
+      "title": "Die obere Leiste",
+      "left": "Links: Der Raster-Knopf öffnet den Launcher, der Roboter den Assistenten, die Zahlen sind deine Arbeitsflächen (klicken wechselt, + fügt eine hinzu), und was gerade spielt, hat eigene Tasten.",
+      "clock": "In der Mitte: Datum und Uhrzeit. Ein Klick öffnet den Kalender; verbinde dort deinen Kalender, um deine Termine zu sehen.",
+      "right": "Rechts: Wetter, WLAN und Bluetooth, die Lautstärke, deine offenen Apps, der Akku, das Kontrollzentrum und der Ein/Aus-Knopf. Ein Klick zeigt jeweils mehr. Einstellungen → Leiste legt fest, was wo sitzt."
     },
     "controlCenter": {
       "title": "Kontrollzentrum",
-      "body": "WLAN, Bluetooth, Nicht stören, Wecker, Energiemodus, Lautstärke und Helligkeit an einem Ort, darunter deine Benachrichtigungen."
+      "tiles": "Kacheln für WLAN, Bluetooth, Nicht stören, einen Wecker, den Energiemodus und ein Bildschirmfoto. Ein Klick schaltet die Kachel ein oder aus.",
+      "levels": "Unter den Kacheln: Lautstärke und Bildschirmhelligkeit und wie ausgelastet dein Computer ist. Die Knöpfe oben öffnen die Tastenkürzel, den App Store und die Einstellungen.",
+      "inbox": "Deine Benachrichtigungen sammeln sich unten. Ein Klick öffnet die App, von der sie kommt, oder lösche alle auf einmal."
     },
     "launcher": {
       "title": "Apps finden und starten",
-      "body": "Ein paar Buchstaben tippen, um eine App zu starten oder eine Einstellungsseite zu öffnen. Ein Zeichen davor sucht mehr: = rechnet, : findet Emojis, / öffnet Dateien, ? sucht im Web. Das ? im Feld zeigt alle."
+      "search": "Tippe ein paar Buchstaben, um eine App oder eine Einstellungsseite zu finden, dann Enter. Den ganzen Namen brauchst du nicht.",
+      "calc": "Beginne mit =, um zu rechnen. Das Ergebnis erscheint beim Tippen.",
+      "emoji": "Beginne mit :, um ein Emoji über seinen Namen zu finden; ein Klick kopiert es.",
+      "files": "Beginne mit /, um Dateien in deinem persönlichen Ordner nach Namen zu suchen. Enter öffnet die Datei.",
+      "web": "Beginne mit ?, um im Browser im Web zu suchen. Die Suchmaschine stellst du unter Einstellungen → Anwendungen ein.",
+      "apps": "Das Raster zeigt alle installierten Apps. Zieh eine App auf das Dock, um sie dort anzuheften."
     },
     "dock": {
       "title": "Das Dock",
-      "body": "Deine Lieblings-Apps unten. Zieh eine App aus dem Launcher hierher, um sie anzuheften, und wieder heraus, um sie zu entfernen. Ein Punkt zeigt, was offen ist."
+      "body": "Deine Lieblings-Apps unten. Ein Klick öffnet eine App oder wechselt zu ihr; ein Punkt zeigt, dass sie offen ist. Zieh eine App aus dem Launcher auf das Dock, um sie anzuheften, oder vom Dock weg, um sie zu lösen. Auf dem Papierkorb am Ende abgelegt, wird sie deinstalliert. Einstellungen → Dock ändert sein Aussehen."
     },
     "overview": {
       "title": "Alle Fenster auf einen Blick",
-      "body": "Die Übersicht zeigt alle offenen Fenster; ein Klick bringt dich hin. Alt + Tab springt zum zuletzt benutzten Fenster oder öffnet die Übersicht, solange du Alt hältst."
+      "body": "Die Übersicht zeigt alle offenen Fenster; ein Klick bringt dich dorthin. Alt + Tab springt zum zuletzt benutzten Fenster zurück oder öffnet die Übersicht, solange du Alt hältst."
     },
     "trackpad": {
       "title": "Touchpad-Gesten",
-      "body": "Drei Finger nach oben wischen öffnet die Übersicht, nach unten schließt sie. Drei Finger nach links oder rechts wechseln die Arbeitsfläche. Zwei Finger scrollen."
+      "body": "Wisch mit drei Fingern nach oben für die Übersicht und nach unten, um sie zu schließen. Mit drei Fingern nach links oder rechts wechselst du die Arbeitsfläche. Mit zwei Fingern scrollst du."
     },
     "files": {
-      "title": "Dateien und womit sie sich öffnen",
-      "body": "Hier öffnet sich der Dateimanager. Videos und Musik laufen im Mediaplayer, Bilder öffnen sich im Bildbetrachter und Textdateien im Texteditor, alles Teil von ModernOS."
+      "title": "Dateien",
+      "places": "Der Dateimanager. Links: dein persönlicher Ordner, Favoriten, Downloads, Bilder, Videos, deine Laufwerke und der Papierkorb. Das Feld oben zeigt, wo du bist: Tippe einen Ordnerpfad, um dorthin zu gehen, oder einen Namen, um zu suchen. Die Leertaste zeigt eine schnelle Vorschau.",
+      "new": "+ legt hier einen neuen Ordner oder eine leere Datei an. Kopieren, Ausschneiden und Einfügen gehen mit den üblichen Tasten, und Strg + Z macht deinen letzten Schritt rückgängig.",
+      "sort": "Sortiere nach Name, Erstellt, Geändert oder Größe, auf- oder absteigend. Hier wählst du auch Ordner zuerst und ob versteckte Dateien angezeigt werden.",
+      "details": "Optionen: welche Angaben unter jeder Datei stehen (Größe, Erstellt, Geändert, Typ) und ob Zuletzt verwendet und Netzwerk links erscheinen.",
+      "view": "Dieser Knopf wechselt zwischen großen Kacheln und einer kompakten Liste. Ein Rechtsklick auf eine Datei bietet alles Weitere: Öffnen mit, Umbenennen, Komprimieren, Eigenschaften und mehr."
     },
     "screenshots": {
       "title": "Bildschirmfotos und Bildschirmwerkzeuge",
-      "body": "Druck wählt einen Bereich aus; die Leiste nimmt auch Videos auf, kopiert Text vom Bildschirm, liest QR-Codes und nimmt Farben auf. Alles landet auch in der Zwischenablage."
+      "capture": "Druck öffnet diese Werkzeuge. Aufnahme macht ein Bild: zieh über einen Bereich, oder wähle oben Fenster oder Ganzer Bildschirm. Das Bild wird gespeichert und kopiert, bereit zum Einfügen.",
+      "record": "Aufnehmen macht ein Video von einem Bereich, einem Fenster oder dem Bildschirm. Oben erscheint ein Stopp-Knopf; Druck beendet die Aufnahme ebenfalls.",
+      "text": "Text kopieren: zieh über beliebigen Text auf dem Bildschirm, auch in einem Bild, und er wird als Text kopiert.",
+      "qr": "QR-Code lesen: zieh über den Code, und sein Inhalt, zum Beispiel ein Link, wird kopiert. Die Pipette neben den Werkzeugen nimmt eine Farbe vom Bildschirm auf."
     },
     "clipboard": {
-      "title": "Verlauf der Zwischenablage",
-      "body": "Alles, was du kopiert hast, zum späteren Einfügen. Passwörter und Einmalcodes werden nie gespeichert. Ausschalten unter Einstellungen → Datenschutz."
+      "title": "Zwischenablage-Verlauf",
+      "body": "Alles, was du kopiert hast, zum späteren Einfügen: Ein Klick auf einen Eintrag kopiert ihn erneut. Passwörter und Einmalcodes werden nie gespeichert. Abschalten kannst du den Verlauf unter Einstellungen → Datenschutz."
     },
     "wallpaper": {
-      "title": "Hintergrundbild wechseln",
-      "body": "Such dir ein Bild aus oder hol neue. Die Farben des ganzen Desktops richten sich nach dem gewählten Hintergrund."
+      "title": "Hintergrundbild ändern",
+      "body": "Wähle ein Bild oder lade neue. Die Farben des ganzen Desktops, von der Leiste bis zu deinen Apps, richten sich nach dem gewählten Hintergrund."
     },
     "customize": {
       "title": "Mach es zu deinem",
-      "body": "Einstellungen → Design: hell oder dunkel, Farbstil, Nachtlicht, Fensteranordnung, Eckenrundung, Transparenz, Schriftgröße, Mauszeiger-Stil und Animationen. Leiste, Dock und Launcher haben eigene Seiten."
+      "design": "Einstellungen → Design: hell oder dunkel, der Farbstil, Nachtlicht, wie Fenster angeordnet werden, abgerundete Ecken, Transparenz, Schrift- und Mauszeiger-Größe und Animationen.",
+      "bar": "Einstellungen → Leiste: wo die Leiste sitzt, was sie links, in der Mitte und rechts zeigt, und die Uhr mit dem Kalender.",
+      "dock": "Einstellungen → Dock: das Dock ein- oder ausschalten, sein Hintergrund, der Alle-Apps-Knopf, Namen unter den Symbolen und ob es sich selbst ausblendet.",
+      "launcher": "Einstellungen → Launcher: welche Arten von Ergebnissen er findet und die Zeichen, die sie starten, etwa = für den Rechner."
     },
     "store": {
       "title": "App Store",
-      "body": "Apps finden und installieren, sehen, was installiert ist, und entfernen, was du nicht brauchst, ganz ohne Terminal."
+      "discover": "Entdecken zeigt beliebte Apps. Ein Klick auf eine App zeigt Bilder und Details, dann Installieren. Du wirst nach deinem Passwort gefragt; sonst ist nichts einzurichten.",
+      "category": "Die Kategorien links ordnen Apps nach ihrem Zweck: Grafik, Büro, Spiele, Entwicklung und mehr.",
+      "search": "Suche nach dem Namen oder danach, was du tun möchtest, zum Beispiel ein Fotoeditor.",
+      "installed": "Installiert listet alles, was du hinzugefügt hast. Öffne eine App von hier, hefte sie ans Dock oder entferne sie mit dem Papierkorb-Knopf.",
+      "searchWord": "Fotoeditor"
     },
-    "updates": {
-      "title": "Systemaktualisierungen",
-      "body": "Einstellungen → Aktualisierung zeigt, wann Updates bereitstehen, und installiert sie, ModernOS und deine Apps zusammen. Vorher wird ein Schnappschuss angelegt, damit sich ein fehlerhaftes Update rückgängig machen lässt."
+    "settings": {
+      "title": "Einstellungen für den Alltag",
+      "apps": "Anwendungen: welche App was öffnet (Browser, Mail, Dateien, Bilder, Videos, Text) und welche Apps beim Anmelden starten.",
+      "network": "Netzwerk: WLAN-Netze, die Kabelverbindung und ein Geschwindigkeitstest.",
+      "bluetooth": "Bluetooth: Kopfhörer, Mäuse und Tastaturen koppeln. Ein Klick auf ein Gerät verbindet es oder vergisst es.",
+      "printers": "Drucker: Drucker im Netzwerk oder per USB werden von selbst gefunden und funktionieren ohne Treiber. Füge einen hinzu, druck eine Testseite oder wähle deinen Standard.",
+      "keyboard": "Tastatur & Maus: dein Tastaturlayout, die Tastenwiederholung und eine Übersicht aller Tastenkürzel.",
+      "privacy": "Datenschutz: Benachrichtigungen und Ruhezeiten, der Zwischenablage-Verlauf und die mit diesem Computer verbundenen Dienste.",
+      "backup": "Sicherung: Schnappschüsse des Systems, die vor jedem Update entstehen können, damit du zu einem früheren Stand zurückkehren kannst.",
+      "update": "Aktualisierung: zeigt, wann Updates bereitstehen, und installiert ModernOS und deine Apps zusammen."
     },
     "phoneAi": {
-      "title": "Dein Telefon und der Assistent",
-      "body": "Einstellungen → Smartphone koppelt dein Telefon: gemeinsame Zwischenablage, seine Benachrichtigungen hier und Befehle, die es auf diesem Computer ausführen kann. Der Assistent beantwortet Fragen und hilft bei Aufgaben."
+      "title": "Dein Smartphone und der Assistent",
+      "phone": "Einstellungen → Smartphone koppelt dein Handy über KDE Connect: eine gemeinsame Zwischenablage, seine Benachrichtigungen hier und Befehle, die es auf diesem Computer ausführen kann.",
+      "ai": "Einstellungen → KI wählt, wer antwortet: eine KI auf diesem Computer oder Gemini bzw. ChatGPT mit deinem eigenen Konto. Öffne den Assistenten mit SUPER + A oder dem Roboter in der Leiste."
     },
     "shortcuts": {
-      "title": "Tastenkombinationen",
-      "body": "Diese Liste zeigt jede Tastenkombination. Ändern kannst du jede unter Einstellungen → Tastatur & Maus."
+      "title": "Tastenkürzel",
+      "body": "Diese Liste zeigt alle Tastenkürzel, sortiert nach ihrem Zweck. Öffne sie jederzeit mit SUPER + K."
     },
     "manual": {
       "title": "Das Handbuch",
-      "body": "Alles über ModernOS Schritt für Schritt, auf Deutsch und Englisch, mit Suche. „Tour starten“ in der Titelleiste zeigt diese Tour erneut."
+      "body": "Alles über ModernOS, Schritt für Schritt, mit Suche. SUPER + Y öffnet es; Tour starten in seiner Titelleiste zeigt diesen Rundgang erneut. Viel Spaß!"
     }
   },
   "privacy": {
