@@ -32,4 +32,16 @@ if grep -q 'wf-recorder .*-c libx264 -p preset=veryfast -p crf=17 -p tune=film.*
 else
     echo "test-capture-args: FAIL screencast: $(cat "$tmp/calls")" >&2; fail=1
 fi
+# The toolbar must be off screen before a capture: Hyprland fades a
+# closing layer over the medium duration.
+Q="$ROOT/stow/shell/.config/quickshell/modern"
+if grep -q 'hudGoneMs: Math.max(60, Motion.mediumMs + Motion.shortMs)' "$Q/Services/Screenshot.qml" \
+    && grep -q 'fullGone.restart()' "$Q/Services/Screenshot.qml" \
+    && grep -q '_goneMs: Math.max(60, Motion.mediumMs + Motion.shortMs)' "$Q/Services/Recording.qml" \
+    && grep -q 'root.arming = false;' "$Q/Services/Recording.qml" \
+    && grep -q 'onIntroShownChanged' "$Q/Modules/Screenshot/RecordingBar.qml"; then
+    echo "test-capture-args: ok the toolbar and the stop card are gone before the first frame"
+else
+    echo "test-capture-args: FAIL a capture or recording can start with the screenshot tool on screen" >&2; fail=1
+fi
 exit "$fail"

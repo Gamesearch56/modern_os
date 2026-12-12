@@ -308,7 +308,7 @@ After a screenshot, a notification says Screenshot saved (Screenshot gespeichert
 
 Click the notification to mark up the screenshot in the Imageviewer: draw, highlight, add arrows or text, pixelate private details, or crop it (see [Apps → Imageviewer](09-apps.md#marking-up-a-picture)). If the picture cannot be edited there, the click shows it in Files instead.
 
-**Recording.** Choose Record (Aufnehmen) in the toolbar, then a region, window or the full screen, and recording starts. A Stop (Stopp) button appears at the top of the screen, and a hint sits just above the dock. Both fade out after a few seconds so they don't end up in your video. Move the pointer to the top edge to bring them back. The dock stays clickable.
+**Recording.** Choose Record (Aufnehmen) in the toolbar, then a region, window or the full screen, and a Stop (Stopp) button appears at the top of the screen, with a hint just above the dock. Both fade out after a few seconds, and only then does recording start, so neither the toolbar nor these appear in your video. Pressing Stop or a screenshot key before that cancels it. Move the pointer to the top edge to bring them back; while they show, they are in the video. The dock stays clickable.
 
 Keyboard shortcuts keep working while a recording runs. `SUPER + Q` still closes the focused window.
 

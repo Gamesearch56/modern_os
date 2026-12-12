@@ -138,7 +138,9 @@ PanelWindow {
             visible: !hud.dragging
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
+            // Above the dock, not over its icons (as RecordingBar's hint).
             anchors.bottomMargin: Tokens.spacing.xl
+                + (DockLayout.enabled && !DockLayout.autoHide && DockLayout.position === "bottom" ? DockLayout.cross + Tokens.spacing.md : 0)
             width: hintLabel.implicitWidth + Tokens.spacing.md * 2
             height: hintLabel.implicitHeight + Tokens.spacing.sm * 2
             color: "transparent"

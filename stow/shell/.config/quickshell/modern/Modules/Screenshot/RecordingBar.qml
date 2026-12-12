@@ -33,16 +33,19 @@ Scope {
             root.chromeOpen = true;
             return;
         }
-        if (!hideAfterStart.running)
+        if (!Recording.introShown)
             hideLeave.restart();
     }
 
-    Timer {
-        id: hideAfterStart
-        interval: Motion.recordingChromeMs
-        onTriggered: {
-            if (!root.edgeHot)
+    // The card shows before the recording starts and is gone before the
+    // first frame (Recording.introShown), so the video does not show it.
+    Connections {
+        target: Recording
+        function onIntroShownChanged() {
+            if (!Recording.introShown) {
+                hideLeave.stop();
                 root.chromeOpen = false;
+            }
         }
     }
 
@@ -55,12 +58,12 @@ Scope {
         }
     }
 
-    Component.onCompleted: hideAfterStart.start()
+    Component.onCompleted: root.chromeOpen = Recording.introShown || !Recording.active
 
     PanelWindow {
         id: barWin
         screen: root.screen
-        visible: Recording.active
+        visible: Recording.active || Recording.introShown
         color: "transparent"
         implicitHeight: Math.max(strip.height, root._hot)
         anchors.top: true
@@ -127,7 +130,7 @@ Scope {
     PanelWindow {
         id: hintWin
         screen: root.screen
-        visible: Recording.active
+        visible: Recording.active || Recording.introShown
         color: "transparent"
         implicitHeight: Math.max(hint.height + Tokens.spacing.xl * 2 + root._dockClear, root._hot)
         anchors.bottom: true
