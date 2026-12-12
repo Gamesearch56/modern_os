@@ -392,6 +392,7 @@ Singleton {
                 settings: "SUPER + I",
                 wallpaperPicker: "SUPER + W",
                 taskbar: "SUPER + DELETE",
+                hideUi: "SUPER + X",
                 overview: "SUPER + TAB",
                 switcher: "ALT + TAB",
                 switcherBack: "ALT + SHIFT + TAB",

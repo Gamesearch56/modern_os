@@ -156,6 +156,8 @@ local bindings = {
     settings = hl.dsp.exec_cmd("qs -c modern ipc call settings toggle"),
     wallpaperPicker = hl.dsp.exec_cmd("qs -c modern ipc call wallpaper toggle"),
     taskbar = hl.dsp.exec_cmd("qs -c modern ipc call taskbar toggle"),
+    -- Auto-hide for the bar and the dock together (Services/HideUi).
+    hideUi = hl.dsp.exec_cmd("qs -c modern ipc call ui toggleHidden"),
     overview = hl.dsp.exec_cmd("qs -c modern ipc call overview toggle"),
     exitSession = hl.dsp.exit(),
     terminal = have_launch and app_cmd("terminal", "kitty.desktop") or emergency_kitty,

@@ -255,6 +255,7 @@ ShellRoot {
         // Laptops: battery vs mains power from login on.
         void EnergyPolicy.onBattery;
         void ScreenRead.busy;
+        void HideUi.hidden;
         // The first-run tour: once, after the first-run wizard.
         Tour.arm();
     }

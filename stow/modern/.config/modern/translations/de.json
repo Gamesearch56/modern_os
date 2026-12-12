@@ -322,6 +322,7 @@
       "settings": "Einstellungen öffnen",
       "wallpaperPicker": "Hintergrund wählen",
       "taskbar": "Anwendungen",
+      "hideUi": "Leiste und Dock ausblenden",
       "overview": "Übersicht",
       "terminal": "Terminal",
       "browser": "Browser",

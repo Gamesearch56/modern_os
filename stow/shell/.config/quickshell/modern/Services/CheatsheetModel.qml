@@ -17,7 +17,7 @@ Singleton {
         fileManager: "applications", spotify: "applications",
         filePreview: "applications",
         settings: "system", wallpaperPicker: "system",
-        taskbar: "system", overview: "system", aiChat: "system",
+        taskbar: "system", hideUi: "system", overview: "system", aiChat: "system",
         switcher: "windowManagement", switcherBack: "windowManagement",
         workspaceLayout: "windowManagement",
         closeWindow: "windowManagement", fullscreen: "windowManagement",
