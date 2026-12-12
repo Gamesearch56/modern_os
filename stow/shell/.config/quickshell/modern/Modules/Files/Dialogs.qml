@@ -6,4 +6,5 @@ Item {
     Confirm {}
     NamePrompt {}
     ReplaceConfirm {}
+    PrintPrompt {}
 }

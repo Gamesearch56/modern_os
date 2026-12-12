@@ -16,6 +16,7 @@ singleton BluetoothLink 1.0 BluetoothLink.qml
 singleton BluetoothAudio 1.0 BluetoothAudio.qml
 singleton BluetoothClassic 1.0 BluetoothClassic.qml
 singleton BluetoothWarmup 1.0 BluetoothWarmup.qml
+singleton Printers 1.0 Printers.qml
 singleton BluetoothSignal 1.0 BluetoothSignal.qml
 singleton Audio 1.0 Audio.qml
 AudioBluetooth 1.0 AudioBluetooth.qml

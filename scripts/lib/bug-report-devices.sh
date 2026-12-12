@@ -180,3 +180,25 @@ _collect_games() {
     [ -d "$tools" ] && { printf '$ ls compatibilitytools.d\n'; ls "$tools"; printf '\n'; } >>"$OUT/games.txt"
     return 0
 }
+
+# Settings → Printers: the queues, the CUPS log and our own failures.
+# Printer URIs name hosts on the local network only; job titles are
+# left out (lpstat -W shows no names without -l).
+_collect_printing() {
+    local since="$1" state="${XDG_STATE_HOME:-$HOME/.local/state}/modern"
+    command -v lpstat >/dev/null 2>&1 || {
+        printf 'CUPS is not installed (Settings → Printers offers the setup).\n' >"$OUT/printing.txt"
+        return 0
+    }
+    _grab printing.txt lpstat -r
+    _grab printing.txt lpstat -t
+    _grab printing.txt lpstat -W not-completed -o
+    _grab printing.txt pacman -Q cups cups-filters ghostscript avahi nss-mdns ipp-usb
+    _grab printing.txt systemctl is-enabled cups.socket cups.service avahi-daemon.service ipp-usb.service
+    _grab printing.txt systemctl is-active cups.socket cups.service avahi-daemon.service ipp-usb.service
+    { printf '$ grep ^hosts: /etc/nsswitch.conf\n'; grep '^hosts:' /etc/nsswitch.conf 2>/dev/null; printf '\n'; } >>"$OUT/printing.txt"
+    _grab printing.txt journalctl -b -u cups -u avahi-daemon -u ipp-usb --since="$since" --no-pager -o short-iso -n 800
+    _copy printing.txt /var/log/cups/error_log 800
+    _copy printing.txt "$state/printers.log" 400
+    return 0
+}

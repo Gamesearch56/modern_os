@@ -38,6 +38,7 @@ Right-click a file or folder for its menu:
 - The **modern_os** folder in the home folder is part of this desktop. Rename, Move to trash and Delete leave it where it is.
 - **Add to favorites** (Zu Favoriten, **Ctrl + D**).
 - **Compress to zip** (Als Zip komprimieren) and **Extract** (Entpacken).
+- **Print…** (Drucken…) for PDFs, pictures and text files: choose the printer, copies, one- or two-sided, colour or black and white, and which pages.
 - **Open with…** (Öffnen mit…) lists the programs for that kind of file: editors for a text file, players for music and videos, viewers for pictures. The default program comes first and says **Default** (Standard).
 - **Properties** (Eigenschaften): under **General** (Allgemein) the type, where the file is, its size (a folder's contents are counted for you), picture size or length, its dates, and how full the drive it is on is. Under **Permissions** (Berechtigungen) you choose for the owner, the group and everyone else between **No access**, **Read only** and **Read and change**, and whether a file may **Run as a program**. You can rename the file here too.
 
@@ -72,6 +73,7 @@ A simple, fast editor for notes and plain text files. Open it from the launcher,
 - The **File**, **Edit** (Bearbeiten) and **View** (Ansicht) menus hold every command, together with its shortcut.
 - **Find…** (Suchen…, **Ctrl + F**), **Replace…** (Ersetzen…, **Ctrl + H**) and **Go to line…** (Gehe zu Zeile…, **Ctrl + G**).
 - **F5** inserts the current **Time/Date** (Uhrzeit/Datum).
+- **Print…** (Drucken…, **Ctrl + P**) prints the text as you see it, saved or not.
 - In the View menu: word wrap (**Alt + Z**), **Monospace font** (Schrift mit fester Breite), **Status bar** (Statusleiste) and zoom.
 - **Save as** lets you choose the **Encoding** (Kodierung) and **Line endings** (Zeilenende).
 - If you close a file with unsaved changes, the editor asks first. Files you are not allowed to change are saved with **Save as** instead.
@@ -96,6 +98,7 @@ Open a picture from Files and the Imageviewer shows it, together with every othe
 | **Ctrl + C** / **Ctrl + Shift + C** | **Copy picture** (Bild kopieren) / copy its path |
 | **Del** | Move to trash (asks first) |
 | **Ctrl + E** | Show the picture in Files |
+| **Ctrl + P** | **Print…** (Drucken…) |
 
 Turning a picture only changes the view until you press **Ctrl + S**. The controls fade out after a few seconds without mouse movement.
 

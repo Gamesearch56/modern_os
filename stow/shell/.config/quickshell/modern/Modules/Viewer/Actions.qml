@@ -53,6 +53,8 @@ QtObject {
         case "copyPath":
         case "remove":
             return !ViewerDoc.empty;
+        case "print":
+            return !ViewerDoc.empty && !ViewerEdit.active && !Printers.dialogOpen;
         default:
             return root._shown;
         }
@@ -81,6 +83,7 @@ QtObject {
         case "copy": ViewerDoc.copyImage(); break;
         case "copyPath": ViewerDoc.copyPath(); break;
         case "saveRotation": ViewerDoc.saveRotation(null); break;
+        case "print": ViewerDoc.setSlideshow(false); Printers.ask(ViewerDoc.path, ViewerDoc.name); break;
         case "edit": ViewerDoc.setSlideshow(false); ViewerEdit.start(); break;
         case "remove": ViewerDoc.remove(); break;
         case "trash": root.dialog.ask("trash", { name: ViewerDoc.name }); break;

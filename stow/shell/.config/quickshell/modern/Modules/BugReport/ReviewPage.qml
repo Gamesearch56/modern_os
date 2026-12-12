@@ -39,6 +39,8 @@ ColumnLayout {
             return "bluetooth";
         case "network":
             return "network-wireless";
+        case "printing":
+            return "printer";
         case "games":
             return "input-gaming";
         case "apps":

@@ -26,6 +26,12 @@ networkmanager                  # network management daemon
 curl                             # Settings speed test (scripts/network-speed.sh)
 bluez                            # bluetoothd + bluetooth.service; org.bluez for Services/Bluetooth
 bluez-utils                      # bluetoothctl and friends (does not depend on bluez)
+cups                             # print server; cups.socket starts it on first use (Settings → Printers)
+cups-filters                     # PDF, image and text to the printer's format
+ghostscript                      # PostScript and PDF rendering for cups-filters
+avahi                            # finds network printers (DNS-SD); avahi-daemon
+nss-mdns                         # *.local printer names resolve (nsswitch mdns_minimal)
+ipp-usb                          # USB printers driverless over IPP (no vendor driver)
 kdeconnect                       # Android integration — see Services/KdeConnect
 pipewire                         # audio/video server
 pipewire-alsa                    # ALSA compatibility shim

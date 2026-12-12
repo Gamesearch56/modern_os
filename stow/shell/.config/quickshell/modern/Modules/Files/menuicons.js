@@ -8,7 +8,7 @@ const icons = {
     trash: "user-trash", delete: "edit-delete", restore: "edit-undo", empty: "user-trash",
     connect: "network-connect", rescan: "view-refresh-symbolic", reload: "view-refresh-symbolic", clearRecent: "edit-clear",
     newFolder: "folder-new", newFile: "document-new", closeOthers: "window-close", eject: "media-eject",
-    openWith: "system-run"
+    openWith: "system-run", print: "document-print"
 };
 
 function of(id) {

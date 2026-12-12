@@ -52,7 +52,7 @@ stub grim 'for a; do out="$a"; done; printf "JPEG" >"$out"'
 stub journalctl 'printf "Nov 03 alice@example.org joined from 192.168.0.5 on devbox\n"
 printf "NetworkManager: (wifi) access point '"'"'Cafe Net 5G'"'"' has security\n"
 printf "wpa_supplicant: CTRL-EVENT-SSID-TEMP-DISABLED id=0 ssid=\"Home Box\" auth_failures=1\n"'
-for s in systemctl coredumpctl lspci lsusb wpctl pactl pw-metadata bluetoothctl nmcli iw rfkill umu-run; do
+for s in systemctl coredumpctl lspci lsusb wpctl pactl pw-metadata bluetoothctl nmcli iw rfkill umu-run lpstat; do
     stub "$s" 'printf "%s output\n" "$(basename "$0")"'
 done
 stub notify-send 'printf "%s\n" "$*" >>"'"$tmp"'/calls/notify"'
@@ -93,6 +93,7 @@ echo '[{"event":"authFailure","message":"Authentication failure"}]' >"$tmp/share
 printf 1 >"$XDG_RUNTIME_DIR/modern-session-locked"
 echo 'qml: TypeError in Playback.qml' >"$XDG_STATE_HOME/modern/mediaplayer.log"
 echo 'qml: Editor save failed' >"$XDG_STATE_HOME/modern/editor.log.1"
+echo '2026-12-12T03:00:00 print failed: print client-error-document-format-not-supported' >"$XDG_STATE_HOME/modern/printers.log"
 files="$("$BR" collect "$id" now)"
 dir="$REPORTS/$id/files"
 if grep -q 'session-locked marker: 1' "$dir/session.txt" \
@@ -117,6 +118,8 @@ rm -f "$XDG_STATE_HOME/modern/update.rc" "$XDG_STATE_HOME/modern/root-plan" \
 [ -f "$dir/hyprland.txt" ] || err "collection wrote no hyprland.txt"
 grep -q 'TypeError in Playback.qml' "$dir/apps.txt" && grep -q 'Editor save failed' "$dir/apps.txt" \
     && ok "the Texteditor, Imageviewer and Mediaplayer logs reach the report" || err "apps.txt: $(cat "$dir/apps.txt" 2>/dev/null)"
+grep -q 'lpstat output' "$dir/printing.txt" && grep -q 'document-format-not-supported' "$dir/printing.txt" \
+    && ok "printing.txt carries the queues and the print failures" || err "printing.txt: $(cat "$dir/printing.txt" 2>/dev/null)"
 unlabeled=""
 while read -r name; do
     for lang in en de; do
@@ -221,7 +224,9 @@ rc=0; "$BR" send "$id3" "$req" >/dev/null || rc=$?
     && ok "status is not ready without a GitHub login" || err "status without gh: $("$BR" status)"
 
 path="$("$BR" export "$id3")"
-tar -tJf "$path" | grep -q 'files/system.txt' && ok "export writes a bundle to Downloads" || err "export: $path"
+# grep -q stops reading early; under pipefail tar's SIGPIPE failed this.
+tar -tJf "$path" >"$tmp/export.list" 2>/dev/null || true
+grep -q 'files/system.txt' "$tmp/export.list" && ok "export writes a bundle to Downloads" || err "export: $path"
 
 "$BR" quick sound >/dev/null 2>&1 || true
 grep -q "$(jq -r '.bugReport.notSetUp' "$ROOT/stow/modern/.config/modern/translations/en.json")" "$tmp/calls/notify" \

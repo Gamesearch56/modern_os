@@ -162,6 +162,8 @@ MPopup {
             add("edit", "files.menu.edit", !locked, false);
         if (zip)
             add("extract", "files.menu.extract", !locked, false);
+        if (!dir && Printers.printable(path))
+            add("print", "printers.print", !locked, false);
         if (Files.place === "favorites" || Files.place === "recent")
             add("location", "files.menu.openLocation", path.charAt(0) === "/", false);
         if (dir) {
@@ -210,6 +212,7 @@ MPopup {
             } else
                 Files.show(path);
         } else if (id === "edit") MediaEdit.open(path);
+        else if (id === "print") Printers.ask(path, "");
         else if (id === "openWith") FilesInfo.askApps(path);
         else if (id === "connect") { Files.namingKind = "server"; Files.naming = true; }
         else if (id === "rescan") FilesPlaces.reload();

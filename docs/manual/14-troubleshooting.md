@@ -129,6 +129,16 @@ Report a lasting problem under **Internet**.
 - Headphones linked to two devices at once may refuse a third. Disconnect
   one, then try again.
 
+## The printer does not print
+
+- Check that the printer is on, has paper and is on the same network
+  as this computer. Then use **Print test page** in **System Settings →
+  Printers**.
+- If it is not in **Found printers**, add it with its IP address under
+  **Add by address**. The printer's own display or settings page shows it.
+- Still nothing? Press **Report a problem** under the error message: the
+  report includes the print queue and the printer logs.
+
 ## Display and scaling problems
 
 Open **System Settings → Display** (**Anzeige**) and pick your monitor.
@@ -222,6 +232,7 @@ ModernOS writes its logs into a hidden folder in your home folder,
 | `update.log` | The last system update (`update.log.1` is the one before) |
 | `hypridle.log` | Dimming, locking and sleep |
 | `battlenet.log` | Battle.net starts |
+| `printers.log` | Printing problems: adding a printer, failed print jobs |
 
 The login screen writes to `/var/lib/modern/session/greeter.log`. To read
 the end of a log, for example the shell's:

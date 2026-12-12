@@ -329,6 +329,18 @@ For the selected screen:
 
 Tip: if headphones no longer connect, put them in pairing mode and connect again. Headphones only show as connected once their sound is ready.
 
+### Printers (Drucker)
+
+Printers on your Wi-Fi or network, and printers plugged in by USB, work without installing a driver.
+
+- **Found printers** (Gefundene Drucker) lists printers that are switched on and nearby. Click one and choose **Add** (Hinzufügen). You are asked for your password.
+- **Add by address** (Über Adresse hinzufügen): type the printer's IP address, for example `192.168.1.20`, if it does not show up by itself.
+- **Your printers** (Deine Drucker): click a printer to **Print test page** (Testseite drucken), **Make default** (Als Standard) or **Remove** (Entfernen). Removing asks first.
+- **Print queue** (Druckwarteschlange) shows waiting print jobs. The stop button cancels one.
+- On a computer installed before printing came to ModernOS, the page offers **Set up printing** (Drucken einrichten) once.
+
+If printing fails, the message has a **Report a problem** (Problem melden) button. The report already includes the printer logs.
+
 ## System
 
 ### Storage (Speicher)

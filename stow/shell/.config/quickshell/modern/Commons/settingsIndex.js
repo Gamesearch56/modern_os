@@ -10,7 +10,7 @@ var ids = [
     "design", "bar", "dock", "launcher",
     "applications", "screenshots", "gaming", "ai",
     "language", "keyboard",
-    "displays", "audio", "network", "bluetooth",
+    "displays", "audio", "network", "bluetooth", "printers",
     "storage", "backup", "firewall", "system"
 ];
 
@@ -40,6 +40,7 @@ var byId = {
     audio: { icon: "audio-volume-high", order: 52, group: "devices", keywords: ["volume", "speakers", "microphone", "headphones", "mute", "bluetooth"] },
     network: { icon: "network-wireless", order: 54, group: "devices", keywords: ["wifi", "ethernet", "speed"] },
     bluetooth: { icon: "bluetooth", order: 56, group: "devices", keywords: ["devices", "pair", "headphones"] },
+    printers: { icon: "printer", order: 57, group: "devices", keywords: ["print", "printer", "drucken", "drucker", "cups", "wifi", "wlan", "usb", "ipp", "airprint", "test page", "testseite"] },
     storage: { icon: "drive-harddisk", order: 70, group: "system", keywords: ["disk", "mount", "eject", "usb", "nvme", "usage", "free", "games", "files"] },
     backup: { icon: "document-save", order: 72, group: "system", keywords: ["snapper", "snapshot", "restore", "rollback", "prune", "keep"], adminOnly: true },
     firewall: { icon: "preferences-security-firewall", order: 73, group: "system", keywords: ["ufw", "rules", "allow", "deny", "port"], adminOnly: true },

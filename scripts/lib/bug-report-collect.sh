@@ -209,6 +209,7 @@ bug_report_collect() {
     _collect_update "$repo"
     _collect_hardware "$repo"
     _collect_devices "$since"
+    _collect_printing "$since"
     _collect_games
     _collect_apps
     _collect_session "$since"
