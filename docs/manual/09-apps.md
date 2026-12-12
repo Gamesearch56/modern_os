@@ -164,12 +164,14 @@ The **App Store** is where you add and remove programs. Open it from the launche
 
 ### Installing and removing
 
-- Click **Install** or **Remove**. The store asks you to confirm and then asks for an administrator password.
+- Click **Install**, or the red trash button (**Remove** / Entfernen) on an installed app's page. The store asks you to confirm and then asks for an administrator password.
 - While it works, you can follow the progress and use **Copy log** (Protokoll kopieren) if something goes wrong.
 - Programs that ModernOS needs to run cannot be removed.
 - The store installs programs from the official Arch Linux software collection.
 
-When the dock is turned on, the details page also has **Add to Dock** (Zum Dock hinzufügen) or **Remove from Dock**.
+An installed app's page has **Open** (Öffnen) to start it. When the dock is turned on, it also has **Add to Dock** (Zum Dock hinzufügen) or **Remove from Dock**.
+
+Click an image to see it large.
 
 If updates are waiting, an **Updates available** button takes you to Settings > **Update** (Aktualisierung). See [Updates and backups](12-updates-and-backups.md).
 

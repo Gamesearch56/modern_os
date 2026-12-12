@@ -1595,7 +1595,8 @@
       "tmux": "Terminal-Multiplexer"
     },
     "addToDock": "Zum Dock hinzufügen",
-    "removeFromDock": "Aus dem Dock entfernen"
+    "removeFromDock": "Aus dem Dock entfernen",
+    "open": "Öffnen"
   },
   "battlenet": {
     "title": "Battle.net",
