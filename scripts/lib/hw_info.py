@@ -1,0 +1,220 @@
+"""Hardware details for Settings → Overview (Services/Diagnostics).
+
+    hw_info.py              one JSON object (below), no root needed
+    hw_info.py --root DIR   read /sys, /proc and /run from DIR (tests)
+
+    cpu       { model, cores, threads, maxMHz }
+    gpus      [ { name, vendor, driver, vramBytes, primary } ]
+    memory    { totalBytes, type, speedMTs, configuredMTs, formFactor,
+                slots, slotsUsed, modules: [ { sizeBytes, type, speedMTs,
+                manufacturer, part, locator } ] }
+    board     { vendor, name, product, bios, biosDate }
+    disks     [ { name, model, sizeBytes, kind: nvme|ssd|hdd|usb|virtual,
+                system } ]  (1 GB and up)
+    displays  [ { name, model, width, height, refresh, scale } ]
+
+RAM type and speed come from udev's DMI memory properties (systemd's
+dmi_memory_id, the same table dmidecode reads, without root). Anything
+the machine does not report is left out; the page shows what is there.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+
+ROOT = "/"
+
+
+def path(*parts):
+    return os.path.join(ROOT, *[p.lstrip("/") for p in parts])
+
+
+def read(p, default=""):
+    try:
+        with open(path(p), encoding="utf-8", errors="replace") as f:
+            return f.read().strip()
+    except OSError:
+        return default
+
+
+def run(argv, timeout=5):
+    try:
+        return subprocess.run(argv, capture_output=True, text=True, timeout=timeout,
+                              env=dict(os.environ, LC_ALL="C")).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+
+
+def cpu():
+    text = read("/proc/cpuinfo")
+    model = ""
+    threads = 0
+    cores = set()
+    phys = core = None
+    for line in text.splitlines():
+        k, _, v = line.partition(":")
+        k, v = k.strip(), v.strip()
+        if k == "model name" and not model:
+            model = re.sub(r"\s+", " ", v)
+        elif k == "processor":
+            threads += 1
+        elif k == "physical id":
+            phys = v
+        elif k == "core id":
+            core = v
+            cores.add((phys, core))
+    mhz = 0
+    khz = read("/sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq")
+    if khz.isdigit():
+        mhz = int(khz) // 1000
+    return {"model": model, "cores": len(cores) or threads, "threads": threads, "maxMHz": mhz}
+
+
+VENDORS = {"0x1002": "AMD", "0x10de": "NVIDIA", "0x8086": "Intel"}
+
+
+def gpus():
+    out = []
+    drm = path("/sys/class/drm")
+    try:
+        cards = sorted(n for n in os.listdir(drm) if re.fullmatch(r"card\d+", n))
+    except OSError:
+        cards = []
+    for card in cards:
+        dev = os.path.join("/sys/class/drm", card, "device")
+        vendor = read(dev + "/vendor")
+        try:
+            driver = os.path.basename(os.readlink(path(dev, "driver")))
+        except OSError:
+            driver = ""
+        vram = read(dev + "/mem_info_vram_total")
+        out.append({
+            "card": card,
+            "vendor": VENDORS.get(vendor, ""),
+            "driver": driver,
+            "vramBytes": int(vram) if vram.isdigit() else 0,
+            "primary": read(dev + "/boot_vga") == "1",
+            "name": "",
+        })
+    out.sort(key=lambda g: not g["primary"])
+    return out
+
+
+def memory():
+    props = {}
+    text = run(["udevadm", "info", "--query=property", "--path=/sys/devices/virtual/dmi/id"]) if ROOT == "/" \
+        else read("/run/udev-dmi.txt")
+    for line in text.splitlines():
+        k, _, v = line.partition("=")
+        props[k.strip()] = v.strip()
+    modules = []
+    slots = int(props.get("MEMORY_ARRAY_NUM_DEVICES", "0") or 0)
+    i = 0
+    while "MEMORY_DEVICE_%d_LOCATOR" % i in props or "MEMORY_DEVICE_%d_SIZE" % i in props:
+        g = lambda key: props.get("MEMORY_DEVICE_%d_%s" % (i, key), "")
+        size = g("SIZE")
+        if size.isdigit() and int(size) > 0 and g("PRESENT") != "0":
+            modules.append({
+                "sizeBytes": int(size),
+                "type": g("TYPE"),
+                "speedMTs": int(g("SPEED_MTS") or 0) if g("SPEED_MTS").isdigit() else 0,
+                "configuredMTs": int(g("CONFIGURED_SPEED_MTS")) if g("CONFIGURED_SPEED_MTS").isdigit() else 0,
+                "manufacturer": g("MANUFACTURER"),
+                "part": g("PART_NUMBER"),
+                "locator": g("LOCATOR"),
+                "formFactor": g("FORM_FACTOR"),
+            })
+        i += 1
+    slots = slots or i
+    first = modules[0] if modules else {}
+    total = sum(m["sizeBytes"] for m in modules)
+    if not total:
+        m = re.search(r"MemTotal:\s+(\d+)", read("/proc/meminfo"))
+        total = int(m.group(1)) * 1024 if m else 0
+    return {
+        "totalBytes": total,
+        "type": first.get("type", ""),
+        "speedMTs": first.get("speedMTs", 0),
+        "configuredMTs": first.get("configuredMTs", 0),
+        "formFactor": first.get("formFactor", ""),
+        "slots": slots,
+        "slotsUsed": len(modules),
+        "modules": modules,
+    }
+
+
+def board():
+    d = "/sys/class/dmi/id/"
+    return {
+        "vendor": read(d + "board_vendor"),
+        "name": read(d + "board_name"),
+        "product": read(d + "product_name"),
+        "bios": read(d + "bios_version"),
+        "biosDate": read(d + "bios_date"),
+    }
+
+
+def disks():
+    try:
+        data = json.loads(run(["lsblk", "-J", "-b", "-d", "-o", "NAME,MODEL,SIZE,ROTA,TRAN,TYPE,RM"]) or "{}")
+    except ValueError:
+        data = {}
+    src = run(["findmnt", "-nro", "SOURCE", "/"]).strip().split("[")[0]
+    # -s walks up from / through LUKS or LVM to the whole disk.
+    system = ""
+    for line in (run(["lsblk", "-nrso", "NAME,TYPE", src]).splitlines() if src else []):
+        parts = line.split()
+        if len(parts) == 2 and parts[1] == "disk":
+            system = parts[0]
+    out = []
+    for d in data.get("blockdevices", []):
+        if d.get("type") != "disk" or str(d.get("name", "")).startswith(("zram", "loop")):
+            continue
+        tran = str(d.get("tran") or "")
+        rota = d.get("rota") in (True, "1", 1)
+        name = str(d.get("name", ""))
+        kind = "usb" if tran == "usb" else "nvme" if tran == "nvme" or name.startswith("nvme") \
+            else "virtual" if name.startswith("vd") else "hdd" if rota else "ssd"
+        # Card readers without a card, tiny virtual disks: not storage.
+        if int(d.get("size") or 0) < 1e9:
+            continue
+        out.append({
+            "name": d.get("name", ""),
+            "model": re.sub(r"\s+", " ", str(d.get("model") or "")).strip(),
+            "sizeBytes": int(d.get("size") or 0),
+            "kind": kind,
+            "system": d.get("name") == system,
+        })
+    out.sort(key=lambda d: (not d["system"], d["kind"] == "usb", d["name"]))
+    return out
+
+
+def displays():
+    try:
+        mons = json.loads(run(["hyprctl", "monitors", "-j"]) or "[]")
+    except ValueError:
+        mons = []
+    return [{
+        "name": m.get("name", ""),
+        "model": " ".join(x for x in (m.get("make", ""), m.get("model", "")) if x).strip(),
+        "width": m.get("width", 0),
+        "height": m.get("height", 0),
+        "refresh": round(float(m.get("refreshRate") or 0)),
+        "scale": m.get("scale", 1),
+    } for m in mons if not m.get("disabled")]
+
+
+def main(argv):
+    global ROOT
+    if len(argv) == 2 and argv[0] == "--root":
+        ROOT = argv[1]
+    print(json.dumps({
+        "cpu": cpu(), "gpus": gpus(), "memory": memory(), "board": board(),
+        "disks": disks(), "displays": displays(),
+    }, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

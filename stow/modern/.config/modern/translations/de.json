@@ -1246,7 +1246,40 @@
       "userspace": "Userspace",
       "osNameVersion": "ModernOS {version} (Arch Linux)",
       "osNameDev": "ModernOS {version}, Entwicklungsstand {commit} (Arch Linux)",
-      "kofi": "ModernOS unterstützen"
+      "kofi": "ModernOS unterstützen",
+      "coresThreads": "{cores} Kerne, {threads} Threads",
+      "upTo": "bis {ghz} GHz",
+      "vram": "{size} Grafikspeicher",
+      "driver": "Treiber {name}",
+      "mts": "{n} MT/s",
+      "mtsRated": "ausgelegt für {n} MT/s",
+      "slots": "{used} von {slots} Steckplätzen",
+      "bios": "BIOS {version} ({date})",
+      "diskKind": {
+        "nvme": "NVMe-SSD",
+        "ssd": "SATA-SSD",
+        "hdd": "Festplatte",
+        "usb": "USB-Laufwerk",
+        "virtual": "Virtuelles Laufwerk"
+      },
+      "systemDisk": "Systemlaufwerk, {used} belegt",
+      "display": "Bildschirme",
+      "scale": "Skalierung {n}",
+      "rate": "{n} {unit}/s",
+      "live": {
+        "clock": "CPU-Takt",
+        "cpuTemp": "CPU-Temperatur",
+        "gpuTemp": "GPU-Temperatur",
+        "vram": "Grafikspeicher",
+        "watts": "{n} W",
+        "ram": "Arbeitsspeicher",
+        "swap": "Auslagerung",
+        "diskRead": "Datenträger lesen",
+        "diskWrite": "Datenträger schreiben",
+        "netDown": "Download",
+        "netUp": "Upload",
+        "load": "Auslastung"
+      }
     },
     "bar": {
       "available": "Verfügbare Widgets",

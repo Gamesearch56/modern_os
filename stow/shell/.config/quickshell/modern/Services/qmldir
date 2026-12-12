@@ -42,6 +42,7 @@ singleton PowerMenu 1.0 PowerMenu.qml
 singleton Cheatsheet 1.0 Cheatsheet.qml
 singleton CheatsheetModel 1.0 CheatsheetModel.qml
 singleton SystemStats 1.0 SystemStats.qml
+singleton SystemLive 1.0 SystemLive.qml
 singleton ConfigWrite 1.0 ConfigWrite.qml
 ConfigWriteFollow 1.0 ConfigWriteFollow.qml
 ConfigWritePaths 1.0 ConfigWritePaths.qml

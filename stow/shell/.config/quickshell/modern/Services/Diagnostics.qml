@@ -15,6 +15,10 @@ Singleton {
     property string memory: ""
     property string board: ""
     property string disk: ""
+    // Settings → Overview's details (scripts/lib/hw_info.py): CPU cores
+    // and clock, GPU memory and driver, RAM type and speed, each disk,
+    // each display. {} until read.
+    property var details: ({})
     // Release tag the desktop checkout sits on (updates check out tags).
     // A clone between tags shows the last release before it plus its
     // commit; release tags sit on main's merges, so describe misses them.
@@ -35,6 +39,7 @@ Singleton {
     function refresh() {
         bootProc.running = true;
         hwProc.running = true;
+        detailProc.running = true;
         swProc.running = true;
     }
 
@@ -136,6 +141,21 @@ Singleton {
             const first = src.match(/([0-9.]+)s/);
             if (first)
                 root.bootTotal = Number(first[1]);
+        }
+    }
+
+    Process {
+        id: detailProc
+        running: false
+        command: ["python3", Paths.script("lib/hw_info.py")]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    root.details = JSON.parse(String(this.text || "{}"));
+                } catch (e) {
+                    root.details = ({});
+                }
+            }
         }
     }
 

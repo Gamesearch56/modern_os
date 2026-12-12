@@ -31,7 +31,13 @@ ColumnLayout {
         gpuPercent: SystemStats.gpuPercent
         ramPercent: SystemStats.ramPercent
         diskPercent: SystemStats.diskPercent
-        cpuTemp: SystemStats.cpuTemp
-        tempPercent: SystemStats.tempPercent
+        // The live reader skips a sensor that errors; prefer it here.
+        cpuTemp: SystemLive.v.cpuTemp || SystemStats.cpuTemp
+        tempPercent: Math.min(100, SystemLive.v.cpuTemp || SystemStats.tempPercent)
+    }
+
+    LiveView {
+        Layout.fillWidth: true
+        Layout.topMargin: Tokens.spacing.xs
     }
 }
