@@ -14,7 +14,7 @@ MPrintDialog {
     loaded: Printers.loaded
     sending: Printers.busyOp === "print"
     errorKey: Printers.errorOp === "print" ? Printers.errorKey : ""
-    onPrintRequested: (o) => Printers.print(o)
+    onPrintRequested: (o) => Printers.submit(o)
     onSettingsRequested: {
         Printers.closeDialog();
         Printers.openSettings();

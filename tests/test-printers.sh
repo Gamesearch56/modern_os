@@ -130,4 +130,13 @@ printing_nsswitch "$NSS"; printing_nsswitch "$NSS"
 [ "$(grep -c mdns_minimal "$NSS")" = 1 ] && grep -q '^hosts: mymachines mdns_minimal \[NOTFOUND=return\] resolve \[!UNAVAIL=return\] files myhostname dns$' "$NSS" \
     && ok "nsswitch gets mdns once, before resolve" || err "nsswitch: $(cat "$NSS")"
 
+# QML refuses a method named like a JS global ("Illegal method name"),
+# and one bad Service takes the whole shell down with it.
+QML="$ROOT/stow/shell/.config/quickshell/modern"
+if bad="$(grep -rnE '^\s*function (print|gc|eval|qsTr|qsTranslate|escape|unescape|isNaN|isFinite|parseInt|parseFloat|decodeURI|encodeURI|decodeURIComponent|encodeURIComponent)\(' --include='*.qml' "$QML")"; then
+    err "QML method named like a JS global: $bad"
+else
+    ok "no QML method is named like a JS global"
+fi
+
 exit "$FAIL"

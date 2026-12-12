@@ -127,7 +127,7 @@ Singleton {
     }
 
     // o: { printer, copies, sides: one|long|short, color: color|mono, pages }
-    function print(o: var) {
+    function submit(o: var) {
         const args = ["print", root._dialogPathOrStdin(), String(o.printer || ""), String(o.copies || 1),
             String(o.sides || "one"), String(o.color || "color"), String(o.pages || ""), root.dialogTitle];
         root._run("print", String(o.printer || ""), args, root._pendingText);

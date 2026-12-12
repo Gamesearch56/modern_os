@@ -1,6 +1,6 @@
 // Print dialog for Files, the image viewer and the text editor. Stateless:
 // the host binds Services/Printers in and turns printRequested into
-// Printers.print(). Printer, copies, two-sided, colour and pages; a
+// Printers.submit(). Printer, copies, two-sided, colour and pages; a
 // failure shows its reason and a "Report a problem" link.
 import QtQuick
 import QtQuick.Layouts
