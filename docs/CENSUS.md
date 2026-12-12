@@ -60,6 +60,19 @@ That is machines whose update check reached the counter in the last 30
 days, one per install id. A download of the ISO is not a machine, and a
 machine that never comes online is not counted.
 
+## Clear the counter
+
+To start over (after test installs, say):
+
+```bash
+scripts/census.sh clear          # alias: modern-installments-clear
+```
+
+It asks you to type `yes`, then for the read secret, and removes every
+install id from the counter; `--yes` skips the question. Each machine
+counts again from its next daily check. The worker needs the version
+with `DELETE`, so run `npx wrangler deploy` in `scripts/census/` once.
+
 The read token stays on your side. The image does not contain it.
 Anyone who can see the worker address can submit extra ids, so the
 number is a count of notes, not a sealed audit. The address is not

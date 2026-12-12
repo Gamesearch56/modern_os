@@ -5,6 +5,8 @@
 #
 #   census.sh note     used by desktop-sync on a release clone
 #   census.sh counts   ask for the read secret, then print the totals
+#   census.sh clear    ask for the read secret, then forget every install
+#                      (asks to confirm; --yes skips that)
 set -euo pipefail
 
 TAG_RE='^v[0-9]+\.[0-9]+\.[0-9]+$'
@@ -151,8 +153,49 @@ cmd_counts() {
     printf '%s' "$body" | show_counts
 }
 
+# Every machine counts again from its next daily check.
+cmd_clear() {
+    local url token header body answer=""
+    url="$(census_url)" || {
+        printf 'census: set census.url to the counter address\n' >&2
+        return 1
+    }
+    if [ "${1:-}" != "--yes" ]; then
+        [ -r /dev/tty ] || {
+            printf 'census: pass --yes to clear without a question\n' >&2
+            return 1
+        }
+        printf 'Clear the install counter? Machines count again from their next check. Type yes: ' >/dev/tty
+        IFS= read -r answer </dev/tty || true
+        [ "$answer" = "yes" ] || {
+            printf 'census: nothing cleared\n' >&2
+            return 1
+        }
+    fi
+    token="$(read_token)" || return 1
+    header="$(mktemp "${TMPDIR:-/tmp}/modern-census-XXXXXX")"
+    chmod 600 "$header"
+    trap 'rm -f "$header"' RETURN
+    printf 'header = "Authorization: Bearer %s"\n' "$token" >"$header"
+    body="$(curl --proto '=https' --tlsv1.2 -fsS --max-time 60 -X DELETE \
+        --config "$header" "$url")" || {
+        printf 'census: the counter refused; is the worker deployed with DELETE (npx wrangler deploy)?\n' >&2
+        return 1
+    }
+    printf '%s' "$body" | python3 -c '
+import json, sys
+try:
+    n = int(json.loads(sys.stdin.read()).get("removed", 0))
+except (ValueError, json.JSONDecodeError, AttributeError):
+    sys.stderr.write("census: the counter did not confirm\n")
+    sys.exit(1)
+print("Install counter cleared (%d %s)" % (n, "entry" if n == 1 else "entries"))
+'
+}
+
 case "${1:-}" in
     note) cmd_note ;;
     counts) cmd_counts ;;
-    *) printf 'usage: census.sh note|counts\n' >&2; exit 2 ;;
+    clear) shift; cmd_clear "$@" ;;
+    *) printf 'usage: census.sh note|counts|clear [--yes]\n' >&2; exit 2 ;;
 esac
