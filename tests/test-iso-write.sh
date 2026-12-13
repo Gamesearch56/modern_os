@@ -166,6 +166,20 @@ else
     err "image label was $label"
 fi
 
+# A release image built in a worktree of the tag (docs/GIT.md).
+git -C "$pick/repo" init -q 2>/dev/null || true
+git -C "$pick/repo" -c user.name=t -c user.email=t@t commit -q --allow-empty -m base 2>/dev/null || true
+git -C "$pick/repo" worktree add -q --detach "$pick/wt-v0.8.13" >/dev/null 2>&1
+mkdir -p "$pick/wt-v0.8.13/iso/out"
+wt_iso="$pick/wt-v0.8.13/iso/out/modernos-v0.8.13-x86_64.iso"
+: >"$wt_iso"
+chosen="$(HOME="$pick/home" XDG_CACHE_HOME="$pick/home/.cache" iso_newest_release "$pick/repo")"
+if [ "$chosen" = "$wt_iso" ]; then
+    ok "the image a release worktree built is found"
+else
+    err "worktree image not chosen: $chosen"
+fi
+
 if grep -Fq 'iso_newest_release' "$ROOT/scripts/iso-qemu.sh" \
     && grep -Fq 'iso_newest_release' "$WRITE"; then
     ok "qemu and write share the newest release image"
