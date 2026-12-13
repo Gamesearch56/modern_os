@@ -70,7 +70,8 @@ mkdir -p "$DIR"
 # picked JPEG/WebP. grim on this stack cannot write WebP.
 FILE="$DIR/$(date +"$TEMPLATE").png"
 
-GRIM=(grim)
+# Strongest lossless PNG compression: smaller files, the same pixels.
+GRIM=(grim -l 9)
 if [ "$CURSOR" = "true" ]; then
     GRIM+=(-c)
 fi
@@ -89,44 +90,8 @@ slurp_themed() {
     fi
 }
 
-# HUD mouse coords are output-local. grim -g is compositor-global
-# (hyprctl monitors x/y). -o and -g cannot be combined.
-region_to_global() {
-    local geom="$1"
-    local output="$2"
-    local xy size x y w h pos ox oy
-    xy="${geom%% *}"
-    size="${geom#* }"
-    x="${xy%%,*}"
-    y="${xy#*,}"
-    w="${size%%x*}"
-    h="${size#*x}"
-    if [ -z "$output" ]; then
-        printf '%s\n' "$geom"
-        return
-    fi
-    pos="$(hyprctl monitors -j | jq -r --arg o "$output" '
-        .[] | select(.name == $o or .description == $o) | "\(.x) \(.y)"
-    ' | head -n1)"
-    if [ -z "$pos" ] || [ "$pos" = "null" ]; then
-        printf '%s\n' "$geom"
-        return
-    fi
-    ox="${pos%% *}"
-    oy="${pos#* }"
-    printf '%s,%s %sx%s\n' "$((x + ox))" "$((y + oy))" "$w" "$h"
-}
-
-wait_hud_gone() {
-    for _ in $(seq 1 24); do
-        if ! hyprctl layers -j 2>/dev/null | jq -e '
-            [.. | objects | select(.namespace? == "modern-screenshot")] | length > 0
-        ' >/dev/null; then
-            return 0
-        fi
-        sleep 0.05
-    done
-}
+# shellcheck source=lib/screen-geom.sh
+source "$SCRIPT_DIR/lib/screen-geom.sh"
 
 case "$MODE" in
     region)
@@ -144,7 +109,13 @@ case "$MODE" in
         "${GRIM[@]}" -g "$geom" "$FILE"
         ;;
     full)
-        "${GRIM[@]}" "$FILE"
+        # The active monitor only, not every screen side by side.
+        out="${OUTPUT_ARG:-$(focused_output)}"
+        if [ -n "$out" ]; then
+            "${GRIM[@]}" -o "$out" "$FILE"
+        else
+            "${GRIM[@]}" "$FILE"
+        fi
         ;;
     *)
         echo "screenshot: unknown mode '$MODE'" >&2

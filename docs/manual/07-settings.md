@@ -19,7 +19,7 @@ The left side of the window is the navigation. Pages are grouped:
 
 | Group | Pages |
 |---|---|
-| General (Allgemein) | Overview, Users, Privacy, Energy |
+| General (Allgemein) | Overview, Users, Privacy, Smartphone, Energy |
 | Appearance (Erscheinungsbild) | Design, Bar, Dock, Launcher |
 | Apps (Apps) | Applications, Recording, Gaming, AI |
 | Keyboard & Region (Tastatur & Region) | Language & Time, Keyboard |
@@ -45,7 +45,8 @@ A summary of your computer.
 - **Software**: the system, kernel, session, window manager, shell, and which apps are set as your launcher, file manager, video player, image viewer, text editor, browser and terminal.
 - **Hardware**: processor, graphics card, memory, motherboard and storage.
 - **Boot time** (Startzeit): how long the last start took, split into firmware, boot loader, early start and the rest of the system.
-- **Live stats** (Live-Werte): current processor, graphics, memory and disk usage plus temperature.
+
+Live figures and graphs are in the Taskmanager (`SUPER + DELETE`).
 
 The **Support ModernOS** (ModernOS unterstützen) button at the top opens the project's donation page in your browser.
 
@@ -78,9 +79,24 @@ Some safety rules always apply: you cannot delete or rename the account you are 
 
 Restore on this page also turns Do not disturb off.
 
+### Smartphone
+
+Connects your phone through KDE Connect. The phone needs the KDE Connect app (Play Store, F-Droid or App Store) and the same Wi-Fi as the computer.
+
+- **Connect phones** (Telefone verbinden) turns it all on or off. It is the same switch as **Privacy → Connected services**, so turning it off in one place turns it off in both. If KDE Connect is not installed yet, an **Install** (Installieren) button installs it after asking for your password.
+- **Devices** (Geräte): one card per phone. Paired phones come first and show whether they are connected and the phone's battery. A new phone shows **Pair** (Koppeln); confirm on the phone. Connected phones offer **Ring phone** (Telefon klingeln lassen), which asks first because the phone rings at full volume until you tap Found it on the phone, and **Open phone files** (Dateien des Telefons öffnen), which opens the phone's storage in Files (it needs sshfs, installed on first use); **Unpair** (Entkoppeln) forgets a phone. **Search for phones** (Nach Telefonen suchen) looks again.
+- **What the phone may do** (Was das Telefon darf): a switch each for sharing the clipboard, phone notifications on the computer, controlling music on either side, sending files and links, running commands on this computer, finding the phone, showing its battery, and browsing its files. With more than one paired phone, pick which one first.
+- **Commands for the phone** (Befehle fürs Telefon): the commands your phone can start on this computer. They appear in KDE Connect on the phone under Run command. **Add command** (Befehl hinzufügen) first asks **Pick a ready-made command** (Fertigen Befehl wählen) or **Write your own** (Eigenen Befehl erstellen). Ready-made ones are grouped by sound, music and video, screen and power (for example Volume up, Play / Pause, Screenshot, Night light, Lock screen, Shut down); one already in your list is greyed out, and comes back once you remove it. Your own takes a name and a command, for example `modern volume up`. Each command has Change (Ändern) and Remove (Entfernen); removing asks first. The phone sorts the list itself. Commands you set up earlier in KDE Connect show up here too.
+
 ### Energy (Energie)
 
 On a laptop, a battery section shows the remaining time (or time until full), the current power draw, battery health, charge level, charge cycles and voltage.
+
+**On battery** (Im Akkubetrieb), laptops only. Three switches, all on at first, for what changes by itself when you unplug and goes back when you plug in again:
+
+- **Switch to power saver mode** (In den Energiesparmodus wechseln). If you pick another power mode while unplugged, plugging in leaves your choice alone.
+- **Dim the screen a little** (Bildschirm etwas dunkler stellen): to 70 percent of where it was. If you change the brightness while unplugged, it stays where you put it.
+- **Turn the screen off and sleep twice as soon** (Bildschirm doppelt so früh ausschalten und schlafen legen): halves the Idle times below, never under one minute.
 
 **Idle** (Leerlauf)
 
@@ -88,8 +104,8 @@ On a laptop, a battery section shows the remaining time (or time until full), th
 |---|---|---|
 | Inhibit idle on fullscreen (Idle bei Vollbild unterdrücken) | Never dims or locks while a window is fullscreen | On |
 | Inhibit idle while media plays (Idle bei Wiedergabe unterdrücken) | Never dims or locks while audio or video plays | On |
-| Dim after (Abdunkeln nach) | Dims the screen when you are away | 2 min |
-| Screen off (Bildschirm aus) | Turns the screen off | 5 min |
+| Dim after (Abdunkeln nach) | Dims the screen when you are away | 5 min |
+| Screen off (Bildschirm aus) | Turns the screen off | 10 min |
 | Lock (Sperren) | Locks the session | 10 min |
 | Sleep (Schlafmodus) | Puts the computer to sleep | 30 min |
 
@@ -104,42 +120,49 @@ Each timer can be set to Never or to a time between 2 minutes and 12 hours.
 
 ### Design (Design)
 
-This page controls wallpaper, colors, fonts and windows. Colors and wallpapers are explained in detail in [Appearance](08-appearance.md).
+This page has five groups, with the wallpaper always at the top. Colors and wallpapers are explained in detail in [Appearance](08-appearance.md).
 
 **Wallpaper** (Hintergrundbild)
 
 - The large tile is your current wallpaper. Next to it are random suggestions from your library. Click one to apply it.
 - **Browse wallpapers** (Hintergründe durchsuchen) opens the full wallpaper picker.
-- **Color brightness** (Farbhelligkeit): lightens surfaces, buttons and icons with the wallpaper color. Higher is brighter.
-- **Wallpaper animation** (Hintergrund-Animation): how the new wallpaper appears. Choose Fade (Überblenden), Grow (Wachsen), Wipe (Wischen), Wave (Welle), Outer (Nach innen), Grow (random) (Wachsen (zufällig)), Instant fade (Sofort) or Random (Zufällig). Picking one plays it once as a preview.
+- **Wallpaper animation** (Hintergrund-Animation): how the new wallpaper appears. Choose Fade (Überblenden), Grow (Wachsen), Wipe (Wischen), Wave (Welle), Outer (Nach innen), Grow (random) (Wachsen (zufällig)), Instant fade (Sofort) or Random (Zufällig), the default. Picking one plays it once as a preview.
 - **Wallpaper Provider** (Hintergrund-Anbieter): the website the picker opens when you click "Get wallpapers".
 
 **System colors** (Systemfarben)
 
 - **Light and dark** (Hell und dunkel): **Dark** (Dunkel) or **Light** (Hell).
 - **Color variant** (Farbvariante): a row of cards generated from your current wallpaper. Each shows three sample colors. Click a card to use it.
+- **Color brightness** (Farbhelligkeit): lightens surfaces, buttons and icons with the wallpaper color. Higher is brighter.
 
-**Font size** (Schriftgröße): makes all text in the desktop larger or smaller.
+**Night light** (Nachtlicht) makes all screens warmer, which is easier on the eyes in the evening.
 
-**Animations** (Animationen): how long menus, the bar and windows take to move. **Off** (Aus) is instant, **Default** (Standard) is normal and **Slow** (Langsam) is calmer.
-
-**Cursor**
-
-- **Cursor theme** (Cursor-Thema): choose from the cursor themes installed on your computer.
-- **Cursor size** (Cursor-Größe): from 16 to 48. The default is 24.
+- **On** (Eingeschaltet) turns it on or off now. While it is off by hand, the options below are hidden.
+- **Turn on** (Einschalten): **By hand** (Von Hand), or **On a schedule** (Nach Zeitplan) with a **From** (Von) and **Until** (Bis) time, 21:00 to 07:00 at first. Turning it off by hand while the schedule has it on lasts until the schedule switches next.
+- **Warmth** (Wärme): from 2500 K (very warm) to 6000 K (barely warmer than normal). 4800 K at first.
+- It needs the hyprsunset program. If it is missing, an **Install** (Installieren) button installs it after asking for your password.
 
 **Windows** (Fenster)
 
+- **Window arrangement** (Fensteranordnung): how windows share the screen. **Tiles** (Kacheln, the default) splits the space again for each new window, **Main window** (Hauptfenster) keeps one large window on the left with the others stacked beside it, **Columns** (Spalten) puts windows side by side in columns you scroll through. `SUPER + SHIFT + L` gives the workspace you are on its own arrangement, cycling through the three.
+- **Snap floating windows** (Schwebende Fenster einrasten): a floating window you drag clicks into place at the screen edges and next to other windows. On at first.
 - **Transparency** (Transparenz): how see-through panels and menus are. It is greyed out while **Drop effects for speed** is on (see Gaming below).
-- **Corner rounding** (Eckenrundung): rounder or squarer corners everywhere.
-- **Window gaps** (Fensterabstände): **Inner gaps** (Innere Abstände) between windows and **Outer gaps** (Äußere Abstände) between windows and the screen edge.
 - **Window opacity** (Fensterdeckkraft): how solid app windows are. 100 percent is fully solid.
+- **Corner rounding** (Eckenrundung): rounder or squarer corners everywhere.
+- **Inner gaps** (Innere Abstände) between windows, and the space to the screen edges: **Gap left and right** (Abstand links und rechts) and **Gap at the top and bottom** (Abstand oben und unten).
+
+**Text, pointer and animations** (Text, Mauszeiger und Animationen)
+
+- **Font size** (Schriftgröße): makes all text in the desktop larger or smaller.
+- **Pointer style** (Mauszeiger-Stil): one card per pointer theme installed on your computer. Each card shows its arrow, hand, text and busy pointer, with a plain name and what it looks like, for example "Bibata, Rounded · Black" (Abgerundet · Schwarz). Click a card or press Enter on it to use it.
+- **Pointer size** (Mauszeiger-Größe): from 16 to 48. The default is 28.
+- **Animations** (Animationen): how long menus, the bar and windows take to move. **Off** (Aus) is instant, **Default** (Standard) is normal and **Slow** (Langsam) is calmer.
 
 ### Bar (Leiste)
 
 - **Bar position** (Leistenposition): **Top** (Oben), **Bottom** (Unten), **Left** (Links) or **Right** (Rechts).
-- **Height** (Höhe), **Font size** (the same setting as on Design), **Top and bottom padding** (Abstand oben und unten) and **Left and right padding** (Abstand links und rechts).
-- **Auto-hide bar** (Leiste automatisch ausblenden): the bar slides away and comes back when you move the pointer to that screen edge. It stays visible while one of its menus is open.
+- **Scale** (Skalieren) makes the whole bar bigger or smaller: icons, text and pills together. **Top and bottom padding** (Abstand oben und unten) and **Left and right padding** (Abstand links und rechts) are the space around the bar. Text size for the whole desktop is under Design → **Font size**.
+- **Auto-hide** (Automatisch ausblenden): the bar slides away and comes back when you move the pointer to that screen edge. It stays visible while one of its menus is open.
 
 **Widgets Position** (Widget-Position) shows the three parts of the bar: **Left island** (Linke Insel), **Middle island** (Mittlere Insel) and **Right island** (Rechte Insel). Drag widgets to move or reorder them.
 
@@ -157,6 +180,7 @@ This page controls wallpaper, colors, fonts and windows. Colors and wallpapers a
 | Network and Bluetooth (Netzwerk und Bluetooth) | Connection status |
 | Volume (Lautstärke) | Sound level |
 | Battery (Akku) | Battery charge |
+| Smartphone | Your phone (off at first). With a phone connected it shows the phone's battery and opens a menu: the phone's name and battery, buttons at the top for Open phone files, Ring phone (asks first, it is loud) and Settings, and switches for the shared clipboard, notifications, music and commands. Without a connected phone, a click opens Settings → Smartphone. |
 | Control panel (Kontrollzentrum) | Quick toggles |
 | Power (Ein/Aus) | The power menu |
 
@@ -170,8 +194,10 @@ Some widgets have their own options and show a small edit mark. Click the widget
 
 The dock is on when you first sign in. **Show dock** (Dock anzeigen) turns it off. It sits on the screen edge opposite the bar.
 
-- **Auto-hide** (Automatisch ausblenden): the dock hides until you move to its edge.
+- **Show background** (Hintergrund anzeigen): a rounded glass panel close around the icons; **Top and bottom padding** (Abstand oben und unten) moves it away from the screen edge. Off at first.
+- **Show all apps** (Alle Apps anzeigen): the grid button at the end of the dock that opens all applications. On at first.
 - **Show names** (Namen anzeigen): shows app names under the icons.
+- **Auto-hide** (Automatisch ausblenden): the dock hides until you move to its edge.
 - **Style** (Stil): **Floating** (Schwebend), **Edge dash** (Kantenstrich) or **Plate** (Platte).
 - **Hover animation** (Hover-Animation): Zoom, Color (Farbwechsel), Bounce (Federn), Lift (Anheben) or None (Keine).
 - **Icon size** (Symbolgröße), **Top and bottom padding** and **Spacing between applications** (Abstand zwischen Anwendungen).
@@ -303,6 +329,18 @@ For the selected screen:
 - Click a device to **Connect**, **Disconnect** or **Forget** it.
 
 Tip: if headphones no longer connect, put them in pairing mode and connect again. Headphones only show as connected once their sound is ready.
+
+### Printers (Drucker)
+
+Printers on your Wi-Fi or network, and printers plugged in by USB, work without installing a driver.
+
+- **Found printers** (Gefundene Drucker) lists printers that are switched on and nearby. Click one and choose **Add** (Hinzufügen). You are asked for your password.
+- **Add by address** (Über Adresse hinzufügen): type the printer's IP address, for example `192.168.1.20`, if it does not show up by itself.
+- **Your printers** (Deine Drucker): click a printer to **Print test page** (Testseite drucken), **Make default** (Als Standard) or **Remove** (Entfernen). Removing asks first.
+- **Print queue** (Druckwarteschlange) shows waiting print jobs. The stop button cancels one.
+- On a computer installed before printing came to ModernOS, the page offers **Set up printing** (Drucken einrichten) once.
+
+If printing fails, the message has a **Report a problem** (Problem melden) button. The report already includes the printer logs.
 
 ## System
 

@@ -19,6 +19,7 @@ Item {
     readonly property bool _barPopup: root._mine && !Taskbar.coverFullscreen
 
     MIconButton {
+        tip: false
         tabFocus: false
         anchors.fill: parent
         iconName: "focus-windows-symbolic"

@@ -1,0 +1,7 @@
+{
+  "id": "phone",
+  "icon": "phone",
+  "key": "settings.sections.phone",
+  "order": 15,
+  "keywords": ["kdeconnect", "phone", "smartphone", "handy", "telefon", "android", "iphone", "pair", "koppeln", "commands", "befehle", "clipboard", "notifications"]
+}

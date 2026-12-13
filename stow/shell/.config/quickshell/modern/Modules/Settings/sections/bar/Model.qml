@@ -22,6 +22,7 @@ QtObject {
         connectivity: "network-wireless-symbolic",
         audio: "audio-volume-high-symbolic",
         battery: "battery-good-symbolic",
+        phone: "smartphone-symbolic",
         settings: "view-grid-symbolic",
         power: "system-shutdown-symbolic"
     })

@@ -55,6 +55,8 @@ MPopup {
 
             MIconButton {
                 iconName: "list-remove-symbolic"
+                key: "alarm.less"
+                tip: true
                 onClicked: Alarm.durationMin = Math.max(1, Alarm.durationMin - 1)
             }
             MTextField {
@@ -66,6 +68,8 @@ MPopup {
             }
             MIconButton {
                 iconName: "list-add-symbolic"
+                key: "alarm.more"
+                tip: true
                 onClicked: Alarm.durationMin = Alarm.durationMin + 1
             }
         }

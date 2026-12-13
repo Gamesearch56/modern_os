@@ -1,7 +1,8 @@
 // Free counter for ModernOS installs. One key per random install id,
 // value is the release and the last day it checked for an update.
 // Deploy on Cloudflare Workers with a KV binding named CENSUS and a
-// secret READ_TOKEN. The machines never see the token.
+// secret READ_TOKEN. The machines never see the token. GET lists the
+// totals, DELETE forgets every install; both need the token.
 const DAY = 24 * 60 * 60 * 1000;
 const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 const VER = /^v\d+\.\d+\.\d+$/;
@@ -13,6 +14,8 @@ export default {
             return note(req, env);
         if (req.method === "GET" && path === "/")
             return totals(req, env);
+        if (req.method === "DELETE" && path === "/")
+            return clear(req, env);
         return new Response("no", { status: 404 });
     },
 };
@@ -30,6 +33,23 @@ async function note(req, env) {
         return new Response("bad", { status: 400 });
     await env.CENSUS.put(id, JSON.stringify({ version, seen: Date.now() }));
     return new Response("ok");
+}
+
+// Forget every install (census.sh clear). Same secret as the totals.
+async function clear(req, env) {
+    if (req.headers.get("Authorization") !== "Bearer " + env.READ_TOKEN)
+        return new Response("no", { status: 401 });
+    let removed = 0;
+    let cursor;
+    do {
+        const page = await env.CENSUS.list({ cursor, limit: 1000 });
+        for (const key of page.keys) {
+            await env.CENSUS.delete(key.name);
+            removed++;
+        }
+        cursor = page.list_complete ? undefined : page.cursor;
+    } while (cursor);
+    return Response.json({ removed });
 }
 
 async function totals(req, env) {

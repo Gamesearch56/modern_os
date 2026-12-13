@@ -4,6 +4,9 @@
 # shellcheck disable=SC2034
 set -euo pipefail
 
+# shellcheck source=printing.sh
+source "$(dirname "${BASH_SOURCE[0]}")/printing.sh"
+
 greetd_log() {
     if command -v log_info >/dev/null 2>&1; then
         log_info "greetd: $*"
@@ -98,6 +101,7 @@ greetd_apply() {
     enable_unit greetd.service required
     enable_unit bluetooth.service optional
     enable_unit systemd-timesyncd.service optional
+    printing_apply
     greetd_as_root systemctl set-default graphical.target
 
     greetd_as_root install -d -m 0755 /etc/greetd

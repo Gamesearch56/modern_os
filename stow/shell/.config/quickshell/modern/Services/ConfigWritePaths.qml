@@ -53,6 +53,8 @@ QtObject {
         // Runtime hl.config stores sensitivity but does not move the pointer.
         target._reloadHypr = path === "monitors" || path.indexOf("monitors.") === 0
             || path === "windowRules"
+            || path === "windows.layout" || path === "windows.snap"
+            || path === "windows.workspaceLayouts" || path.indexOf("windows.workspaceLayouts.") === 0
             || path === "motion.scale" || path === "motion"
             || path === "gaming" || path.indexOf("gaming.") === 0
             || path === "input.mouseSideButtons" || path === "input.mouseSensitivity";
@@ -126,6 +128,8 @@ QtObject {
             Typography.liveScale = -1;
         if (self.covers(list, "bar.height"))
             BarLayout.liveHeight = -1;
+        if (self.covers(list, "bar.padding"))
+            BarLayout.livePadding = -1;
         if (self.covers(list, "bar.edgeGap"))
             BarLayout.liveEdge = -1;
         if (self.covers(list, "bar.endGap"))
@@ -150,6 +154,10 @@ QtObject {
             DockLayout.liveTheme = "";
         if (self.covers(list, "dock.hover"))
             DockLayout.liveHover = "";
+        if (self.covers(list, "dock.background"))
+            DockLayout.liveBackground = -1;
+        if (self.covers(list, "dock.allApps"))
+            DockLayout.liveAllApps = -1;
     }
 
     // Slider drags only call set() on release. Closing Settings (or a
@@ -163,6 +171,8 @@ QtObject {
             writer.set("typography.scale", Typography.liveScale);
         if (BarLayout.liveHeight >= 0)
             writer.set("bar.height", Math.round(BarLayout.liveHeight));
+        if (BarLayout.livePadding >= 0)
+            writer.set("bar.padding", Math.round(BarLayout.livePadding));
         if (BarLayout.liveEdge >= 0)
             writer.set("bar.edgeGap", Math.round(BarLayout.liveEdge));
         if (BarLayout.liveEnd >= 0)
@@ -187,5 +197,9 @@ QtObject {
             writer.set("dock.theme", DockLayout.liveTheme);
         if (DockLayout.liveHover.length > 0)
             writer.set("dock.hover", DockLayout.liveHover);
+        if (DockLayout.liveBackground >= 0)
+            writer.set("dock.background", DockLayout.liveBackground === 1);
+        if (DockLayout.liveAllApps >= 0)
+            writer.set("dock.allApps", DockLayout.liveAllApps === 1);
     }
 }

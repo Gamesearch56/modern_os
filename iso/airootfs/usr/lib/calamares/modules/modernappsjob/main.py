@@ -12,7 +12,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, "/usr/lib/modern")
-from install_optional import fetch_battlenet, packages_for, wants_battlenet  # noqa: E402
+from install_optional import add_webapps, fetch_battlenet, packages_for, wants_battlenet, webapps_for  # noqa: E402
 
 
 def _as_list(value):
@@ -63,6 +63,9 @@ def run():
         )
         if proc.returncode != 0:
             return ("Could not download a selected program", " ".join(pkgs))
+    failed = add_webapps(root, user, webapps_for(selected))
+    if failed:
+        return failed
     if wants_battlenet(selected):
         failed = fetch_battlenet(root, user)
         if failed:

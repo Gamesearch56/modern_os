@@ -49,6 +49,7 @@ ColumnLayout {
                 MIconButton {
                     iconName: "go-previous-symbolic"
                     key: "calendar.prevMonth"
+                    tip: true
                     onClicked: Calendar.shiftMonth(-1)
                 }
                 MText {
@@ -60,6 +61,7 @@ ColumnLayout {
                 MIconButton {
                     iconName: "go-next-symbolic"
                     key: "calendar.nextMonth"
+                    tip: true
                     onClicked: Calendar.shiftMonth(1)
                 }
             }

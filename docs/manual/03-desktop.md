@@ -162,11 +162,12 @@ From top to bottom, it contains:
   - Bluetooth turns the Bluetooth radio on or off.
   - Do not disturb (Nicht stören) silences notifications.
   - Alarm (Wecker) is a countdown timer. Click it, set the number of minutes, and press Start. The tile shows the time left. When it runs out, a sound plays and an Alarm notification appears. Click the tile while it runs to cancel it.
+  - Power mode (Energiemodus) switches between Power saver (Energiesparen), Balanced (Ausgewogen) and Performance (Leistung). Only shown if the computer offers power modes.
   - Capture (Aufnahme) starts a screenshot. If a screen recording is running, it stops the recording instead.
 - **Sliders:**
   - Volume (Lautstärke)
   - Brightness (Helligkeit), only shown if your screen lets the computer change its brightness
-- **Performance (Leistung):** CPU, GPU, RAM, disk and temperature at a glance.
+- **Performance (Leistung):** CPU, GPU, RAM, disk and temperature at a glance. The small button beside the heading opens the Taskmanager with graphs and what each app uses.
 - **Notifications (Benachrichtigungen):** your recent notifications. Click one to open the app it came from. Click its close button to remove it, or Clear all (Alle löschen) to remove all of them.
 
 ## Notifications and Do Not Disturb
@@ -195,12 +196,13 @@ The dock always sits on the edge opposite the bar, so with the bar at the top it
 
 While an app is opening, its icon grows a little and bounces until the app's window appears, then gives a short pop. A small dot in your accent color under an icon means that app has a window open. Apps you open from the launcher, a shortcut or the file manager, and apps that are not in the dock, show a small "Opening …" (wird geöffnet …) bubble at the bottom of the screen instead. If an app takes unusually long, the bubble says so and shows an X: click it to stop the app, for example when it hangs while starting. The mouse pointer shows a busy sign until that app's window is there.
 
-Out of the box the dock holds Vivaldi, WhatsApp, Spotify, Steam, the terminal (Kitty), the file manager, the App Store and System Settings.
+Out of the box the dock holds Vivaldi, the file manager, Proton Calendar, Proton Mail and WhatsApp (if you picked them in the installer), the terminal (Kitty), Wallpapers, the App Store, the Manual, Report a problem and System Settings, on a background with the all-apps button at the end.
 
 To change what is in the dock:
 
 - Open the launcher (`SUPER + SPACE`) and drag an app from the results or from All applications onto the dock.
-- While the launcher is open, you can also drag dock icons to reorder them, or drop one on the trash to remove it.
+- While the launcher is open, you can also drag dock icons to reorder them, or drop one on the trash to remove it. The trash appears at the start of the dock while you drag.
+- The button with the grid at the end of the dock opens the launcher with **All applications** (Alle Anwendungen); a second click closes it.
 - Settings → Dock has the same list under Applications in the dock (Anwendungen im Dock). You can rearrange it there without opening the launcher.
 
 Settings → Dock also offers:
@@ -211,6 +213,14 @@ Settings → Dock also offers:
 - Style (Stil): Edge dash (Kantenstrich), Plate (Platte) or Floating (Schwebend)
 - Hover animation (Hover-Animation): Zoom, Color (Farbwechsel), Bounce (Federn), Lift (Anheben) or None (Keine)
 
+## The privacy dot
+
+While an app records sound, uses a camera or shares your screen, a small
+icon with a dot appears at the start of the right side of the bar: a
+microphone, a camera or a screen. Click it to see which app is using it.
+It goes away by itself when nothing uses them any more. You can turn it
+off under Settings → Privacy.
+
 ## The lock screen
 
 Press `SUPER + L`, or choose Lock (Sperren) in the power menu, to lock your screen. The computer also locks by itself after 10 minutes without input, and always before it goes to sleep.
@@ -218,6 +228,8 @@ Press `SUPER + L`, or choose Lock (Sperren) in the power menu, to lock your scre
 The lock screen shows the time, your picture and your name, and a Password (Passwort) field. Type your password and press Enter or Unlock (Entsperren). If Caps Lock is on, you'll see Caps Lock is on (Feststelltaste aktiv). A wrong password shows Could not unlock (Entsperren fehlgeschlagen).
 
 The lock screen uses your current wallpaper as its background.
+
+While music or a video plays, a card at the bottom shows the title and artist with Previous (Zurück), Play/Pause and Next (Weiter), so you can pause or skip without unlocking. Turn it off under Settings → Privacy → Music controls on the lock screen (Musiksteuerung auf dem Sperrbildschirm).
 
 The volume, mute, media and brightness keys still work while the screen is locked.
 
@@ -275,20 +287,28 @@ In Settings → Design you can choose how the desktop changes to a new wallpaper
 |---|---|
 | `PRINT` | Opens the selection screen |
 | `SHIFT + PRINT` | Captures the active window right away |
-| `SUPER + PRINT` | Captures the whole screen right away |
+| `SUPER + PRINT` | Captures the whole screen you are working on right away (with several monitors, only that one) |
 
 The Capture tile in the control panel opens the same selection screen as `PRINT`.
 
-On the selection screen, drag across the area you want (Drag to select / Zum Auswählen ziehen). A small toolbar lets you switch between Capture (Aufnahme) for a still picture and Record (Aufnehmen) for a video. You can also pick Region (Bereich), Window (Fenster) or Full screen (Ganzer Bildschirm). Press Esc to cancel.
+On the selection screen, drag across the area you want (Drag to select / Zum Auswählen ziehen). A small toolbar lets you switch between Capture (Aufnahme) for a still picture and Record (Aufnehmen) for a video. You can also pick Region (Bereich), Window (Fenster) or Full screen (Ganzer Bildschirm); with several monitors, Full screen takes only the one you are working on. Press Esc to cancel.
+
+The same toolbar has three screen tools:
+
+- **Copy text from the screen** (Text vom Bildschirm kopieren): drag over text, for example in a picture, a video or an app that does not let you select it. The text is copied to the clipboard and shown in a notification. German and English are recognized.
+- **Read a QR code** (QR-Code lesen): drag over a QR code, or pick Window or Full screen. What it contains, often a link, is copied to the clipboard.
+- **Pick a color** (Farbe aufnehmen): click anywhere on the screen. The color's code, for example #3a7bd5, is copied and shown in a notification.
+
+Text and QR codes are read on this computer; nothing is sent anywhere. If the programs for them (tesseract, zbar) are missing, the first try offers to install them.
 
 After a screenshot, a notification says Screenshot saved (Screenshot gespeichert). By default the picture is:
 
 - saved as a PNG in Pictures/Screenshots
 - copied to the clipboard, so you can paste it straight into a chat or document
 
-Click the notification to mark up the screenshot in the Imageviewer: draw, highlight, add arrows or text, pixelate private details, or crop it (see [Apps → Imageviewer](09-apps.md#marking-up-a-picture)). If the picture cannot be edited there, the click shows it in Files instead.
+Click the notification to open the screenshot in the Imageviewer. Press **E** there to mark it up: draw, highlight, add arrows or text, pixelate private details, or crop it (see [Apps → Imageviewer](09-apps.md#marking-up-a-picture)). If the Imageviewer cannot open it, the click shows it in Files instead.
 
-**Recording.** Choose Record (Aufnehmen) in the toolbar, then a region, window or the full screen, and recording starts. A Stop (Stopp) button appears at the top of the screen, and a hint sits just above the dock. Both fade out after a few seconds so they don't end up in your video. Move the pointer to the top edge to bring them back. The dock stays clickable.
+**Recording.** Choose Record (Aufnehmen) in the toolbar, then a region, window or the full screen, and a Stop (Stopp) button appears at the top of the screen, with a hint just above the dock. Both fade out after a few seconds, and only then does recording start, so neither the toolbar nor these appear in your video. Pressing Stop or a screenshot key before that cancels it. Move the pointer to the top edge to bring them back; while they show, they are in the video. The dock stays clickable.
 
 Keyboard shortcuts keep working while a recording runs. `SUPER + Q` still closes the focused window.
 
@@ -299,7 +319,7 @@ To stop a recording, do any of these:
 - press any other screenshot key
 - click the Capture tile
 
-The video is saved as an MP4 file in Videos/Recordings, and a Recording saved (Aufnahme gespeichert) notification appears. Click it to add marks to the video in the Mediaplayer (see [Apps → Mediaplayer](09-apps.md#marking-up-a-video)). Your microphone is recorded along with the screen unless you turn that off.
+The video is saved as an MP4 file in Videos/Recordings, and a Recording saved (Aufnahme gespeichert) notification appears. Click it to watch the video in the Mediaplayer; press **E** there to add marks (see [Apps → Mediaplayer](09-apps.md#marking-up-a-video)). Your microphone is recorded along with the screen unless you turn that off.
 
 Settings → Recording (Aufnahme) has the options for both:
 
@@ -309,6 +329,17 @@ Settings → Recording (Aufnahme) has the options for both:
 - for recordings: Record microphone (Mikrofon aufnehmen) and the Recordings directory
 
 `SUPER + SHIFT + C` is a color picker. Click anywhere on the screen, and the color's code is copied to the clipboard.
+
+## Clipboard history
+
+Press `SUPER + SHIFT + V` to see what you copied recently: text and pictures, newest first.
+
+- Type to find copied text. Move with the Up and Down keys.
+- Click an entry, or press Enter, to copy it again. Then paste it where you want with `Ctrl + V`.
+- The bin button, or `Shift + Delete`, removes one entry. Clear all (Alle löschen) removes everything.
+- Esc or a click outside closes it.
+
+Copies from password managers are never kept, and the history stays on this computer. You can turn it off, choose how many entries to keep, or clear it in Settings → Privacy (Datenschutz).
 
 ## Quick Look
 

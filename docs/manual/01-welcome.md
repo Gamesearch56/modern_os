@@ -8,6 +8,7 @@ You are reading it in the ModernOS Manual. You can open it at any time with **SU
 
 - The list on the left shows every document, sorted into topics. **User manual** holds these numbered chapters, written for everyday use. **Technical reference** holds the in-depth documents for administrators and developers.
 - Type in the search field to find a word in any document, not just in the titles. Several words narrow the search down.
+- **Start tour** (**Tour starten**) in the title bar shows the short welcome tour of the desktop again.
 - Links to other chapters open right here. **Back** in the title bar, Alt + Left or the back button on the side of your mouse takes you back to where you were; **Forward** goes the other way. Web links open in your browser.
 - Press Tab to step through the links of a page and Enter to open one. Ctrl + Plus and Ctrl + Minus change the text size.
 - You can select text with the mouse and copy it with Ctrl + C, for example a command from the troubleshooting chapter.

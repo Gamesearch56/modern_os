@@ -96,8 +96,9 @@ Item {
         const stop = win ? win.contentItem : null;
         while (it && it !== stop) {
             const slid = it.objectName === "barSlide"; // where it sits when shown
-            x += slid ? 0 : it.x;
-            y += slid ? 0 : it.y;
+            const bs = it.barScale; // BarIsland draws its widgets scaled
+            if (typeof bs === "number" && bs > 0) { x *= bs; y *= bs; }
+            x += slid ? 0 : it.x; y += slid ? 0 : it.y;
             it = it.parent;
         }
         const mon = Hypr.monitorForScreen(root.barScreen);
@@ -121,7 +122,7 @@ Item {
                 continue;
             const p = root._local(item);
             out.push({
-                id: item.wsId, x: p.x, y: p.y, w: item.width, h: item.height,
+                id: item.wsId, x: p.x, y: p.y, w: item.width * BarLayout.scale, h: item.height * BarLayout.scale,
                 current: item.current, add: false
             });
         }
@@ -129,7 +130,7 @@ Item {
         if (add && root.nextId > 0 && add.width > 0) {
             const p = root._local(add);
             out.push({
-                id: root.nextId, x: p.x, y: p.y, w: add.width, h: add.height,
+                id: root.nextId, x: p.x, y: p.y, w: add.width * BarLayout.scale, h: add.height * BarLayout.scale,
                 current: false, add: true
             });
         }
@@ -272,6 +273,7 @@ Item {
             id: addChip
             model: root.canAdd ? 1 : 0
             MIconButton {
+                tip: false
                 tabFocus: false
                 iconName: "list-add-symbolic"
                 key: "bar.workspaceAdd"

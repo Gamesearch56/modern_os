@@ -20,7 +20,9 @@ Item {
     property bool acceptWheel: false
     property bool escapeClicks: root.close
     property bool highlighted: false
-    property bool tip: false
+    // Its name on hover, wherever it has one. The bar turns this off:
+    // its strip is too short to show the label.
+    property bool tip: root.key.length > 0
     property string tipEdge: "bottom"
     property color glyphColor: Colors.color.onSurface
     property color layerColor: Colors.color.primary

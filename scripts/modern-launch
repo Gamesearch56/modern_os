@@ -135,6 +135,21 @@ case "$desktop" in
         ;;
 esac
 
+# Terminal=true (Neovim, btop): gtk-launch opens them in a window of
+# class "kitty", so their start never saw its window. Give the window the
+# program's id as its class instead.
+tpath="$(desktop_file "$desktop" || true)"
+if [[ -n "$tpath" ]] && grep -qx 'Terminal=true' "$tpath" && command -v kitty >/dev/null 2>&1; then
+    texec="$(awk -F= '/^Exec=/{ print substr($0, 6); exit }' "$tpath" | sed -E 's/ %[fFuUdDnNickvm]//g')"
+    if [[ -n "$texec" ]]; then
+        arm_busy "$desktop"
+        # Exec= comes from a trusted .desktop; extra args are quoted.
+        targs=""
+        if [[ $# -gt 0 ]]; then targs="$(printf '%q ' "$@")"; fi
+        eval "exec kitty --class $(printf '%q' "$desktop") -e ${texec} ${targs}"
+    fi
+fi
+
 if [[ $# -eq 0 ]]; then
     # gtk-launch of a running app activates its existing window, which
     # stays on the other monitor. Bring that window here first.

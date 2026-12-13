@@ -135,6 +135,7 @@ Item {
                             tabFocus: false
                             iconName: "window-close"
                             key: "bar.close"
+                            tip: true
                             size: Tokens.spacing.xl
                             iconSize: Tokens.icon.sm
                             onClicked: Notifications.dismiss(modelData)

@@ -64,6 +64,9 @@ Item {
     }
     onWidthChanged: root._arm()
     onHeightChanged: root._arm()
+    // A tile created at its final size (a ListView delegate with a fixed
+    // width) gets no change signal: the store's screenshots stayed empty.
+    Component.onCompleted: root._arm()
 
     scale: (!root.dimRest || root.selected || root._ring) ? 1 : Motion.overlayScale(false)
     opacity: (!root.dimRest || root.selected || root._ring) ? 1 : (1 - Tokens.interaction.hover)
@@ -202,6 +205,7 @@ Item {
     }
 
     Item {
+        id: removeBtn
         visible: root.removable
         z: 3
         anchors.right: parent.right
@@ -246,6 +250,12 @@ Item {
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onClicked: root.removeClicked()
+        }
+
+        MTooltip {
+            open: removeMa.containsMouse
+            key: "wallpaper.remove"
+            anchor: removeBtn
         }
     }
 

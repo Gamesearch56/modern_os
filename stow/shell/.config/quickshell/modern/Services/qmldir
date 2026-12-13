@@ -8,6 +8,7 @@ HyprRaise 1.0 HyprRaise.qml
 HyprLaunchFocus 1.0 HyprLaunchFocus.qml
 singleton MonitorCaps 1.0 MonitorCaps.qml
 singleton Network 1.0 Network.qml
+singleton NightLight 1.0 NightLight.qml
 NetworkJoin 1.0 NetworkJoin.qml
 NetworkSpeed 1.0 NetworkSpeed.qml
 singleton Bluetooth 1.0 Bluetooth.qml
@@ -15,6 +16,7 @@ singleton BluetoothLink 1.0 BluetoothLink.qml
 singleton BluetoothAudio 1.0 BluetoothAudio.qml
 singleton BluetoothClassic 1.0 BluetoothClassic.qml
 singleton BluetoothWarmup 1.0 BluetoothWarmup.qml
+singleton Printers 1.0 Printers.qml
 singleton BluetoothSignal 1.0 BluetoothSignal.qml
 singleton Audio 1.0 Audio.qml
 AudioBluetooth 1.0 AudioBluetooth.qml
@@ -24,11 +26,15 @@ singleton Brightness 1.0 Brightness.qml
 BrightnessMatch 1.0 BrightnessMatch.qml
 BrightnessWatch 1.0 BrightnessWatch.qml
 singleton Power 1.0 Power.qml
+singleton ProtonVersions 1.0 ProtonVersions.qml
+singleton PrivacyWatch 1.0 PrivacyWatch.qml
+singleton PowerProfile 1.0 PowerProfile.qml
 MediaRoster 1.0 MediaRoster.qml
 singleton Media 1.0 Media.qml
 singleton Notifications 1.0 Notifications.qml
 singleton Settings 1.0 Settings.qml
 singleton Launcher 1.0 Launcher.qml
+singleton LauncherSources 1.0 LauncherSources.qml
 singleton DesktopShortcuts 1.0 DesktopShortcuts.qml
 singleton LaunchCursor 1.0 LaunchCursor.qml
 LaunchBusy 1.0 LaunchBusy.qml
@@ -49,6 +55,7 @@ singleton WeatherGeocode 1.0 WeatherGeocode.qml
 singleton Secrets 1.0 Secrets.qml
 singleton CalendarAccount 1.0 CalendarAccount.qml
 singleton Calendar 1.0 Calendar.qml
+singleton Clipboard 1.0 Clipboard.qml
 singleton Ai 1.0 Ai.qml
 singleton AiSearch 1.0 AiSearch.qml
 AiStatus 1.0 AiStatus.qml
@@ -70,19 +77,26 @@ singleton User 1.0 User.qml
 singleton Apps 1.0 Apps.qml
 singleton AppsPrune 1.0 AppsPrune.qml
 singleton Dock 1.0 Dock.qml
+singleton HideUi 1.0 HideUi.qml
 DockPlace 1.0 DockPlace.qml
 singleton AppUninstall 1.0 AppUninstall.qml
 singleton DefaultApps 1.0 DefaultApps.qml
 AppsIcons 1.0 AppsIcons.qml
 singleton IdleInhibit 1.0 IdleInhibit.qml
 singleton IdleDaemon 1.0 IdleDaemon.qml
+singleton EnergyPolicy 1.0 EnergyPolicy.qml
 singleton Autologin 1.0 Autologin.qml
 singleton Screenshot 1.0 Screenshot.qml
+singleton ScreenRead 1.0 ScreenRead.qml
 singleton Recording 1.0 Recording.qml
 singleton Popups 1.0 Popups.qml
 singleton Battery 1.0 Battery.qml
 singleton Alarm 1.0 Alarm.qml
 singleton Taskbar 1.0 Taskbar.qml
+singleton Tour 1.0 Tour.qml
+TourParts 1.0 TourParts.qml
+TourSpot 1.0 TourSpot.qml
+TourStage 1.0 TourStage.qml
 singleton Tray 1.0 Tray.qml
 TrayRoster 1.0 TrayRoster.qml
 singleton RunningApps 1.0 RunningApps.qml
@@ -90,6 +104,7 @@ singleton Theme 1.0 Theme.qml
 ThemeSpec 1.0 ThemeSpec.qml
 singleton ThemePalettes 1.0 ThemePalettes.qml
 singleton Passwd 1.0 Passwd.qml
+singleton PhoneConnect 1.0 PhoneConnect.qml
 PasswdParse 1.0 PasswdParse.qml
 PasswdSelf 1.0 PasswdSelf.qml
 singleton Storage 1.0 Storage.qml
@@ -108,6 +123,8 @@ singleton Firewall 1.0 Firewall.qml
 FirewallParse 1.0 FirewallParse.qml
 StoreHistory 1.0 StoreHistory.qml
 singleton Store 1.0 Store.qml
+singleton Switcher 1.0 Switcher.qml
+singleton WorkspaceLayout 1.0 WorkspaceLayout.qml
 StoreCatalog 1.0 StoreCatalog.qml
 StoreClassify 1.0 StoreClassify.qml
 StoreMutate 1.0 StoreMutate.qml
@@ -162,3 +179,5 @@ singleton PlayerIo 1.0 PlayerIo.qml
 singleton PlayerDoc 1.0 PlayerDoc.qml
 singleton PlayerPrefs 1.0 PlayerPrefs.qml
 singleton ManualDocs 1.0 ManualDocs.qml
+singleton TaskManager 1.0 TaskManager.qml
+singleton TaskManagerStats 1.0 TaskManagerStats.qml

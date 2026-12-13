@@ -32,6 +32,8 @@ QtObject {
             return !EditorDoc.busy;
         case "reveal":
             return EditorDoc.path.length > 0;
+        case "print":
+            return !!e && e.text.length > 0 && !Printers.dialogOpen;
         case "trash":
             return !EditorDoc.busy && EditorDoc.path.length > 0 && EditorDoc.lock !== "claimed";
         case "undo":
@@ -90,6 +92,7 @@ QtObject {
         case "open": root.flow.chooseFile(); break;
         case "save": root.flow.save(null); break;
         case "saveAs": root.flow.saveAs(null); break;
+        case "print": Printers.askText(e.text, EditorDoc.name); break;
         case "reveal": EditorDoc.reveal(); break;
         case "trash": root.flow.askTrash(); break;
         case "close": root.flow.close(); break;

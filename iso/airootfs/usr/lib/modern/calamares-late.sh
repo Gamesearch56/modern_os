@@ -100,6 +100,8 @@ ensure_dns() {
     else
         printf 'nameserver 1.1.1.1\nnameserver 9.9.9.9\n' >"$tmp"
     fi
+    # mktemp makes 0600: every program not run as root must read this.
+    chmod 0644 "$tmp"
     rm -f "$resolv"
     mv -f "$tmp" "$resolv" || die "cannot write $resolv"
 }
@@ -122,6 +124,9 @@ ensure_nss() {
     if ! grep -qE '^hosts:' "$tmp"; then
         printf '\nhosts: files dns\n' >>"$tmp"
     fi
+    # mktemp makes 0600; a 0600 nsswitch.conf is unreadable for the user,
+    # so their programs fall back to built-in lookups and grep fails on it.
+    chmod 0644 "$tmp"
     mv -f "$tmp" "$nss" || die "cannot write $nss"
 }
 
@@ -288,6 +293,16 @@ overlay_pin_aur_names() {
         "$f" || true
 }
 
+restore_shebang_bits() {
+    local f head
+    while IFS= read -r -d '' f; do
+        [ -x "$f" ] && continue
+        head="$(head -c 2 "$f" 2>/dev/null || true)"
+        [ "$head" = '#!' ] && chmod +x "$f"
+    done < <(find "$REPO/scripts" "$REPO/install" -type f -print0 2>/dev/null)
+    return 0
+}
+
 # mkarchiso copies the profile airootfs with `cp -af --no-preserve=mode`,
 # so every file in the bundled clone lands 0644. profiledef's
 # file_permissions only restores /usr/lib/modern. Without this,
@@ -307,6 +322,11 @@ restore_exec_bits() {
             esac
         done < <(GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null \
             git -C "$REPO" -c "safe.directory=$REPO" ls-files -sz 2>/dev/null)
+        # A --stale-bundle ISO also carries files the pin's index does not
+        # know (scripts added since that tag): a program there starts with
+        # #!. They stayed 0644, so the Taskmanager, the camera privacy dot
+        # and Night Light failed with "binary could not be found".
+        restore_shebang_bits
         return 0
     fi
     find "$REPO" -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} +
@@ -355,6 +375,13 @@ restore_boot_dns() {
         || die "cannot point resolv.conf at systemd-resolved"
     if [ -n "${MODERN_LATE_TEST:-}" ]; then
         return 0
+    fi
+    # Printer names (*.local) through Avahi: the same edit as
+    # install/lib/printing.sh, which could not write while the file was
+    # pinned. sed -i keeps the file's mode.
+    if [ -e /usr/lib/libnss_mdns_minimal.so.2 ] && ! grep -q 'mdns_minimal' /etc/nsswitch.conf 2>/dev/null; then
+        sed -Ei '/^hosts:/{/mdns/!s/(resolve|dns)/mdns_minimal [NOTFOUND=return] \1/}' /etc/nsswitch.conf \
+            || log "could not add mdns to nsswitch.conf"
     fi
     systemctl enable systemd-resolved.service 2>/dev/null || true
     log "DNS handed back to systemd-resolved"

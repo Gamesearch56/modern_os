@@ -5,6 +5,8 @@ import "../../Services"
 
 MPopup {
     id: root
+    // The tour opens and closes this menu (Files.tourMenu).
+    Connections { target: Files; function onTourMenuChanged() { root.open = Files.tourMenu === "sort"; } }
 
     width: Tokens.spacing.xxl * 8
     height: Math.max(column.implicitHeight, Tokens.spacing.xxl * 8) + Tokens.spacing.md * 2

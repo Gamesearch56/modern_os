@@ -12,11 +12,14 @@ Item {
     property string key: ""
     property string value: ""
     property Item anchor: null
-    // "bottom" under the control; "right" to its trailing edge.
+    // "bottom" under the control; "right" to its trailing edge; "left"
+    // before it (beside, never over a small button).
     property string edge: "bottom"
     // Long text (a file name) wraps onto more lines up to `maxWidth`
     // instead of running past it.
     property bool wrap: false
+    // Bold words and lists in the text (help notes).
+    property bool markdown: false
     property real maxWidth: root._limit
 
     readonly property bool shown: root.open && (root.key.length > 0 || root.value.length > 0)
@@ -56,7 +59,8 @@ Item {
             width: Math.min(implicitWidth, root.maxWidth - card.padding * 2)
             key: root.key
             value: root.value
-            styleName: "labelMedium"
+            markdown: root.markdown
+            styleName: root.markdown ? "bodyMedium" : "labelMedium"
             elide: Text.ElideNone
             wrapMode: root.wrap ? Text.WrapAtWordBoundaryOrAnywhere : Text.NoWrap
             onImplicitWidthChanged: if (root.shown) root._sync()
@@ -82,6 +86,14 @@ Item {
             x = origin.x + anchor.width + gap;
             if (x + w > host.width - pad)
                 x = Math.max(pad, origin.x - w - gap);
+            y = origin.y + (anchor.height - h) / 2;
+            y = Math.max(pad, Math.min(y, host.height - h - pad));
+        } else if (root.edge === "left") {
+            // Beside the anchor, not over it: in a small window (the
+            // launch pill) a centred tip covers the button it explains.
+            x = origin.x - w - gap;
+            if (x < pad)
+                x = Math.min(host.width - w - pad, origin.x + anchor.width + gap);
             y = origin.y + (anchor.height - h) / 2;
             y = Math.max(pad, Math.min(y, host.height - h - pad));
         } else {

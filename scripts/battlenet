@@ -3,7 +3,8 @@
 # desktop's own prefix, any Steam compatdata prefix, a Lutris ~/Games
 # prefix); with none, the first start downloads Blizzard's installer into
 # this desktop's prefix. battlenet.env (gitignored) may still pin
-# BATTLENET_EXE / WINEPREFIX / PROTONPATH. Started from the app list
+# BATTLENET_EXE / WINEPREFIX / PROTONPATH; otherwise Settings → Gaming
+# picks the Proton (gaming.proton, empty: automatic). Started from the app list
 # there is no terminal, so every failure ends in a notification and the
 # runner's output lands in battlenet.log.
 set -euo pipefail
@@ -123,6 +124,20 @@ find_proton() {
             printf '%s\n' "$PROTONPATH/proton"
             return 0
         fi
+    fi
+    # Settings → Gaming → Proton version (gaming.proton): a folder with a
+    # proton script. Gone since (removed, Steam moved it): back to the
+    # automatic choice below rather than failing to start.
+    local chosen=""
+    if [ -f "$CFG" ] && command -v jq >/dev/null 2>&1; then
+        chosen="$(jq -r '.gaming.proton // empty' "$CFG" 2>/dev/null || true)"
+    fi
+    if [ -n "$chosen" ]; then
+        if [ -x "$chosen/proton" ]; then
+            printf '%s\n' "$chosen/proton"
+            return 0
+        fi
+        printf 'battlenet: chosen Proton %s is gone, using the automatic one\n' "$chosen" >&2
     fi
     # The newest Proton Steam already installed. Experimental is the
     # rolling build; otherwise the highest numbered Proton N.N.

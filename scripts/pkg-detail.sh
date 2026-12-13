@@ -13,6 +13,10 @@ if [ "$#" -ne 1 ] || ! valid_pkg_name "$name"; then
     exit 2
 fi
 
+if [[ "$name" == webapp-* ]]; then
+    exec python3 "$ROOT/lib/webapp_pkgs.py" detail "$name"
+fi
+
 PACMAN="/usr/bin/pacman"
 info="$(LC_ALL=C "$PACMAN" -Si -- "$name" 2>/dev/null || true)"
 if [ -z "$info" ]; then

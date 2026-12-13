@@ -106,6 +106,24 @@ else
     err "opt-out still sent"
 fi
 
+# Clearing: refuses without a confirmation, then DELETEs with the secret.
+printf '{"census":{"url":"https://counter.example/"}}\n' >"$TMP/cfg/modern-clear.json"
+# Without a terminal (setsid drops it) and without --yes it must refuse.
+before="$(wc -l <"$CENSUS_CURL_LOG" | tr -d ' ')"
+if ! MODERN_CENSUS_CONFIG="$TMP/cfg/modern-clear.json" CENSUS_READ_TOKEN=s3cret setsid -w "$CENSUS" clear </dev/null >/dev/null 2>&1 \
+    && [ "$(wc -l <"$CENSUS_CURL_LOG" | tr -d ' ')" = "$before" ]; then
+    ok "clear without --yes or a terminal does nothing"
+else
+    err "clear ran without a confirmation"
+fi
+out="$(MODERN_CENSUS_CONFIG="$TMP/cfg/modern-clear.json" CENSUS_READ_TOKEN=s3cret CENSUS_CURL_BODY='{"removed":3}' "$CENSUS" clear --yes)"
+if [ "$out" = "Install counter cleared (3 entries)" ] && tail -n 1 "$CENSUS_CURL_LOG" | grep -q -- "-X DELETE" \
+    && ! tail -n 1 "$CENSUS_CURL_LOG" | grep -q s3cret; then
+    ok "clear --yes deletes on the counter, the secret stays off the command line"
+else
+    err "clear: $out / $(tail -n 1 "$CENSUS_CURL_LOG")"
+fi
+
 if [ "$FAIL" -ne 0 ]; then
     exit 1
 fi

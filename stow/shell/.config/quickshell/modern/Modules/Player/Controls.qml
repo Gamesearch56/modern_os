@@ -16,6 +16,14 @@ Rectangle {
     property var playback: null
     readonly property bool menuOpen: speedMenu.open || audioMenu.open || subtitleMenu.open
     readonly property real _duration: root.playback ? root.playback.duration : 0
+    // Narrow windows (a tile beside others) drop the extras step by step,
+    // so the row never runs past the bar: rotation first, then the
+    // volume slider (the mute button stays), then the 10 s jumps, then
+    // the speed menu. A wide bar shows everything, as before.
+    readonly property bool _roomRotate: root.width >= Tokens.spacing.xxl * 17
+    readonly property bool _roomVolume: root.width >= Tokens.spacing.xxl * 13
+    readonly property bool _roomJumps: root.width >= Tokens.spacing.xxl * 11
+    readonly property bool _roomSpeed: root.width >= Tokens.spacing.xxl * 9
 
     implicitHeight: column.implicitHeight + Tokens.spacing.sm * 2
     radius: Tokens.radius.large
@@ -57,7 +65,8 @@ Rectangle {
                     required property string modelData
                     readonly property bool _play: modelData === "playPause"
                     readonly property bool _paused: _play && !!root.playback && !root.playback.playing
-                    visible: modelData !== "previous" && modelData !== "next" || PlayerDoc.count > 1
+                    visible: (modelData === "back" || modelData === "forward") ? root._roomJumps
+                        : (modelData !== "previous" && modelData !== "next") || PlayerDoc.count > 1
                     iconName: _play ? (_paused ? "media-playback-start" : "media-playback-pause") : root._icon(modelData)
                     key: _play ? (_paused ? "player.actions.play" : "player.actions.pause") : root.actions.def(modelData).key
                     tip: true
@@ -78,6 +87,7 @@ Rectangle {
             }
 
             MSlider {
+                visible: root._roomVolume
                 Layout.preferredWidth: Tokens.spacing.xxl * 3
                 from: 0
                 to: 1
@@ -93,6 +103,7 @@ Rectangle {
             }
 
             MButton {
+                visible: root._roomSpeed
                 kind: "text"
                 key: "player.speed"
                 params: ({ speed: Ops.speedLabel(root.playback ? root.playback.rate : 1) })
@@ -146,7 +157,7 @@ Rectangle {
                 model: ["rotateLeft", "rotateRight"]
                 delegate: MIconButton {
                     required property string modelData
-                    visible: !!root.playback && root.playback.hasVideo && !PlayerEdit.active
+                    visible: root._roomRotate && !!root.playback && root.playback.hasVideo && !PlayerEdit.active
                     iconName: root._icon(modelData)
                     key: root.actions ? root.actions.def(modelData).key : ""
                     tip: true

@@ -99,8 +99,10 @@
     { "context": "ModernAppsPage", "source": "Music.", "key": "installer.apps.spotifyHint" },
     { "context": "ModernAppsPage", "source": "Discord", "key": "installer.apps.discord" },
     { "context": "ModernAppsPage", "source": "Chat.", "key": "installer.apps.discordHint" },
-    { "context": "ModernAppsPage", "source": "Proton VPN", "key": "installer.apps.protonVpn" },
-    { "context": "ModernAppsPage", "source": "VPN client.", "key": "installer.apps.protonVpnHint" }
+    { "context": "ModernAppsPage", "source": "Proton Suite", "key": "installer.apps.protonSuite" },
+    { "context": "ModernAppsPage", "source": "VPN, Mail, Calendar, Drive and Pass.", "key": "installer.apps.protonSuiteHint" },
+    { "context": "ModernAppsPage", "source": "WhatsApp", "key": "installer.apps.whatsapp" },
+    { "context": "ModernAppsPage", "source": "Messenger.", "key": "installer.apps.whatsappHint" }
   ],
   "branding": [
     { "context": "show", "source": "The Super key", "key": "installer.slides.superTitle" },

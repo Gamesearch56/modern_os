@@ -12,7 +12,7 @@ PanelWindow {
     readonly property bool _auto: DockLayout.autoHide
     readonly property bool _cover: Hypr.focusedFullscreen
     readonly property bool _hold: Launcher.open
-    readonly property bool _shown: DockLayout.enabled && !root._cover && (!root._auto || root._peek || root._hold)
+    readonly property bool _shown: DockLayout.enabled && !root._cover && (!root._auto || root._peek || root._hold || Dock.tourReveal)
     readonly property real _full: DockLayout.cross
     readonly property real _room: DockLayout.hopRoom // a hopping pin, past the strip
     readonly property real _lead: root._edge === "bottom" ? root._room : 0
@@ -247,6 +247,8 @@ PanelWindow {
             x: root.vertical ? root._slide * (root._edge === "right" ? root._full : -root._full) : 0
             y: root.vertical ? 0 : root._lead + root._slide * (root._edge === "bottom" ? root._full : -root._full)
 
+            DockBackdrop { vertical: root.vertical; lane: scroller }
+
             FocusScope {
                 id: scope
                 anchors.fill: parent
@@ -284,7 +286,5 @@ PanelWindow {
                 }
             }
         }
-
-        LaunchBusy { anchors.fill: parent }
     }
 }

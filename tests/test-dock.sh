@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 DEFAULT="$ROOT/stow/modern/.config/modern/config.default.json"
 LAYOUT="$ROOT/stow/shell/.config/quickshell/modern/Commons/DockLayout.qml"
 CONFIG="$ROOT/stow/shell/.config/quickshell/modern/Commons/Config.qml"
-CATALOG="$ROOT/stow/shell/.config/quickshell/modern/Modules/Settings/Catalog.qml"
+CATALOG="$ROOT/stow/shell/.config/quickshell/modern/Commons/settingsIndex.js"
 PIN="$ROOT/stow/shell/.config/quickshell/modern/Modules/Dock/DockPin.qml"
 TRASH="$ROOT/stow/shell/.config/quickshell/modern/Modules/Dock/DockRow.qml"
 DOCK="$ROOT/stow/shell/.config/quickshell/modern/Services/Dock.qml"
@@ -26,13 +26,13 @@ theme="$(jq -r '.dock.theme' "$DEFAULT")"
 icon_size="$(jq -r '.dock.iconSize' "$DEFAULT")"
 apps="$(jq -c '.dock.apps' "$DEFAULT")"
 
-want_apps='["vivaldi-stable","whatsapp","spotify-launcher","steam","kitty","shell:files","modern.manual","shell:store","shell:settings"]'
+want_apps='["vivaldi-stable","shell:files","proton-calendar","proton-mail","whatsapp","kitty","modern.wallpaper","shell:store","modern.manual","modern.bugreport","shell:settings"]'
 if [ "$enabled" = "true" ] && [ "$auto_hide" = "false" ] && [ "$show_names" = "false" ] \
-    && [ "$theme" = "floating" ] && [ "$icon_size" = "48" ] && [ "$apps" = "$want_apps" ] \
+    && [ "$theme" = "floating" ] && [ "$icon_size" = "60" ] && [ "$apps" = "$want_apps" ] \
     && grep -A1 'property JsonObject dock: JsonObject' "$CONFIG" | grep -Fq 'property bool enabled: true' \
-    && grep -Fq '"vivaldi-stable", "whatsapp", "spotify-launcher", "steam"' "$CONFIG" \
-    && grep -Fq '"kitty", "shell:files", "modern.manual", "shell:store", "shell:settings"' "$CONFIG"; then
-    ok "dock defaults are on, floating, icon size 48, and the nine pinned apps"
+    && grep -Fq '"vivaldi-stable", "shell:files", "proton-calendar", "proton-mail", "whatsapp", "kitty",' "$CONFIG" \
+    && grep -Fq '"modern.wallpaper", "shell:store", "modern.manual", "modern.bugreport", "shell:settings"' "$CONFIG"; then
+    ok "dock defaults are on, floating, icon size 60, and the eleven pinned apps"
 
 if grep -Fq 'readonly property alias dock: adapter.dock' "$CONFIG"; then
     ok "dock settings are read from config.json"
@@ -88,7 +88,7 @@ for key in settings.sections.dock settings.dock.enable settings.dock.trash setti
 done
 ok "dock strings exist in English and German"
 
-if grep -Fq 'restore: ["dock.autoHide", "dock.iconSize", "dock.showNames", "dock.pad", "dock.gap", "dock.theme", "dock.hover"]' "$CATALOG" \
+if grep -Fq 'restore: ["dock.autoHide", "dock.background", "dock.allApps", "dock.iconSize", "dock.showNames", "dock.pad", "dock.gap", "dock.theme", "dock.hover"]' "$CATALOG" \
     && ! grep -Fq 'dock.enabled' "$CATALOG" \
     && grep -Fq 'on_GenerationChanged' "$LAYOUT"; then
     ok "dock restore resets the switches, keeps the dock switch, and keeps pinned applications"

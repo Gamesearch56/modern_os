@@ -155,6 +155,8 @@ Item {
 
         DockRow {
             id: row
+            onImplicitWidthChanged: Dock.rowLength = root.vertical ? implicitHeight : implicitWidth
+            onImplicitHeightChanged: Dock.rowLength = root.vertical ? implicitHeight : implicitWidth
             width: implicitWidth
             height: implicitHeight
             x: root.vertical

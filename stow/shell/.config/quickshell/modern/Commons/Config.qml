@@ -66,8 +66,8 @@ Singleton {
                     property string to: "07:00"
                 }
                 property JsonObject idleTimings: JsonObject {
-                    property int dimSec: 120
-                    property int screenOffSec: 300
+                    property int dimSec: 300
+                    property int screenOffSec: 600
                     property int lockSec: 600
                     property int suspendSec: 1800
                 }
@@ -96,13 +96,15 @@ Singleton {
                 property int blurStrength: 40
                 property string iconTheme: "Papirus-Dark"
                 property string cursorTheme: "Bibata-Modern-Classic"
-                property int cursorSize: 24
+                property int cursorSize: 28
                 property string wallpaperProvider: "https://4kwallpapers.com"
-                property string wallpaperTransition: "fade"
+                property string wallpaperTransition: "random"
                 property JsonObject bootScreen: JsonObject {
                     property string mode: "static"
                     property bool wallpaperOnSplash: true
                     property bool wallpaperOnLock: true
+                    // Song and play/pause on the lock screen.
+                    property bool mediaOnLock: true
                     property bool wallpaperOnLogin: true
                     property bool wallpaperOnVivaldi: true
                 }
@@ -121,7 +123,8 @@ Singleton {
             property JsonObject bar: JsonObject {
                 property string position: "top"
                 property string style: "floating"
-                property int height: 36
+                property int height: 38
+                property int padding: 8
                 property int edgeGap: 8
                 property int endGap: 8
                 property bool autoHide: false
@@ -137,15 +140,18 @@ Singleton {
             property JsonObject dock: JsonObject {
                 property bool enabled: true
                 property bool autoHide: false
-                property int iconSize: 48
+                property int iconSize: 60
                 property bool showNames: false
+                // A panel behind the icons, and the all-apps button at the end.
+                property bool background: true
+                property bool allApps: true
                 property int pad: 8
                 property int gap: 8
                 property string theme: "floating"
                 property string hover: "zoom"
                 property list<string> apps: [
-                    "vivaldi-stable", "whatsapp", "spotify-launcher", "steam",
-                    "kitty", "shell:files", "modern.manual", "shell:store", "shell:settings"
+                    "vivaldi-stable", "shell:files", "proton-calendar", "proton-mail", "whatsapp", "kitty",
+                    "modern.wallpaper", "shell:store", "modern.manual", "modern.bugreport", "shell:settings"
                 ]
             }
 
@@ -177,6 +183,9 @@ Singleton {
                 property bool autoOptimize: false
                 property bool hdrSession: false
                 property bool browserLight: false
+                // Proton folder for Battle.net (and the games it starts);
+                // empty: the automatic choice. Settings → Gaming.
+                property string proton: ""
                 property string matchClass: "steam_app_.*|gamescope|.*\\.exe|ProjectZomboid.*|projectzomboid|LWJGL|lwjgl|wow|Wow|Warcraft.*|Minecraft.*"
                 property string matchTitle: ".*\\.exe|Project Zomboid|World of Warcraft|Warcraft III|Warcraft 3|Diablo.*|Overwatch.*|Hearthstone|StarCraft.*|Call of Duty.*"
                 property string matchXdgTag: "proton-game"
@@ -185,8 +194,14 @@ Singleton {
 
             property JsonObject windows: JsonObject {
                 property real opacity: 1.0
-                property int gapsIn: 5
+                property int gapsIn: 6
+                // To the screen edges: left and right, top and bottom.
                 property int gapsOut: 10
+                property int gapsVertical: 10
+                // dwindle | master | scrolling; per workspace: { "3": "master" }.
+                property string layout: "dwindle"
+                property bool snap: true
+                property var workspaceLayouts: ({})
             }
 
             property JsonObject apps: JsonObject {
@@ -226,6 +241,8 @@ Singleton {
                     files: { enabled: true, prefix: "/" },
                     windows: { enabled: true, prefix: "w " }
                 })
+                // Web search address; "%s" takes the words (Commons/searchEngines.js).
+                property string searchUrl: "https://www.startpage.com/sp/search?query=%s"
                 property bool frecencyEnabled: true
                 property int mostUsedGridSize: 8
                 property int resultCount: 9
@@ -239,6 +256,10 @@ Singleton {
                 property string lidActionBattery: "suspend"
                 property bool inhibitOnFullscreen: true
                 property bool inhibitOnMedia: true
+                // Laptops on battery (Services/EnergyPolicy).
+                property bool batterySaver: true
+                property bool batteryDim: true
+                property bool batteryIdle: true
             }
 
             property JsonObject screenshots: JsonObject {
@@ -271,6 +292,25 @@ Singleton {
                 property bool enabled: true
                 property bool mirrorNotifications: true
                 property bool sharedClipboard: true
+            }
+
+            // schedule: "manual" (enabled is the switch) or "schedule" (from..to).
+            property JsonObject nightLight: JsonObject {
+                property bool enabled: false
+                property string schedule: "manual"
+                property string from: "21:00"
+                property string to: "07:00"
+                property int temperature: 4800
+            }
+
+            // A dot in the bar while the mic, a camera or the screen is in use.
+            property JsonObject privacyIndicators: JsonObject {
+                property bool enabled: true
+            }
+
+            property JsonObject clipboard: JsonObject {
+                property bool enabled: true
+                property int maxItems: 100
             }
 
             property var accounts: ({
@@ -352,7 +392,11 @@ Singleton {
                 settings: "SUPER + I",
                 wallpaperPicker: "SUPER + W",
                 taskbar: "SUPER + DELETE",
+                hideUi: "SUPER + X",
                 overview: "SUPER + TAB",
+                switcher: "ALT + TAB",
+                switcherBack: "ALT + SHIFT + TAB",
+                workspaceLayout: "SUPER + SHIFT + L",
                 terminal: "SUPER + T",
                 browser: "SUPER + B",
                 browserIncognito: "SUPER + SHIFT + B",
@@ -384,6 +428,7 @@ Singleton {
                 screenshotWindow: "SHIFT + PRINT",
                 screenshotFull: "SUPER + PRINT",
                 colorPicker: "SUPER + SHIFT + C",
+                clipboard: "SUPER + SHIFT + V",
                 manual: "SUPER + Y",
                 filePreview: "SPACE",
                 bugReport: "SUPER + #"
@@ -411,6 +456,9 @@ Singleton {
     readonly property alias audio: adapter.audio
     readonly property alias network: adapter.network
     readonly property alias kdeconnect: adapter.kdeconnect
+    readonly property alias clipboard: adapter.clipboard
+    readonly property alias privacyIndicators: adapter.privacyIndicators
+    readonly property alias nightLight: adapter.nightLight
     readonly property alias accounts: adapter.accounts
     readonly property alias backup: adapter.backup
     readonly property alias keybinds: adapter.keybinds

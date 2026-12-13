@@ -173,6 +173,8 @@ FloatingWindow {
             }
         }
 
+        PrintPrompt {}
+
         ViewerDialog {
             id: dialog
             onAgreed: (kind) => {

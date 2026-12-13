@@ -25,6 +25,7 @@
     "taskbarFloat": "Float",
     "taskbarFullscreen": "Fullscreen",
     "taskbarSplit": "Toggle split",
+    "taskbarEnd": "End",
     "taskbarWorkspace": "Workspace {id}",
     "taskbarBackground": "Background",
     "soundSettings": "Sound settings",
@@ -38,7 +39,8 @@
     "clock": "Date and time",
     "workspaceAdd": "Next workspace",
     "workspaceDrop": "Drop to workspace {id}",
-    "workspaceDropAdd": "Drop to next workspace"
+    "workspaceDropAdd": "Drop to next workspace",
+    "phone": "Smartphone"
   },
   "audio": {
     "output": "Speaker",
@@ -215,7 +217,9 @@
     "title": "Alarm",
     "start": "Start",
     "fired": "Alarm",
-    "minutesHint": "The number is the alarm duration in minutes"
+    "minutesHint": "The number is the alarm duration in minutes",
+    "less": "One minute less",
+    "more": "One minute more"
   },
   "cli": {
     "usage": "Usage: modern <command>",
@@ -318,7 +322,8 @@
       "cheatsheet": "Keyboard shortcuts",
       "settings": "Open settings",
       "wallpaperPicker": "Wallpaper picker",
-      "taskbar": "Applications",
+      "taskbar": "Task manager",
+      "hideUi": "Hide bar and dock",
       "overview": "Overview",
       "terminal": "Terminal",
       "browser": "Browser",
@@ -328,7 +333,7 @@
       "fullscreen": "Fullscreen",
       "toggleFloating": "Toggle floating",
       "pseudoTile": "Pseudo tile",
-      "toggleSplit": "Toggle split",
+      "toggleSplit": "Arrange (split, main window, column width)",
       "moveFocusLeft": "Focus left",
       "moveFocusRight": "Focus right",
       "moveFocusUp": "Focus up",
@@ -361,6 +366,7 @@
       "screenshotWindow": "Screenshot window",
       "screenshotFull": "Screenshot full screen",
       "colorPicker": "Color picker",
+      "clipboard": "Clipboard history",
       "controlCenter": "Control panel",
       "lockScreen": "Lock screen",
       "browserIncognito": "Browser (incognito)",
@@ -381,6 +387,7 @@
       "mouseResizeSuper": "Resize window",
       "mouseWorkspaceScroll": "Next or previous workspace",
       "mouseResizeBorder": "Resize window from edge",
+      "scrollColumns": "Scroll through columns (Columns layout)",
       "mouseMoveSide": "Move window",
       "mouseResizeSide": "Resize window",
       "mouseCloseSide": "Close window",
@@ -389,7 +396,10 @@
       "mouseCloseApp": "Close in Applications",
       "mouseToggleSplit": "Toggle split",
       "bugReport": "Report a problem",
-      "manual": "ModernOS manual"
+      "manual": "ModernOS manual",
+      "switcher": "Switch windows (hold to choose)",
+      "switcherBack": "Switch windows backwards",
+      "workspaceLayout": "Change the workspace's window arrangement"
     },
     "category": {
       "applications": "Applications",
@@ -403,18 +413,44 @@
     }
   },
   "launcher": {
-    "placeholder": "Search apps, run a command, calculate...",
+    "placeholder": "Search apps and settings, calculate...",
     "mostUsed": "Most used",
     "results": "Results",
     "allApps": "All applications",
     "noResults": "No results",
     "copyResult": "Copy result",
     "runCommand": "Run the program directly, without a shell",
+    "help": {
+      "title": "Search for more than apps",
+      "calculator": "Calculate",
+      "emoji": "Copy an emoji",
+      "files": "Open a file or folder",
+      "windows": "Switch to an open window",
+      "websearch": "Search the web",
+      "shell": "Run a program",
+      "example": {
+        "calculator": "12*3",
+        "emoji": "heart",
+        "files": "report",
+        "windows": "steam",
+        "websearch": "weather",
+        "shell": "program"
+      }
+    },
+    "copyEmoji": "Copy to the clipboard",
+    "switchToWindow": "Switch to this window",
+    "settingsPage": "Settings page",
+    "searchWeb": "Search the web for “{query}”",
+    "searchWebHint": "Opens your browser",
     "uninstall": {
       "trash": "Uninstall",
       "blocked": "{name} cannot be uninstalled",
       "busy": "The App Store is still changing an application. Try again when it is done."
-    }
+    },
+    "emojiMissing": "The emoji list is not installed",
+    "emojiInstall": "Press Enter to install it (unicode-emoji), then search again",
+    "emojiAskAdmin": "Ask an administrator to install unicode-emoji",
+    "emojiInstalling": "Installing the emoji list…"
   },
   "settings": {
     "title": "System Settings",
@@ -427,7 +463,8 @@
     "done": "Done",
     "applications": {
       "web": "Web and accounts",
-      "files": "Files and system"
+      "files": "Files and system",
+      "customEngine": "Custom address"
     },
     "themeModeDark": "Dark",
     "themeModeLight": "Light",
@@ -532,6 +569,7 @@
       "backupPrune": "Remove old snapshots",
       "backupKeep": "Keep at most",
       "browser": "Browser",
+      "searchEngine": "Search engine",
       "calendar": "Calendar",
       "mail": "Mail",
       "communication": "Messenger",
@@ -563,7 +601,7 @@
       "animations": "Animations",
       "boot": "Boot screens",
       "wallpaperOnLock": "Wallpaper on lock screen",
-      "wallpaperOnVivaldi": "Wallpaper in Vivaldi",
+      "wallpaperOnVivaldi": "Wallpaper in the browser",
       "wifi": "Wi-Fi",
       "bluetoothPower": "Bluetooth",
       "workspaceMode": "Workspace arrangement",
@@ -582,12 +620,12 @@
       "recordAudio": "Record microphone",
       "typeScale": "Font size",
       "barPosition": "Bar position",
-      "barHeight": "Height",
+      "barHeight": "Scale",
       "edgeGap": "Top and bottom padding",
       "endGap": "Left and right padding",
-      "gaps": "Window gaps",
       "gapsIn": "Inner gaps",
-      "gapsOut": "Outer gaps",
+      "gapsSides": "Gap left and right",
+      "gapsVertical": "Gap at the top and bottom",
       "windowOpacity": "Window opacity",
       "scale": "Scale",
       "resolution": "Resolution",
@@ -599,7 +637,7 @@
       "bitrate": "Link bitrate",
       "mirrorCountry": "Mirror country",
       "showIcons": "Show icons",
-      "autoHide": "Auto-hide bar",
+      "autoHide": "Auto-hide",
       "dockAutoHide": "Auto-hide",
       "dockIconSize": "Icon size",
       "dockShowNames": "Show names",
@@ -607,9 +645,8 @@
       "dockGap": "Spacing between applications",
       "dockTheme": "Style",
       "dockHover": "Hover animation",
-      "cursor": "Cursor",
-      "cursorTheme": "Cursor theme",
-      "cursorSize": "Cursor size",
+      "cursorTheme": "Pointer style",
+      "cursorSize": "Pointer size",
       "repeatRate": "Key repeat speed",
       "repeatDelay": "Key repeat delay",
       "numlockOnBoot": "Num Lock at login",
@@ -637,7 +674,11 @@
       "showTemps": "Show temperatures",
       "scrollStep": "Scroll step",
       "scrollStepFine": "Fine scroll step",
-      "providerPrefix": "Prefix"
+      "providerPrefix": "Prefix",
+      "textAndMotion": "Text, pointer and animations",
+      "gameProton": "Proton version for Battle.net",
+      "dockBackground": "Show background",
+      "dockAllApps": "Show all apps"
     },
     "dock": {
       "enable": "Show dock",
@@ -684,8 +725,10 @@
       "firewall": "Firewall",
       "system": "Update",
       "bluetooth": "Bluetooth",
+      "printers": "Printers",
       "ai": "AI",
-      "gaming": "Gaming"
+      "gaming": "Gaming",
+      "phone": "Smartphone"
     },
     "addAutostart": "Add autostart app",
     "removeAutostart": "Remove from autostart",
@@ -819,7 +862,6 @@
       "autostart": "No autostart apps"
     },
     "hints": {
-      "animations": "How long menus, the bar, and windows take to move. Off is instant.",
       "wallpaperProvider": "The site opened from the wallpaper picker to fetch new pictures. Downloads from that site are added to your wallpapers.",
       "wallpaperColor": "Lightens surfaces, buttons, and icons with the wallpaper color. Higher is brighter.",
       "wallpaperTransition": "How the desktop switches to a new wallpaper. The choice plays that animation once on the picture showing now.",
@@ -942,7 +984,15 @@
       "rememberEmpty": "No open windows",
       "hoursValue": "{n} h",
       "diskValue": "{n} GB",
-      "countValue": "{n}"
+      "countValue": "{n}",
+      "protonAuto": "Automatic (recommended)",
+      "protonKind": {
+        "steam": "Steam",
+        "ge": "GE",
+        "modern": "ModernOS",
+        "custom": "own"
+      },
+      "protonGone": "{name} (not found, automatic is used)"
     },
     "privacy": {
       "notifications": "Notifications",
@@ -950,7 +1000,16 @@
       "quietHours": "Quiet hours",
       "bannerDuration": "Banner duration (seconds)",
       "census": "Help developers track installed releases",
-      "censusHint": "Shows how many devices run each ModernOS release. Once a day, sends a random id and the version. No name, account, or address."
+      "censusHint": "Shows how many devices run each ModernOS release. Once a day, sends a random id and the version. No name, account, or address.",
+      "clipboard": "Clipboard",
+      "clipboardHistory": "Clipboard history",
+      "clipboardHint": "Keeps what you copy so you can paste it again later (SUPER + SHIFT + V). Passwords and one-time codes are never kept, also from password managers and browser extensions.",
+      "clipboardKeep": "Entries to keep",
+      "clipboardClear": "Clear clipboard history",
+      "mediaOnLock": "Music controls on the lock screen",
+      "mediaOnLockHint": "Shows the song that is playing, with play, pause and skip, without unlocking. Anyone at the computer can see the title.",
+      "indicators": "Show when the microphone, camera or screen is in use",
+      "indicatorsHint": "A dot appears in the bar while an app records sound, uses a camera or shares the screen; click it to see which app."
     },
     "energy": {
       "power": "Power",
@@ -978,7 +1037,11 @@
       "energyOf": "{now} of {full} Wh",
       "idleMin": "{n} min",
       "idleHour": "{n} hr",
-      "idleNever": "Never"
+      "idleNever": "Never",
+      "onBatteryHint": "What changes by itself when you unplug, and goes back when you plug in again.",
+      "batterySaver": "Switch to power saver mode",
+      "batteryDim": "Dim the screen a little",
+      "batteryIdle": "Turn the screen off and sleep twice as soon"
     },
     "bluetooth": {
       "connected": "Connected",
@@ -1160,7 +1223,6 @@
       }
     },
     "overview": {
-      "stats": "Live stats",
       "os": "OS",
       "osName": "ModernOS (Arch Linux)",
       "kernel": "Kernel",
@@ -1184,7 +1246,26 @@
       "userspace": "Userspace",
       "osNameVersion": "ModernOS {version} (Arch Linux)",
       "osNameDev": "ModernOS {version}, development build {commit} (Arch Linux)",
-      "kofi": "Support ModernOS"
+      "kofi": "Support ModernOS",
+      "coresThreads": "{cores} cores, {threads} threads",
+      "upTo": "up to {ghz} GHz",
+      "vram": "{size} video memory",
+      "driver": "driver {name}",
+      "mts": "{n} MT/s",
+      "mtsRated": "rated {n} MT/s",
+      "slots": "{used} of {slots} slots",
+      "bios": "BIOS {version} ({date})",
+      "diskKind": {
+        "nvme": "NVMe SSD",
+        "ssd": "SATA SSD",
+        "hdd": "Hard drive",
+        "usb": "USB drive",
+        "virtual": "Virtual disk"
+      },
+      "systemDisk": "system drive, {used} used",
+      "display": "Displays",
+      "scale": "scale {n}",
+      "diskLink": "{bus}, max. {speed} read/write"
     },
     "bar": {
       "available": "Available widgets",
@@ -1229,6 +1310,24 @@
     },
     "signal": {
       "bars": "Signal {n} of 4"
+    },
+    "cursorLook": {
+      "rounded": "Rounded",
+      "pointed": "Pointed",
+      "classic": "Classic",
+      "black": "Black",
+      "white": "White",
+      "amber": "Amber"
+    },
+    "layouts": {
+      "title": "Window arrangement",
+      "hint": "**Tiles:** New windows share the space.\n\n**Main window:** One large window on the left, the others on the right.\n\n**Columns:** Windows sit side by side. Scroll with SUPER + mouse wheel.\n\n**SUPER + J** adjusts the arrangement, **SUPER + SHIFT + L** changes only the workspace you are on.",
+      "dwindle": "Tiles",
+      "master": "Main window",
+      "scrolling": "Columns",
+      "snap": "Snap floating windows",
+      "snapHint": "Floating windows only (SUPER + V makes a window float). While you drag one, it jumps to screen edges and next to other windows; let go, it stays on the free part of the screen. Dragging it onto a workspace in the bar still works.",
+      "toast": "Workspace {id}"
     }
   },
   "onboarding": {
@@ -1366,6 +1465,11 @@
       "popular": "Popular"
     },
     "apps": {
+      "webapp_proton_mail": "Encrypted email from Proton, as a web app",
+      "webapp_proton_calendar": "Encrypted calendar from Proton, as a web app",
+      "webapp_proton_drive": "Encrypted cloud storage from Proton, as a web app",
+      "webapp_proton_pass": "Password manager from Proton, as a web app",
+      "webapp_whatsapp": "WhatsApp messenger, as a web app",
       "firefox": "Fast, private web browser",
       "chromium": "Open-source web browser behind Chrome",
       "torbrowser_launcher": "Browse anonymously over the Tor network",
@@ -1517,7 +1621,11 @@
       "tmux": "Terminal multiplexer"
     },
     "addToDock": "Add to Dock",
-    "removeFromDock": "Remove from Dock"
+    "removeFromDock": "Remove from Dock",
+    "open": "Open",
+    "webApp": "Web app",
+    "address": "Address",
+    "confirmInstallWebBody": "{name} opens in its own browser window, like a separate app. No password is needed, and you can remove it later."
   },
   "battlenet": {
     "title": "Battle.net",
@@ -1547,6 +1655,7 @@
       "shell": "Quickshell",
       "sound": "Sound",
       "bluetooth": "Bluetooth",
+      "printing": "Printing",
       "network": "Internet",
       "games": "Games",
       "updates": "Updates",
@@ -1588,13 +1697,15 @@
       "hardware": "Hardware",
       "audio": "Sound devices",
       "bluetooth": "Bluetooth devices",
+      "printing": "Printers and print jobs",
       "network": "Network status",
       "games": "Games",
       "session": "Lock screen and login",
       "config": "Settings",
       "doctor": "Health check",
       "failed-units": "Failed services",
-      "coredumps": "Crashed programs"
+      "coredumps": "Crashed programs",
+      "collect-errors": "What could not be collected"
     },
     "send": "Send report",
     "sending": "Sending…",
@@ -1918,7 +2029,8 @@
       "statusBar": "Status bar",
       "zoomIn": "Zoom in",
       "zoomOut": "Zoom out",
-      "zoomReset": "Reset zoom"
+      "zoomReset": "Reset zoom",
+      "print": "Print…"
     },
     "eol": {
       "lf": "Unix (LF)",
@@ -2082,7 +2194,8 @@
       "panLeft": "Move view left",
       "panRight": "Move view right",
       "panUp": "Move view up",
-      "panDown": "Move view down"
+      "panDown": "Move view down",
+      "print": "Print…"
     },
     "a11y": {
       "image": "{name}, picture {index} of {count}",
@@ -2332,8 +2445,10 @@
       "spotifyHint": "Music.",
       "discord": "Discord",
       "discordHint": "Chat.",
-      "protonVpn": "Proton VPN",
-      "protonVpnHint": "VPN client."
+      "protonSuite": "Proton Suite",
+      "protonSuiteHint": "VPN, Mail, Calendar, Drive and Pass.",
+      "whatsapp": "WhatsApp",
+      "whatsappHint": "Messenger."
     },
     "finished": {
       "done": "<h1>All done.</h1><br/>%1 is installed and ready.<br/>Restart to start using your new desktop."
@@ -2450,5 +2565,436 @@
     "opening": "Opening {name}…",
     "slow": "{name} is taking longer than usual…",
     "stop": "Stop the program"
+  },
+  "clipboard": {
+    "title": "Clipboard",
+    "clearAll": "Clear all",
+    "close": "Close",
+    "search": "Search copied text...",
+    "off": "Clipboard history is off",
+    "offHint": "Turn it on to find what you copied earlier.",
+    "turnOn": "Turn on",
+    "empty": "Nothing copied yet",
+    "emptyHint": "Text and pictures you copy show up here.",
+    "noMatch": "No copied text matches",
+    "keys": "Enter copies it again, then paste with Ctrl+V. Shift+Delete removes it.",
+    "picture": "Picture",
+    "copyHint": "Copy again",
+    "remove": "Remove from history",
+    "copyFailed": "That entry could not be copied. It may have been removed."
+  },
+  "nightLight": {
+    "title": "Night light",
+    "missingHint": "Night light needs the hyprsunset program.",
+    "missingAdmin": "Night light needs the hyprsunset program. Ask an administrator to install it.",
+    "install": "Install",
+    "installing": "Installing…",
+    "now": "On",
+    "hint": "Warmer colours that are easier on the eyes in the evening.",
+    "when": "Turn on",
+    "manual": "By hand",
+    "schedule": "On a schedule",
+    "fromLabel": "From",
+    "toLabel": "Until",
+    "warmth": "Warmth"
+  },
+  "powerProfile": {
+    "title": "Power mode",
+    "power-saver": "Power saver",
+    "balanced": "Balanced",
+    "performance": "Performance"
+  },
+  "screenRead": {
+    "textTool": "Copy text from the screen",
+    "qrTool": "Read a QR code",
+    "colorTool": "Pick a color",
+    "textHint": "Drag over the text to copy",
+    "qrHint": "Drag over the QR code",
+    "textTitle": "Text",
+    "qrTitle": "QR code",
+    "copied": "{what} copied",
+    "noText": "No text found there.",
+    "noQr": "No QR code found there.",
+    "failed": "Reading the screen did not work.",
+    "installing": "Installing {packages}. Try again once it is done.",
+    "askAdmin": "This needs {packages}. Ask an administrator to install it.",
+    "toolsTitle": "Screen tools",
+    "installed": "Installed. Try again now.",
+    "installFailed": "Installing did not work.",
+    "colorCopied": "Color copied"
+  },
+  "lock": {
+    "media": "Playing: {title}",
+    "previous": "Previous",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next"
+  },
+  "phone": {
+    "enable": "Connect phones",
+    "enableHint": "Uses KDE Connect. Your phone needs the KDE Connect app and the same Wi-Fi.",
+    "missing": "KDE Connect is not installed yet.",
+    "missingAdmin": "KDE Connect is not installed. Ask an administrator to install it.",
+    "install": "Install",
+    "installing": "Installing…",
+    "devices": "Devices",
+    "none": "No phone found",
+    "noneHint": "Install KDE Connect on your phone (Play Store, F-Droid or App Store), open it while on the same Wi-Fi, then search again.",
+    "search": "Search for phones",
+    "searching": "Searching…",
+    "statusNew": "Not paired yet",
+    "statusAway": "Paired, not nearby",
+    "statusConnected": "Connected",
+    "statusBattery": "Connected · battery {percent} %",
+    "statusCharging": "Connected · charging, {percent} %",
+    "pair": "Pair",
+    "unpair": "Unpair",
+    "ring": "Ring phone",
+    "browse": "Open phone files",
+    "features": "What the phone may do",
+    "featuresHint": "Each one can be turned off for this phone.",
+    "forDevice": "Phone",
+    "feature": {
+      "clipboard": "Share the clipboard",
+      "clipboardHint": "Copy on one, paste on the other.",
+      "notifications": "Phone notifications here",
+      "notificationsHint": "Messages and calls from the phone show up on this computer.",
+      "media": "Control music on either side",
+      "mediaHint": "The phone can pause or skip what plays here, and the other way round.",
+      "share": "Send files and links",
+      "shareHint": "Files shared from the phone land in Downloads.",
+      "runCommands": "Run commands on this computer",
+      "runCommandsHint": "The commands listed below can be started from the phone.",
+      "find": "Find my phone",
+      "findHint": "Lets this computer make the phone ring.",
+      "battery": "Phone battery",
+      "batteryHint": "Shows the phone's charge here.",
+      "files": "Browse phone files",
+      "filesHint": "Opens the phone's storage in the file manager.",
+      "unsupported": "This phone can't do this (its app doesn't offer it)."
+    },
+    "commands": "Commands for the phone",
+    "commandsHint": "They appear in KDE Connect on the phone under Run command. Each one runs here as you.",
+    "commandsNeedPhone": "Pair a phone first; the commands are saved for every paired phone.",
+    "presets": "Ready-made",
+    "preset": {
+      "volumeUp": "Volume up",
+      "volumeDown": "Volume down",
+      "mute": "Mute",
+      "playPause": "Play / Pause",
+      "next": "Next track",
+      "previous": "Previous track",
+      "screenshot": "Screenshot",
+      "nightLight": "Night light on/off",
+      "screenOff": "Screen off",
+      "lock": "Lock screen",
+      "suspend": "Sleep",
+      "reboot": "Restart",
+      "poweroff": "Shut down"
+    },
+    "addTitle": "Add a command",
+    "editTitle": "Change command",
+    "namePlaceholder": "e.g. Volume up",
+    "commandPlaceholder": "e.g. modern volume up",
+    "addCommand": "Add command",
+    "saveCommand": "Save",
+    "cancel": "Cancel",
+    "edit": "Change",
+    "remove": "Remove",
+    "nameLabel": "Name on the phone",
+    "commandLabel": "Command",
+    "commandHint": "Runs on this computer as you, like in a terminal.",
+    "commandsEmpty": "No commands yet.",
+    "removeTitle": "Remove command?",
+    "removeBody": "\"{name}\" disappears from the phone. You can add it again any time.",
+    "group": {
+      "sound": "Sound",
+      "media": "Music and video",
+      "screen": "Screen",
+      "power": "Power"
+    },
+    "ringTitle": "Ring the phone?",
+    "ringBody": "{name} rings at full volume, even when it is on silent, until you stop it on the phone: tap Found it (or the notification) there.",
+    "ringConfirm": "Ring now",
+    "browseTitle": "Phone files",
+    "browseInstalling": "Installing sshfs, which opening phone files needs. Try again once it is done.",
+    "browseAskAdmin": "Opening phone files needs sshfs. Ask an administrator to install it.",
+    "browseFailed": "The phone's files could not be opened. Is file access allowed in KDE Connect on the phone?",
+    "browseFailedWhy": "The phone's files could not be opened: {why}",
+    "back": "Back",
+    "choosePreset": "Pick a ready-made command",
+    "choosePresetHint": "Sound, music, screen and power, ready to use.",
+    "chooseCustom": "Write your own",
+    "chooseCustomHint": "Any command, with the name the phone shows.",
+    "openSettings": "Smartphone settings"
+  },
+  "tour": {
+    "progress": "Step {n} of {count}",
+    "end": "End tour",
+    "back": "Back",
+    "next": "Next",
+    "begin": "Start",
+    "finish": "Done",
+    "startAgain": "Start tour",
+    "welcome": {
+      "title": "Welcome to ModernOS",
+      "body": "A guided look around, about {minutes} minutes. Every step opens the real thing it talks about, so you can try it right away; Next shows the next part. Shortcuts use the SUPER key: the Windows key on your keyboard (⌘ on a Mac keyboard)."
+    },
+    "bar": {
+      "title": "The top bar",
+      "left": "On the left: the grid button opens the launcher, the robot opens the assistant, the numbers are your workspaces (click one to switch, + adds one), and whatever is playing has its own controls.",
+      "clock": "In the middle: the date and time. Click it for the calendar; connect your calendar there to see your events.",
+      "right": "On the right: weather, Wi-Fi and Bluetooth, the volume, your open apps, the battery, the control panel and the power button. Click any of them for more. Settings → Bar decides what sits where."
+    },
+    "controlCenter": {
+      "title": "Control panel",
+      "tiles": "Tiles for Wi-Fi, Bluetooth, Do not disturb, an alarm, the power mode and a screenshot. Click a tile to switch it on or off.",
+      "levels": "Below the tiles: volume and screen brightness, and how busy your computer is. The buttons at the top open the keyboard shortcuts, the App Store and Settings.",
+      "inbox": "Your notifications collect at the bottom. Click one to open the app it came from, or clear them all."
+    },
+    "launcher": {
+      "title": "Find and start apps",
+      "search": "Type a few letters to find an app or a Settings page, then press Enter. You do not need to type the whole name.",
+      "calc": "Start with = to calculate. The result appears as you type.",
+      "emoji": "Start with : to find an emoji by its name, then pick it to copy it.",
+      "files": "Start with / to search the files in your home folder by name. Enter opens the file.",
+      "web": "Start with ? to search the web in your browser. The search engine is set in Settings → Applications.",
+      "apps": "The grid shows every installed app. Drag an app onto the dock to pin it there."
+    },
+    "dock": {
+      "title": "The dock",
+      "body": "Your favourite apps at the bottom. Click to open or switch to an app; a dot shows it is open. Drag an app from the launcher onto the dock to pin it, or drag it off the dock to unpin it. Dropping an app on the trash at the end uninstalls it. Settings → Dock changes how it looks."
+    },
+    "overview": {
+      "title": "Every window at a glance",
+      "body": "The Overview shows all open windows; click one to go there. Alt + Tab jumps back to the window you used before, or opens the Overview while you hold Alt."
+    },
+    "trackpad": {
+      "title": "Touchpad gestures",
+      "body": "Swipe three fingers up to open the Overview and down to close it. Swipe three fingers left or right to move between workspaces. Two fingers scroll."
+    },
+    "files": {
+      "title": "Files",
+      "places": "The file manager. On the left: your home folder, favourites, Downloads, pictures, videos, your drives and the trash. The field at the top shows where you are: type a folder path to go there, or a name to search. Space shows a quick preview of a file.",
+      "new": "+ creates a new folder or an empty file here. Copy, cut and paste work with the usual keys, and Ctrl + Z undoes your last step.",
+      "sort": "Sort by name, date created, date changed or size, upwards or downwards. Here you also choose folders first and whether hidden files are shown.",
+      "details": "Options: which details are shown under each file (size, created, changed, type), and whether Recent and Network appear on the left.",
+      "view": "This button switches between large tiles and a compact list. Right-click a file for everything else: open with, rename, compress, properties and more."
+    },
+    "screenshots": {
+      "title": "Screenshots and screen tools",
+      "capture": "Print opens these tools. Capture takes a picture: drag over an area, or choose Window or Full screen above. The picture is saved and copied, ready to paste.",
+      "record": "Record makes a video of an area, a window or the screen. A stop button appears at the top; press Print again to stop.",
+      "text": "Copy text: drag over any text on screen, even in a picture, and it is copied as text you can paste.",
+      "qr": "Read a QR code: drag over the code and its content, for example a link, is copied. The pipette next to the tools picks a colour from the screen."
+    },
+    "clipboard": {
+      "title": "Clipboard history",
+      "body": "Everything you copied, to paste again later: click an entry to copy it once more. Passwords and one-time codes are never kept. Turn the history off under Settings → Privacy."
+    },
+    "wallpaper": {
+      "title": "Change the wallpaper",
+      "body": "Pick a picture, or fetch new ones. The colours of the whole desktop, from the bar to your apps, follow the wallpaper you choose."
+    },
+    "customize": {
+      "title": "Make it yours",
+      "design": "Settings → Design: light or dark, the colour style, night light, how windows are arranged, rounded corners, transparency, font and pointer size, and animations.",
+      "bar": "Settings → Bar: where the bar sits, what it shows on the left, in the middle and on the right, and the clock and calendar.",
+      "dock": "Settings → Dock: turn the dock on or off, its background, the all-apps button, names under the icons, and whether it hides by itself.",
+      "launcher": "Settings → Launcher: which kinds of results it finds and the signs that start them, like = for the calculator."
+    },
+    "store": {
+      "title": "App Store",
+      "discover": "Discover shows popular apps. Click an app for pictures and details, then Install. You are asked for your password; nothing else to set up.",
+      "category": "Categories on the left sort apps by what they do: graphics, office, games, development and more.",
+      "search": "Search by name or by what you want to do, for example WhatsApp or a photo editor. Web apps like WhatsApp and the Proton apps are here too.",
+      "installed": "Installed lists everything you added. Open an app from here, pin it to the dock, or remove it with the trash button.",
+      "searchWord": "WhatsApp"
+    },
+    "settings": {
+      "title": "Settings for everyday work",
+      "apps": "Applications: which app opens what (browser, mail, files, pictures, videos, text), and which apps start when you sign in.",
+      "network": "Network: Wi-Fi networks, the cable connection, and a speed test.",
+      "bluetooth": "Bluetooth: pair headphones, mice and keyboards. Click a device to connect or forget it.",
+      "printers": "Printers: printers on your network or USB are found by themselves and work without a driver. Add one, print a test page or set your default.",
+      "keyboard": "Keyboard & Mouse: your keyboard layout, key repeat, and an overview of all shortcuts.",
+      "privacy": "Privacy: notifications and quiet hours, the clipboard history, and the services connected to this computer.",
+      "backup": "Backup: snapshots of the system, which can be taken before every update, so you can go back to an earlier state.",
+      "update": "Update: shows when updates are ready and installs ModernOS and your apps together."
+    },
+    "phoneAi": {
+      "title": "Your phone and the assistant",
+      "phone": "Settings → Smartphone pairs your phone through KDE Connect: a shared clipboard, its notifications here, and commands it can run on this computer.",
+      "ai": "Settings → AI chooses who answers: an AI on this computer, or Gemini or ChatGPT with your own account. Open the assistant with SUPER + A or the robot in the bar."
+    },
+    "shortcuts": {
+      "title": "Keyboard shortcuts",
+      "body": "This list shows every keyboard shortcut, sorted by what they do. Open it any time with SUPER + K."
+    },
+    "manual": {
+      "title": "The Manual",
+      "body": "Everything about ModernOS, step by step, with a search. SUPER + Y opens it; Start tour in its title bar shows this tour again. Have fun!"
+    }
+  },
+  "privacy": {
+    "title": "In use",
+    "micOn": "Microphone in use",
+    "cameraOn": "Camera in use",
+    "screenOn": "Screen being shared",
+    "unknownApp": "By an app",
+    "hint": "The dot goes away as soon as nothing uses them any more."
+  },
+  "printers": {
+    "title": "Printers",
+    "print": "Print…",
+    "hint": "Printers on your Wi-Fi or network and printers on USB work without a driver. Adding or removing a printer asks for your password.",
+    "yours": "Your printers",
+    "emptyYours": "No printer added yet",
+    "emptyYoursHint": "Pick one below or add it by its address.",
+    "available": "Found printers",
+    "emptyFound": "No new printers found",
+    "emptyFoundHint": "Turn the printer on and connect it to the same network, or plug it in by USB, then search again.",
+    "searching": "Searching for printers…",
+    "byAddress": "Add by address",
+    "byAddressHint": "The printer's IP address or name, for example 192.168.1.20, or an ipp:// address.",
+    "addressPlaceholder": "192.168.1.20",
+    "add": "Add",
+    "adding": "Adding…",
+    "addBody": "Adds this printer so every app can print to it. You will be asked for your password.",
+    "jobs": "Print queue",
+    "cancelJob": "Cancel print job",
+    "default": "Default",
+    "state": {
+      "ready": "Ready",
+      "printing": "Printing",
+      "paused": "Paused"
+    },
+    "manageBody": "Address: {address}",
+    "makeDefault": "Make default",
+    "close": "Close",
+    "remove": "Remove",
+    "removeTitle": "Remove printer?",
+    "removeBody": "{name} is removed for all users. Waiting print jobs are cancelled. You can add it again at any time.",
+    "testPage": "Print test page",
+    "report": "Report a problem",
+    "noService": "The print service is not installed",
+    "serviceOff": "The print service is not running",
+    "setupHint": "Installs CUPS, printer discovery and driverless printing, and starts them. Asks for your password.",
+    "setup": "Set up printing",
+    "settingUp": "Setting up…",
+    "sent": "\"{name}\" was sent to the printer.",
+    "testSent": "Test page sent to {name}.",
+    "errors": {
+      "name": "That printer name is not allowed.",
+      "address": "That is not a printer address. Use an IP address, a name or an ipp:// address.",
+      "add": "The printer could not be added. Check that it is on and reachable, then try again.",
+      "remove": "The printer could not be removed.",
+      "default": "The default printer could not be changed.",
+      "testpage": "The test page is missing on this system.",
+      "print": "Printing failed. Check that the printer is on and has paper.",
+      "file": "This file cannot be read or is too large to print.",
+      "copies": "Choose between 1 and 99 copies.",
+      "options": "These print options are not supported.",
+      "pages": "Write pages like 1-3, 5.",
+      "job": "That print job does not exist.",
+      "cancel": "The print job could not be cancelled.",
+      "setup": "Setting up printing failed. Check the internet connection and try again.",
+      "denied": "The password was not entered, so nothing was changed.",
+      "crash": "The print tool stopped unexpectedly.",
+      "failed": "Something went wrong."
+    },
+    "dialog": {
+      "title": "Print",
+      "print": "Print",
+      "openSettings": "Open printer settings",
+      "sending": "Sending…",
+      "none": "No printer added yet. Add one in Settings → Printers.",
+      "noService": "Printing is not set up yet. Set it up in Settings → Printers.",
+      "printer": "Printer",
+      "copies": "Copies",
+      "fewer": "Fewer copies",
+      "more": "More copies",
+      "sides": "Sides",
+      "oneSided": "One-sided",
+      "twoSided": "Two-sided",
+      "twoSidedShort": "Flip on short edge",
+      "color": "Color",
+      "colorOn": "Color",
+      "mono": "Black and white",
+      "pages": "Pages",
+      "pagesBad": "Write pages like 1-3, 5.",
+      "pagesAll": "All",
+      "pagesSome": "Choose",
+      "pagesPlaceholder": "1-3, 5"
+    }
+  },
+  "taskManager": {
+    "title": "Taskmanager",
+    "launcherName": "Taskmanager",
+    "open": "Open the Taskmanager",
+    "nav": {
+      "performance": "Performance",
+      "apps": "Apps"
+    },
+    "perf": {
+      "cpu": "Processor",
+      "ram": "Memory",
+      "gpu": "Graphics",
+      "disk": "Storage",
+      "net": "Network",
+      "minute": "Last 60 seconds"
+    },
+    "stat": {
+      "usage": "Usage",
+      "clock": "Clock",
+      "temp": "Temperature",
+      "load": "System load",
+      "cores": "Cores / threads",
+      "processes": "Processes",
+      "used": "In use",
+      "free": "Available",
+      "total": "Total",
+      "swap": "Swap",
+      "slots": "Slots used",
+      "vram": "Video memory",
+      "power": "Power",
+      "driver": "Driver",
+      "read": "Read",
+      "write": "Write",
+      "link": "Connection",
+      "down": "Download",
+      "up": "Upload"
+    },
+    "apps": {
+      "name": "Name",
+      "cpu": "CPU",
+      "gpu": "GPU",
+      "mem": "Memory",
+      "disk": "Disk",
+      "end": "End",
+      "background": "Running in the background",
+      "shared": "Part of the ModernOS desktop",
+      "system": "System",
+      "desktop": "ModernOS desktop",
+      "services": "Background services",
+      "root": "System processes",
+      "empty": "No apps are running",
+      "summary": "{count} apps · CPU {cpu} · Memory {mem}",
+      "summaryGpu": "{count} apps · CPU {cpu} · GPU {gpu} · Memory {mem}",
+      "confirmTitle": "End {name}?",
+      "confirmBody": "{name} and everything it started stop right away. Work you have not saved in it is lost.",
+      "sharedWith": "Runs inside {name}"
+    },
+    "startFailed": "The Taskmanager could not start. Details: %s",
+    "a11y": {
+      "pageKey": "Ctrl+{n}",
+      "chart": "{name} over the last 60 seconds, now {value}",
+      "sortedDown": "sorted, highest first",
+      "sortedUp": "sorted, lowest first",
+      "sortBy": "press to sort by this column",
+      "row": "{name}: CPU {cpu}, GPU {gpu}, memory {mem}, disk {io}",
+      "none": "not measured",
+      "endHint": "Delete ends this app"
+    }
   }
 }

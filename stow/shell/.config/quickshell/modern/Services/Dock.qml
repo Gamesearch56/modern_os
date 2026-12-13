@@ -10,6 +10,11 @@ import "../Commons"
 Singleton {
     id: root
 
+    // The first-run tour shows an auto-hidden dock while it talks about it.
+    property bool tourReveal: false
+    // Length of the row of icons along the dock (DockScroller), so the
+    // tour can draw a frame that fits it.
+    property real rowLength: 0
     property bool dragActive: false
     property string dragId: ""
     property bool dragFromDock: false

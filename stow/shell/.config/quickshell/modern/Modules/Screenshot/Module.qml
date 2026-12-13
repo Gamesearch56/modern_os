@@ -36,7 +36,7 @@ Scope {
         LazyLoader {
             id: hudLoader
             required property var modelData
-            active: Screenshot.hudOpen && !Recording.active
+            active: Screenshot.hudOpen && !Recording.active && !Recording.arming
 
             Hud {
                 screen: hudLoader.modelData
@@ -50,7 +50,7 @@ Scope {
         LazyLoader {
             id: recLoader
             required property var modelData
-            active: Recording.active
+            active: Recording.active || Recording.introShown
 
             RecordingBar {
                 screen: recLoader.modelData

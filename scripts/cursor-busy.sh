@@ -5,10 +5,13 @@
 # The theme swap below is the fallback when that plugin cannot load.
 # XCURSOR_THEME is left alone so the new process still starts with the arrow.
 #
-# Usage: cursor-busy.sh start [--for DESKTOP_ID] | watch GEN | restore
+# Usage: cursor-busy.sh start [--for DESKTOP_ID] | watch GEN | restore | prepare
 # With --for the watch ends only when that program's window opens (its
 # id, StartupWMClass or program name in the window class); another
 # program's window no longer ends it. restore puts the arrow back now.
+# prepare builds and loads the plugin (session start). A launch never
+# builds it: on a fresh boot that took long enough for the window to open
+# before anyone was watching, and the watch stayed until the next launch.
 set -euo pipefail
 
 # shellcheck source=lib/ensure-dir.sh
@@ -39,7 +42,7 @@ read_theme() {
         size=24
         if [[ -r "$cfg" ]] && command -v jq >/dev/null 2>&1; then
             theme=$(jq -r '.design.cursorTheme // "Bibata-Modern-Classic"' "$cfg")
-            size=$(jq -r '.design.cursorSize // 24' "$cfg")
+            size=$(jq -r '.design.cursorSize // 28' "$cfg")
         fi
     fi
     if [[ -z "$theme" || "$theme" == "null" ]]; then
@@ -154,6 +157,16 @@ compile_plugin() {
     printf '%s\n' "$ver" >"$stamp"
 }
 
+# Built for this Hyprland already (a cheap check, no compiler).
+plugin_ready() {
+    local so stamp ver
+    so="$(runtime_dir)/cursor-busy.so"
+    stamp="$(runtime_dir)/plugin.stamp"
+    [[ -f "$so" && -f "$stamp" ]] || return 1
+    ver=$(hyprctl version 2>/dev/null | head -n 1 || true)
+    [[ -n "$ver" && "$(<"$stamp")" == "$ver" ]]
+}
+
 load_plugin() {
     local so
     so="$(runtime_dir)/cursor-busy.so"
@@ -168,6 +181,11 @@ plugin_begin() {
     local shape="$1" out
     [[ "${MODERN_CURSOR_BUSY_DRY:-}" == 1 ]] && return 1
     command -v hyprctl >/dev/null 2>&1 || return 1
+    if ! plugin_ready; then
+        # This launch uses the theme swap; the next one gets the plugin.
+        setsid "$0" prepare </dev/null >/dev/null 2>&1 &
+        return 1
+    fi
     load_plugin || return 1
     out=$(hyprctl cursorbusy begin "$shape" 2>/dev/null || true)
     [[ "$out" == ok ]]
@@ -255,8 +273,9 @@ cmd_watch() {
         MODERN_CURSOR_GEN="$gen" \
         MODERN_CURSOR_BUSY_TIMEOUT="$timeout_s" \
         MODERN_CURSOR_HINTS="$(cat "$rt/hints" 2>/dev/null || true)" \
+        MODERN_CURSOR_BEFORE="$(cat "$rt/before" 2>/dev/null || true)" \
         python3 - <<'PY'
-import os, select, socket, time
+import json, os, select, socket, subprocess, time
 
 hints = [h for h in os.environ.get("MODERN_CURSOR_HINTS", "").split("\n") if h]
 
@@ -275,6 +294,20 @@ sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
 sock.connect(os.environ["MODERN_HYPR_SOCKET"])
 sock.setblocking(False)
 buf = ""
+
+# The window may have opened before this watch was listening. Any window
+# of the program that was not there at launch ends the watch now.
+if hints:
+    before = set(os.environ.get("MODERN_CURSOR_BEFORE", "").split())
+    try:
+        clients = json.loads(subprocess.run(["hyprctl", "clients", "-j"], capture_output=True,
+                                            text=True, timeout=3).stdout or "[]")
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        clients = []
+    for c in clients:
+        addr = str(c.get("address", "")).replace("0x", "")
+        if addr not in before and ours(str(c.get("class", ""))):
+            raise SystemExit(2)
 
 def current():
     try:
@@ -333,6 +366,12 @@ cmd_start() {
     gen=$(od -An -N8 -tu8 /dev/urandom | tr -d '[:space:]')
     printf '%s\n' "$gen" >"$rt/gen"
     launch_hints "$for_id" | awk 'NF && !seen[$0]++' >"$rt/hints" || true
+    # Windows already open, so the watch can tell a new one from them.
+    : >"$rt/before"
+    if [[ "${MODERN_CURSOR_BUSY_DRY:-}" != 1 ]] && command -v hyprctl >/dev/null 2>&1 \
+        && [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+        hyprctl clients -j 2>/dev/null | jq -r '.[].address | sub("^0x"; "")' >"$rt/before" 2>/dev/null || true
+    fi
     if [[ -n "$shape" ]] && plugin_begin "$shape"; then
         printf 'override\n' >"$rt/mode"
         shell_busy begin
@@ -368,8 +407,17 @@ case "${1:-}" in
     start) cmd_start "${2:-}" "${3:-}" ;;
     watch) cmd_watch "${2:-}" ;;
     restore) cmd_restore ;;
+    prepare)
+        command -v hyprctl >/dev/null 2>&1 || exit 0
+        [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] || exit 0
+        mkdir -p "$(runtime_dir)"
+        # One build at a time: a second launch during it just waits out.
+        exec 9>"$(runtime_dir)/prepare.lock"
+        flock -n 9 || exit 0
+        load_plugin || true
+        ;;
     *)
-        echo "usage: cursor-busy.sh start [--for DESKTOP_ID]|watch GEN|restore" >&2
+        echo "usage: cursor-busy.sh start [--for DESKTOP_ID]|watch GEN|restore|prepare" >&2
         exit 2
         ;;
 esac

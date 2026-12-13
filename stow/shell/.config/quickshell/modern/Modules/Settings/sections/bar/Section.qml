@@ -15,7 +15,7 @@ ColumnLayout {
 
     readonly property var catalog: [
         "launcher", "ai", "workspaces", "media", "taskbar", "clock",
-        "weather", "connectivity", "audio", "battery", "settings", "power"
+        "weather", "connectivity", "audio", "battery", "phone", "settings", "power"
     ]
 
     function widgetKey(id) {
@@ -35,7 +35,8 @@ ColumnLayout {
         let bar = {
             position: Config.bar.position || "top",
             style: "floating",
-            height: Config.bar.height || 36,
+            height: Config.bar.height || 38,
+            padding: Config.bar.padding ?? 8,
             edgeGap: Config.bar.edgeGap ?? 8,
             endGap: Config.bar.endGap ?? 8,
             autoHide: !!(Config.bar.autoHide),
@@ -134,18 +135,6 @@ ColumnLayout {
             showValue: true
             onMoved: (v) => { BarLayout.liveHeight = Math.round(v); }
             onCommitted: (v) => ConfigWrite.set("bar.height", Math.round(v))
-        }
-    }
-    MField {
-        labelKey: "settings.fields.typeScale"
-        MSlider {
-            from: 80
-            to: 140
-            value: Math.round((Config.typography.scale ?? 1) * 100)
-            showValue: true
-            suffix: "%"
-            onMoved: (v) => { Typography.liveScale = Math.round(v) / 100; }
-            onCommitted: (v) => ConfigWrite.set("typography.scale", Math.round(v) / 100)
         }
     }
     MField {

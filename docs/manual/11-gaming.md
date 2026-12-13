@@ -115,6 +115,16 @@ Choose **Battle.net** in the launcher. No setup file is needed:
 2. Later starts find the installed client and open it directly.
 3. Preparing Proton for the first start can take a few minutes.
 
+Battle.net, and the games you start from it such as WoW Forever, run with
+the newest Proton that Steam installed. To use another one, for example a
+GE-Proton, pick it under Settings → Gaming → **Proton version for
+Battle.net** (**Proton-Version für Battle.net**). The list shows every
+Proton build on this computer: Steam's own in all your Steam libraries,
+builds in `compatibilitytools.d` (such as GE-Proton) and the GE-Proton
+ModernOS installs. **Automatic** (**Automatisch**) goes back to Steam's
+newest. If the chosen build is removed later, Battle.net starts with the
+automatic one.
+
 Because there is no terminal, every problem appears as a notification,
 for example when the download fails or Battle.net closes right after
 starting. The details are written to `~/.local/state/modern/battlenet.log`.

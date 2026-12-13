@@ -112,7 +112,7 @@ Item {
         const cmd = entry.command || [];
         if (entry.runInTerminal && cmd.length) {
             root._armNew(stem, entry);
-            Apps.runInTerminal(cmd);
+            Apps.runInTerminal(cmd, stem);
             return true;
         }
         if (!entry.execute)

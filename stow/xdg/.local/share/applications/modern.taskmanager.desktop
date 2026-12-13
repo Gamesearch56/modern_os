@@ -1,0 +1,16 @@
+[Desktop Entry]
+Type=Application
+Name=ModernOS Taskmanager
+Name[de]=ModernOS Taskmanager
+GenericName=Task manager
+GenericName[de]=Taskmanager
+Comment=See what your computer is doing and end apps that hang.
+Comment[de]=Sieh, was dein Computer gerade tut, und beende Apps, die hängen.
+Keywords=task;manager;processes;performance;cpu;memory;ram;kill;end;Taskmanager;Prozesse;Leistung;Arbeitsspeicher;beenden;
+Keywords[de]=task;manager;processes;performance;cpu;memory;ram;kill;end;Taskmanager;Prozesse;Leistung;Arbeitsspeicher;beenden;
+Exec=modern-taskmanager
+Icon=modern-taskmanager
+Terminal=false
+Categories=Utility;System;Monitor;
+StartupNotify=false
+StartupWMClass=modern.taskmanager

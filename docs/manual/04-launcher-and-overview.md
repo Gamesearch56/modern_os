@@ -6,7 +6,7 @@ Four full-screen helpers let you find things quickly without hunting through men
 |---|---|---|
 | `SUPER + SPACE` | Launcher | Find and start apps |
 | `SUPER + TAB` | Overview | See every open window and jump to one |
-| `SUPER + DELETE` | Applications | See everything that runs, including background apps, and end tasks |
+| `SUPER + DELETE` | Taskmanager | Graphs of your computer's load and what each app uses; end apps that hang |
 | `SUPER + K` | Keyboard shortcuts | Look up any shortcut |
 
 SUPER is the key with the Windows or logo symbol. Labels are given in English with the German label in parentheses. You can switch the desktop language in System Settings under Language & Time (Sprache & Zeit).
@@ -34,7 +34,24 @@ You don't have to type a whole word. The letters only need to appear in the righ
 
 The system's own windows show up in the results as well. Typing "settings" offers System Settings (Systemeinstellungen), and "store" offers the App Store. These English words work in every desktop language, and so do the translated names.
 
+Settings pages are found too. Type "wifi", "dock" or "Energie" and the matching page of System Settings is listed under the apps; Enter opens Settings on that page.
+
 If nothing matches, the list says No results (Keine Ergebnisse).
+
+### Search with a sign in front
+
+Type one of these signs first to search for something other than apps. Each one lists only its own results. Rest the pointer on the ? at the right end of the search field to see this list in the launcher.
+
+| Type | Finds | Enter |
+|---|---|---|
+| `:` and a word, e.g. `:heart` | Emoji by their English name | Copies the emoji, ready to paste |
+| `/` and part of a name, e.g. `/report` | Files and folders in your home folder | Opens the file, or the folder in the file manager |
+| `w ` and a word, e.g. `w steam` | Open windows | Switches to that window, also on another workspace |
+| `?` and words, e.g. `?weather berlin` | A web search | Opens it in your browser, with Startpage unless you pick another search engine under Settings → Applications (Anwendungen) → Search engine (Suchmaschine) |
+
+On an older installation the emoji list may be missing; the launcher then offers to install it (package unicode-emoji, asks for your password).
+
+File search skips hidden folders and gives up after a second, so very deep folders may not be listed.
 
 ### Calculate
 
@@ -102,14 +119,14 @@ Apps that run in the background, such as mail, calendar and messenger apps start
 
 ## Applications: what's running
 
-Press `SUPER + DELETE`, or click the window icon on the right side of the bar, to open Applications (Anwendungen). It is a list of everything that runs right now: normal windows, apps in the background, and small tray helpers. Each entry tells you which workspace it is on, or says Background (Hintergrund).
+Click the window icon on the right side of the bar to open Applications (Anwendungen). It is a list of everything that runs right now: normal windows, apps in the background, and small tray helpers. Each entry tells you which workspace it is on, or says Background (Hintergrund).
 
 If nothing is running, it shows No running apps (Keine laufenden Apps). When a fullscreen app is in front, such as a game or a video, the list opens on top of it.
 
 ### With the mouse
 
 - Click an entry to go to it. A background app is brought to the workspace you are on.
-- Middle-click an entry, or click its close button, to end it.
+- Middle-click an entry, or click its End (Beenden) button, to end it.
 - Right-click an entry for more actions:
 
 | Action | What it does |
@@ -119,7 +136,7 @@ If nothing is running, it shows No running apps (Keine laufenden Apps). When a f
 | Float (Schwebend) | Switches the window between tiled and floating |
 | Fullscreen (Vollbild) | Switches fullscreen on or off |
 | Toggle split (Teilung umschalten) | Switches the window's tile between side by side and stacked |
-| Close (Schließen) | Ends the app |
+| End (Beenden) | Ends the app |
 
 ### With the keyboard
 
@@ -135,6 +152,19 @@ If nothing is running, it shows No running apps (Keine laufenden Apps). When a f
 Ending an app here also ends the processes it started, which is handy when a program hangs. Apps that start automatically at sign-in are treated more gently. The first close sends them to the background, so they can keep showing notifications. Closing them again from there really ends them. Which apps start at sign-in is set in Settings → Applications (Anwendungen) under Autostart.
 
 See [Windows and workspaces](05-windows-and-workspaces.md) for more about the background.
+
+## Taskmanager
+
+Press `SUPER + DELETE`, or the small button beside Performance (Leistung) in the Control panel, to open the Taskmanager. The same button at the top of Applications (Anwendungen) opens it on its Apps page. Press `SUPER + DELETE` again to close it. If a game covers the whole screen, it leaves fullscreen first, so the Taskmanager is never hidden behind it.
+
+- **Performance (Leistung)** has a card each for the processor, graphics card, memory, storage and network, each with a small graph. Click one to see its graph for the last minute and all its figures, such as temperature, clock, video memory, and read and write speed.
+- **Apps** lists every running app with how much processor (CPU), graphics card (GPU), memory (Arbeitsspeicher) and disk (Datenträger) it uses right now. GPU shows a dash when the graphics driver does not report it per app. Click a column name to sort by it. Click again to reverse the order.
+
+To end an app that hangs, click the × in its row and confirm with End (Beenden). Work you have not saved in that app is lost. The two rows under System, ModernOS desktop (ModernOS-Oberfläche) and Background services (Hintergrunddienste), are shown so you can see what they use. They cannot be ended here.
+
+Ctrl+1 and Ctrl+2 switch between the two pages. Esc closes the window.
+
+The Taskmanager works without a mouse: Up and Down switch between Performance and Apps, Right goes into the page and Left back, Tab moves between the parts, Up and Down walk the cards and the app list, Enter picks a card or sorts by a column name, and Delete ends the selected app after you confirm. Screen readers read each app with all its figures.
 
 ## The keyboard shortcut sheet
 

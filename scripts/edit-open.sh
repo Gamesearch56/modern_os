@@ -1,18 +1,24 @@
 #!/usr/bin/env bash
 # Open one picture in the Imageviewer's edit mode, or one video in the
-# Mediaplayer's (screenshot and recording notifications, Files context
-# menu). Exit 3 when the file cannot be edited there, so the caller falls
-# back to showing it in the file manager.
+# Mediaplayer's (Files context menu). With --view the same apps open it
+# for viewing (screenshot and recording notifications). Exit 3 when the
+# file is not for them, so the caller falls back to showing it in the
+# file manager.
 #
-# Usage: edit-open.sh [--can] PATH
+# Usage: edit-open.sh [--can|--view] PATH
 #   --can   exit 0 when PATH can be edited, 3 when not; open nothing.
+#   --view  open it in view mode, not edit mode.
 # MODERN_EDIT_DRY=1 prints the command instead of running it.
 set -euo pipefail
 
 dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 can=0
+edit=(--edit)
 if [[ "${1:-}" == "--can" ]]; then
     can=1
+    shift
+elif [[ "${1:-}" == "--view" ]]; then
+    edit=()
     shift
 fi
 path="${1:-}"
@@ -36,8 +42,8 @@ PY
 )"
 
 case "$kind" in
-    image) cmd=("$dir/modern-imageviewer" --edit "$path") ;;
-    video) cmd=("$dir/modern-mediaplayer" --edit "$path") ;;
+    image) cmd=("$dir/modern-imageviewer" "${edit[@]}" "$path") ;;
+    video) cmd=("$dir/modern-mediaplayer" "${edit[@]}" "$path") ;;
     *) exit 3 ;;
 esac
 

@@ -40,7 +40,7 @@ Scope {
                 iconName: "modern-store-symbolic"
                 actionKey: Store.detailName.length ? "store.back" : ""
                 actionIcon: Store.detailName.length ? "go-previous" : ""
-                titleColumnWidth: Tokens.spacing.xxl * 9
+                titleColumnWidth: card.sideWidth
                 busy: Store.loading || Store.detailLoading || Store.mutating.length > 0
                 onClosed: Store.hide()
                 onActionClicked: Store.goBack()
@@ -71,7 +71,7 @@ Scope {
                     spacing: Tokens.spacing.lg
 
                     MPane {
-                        Layout.preferredWidth: Tokens.spacing.xxl * 9
+                        Layout.preferredWidth: card.sideWidth
                         Layout.fillHeight: true
 
                         Nav {
@@ -141,11 +141,13 @@ Scope {
                 titleKey: ask.action === "remove"
                     ? "store.confirmRemove"
                     : (ask.action === "update" ? "store.confirmUpdate" : "store.confirmInstall")
-                titleParams: ({ name: ask.pkgName })
-                bodyKey: ask.action === "remove"
+                titleParams: ({ name: Store.titleFor(ask.pkgName) })
+                // A web app is a browser window added to your apps.
+                bodyKey: ask.pkgName.indexOf("webapp-") === 0 && ask.action === "install" ? "store.confirmInstallWebBody"
+                    : ask.action === "remove"
                     ? "store.confirmRemoveBody"
                     : (ask.action === "update" ? "store.confirmUpdateBody" : "store.confirmInstallBody")
-                bodyParams: ({ name: ask.pkgName })
+                bodyParams: ({ name: Store.titleFor(ask.pkgName) })
                 confirmKey: ask.action === "remove"
                     ? "store.remove"
                     : (ask.action === "update" ? "store.update" : "store.install")

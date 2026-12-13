@@ -211,9 +211,9 @@ else
     err "session_apps must launch Vivaldi --app on the main profile and pin special:background"
 fi
 
-WA_DESK="$ROOT/stow/xdg/.local/share/applications/whatsapp.desktop"
-MAIL_DESK="$ROOT/stow/xdg/.local/share/applications/proton-mail.desktop"
-CAL_DESK="$ROOT/stow/xdg/.local/share/applications/proton-calendar.desktop"
+WA_DESK="$ROOT/install/webapps/whatsapp.desktop"
+MAIL_DESK="$ROOT/install/webapps/proton-mail.desktop"
+CAL_DESK="$ROOT/install/webapps/proton-calendar.desktop"
 if grep -Fq -- '--app=https://web.whatsapp.com' "$WA_DESK" \
     && grep -Fq -- '--app=https://mail.proton.me' "$MAIL_DESK" \
     && grep -Fq -- '--app=https://calendar.proton.me' "$CAL_DESK" \
@@ -456,6 +456,38 @@ if grep -Fq 'ipc call launching begin' "$LAUNCH" \
     ok "every visible start reports to AppLaunch; background starts stay quiet"
 else
     err "modern-launch must report starts (launching begin, cursor --for) and skip them for --background"
+fi
+
+# Neovim and btop (Terminal=true) open in kitty: the window takes the
+# program's id as its class, or its start never ends.
+if grep -Fq 'Apps.runInTerminal(cmd, stem)' "$ROOT/stow/shell/.config/quickshell/modern/Services/HyprRaise.qml" \
+    && grep -Fq 'cmd = ["kitty"].concat(cls, ["-e"], args)' "$ROOT/stow/shell/.config/quickshell/modern/Services/Apps.qml"; then
+    ok "a terminal program's window carries its own class"
+else
+    err "runInTerminal must give the terminal window the program's class"
+fi
+
+T="$(mktemp -d)"
+mkdir -p "$T/share/applications" "$T/bin"
+printf '[Desktop Entry]\nType=Application\nName=Neovim\nExec=nvim %%F\nTerminal=true\n' >"$T/share/applications/nvim.desktop"
+printf '#!/bin/sh\necho "kitty $# $*"\n' >"$T/bin/kitty"
+chmod +x "$T/bin/kitty"
+got="$(XDG_DATA_HOME="$T/share" MODERN_LAUNCH_QUIET=1 PATH="$T/bin:$PATH" "$ROOT/scripts/modern-launch" nvim)"
+rm -rf "$T"
+if [ "$got" = "kitty 4 --class nvim -e nvim" ]; then
+    ok "modern-launch opens a terminal program in kitty under its own class"
+else
+    err "modern-launch nvim ran: $got"
+fi
+
+# Proton Drive (a Vivaldi --app window) stayed "opening" until the
+# timeout: its window class was never recognised.
+if command -v node >/dev/null 2>&1; then
+    if node "$ROOT/tests/lib/launch-match.mjs" "$HYPR_AS" "$APPLAUNCH"; then
+        ok "web app windows end their start and match their desktop id"
+    else
+        err "window matching for web apps (launch-match.mjs above)"
+    fi
 fi
 
 if [ "$FAIL" -ne 0 ]; then

@@ -74,8 +74,15 @@ Singleton {
     readonly property int durationBluetoothWarm: 1000
     // 100% stays up long enough to read, then the shell restarts.
     readonly property int durationUpdateSettle: 400
+    // Night light schedule check.
+    readonly property int durationScheduleTick: 30000
+    // Alt+Tab: how long Alt is held before the Overview shows.
+    readonly property int durationSwitcherReveal: 160
     // After the link is up, before the one login update check. Wall clock.
     readonly property int durationBootSettle: 12000
+    // The first-run tour starts this long after the shell is up: the bar
+    // and the dock have mapped by then.
+    readonly property int durationTourStart: 1500
     // Boot and opening the update page share one search. A second automatic
     // search inside this gap is skipped; the search button ignores it.
     readonly property int durationUpdateCheckGap: 300000
@@ -93,6 +100,8 @@ Singleton {
     // second the launch indicator and the busy cursor give up on it.
     readonly property int durationLaunchSlow: 12000
     readonly property int durationLaunchGiveUp: 45000
+    // The tour opens sample windows, then the Overview on them.
+    readonly property int durationTourSamples: 1200
     // After a start, how long more windows of that program (Steam's login,
     // then its library) still open on the workspace it was started on.
     readonly property int durationLaunchHome: 30000
@@ -128,13 +137,17 @@ Singleton {
     readonly property int bluetoothProfileMs: root.durationBluetoothProfile
     readonly property int bluetoothWarmMs: root.durationBluetoothWarm
     readonly property int updateSettleMs: root.durationUpdateSettle
+    readonly property int scheduleTickMs: root.durationScheduleTick
+    readonly property int switcherRevealMs: root.durationSwitcherReveal
     readonly property int bootSettleMs: root.durationBootSettle
+    readonly property int tourStartMs: root.durationTourStart
     readonly property int updateCheckGapMs: root.durationUpdateCheckGap
     readonly property int fileSettleMs: root.durationFileSettle
     readonly property int processWatchMs: root.durationProcessWatch
     readonly property int reportCaptureMs: root.durationReportCapture
     readonly property int followWatchMs: root.durationFollowWatch
     readonly property int launchFocusMs: root.durationLaunchFocus
+    readonly property int tourSamplesMs: root.durationTourSamples
     readonly property int launchSlowMs: root.durationLaunchSlow
     readonly property int launchGiveUpMs: root.durationLaunchGiveUp
     readonly property int launchHomeMs: root.durationLaunchHome

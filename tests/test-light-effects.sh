@@ -49,7 +49,8 @@ hl = {
     config = function(t)
         for k, v in pairs(t) do cfg[k] = v end
     end,
-    layer_rule = function(r) rule = r.name end,
+    -- The shell panels' rule; the tour backdrop adds its own after it.
+    layer_rule = function(r) if rule == "" then rule = r.name end end,
 }
 require("modules.general")
 local d, r, g = cfg.decoration, cfg.render, cfg.general

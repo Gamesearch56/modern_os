@@ -37,11 +37,13 @@ printf 'x' >"$TMP/anim.gif"
 printf 'x' >"$TMP/notes.txt"
 same "$ROOT/scripts/modern-imageviewer --edit $TMP/shot.png" \
     "$(MODERN_EDIT_DRY=1 "$ROOT/scripts/edit-open.sh" "$TMP/shot.png")" "a picture opens in the viewer's edit mode"
+same "$ROOT/scripts/modern-imageviewer $TMP/shot.png" \
+    "$(MODERN_EDIT_DRY=1 "$ROOT/scripts/edit-open.sh" --view "$TMP/shot.png")" "the screenshot notification opens the picture to view"
 for f in anim.gif notes.txt missing.png; do
     if "$ROOT/scripts/edit-open.sh" --can "$TMP/$f"; then err "$f should not be editable"; else ok "$f falls back to the file manager"; fi
 done
-has 'MediaEdit.open(file)' "$QS/Services/Notifications.qml" "an edit toast opens the edit mode"
-has 'Notifications.toastEdit' "$QS/Modules/Screenshot/Module.qml" "the screenshot notification opens the edit mode"
+has 'MediaEdit.view(file)' "$QS/Services/Notifications.qml" "a screenshot or recording toast opens the file to view, not to edit"
+has 'Notifications.toastEdit' "$QS/Modules/Screenshot/Module.qml" "the screenshot notification opens its file"
 has 'add("edit", "files.menu.edit"' "$QS/Modules/Files/ContextMenu.qml" "the Files menu offers Edit for pictures"
 want_images="$(cd "$ROOT/scripts/lib" && python3 -c 'import viewer_formats as f; print("|" + "|".join(sorted(e for e, v in f.FORMATS.items() if v[1] and e != "gif")) + "|")')"
 has "_images: \"$want_images\"" "$QS/Services/MediaEdit.qml" "Edit is offered for exactly the pictures the viewer can write"

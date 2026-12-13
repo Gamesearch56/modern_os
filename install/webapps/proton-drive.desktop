@@ -7,7 +7,7 @@ Comment=Proton Drive web app
 Comment[de]=Proton Drive als Web-App
 Exec=modern vivaldi --app=https://drive.proton.me
 TryExec=vivaldi-stable
-Icon=proton-pass
+Icon=proton-drive
 Terminal=false
 StartupNotify=true
 Categories=Network;FileTransfer;

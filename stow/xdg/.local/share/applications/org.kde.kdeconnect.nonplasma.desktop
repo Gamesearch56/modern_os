@@ -1,0 +1,7 @@
+[Desktop Entry]
+# Hidden: KDE Connect's tray indicator ("KDE-Connect-Anzeige") opens no
+# window, and Settings → Smartphone and the bar already cover it.
+Type=Application
+Name=KDE Connect Indicator
+Exec=kdeconnect-indicator
+NoDisplay=true

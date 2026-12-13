@@ -104,6 +104,71 @@ local emergency_kitty = readable(kitty_open) and hl.dsp.exec_cmd(kitty_open) or 
 -- action name -> dispatcher descriptor (or nil to skip if unbound)
 -- Named config `modern` is ~/.config/quickshell/modern. Bare `qs ipc`
 -- looks for a `default` instance that this desktop never starts.
+-- Alt+Tab (Services/Switcher): Tab steps through the windows, letting go
+-- of the modifier switches. The release bind below only calls the shell
+-- after a Tab, so a plain Alt press costs nothing.
+local switching = false
+local function switcher_step(dir)
+    return function()
+        switching = true
+        dispatch_exec("qs -c modern ipc call switcher " .. dir)
+    end
+end
+local function switcher_commit()
+    if switching then
+        switching = false
+        dispatch_exec("qs -c modern ipc call switcher commit")
+    end
+end
+
+-- SUPER + J does what fits the arrangement of the workspace in front:
+-- Tiles turns the split around, Main window swaps the focused window
+-- with the main one, Columns steps the column width (1/3, 1/2, 2/3, full).
+local arrange_msg = {
+    dwindle = "togglesplit",
+    master = "swapwithmaster",
+    scrolling = "colresize +conf",
+}
+local function active_layout()
+    local ok, ws = pcall(function() return hl.get_active_workspace and hl.get_active_workspace() end)
+    local name = ok and ws and ws.tiled_layout or nil
+    return arrange_msg[name] and name or "dwindle"
+end
+local function arrange()
+    hl.dispatch(hl.dsp.layout(arrange_msg[active_layout()]))
+end
+-- Columns run past the screen edge: SUPER + scroll wheel slides them.
+local function scroll_columns(dir)
+    return function()
+        if active_layout() == "scrolling" then
+            hl.dispatch(hl.dsp.layout("move " .. dir .. "col"))
+        end
+    end
+end
+
+-- The Taskmanager is its own process, so it opens even when the shell
+-- does not answer. A fullscreen window (a hung game) would cover it:
+-- leave fullscreen first, the way SUPER + F does, so auto-fullscreen
+-- does not put the game straight back over it.
+local function fullscreen_mode(w)
+    local m = w and w.fullscreen
+    if m == nil or m == false or m == 0 or m == "0" or m == "none" then
+        return false
+    end
+    return true
+end
+local function task_manager()
+    pcall(function()
+        local w = hl.get_active_window and hl.get_active_window()
+        if fullscreen_mode(w) and type(games) == "table" and games.toggle_fullscreen then
+            games.toggle_fullscreen()
+        end
+    end)
+    -- --toggle: pressed again while it is in front, it closes.
+    -- Through bash, so a launcher that lost its x bit still starts.
+    dispatch_exec("bash " .. paths.scripts .. "/modern-taskmanager --toggle")
+end
+
 local bindings = {
     launcher = hl.dsp.exec_cmd("qs -c modern ipc call launcher toggle"),
     aiChat = hl.dsp.exec_cmd("qs -c modern ipc call ai toggle"),
@@ -113,7 +178,11 @@ local bindings = {
     cheatsheet = hl.dsp.exec_cmd("qs -c modern ipc call cheatsheet toggle"),
     settings = hl.dsp.exec_cmd("qs -c modern ipc call settings toggle"),
     wallpaperPicker = hl.dsp.exec_cmd("qs -c modern ipc call wallpaper toggle"),
-    taskbar = hl.dsp.exec_cmd("qs -c modern ipc call taskbar toggle"),
+    -- The keybind kept its old name (taskbar) so saved configs carry over;
+    -- it opens the Taskmanager now (task_manager above).
+    taskbar = task_manager,
+    -- Auto-hide for the bar and the dock together (Services/HideUi).
+    hideUi = hl.dsp.exec_cmd("qs -c modern ipc call ui toggleHidden"),
     overview = hl.dsp.exec_cmd("qs -c modern ipc call overview toggle"),
     exitSession = hl.dsp.exit(),
     terminal = have_launch and app_cmd("terminal", "kitty.desktop") or emergency_kitty,
@@ -133,7 +202,7 @@ local bindings = {
     fullscreen = type(games) == "table" and games.toggle_fullscreen or hl.dsp.window.fullscreen(),
     toggleFloating = hl.dsp.window.float({ action = "toggle" }),
     pseudoTile = hl.dsp.window.pseudo(),
-    toggleSplit = hl.dsp.layout("togglesplit"),
+    toggleSplit = arrange,
     moveFocusLeft = hl.dsp.focus({ direction = "l" }),
     moveFocusRight = hl.dsp.focus({ direction = "r" }),
     moveFocusUp = hl.dsp.focus({ direction = "u" }),
@@ -168,6 +237,10 @@ local bindings = {
     screenshotWindow = hl.dsp.exec_cmd(modern .. " screenshot window"),
     screenshotFull = hl.dsp.exec_cmd(modern .. " screenshot full"),
     colorPicker = hl.dsp.exec_cmd("hyprpicker -a"),
+    clipboard = hl.dsp.exec_cmd("qs -c modern ipc call clipboard toggle"),
+    switcher = switcher_step("next"),
+    switcherBack = switcher_step("prev"),
+    workspaceLayout = hl.dsp.exec_cmd("qs -c modern ipc call layout cycle"),
     manual = hl.dsp.exec_cmd(paths.scripts .. "/modern-manual"),
     filePreview = hl.dsp.exec_cmd(modern .. " filepreview"),
     -- Through the CLI so the shortcut still files a report when the shell is down.
@@ -188,6 +261,9 @@ local overlay_actions = {
     controlCenter = true,
     powerMenu = true,
     cheatsheet = true,
+    clipboard = true,
+    switcher = true,
+    switcherBack = true,
     overview = true,
     wallpaperPicker = true,
     settings = true,
@@ -247,6 +323,36 @@ for action, dispatcher in pairs(bindings) do
         end
     end
 end
+
+-- Letting go of the Alt+Tab modifier switches to the chosen window. It
+-- passes through, so apps still see the key go up. Transparent: pressing
+-- Tab while Alt is held would otherwise shadow this release bind, and the
+-- Overview stayed open after letting go.
+local release_keys = {
+    ALT = { "ALT_L", "ALT_R" },
+    SUPER = { "SUPER_L", "SUPER_R" },
+    CTRL = { "CONTROL_L", "CONTROL_R" },
+    CONTROL = { "CONTROL_L", "CONTROL_R" },
+}
+do
+    local key = combo("switcher")
+    local mod = key and key:match("^%s*(%u+)%s*%+")
+    local opts = {
+        release = true,
+        transparent = true,
+        non_consuming = true,
+        dont_inhibit = true,
+        allow_input_capture = true,
+    }
+    for _, sym in ipairs(release_keys[mod or ""] or {}) do
+        hl.bind(mod .. " + " .. sym, switcher_commit, opts)
+        -- Still holding Shift from Alt+Shift+Tab.
+        hl.bind(mod .. " + SHIFT + " .. sym, switcher_commit, opts)
+    end
+end
+
+hl.bind("SUPER + mouse_down", scroll_columns("+"))
+hl.bind("SUPER + mouse_up", scroll_columns("-"))
 
 -- Emergency terminal only — does not replace keybinds.terminal / modern-launch.
 hl.bind("SUPER + RETURN", emergency_kitty)

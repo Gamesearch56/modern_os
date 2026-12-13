@@ -10,6 +10,12 @@ Singleton {
     id: root
 
     property bool active: false
+    // Between Record and the first frame: the stop card shows for a
+    // moment so the user sees how to end it, then fades out, and only
+    // then wf-recorder starts. The video never shows the tool.
+    property bool arming: false
+    property bool introShown: false
+    readonly property int _goneMs: Math.max(60, Motion.mediumMs + Motion.shortMs)
     property string _path: ""
     property bool _stopping: false
 
@@ -70,22 +76,54 @@ Singleton {
         }
     }
 
+    // The toolbar's layer fades out over the medium duration; the stop
+    // card then shows (introShown) and fades out the same way.
     Timer {
         id: hudGone
-        interval: Motion.shortMs
+        interval: root._goneMs
         property string mode: "region"
         property string geom: ""
         property string output: ""
-        onTriggered: root._run(hudGone.mode, hudGone.geom, hudGone.output)
+        onTriggered: {
+            root.introShown = true;
+            introDone.restart();
+        }
+    }
+
+    Timer {
+        id: introDone
+        interval: Math.max(1, Motion.recordingChromeMs)
+        onTriggered: {
+            root.introShown = false;
+            cardGone.restart();
+        }
+    }
+
+    Timer {
+        id: cardGone
+        interval: root._goneMs
+        onTriggered: {
+            root.arming = false;
+            root._run(hudGone.mode, hudGone.geom, hudGone.output);
+        }
     }
 
     function start(mode: string, geom: string, output: string) {
-        if (root.active)
+        if (root.active || root.arming)
             return;
         hudGone.mode = mode || "region";
         hudGone.geom = geom || "";
         hudGone.output = output || "";
+        root.arming = true;
         hudGone.restart();
+    }
+
+    function _cancelArming() {
+        hudGone.stop();
+        introDone.stop();
+        cardGone.stop();
+        root.introShown = false;
+        root.arming = false;
     }
 
     function _run(mode: string, geom: string, output: string) {
@@ -102,6 +140,10 @@ Singleton {
     }
 
     function stop() {
+        if (root.arming) {
+            root._cancelArming();
+            return;
+        }
         if (!root.active || root._stopping)
             return;
         root._stopping = true;

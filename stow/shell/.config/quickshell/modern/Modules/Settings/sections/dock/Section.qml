@@ -33,16 +33,34 @@ ColumnLayout {
         Layout.fillWidth: true
         spacing: Tokens.spacing.md
         MText {
-            key: "settings.fields.dockAutoHide"
+            key: "settings.fields.dockBackground"
             styleName: "bodyMedium"
             color: Colors.color.onSurfaceVariant
             Layout.fillWidth: true
         }
         MSwitch {
-            checked: DockLayout.autoHide
+            checked: DockLayout.background
             onToggled: (v) => {
-                DockLayout.liveAutoHide = v ? 1 : 0;
-                ConfigWrite.set("dock.autoHide", v);
+                DockLayout.liveBackground = v ? 1 : 0;
+                ConfigWrite.set("dock.background", v);
+            }
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Tokens.spacing.md
+        MText {
+            key: "settings.fields.dockAllApps"
+            styleName: "bodyMedium"
+            color: Colors.color.onSurfaceVariant
+            Layout.fillWidth: true
+        }
+        MSwitch {
+            checked: DockLayout.allApps
+            onToggled: (v) => {
+                DockLayout.liveAllApps = v ? 1 : 0;
+                ConfigWrite.set("dock.allApps", v);
             }
         }
     }
@@ -61,6 +79,24 @@ ColumnLayout {
             onToggled: (v) => {
                 DockLayout.liveShowNames = v ? 1 : 0;
                 ConfigWrite.set("dock.showNames", v);
+            }
+        }
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Tokens.spacing.md
+        MText {
+            key: "settings.fields.dockAutoHide"
+            styleName: "bodyMedium"
+            color: Colors.color.onSurfaceVariant
+            Layout.fillWidth: true
+        }
+        MSwitch {
+            checked: DockLayout.autoHide
+            onToggled: (v) => {
+                DockLayout.liveAutoHide = v ? 1 : 0;
+                ConfigWrite.set("dock.autoHide", v);
             }
         }
     }

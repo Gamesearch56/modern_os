@@ -9,6 +9,8 @@ ColumnLayout {
     property string labelKey: ""
     property string hintKey: ""
     property string hintValue: ""
+    // A question mark at the end of the label row; hovering it shows this.
+    property string helpKey: ""
     property alias labelExtra: labelSlot.data
     property alias headerExtra: headerSlot.data
     property int _labelExtras: 0
@@ -20,7 +22,7 @@ ColumnLayout {
     clip: false
 
     RowLayout {
-        visible: root.labelKey.length > 0 || root._labelExtras > 0 || headerSlot.children.length > 0
+        visible: root.labelKey.length > 0 || root._labelExtras > 0 || headerSlot.children.length > 0 || root.helpKey.length > 0
         Layout.fillWidth: true
         spacing: Tokens.spacing.sm
 
@@ -50,6 +52,43 @@ ColumnLayout {
             id: headerSlot
             spacing: Tokens.spacing.xs
             Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+        }
+
+        // A round question mark; hovering it opens the note.
+        Rectangle {
+            id: help
+            visible: root.helpKey.length > 0
+            implicitWidth: Tokens.icon.xs + Tokens.spacing.xxs
+            implicitHeight: Tokens.icon.xs + Tokens.spacing.xxs
+            radius: Tokens.radius.full
+            color: helpHover.hovered ? Colors.color.secondaryContainer : "transparent"
+            border.width: Tokens.stroke.focus * 3 / 4
+            border.color: helpHover.hovered ? Colors.color.primary : Colors.color.outline
+            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+            Accessible.role: Accessible.StaticText
+            Accessible.name: root.helpKey.length ? I18n.t(root.helpKey) : ""
+
+            MText {
+                anchors.centerIn: parent
+                value: "?"
+                styleName: "labelMedium"
+                font.bold: true
+                color: helpHover.hovered ? Colors.color.onSecondaryContainer : Colors.color.onSurfaceVariant
+            }
+
+            HoverHandler {
+                id: helpHover
+                cursorShape: Qt.WhatsThisCursor
+            }
+
+            MTooltip {
+                open: helpHover.hovered
+                key: root.helpKey
+                anchor: help
+                wrap: true
+                markdown: true
+                maxWidth: Tokens.spacing.xxl * 11
+            }
         }
     }
 

@@ -89,6 +89,7 @@ Item {
                     id: grab
                     anchors.fill: parent
                     canDrag: DockLayout.enabled && String(row.hit.id || "").length > 0
+                        && ["emoji", "emojiSetup", "window", "file", "web", "page", "calc", "command"].indexOf(row.hit.kind) === -1
                     onTapped: {
                         root.picked(row.index);
                         root.activated(row.index);

@@ -185,6 +185,33 @@ default settings, so you go straight to the desktop. A short welcome
 sequence with **Next**, **Back** and **Skip** only appears if your
 personal settings file is missing; it ends by opening System Settings.
 
+### The welcome tour
+
+Shortly after you reach the desktop for the first time, a tour starts,
+about six minutes. The rest of the screen dims and blurs, so the card
+and the part it talks about stand out; that part stays sharp, with an
+outline around it, and the card sits next to it. Each step opens what it
+talks about, so you can try it right away, and inside a step **Next**
+shows more of it: the launcher's search signs, the menus of Files, the
+capture tools, and the pages of Settings and the App Store. The dots on
+the card show how much of a step is left.
+
+The steps: the top bar, the control panel, the launcher, the dock, the
+Overview, touchpad gestures (on laptops), Files, screenshots and screen
+tools, the clipboard history, the wallpaper, making it yours (Design,
+Bar, Dock, Launcher), the App Store, the settings for everyday work
+(apps, network, Bluetooth, printers, keyboard, privacy, backup,
+updates), your phone and the assistant, the keyboard shortcuts, and
+this Manual.
+
+The tour runs on an empty workspace, so your open windows stay out of the way; when it ends you are taken back, unless the Manual is still open there.
+
+Press Enter or **Next** (**Weiter**) to go on, **Back** (**Zurück**) to
+go back, and **End tour** (**Tour beenden**) to stop. The tour
+shows up by itself only once. To see it again, open the Manual
+(`SUPER + Y`) and click **Start tour** (**Tour starten**) in its title
+bar.
+
 ## Language and keyboard layout
 
 You can change both at any time. Open **System Settings**

@@ -1,6 +1,11 @@
 {
   "popular": ["firefox", "libreoffice-fresh", "vlc", "gimp", "thunderbird", "discord", "obs-studio", "keepassxc", "steam", "signal-desktop", "telegram-desktop", "kdenlive"],
   "icons": {
+    "webapp-proton-mail": "proton-mail",
+    "webapp-proton-calendar": "proton-calendar",
+    "webapp-proton-drive": "proton-drive",
+    "webapp-proton-pass": "proton-pass",
+    "webapp-whatsapp": "whatsapp",
     "libreoffice-fresh": "libreoffice-writer",
     "obs-studio": "com.obsproject.Studio",
     "telegram-desktop": "telegram",
@@ -57,6 +62,11 @@
     "soundconverter": "soundconverter"
   },
   "apps": {
+    "webapp-proton-mail": {"title": "Proton Mail", "tags": ["mail", "email", "e-mail", "proton", "verschlüsselt", "encrypted", "web app"]},
+    "webapp-proton-calendar": {"title": "Proton Calendar", "tags": ["calendar", "kalender", "termine", "proton", "web app"]},
+    "webapp-proton-drive": {"title": "Proton Drive", "tags": ["cloud", "drive", "files", "dateien", "speicher", "proton", "web app"]},
+    "webapp-proton-pass": {"title": "Proton Pass", "tags": ["password", "passwort", "passwords", "passwörter", "proton", "web app"]},
+    "webapp-whatsapp": {"title": "WhatsApp", "tags": ["chat", "messenger", "whatsapp", "nachrichten", "web app"]},
     "firefox": {"title": "Firefox", "tags": ["browser", "web", "internet", "surfen"]},
     "chromium": {"title": "Chromium", "tags": ["browser", "web", "chrome", "google", "surfen"]},
     "torbrowser-launcher": {"title": "Tor Browser", "tags": ["browser", "anonym", "privacy", "privatsphäre", "tor"]},
@@ -210,15 +220,15 @@
   "categories": [
     {"id": "discover", "icon": "view-grid-symbolic"},
     {"id": "internet", "icon": "web-browser", "browse": "browser", "packages": ["firefox", "chromium", "thunderbird", "torbrowser-launcher", "evolution", "qbittorrent", "transmission-gtk", "filezilla", "nextcloud-client", "syncthing", "remmina", "newsflash", "warp"]},
-    {"id": "communication", "icon": "internet-chat", "browse": "chat", "packages": ["discord", "telegram-desktop", "signal-desktop", "element-desktop", "fractal", "dino", "mumble"]},
-    {"id": "office", "icon": "x-office-document", "browse": "office", "packages": ["libreoffice-fresh", "obsidian", "papers", "okular", "xournalpp", "pdfarranger", "simple-scan", "calibre", "foliate", "apostrophe", "gnome-calendar", "planify", "errands", "evince", "gnucash", "homebank", "gnumeric"]},
+    {"id": "communication", "icon": "internet-chat", "browse": "chat", "packages": ["webapp-whatsapp", "webapp-proton-mail", "discord", "telegram-desktop", "signal-desktop", "element-desktop", "fractal", "dino", "mumble"]},
+    {"id": "office", "icon": "x-office-document", "browse": "office", "packages": ["webapp-proton-calendar", "webapp-proton-drive", "libreoffice-fresh", "obsidian", "papers", "okular", "xournalpp", "pdfarranger", "simple-scan", "calibre", "foliate", "apostrophe", "gnome-calendar", "planify", "errands", "evince", "gnucash", "homebank", "gnumeric"]},
     {"id": "graphics", "icon": "applications-graphics", "browse": "image", "packages": ["gimp", "krita", "inkscape", "darktable", "digikam", "pinta", "shotwell", "gthumb", "loupe", "rawtherapee", "drawing", "blender", "freecad", "scribus"]},
     {"id": "multimedia", "icon": "applications-multimedia", "browse": "video", "packages": ["vlc", "obs-studio", "kdenlive", "audacity", "spotify-launcher", "handbrake", "celluloid", "totem", "kooha", "shotcut", "tenacity", "strawberry", "rhythmbox", "easyeffects", "gnome-sound-recorder", "snapshot", "picard", "soundconverter", "lmms", "ardour"]},
     {"id": "games", "icon": "applications-games", "browse": "game", "packages": ["steam", "lutris", "prismlauncher", "retroarch", "supertuxkart", "wine", "dolphin-emu", "ppsspp", "0ad", "luanti", "openttd", "wesnoth", "gamemode", "mangohud", "gamescope"]},
     {"id": "education", "icon": "applications-education", "browse": "education", "packages": ["anki", "gcompris-qt", "stellarium", "marble", "kalzium", "kgeography", "kstars", "step", "klettres"]},
     {"id": "development", "icon": "applications-development", "browse": "development", "packages": ["code", "git", "github-cli", "meld", "gitg", "lazygit", "neovim", "docker", "podman", "dbeaver", "python", "nodejs", "go", "rustup", "cmake", "gdb", "android-tools", "jq"]},
     {"id": "system", "icon": "applications-system", "browse": "monitor", "packages": ["mission-center", "resources", "gparted", "gnome-disk-utility", "baobab", "timeshift", "bleachbit", "gnome-boxes", "virt-manager", "gnome-firmware", "smartmontools", "btop", "htop", "nvtop"]},
-    {"id": "utilities", "icon": "applications-utilities", "browse": "utility", "packages": ["keepassxc", "bitwarden", "file-roller", "gnome-calculator", "qalculate-gtk", "gnome-clocks", "gnome-weather", "gnome-maps", "gnome-characters", "gnome-font-viewer", "fsearch", "seahorse", "veracrypt", "proton-vpn-gtk-app", "wireguard-tools", "gnome-text-editor", "fzf", "ripgrep", "fd", "bat", "eza", "tmux"]},
+    {"id": "utilities", "icon": "applications-utilities", "browse": "utility", "packages": ["webapp-proton-pass", "keepassxc", "bitwarden", "file-roller", "gnome-calculator", "qalculate-gtk", "gnome-clocks", "gnome-weather", "gnome-maps", "gnome-characters", "gnome-font-viewer", "fsearch", "seahorse", "veracrypt", "proton-vpn-gtk-app", "wireguard-tools", "gnome-text-editor", "fzf", "ripgrep", "fd", "bat", "eza", "tmux"]},
     {"id": "installed", "icon": "folder-download-symbolic"}
   ]
 }

@@ -27,6 +27,9 @@ Singleton {
     property var clipboard: []
     property string renaming: ""
     property bool menuOpen: false
+    // The tour opens a toolbar menu and lights up its button:
+    // "new" | "sort" | "details" | "view" (button only) | "".
+    property string tourMenu: ""
     property int _cover: 0
     readonly property bool covered: root._cover > 0 || root.menuOpen
     property string menuKind: ""

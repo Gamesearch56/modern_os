@@ -7,7 +7,7 @@ import "../../../../Services"
 ColumnLayout {
     id: root
     Layout.fillWidth: true
-    spacing: Tokens.spacing.md
+    spacing: Tokens.spacing.lg
 
     readonly property var seed: {
         void Theme.profiles;

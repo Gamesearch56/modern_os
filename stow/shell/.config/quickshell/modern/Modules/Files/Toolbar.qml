@@ -6,18 +6,18 @@ import "../../Services"
 
 RowLayout {
     id: root
-    property bool loading: false
+    property bool loading: false; readonly property int _room: [24, 18].filter(n => root.width >= Tokens.spacing.xxl * n).length // narrow: fewer buttons
     enabled: !Files.covered || FilesSearch.popup
     anchors.fill: parent
     spacing: Tokens.spacing.xs
 
     MIconButton { iconName: "go-previous"; key: "files.toolbar.back"; tip: true; enabled: FilesHistory.back.length > 0; onClicked: Files.back() }
-    MIconButton { iconName: "go-next"; key: "files.toolbar.forward"; tip: true; enabled: FilesHistory.forward.length > 0; onClicked: Files.forward() }
+    MIconButton { iconName: "go-next"; key: "files.toolbar.forward"; tip: true; visible: root._room >= 2; enabled: FilesHistory.forward.length > 0; onClicked: Files.forward() }
     MIconButton { iconName: "go-up"; key: "files.toolbar.up"; tip: true; onClicked: Files.up() }
     MIconButton {
         iconName: "view-refresh-symbolic"
         key: Files.place === "network" ? "files.network.rescan" : "files.menu.reload"
-        tip: true
+        tip: true; visible: root._room >= 1
         enabled: Files.place === "network" || Files.path.length > 0
         onClicked: Files.place === "network" ? FilesPlaces.reload() : Files.refresh()
     }
@@ -25,7 +25,7 @@ RowLayout {
     MTextField {
         id: search
         Layout.fillWidth: true
-        trailingIcon: "edit-find-symbolic"
+        trailingIcon: "edit-find-symbolic"; trailingClickable: true
         placeholderKey: "files.search.placeholder"
         captureEscape: true
         selectAllOnPress: search.text === root.locationText(); copyWhole: search.text === root.locationText()
@@ -42,7 +42,7 @@ RowLayout {
         }
         onUpPressed: root._move(-1)
         onDownPressed: root._move(1)
-        onAccepted: root._submit()
+        onAccepted: root._submit(); onTrailingClicked: root._submit()
         onEscaped: {
             if (suggest.open || FilesSearch.popup) {
                 root._closeQuick();
@@ -67,8 +67,8 @@ RowLayout {
         }
 
         // A short drag moves the window. A click still edits the path.
-        MTitleDrag {
-            anchors.fill: parent
+        MTitleDrag { // leaves the magnifier free to click
+            anchors.fill: parent; anchors.rightMargin: Tokens.spacing.xxl + Tokens.spacing.xs
             z: 10
             cursor: Qt.IBeamCursor
             threshold: Tokens.spacing.sm
@@ -99,28 +99,28 @@ RowLayout {
 
     SearchScope {}
 
-    MIconButton { iconName: "list-add"; key: "files.toolbar.new"; tip: true; enabled: Files.place === "folder" && Files.path.charAt(0) === "/"; onClicked: newMenu.open = !newMenu.open; NewMenu { id: newMenu } }
+    MIconButton { iconName: "list-add"; key: "files.toolbar.new"; tip: true; checked: newMenu.open; highlighted: Files.tourMenu === "new"; enabled: Files.place === "folder" && Files.path.charAt(0) === "/"; onClicked: newMenu.open = !newMenu.open; NewMenu { id: newMenu } }
     MIconButton {
         id: sortButton
         iconName: "view-sort-ascending"
-        key: "files.toolbar.sort"; tip: true
+        key: "files.toolbar.sort"; tip: true; checked: sortMenu.open; highlighted: Files.tourMenu === "sort" // open menu: active; the tour adds the ring
         onClicked: sortMenu.open = !sortMenu.open
         SortMenu { id: sortMenu }
     }
     MIconButton {
         iconName: "settings-configure"
-        key: "files.toolbar.details"; tip: true
+        key: "files.toolbar.details"; tip: true; visible: root._room >= 1; checked: detailsMenu.open; highlighted: Files.tourMenu === "details"
         onClicked: detailsMenu.open = !detailsMenu.open
         DetailsMenu { id: detailsMenu }
     }
     MIconButton {
         iconName: Files.view === "grid" ? "view-list-symbolic" : "view-grid-symbolic"
-        key: Files.view === "grid" ? "files.view.list" : "files.view.grid"; tip: true
+        key: Files.view === "grid" ? "files.view.list" : "files.view.grid"; tip: true; highlighted: Files.tourMenu === "view"
         onClicked: Files.setView(Files.view === "grid" ? "list" : "grid")
     }
     MIconButton {
         iconName: "utilities-terminal"
-        key: "files.toolbar.terminal"; tip: true
+        key: "files.toolbar.terminal"; tip: true; visible: root._room >= 2
         onClicked: { FilesPlaces.openTerminal(Files.path); Files.hide(); }
     }
 

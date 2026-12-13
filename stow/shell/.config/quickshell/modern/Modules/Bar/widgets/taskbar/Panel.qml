@@ -219,6 +219,7 @@ FocusScope {
         anchors.fill: parent
         titleKey: "bar.taskbar"
 
+        actions: MIconButton { iconName: "utilities-system-monitor-symbolic"; key: "taskManager.open"; tip: true; tabFocus: false; onClicked: { root.closeMenu(); Popups.dismiss(); Taskbar.hide(); TaskManager.launch("apps"); } }
         MPane {
             Layout.fillWidth: true
             Layout.fillHeight: true

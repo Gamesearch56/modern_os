@@ -99,10 +99,10 @@ Item {
         id: chrome
         width: root.width
         titleKey: "weather.detailTitle"
-
         actions: MIconButton {
             iconName: "view-refresh-symbolic"
             key: "weather.refresh"
+            tip: true
             busy: Weather.busy
             onClicked: Weather.refresh(true)
         }

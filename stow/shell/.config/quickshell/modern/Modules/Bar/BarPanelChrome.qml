@@ -36,6 +36,7 @@ ColumnLayout {
             tabFocus: false
             iconName: "window-close"
             key: "bar.close"
+            tip: true
             onClicked: Popups.dismiss()
         }
     }

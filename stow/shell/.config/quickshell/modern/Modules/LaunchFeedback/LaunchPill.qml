@@ -131,7 +131,7 @@ Item {
                 iconName: "window-close-symbolic"
                 key: "launch.stop"
                 tip: true
-                tipEdge: "top"
+                tipEdge: "left"
                 onClicked: root.stopRequested()
             }
         }

@@ -132,11 +132,14 @@ QtObject {
         root.host._pinWorkspace(n);
         const addr = root._addrHypr(address);
         const win = addr.length ? ", window = \"address:" + addr + "\"" : "";
-        const fol = follow === true ? ", follow = true" : "";
+        // Hyprland follows the window unless told not to; follow false
+        // leaves the user where they are.
+        const fol = follow === true ? ", follow = true" : follow === false ? ", follow = false" : "";
+        const legacy = follow === false ? "movetoworkspacesilent " : "movetoworkspace ";
         if (root.host._lua)
             root.host.dispatch("hl.dsp.window.move({ workspace = " + n + fol + win + " })");
         else if (addr.length)
-            root.host.dispatch("movetoworkspace " + n + ",address:" + addr);
+            root.host.dispatch(legacy + n + ",address:" + addr);
         else
             root.host.dispatch("movetoworkspace " + n);
     }

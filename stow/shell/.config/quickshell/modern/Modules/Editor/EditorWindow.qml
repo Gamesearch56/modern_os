@@ -87,6 +87,7 @@ FloatingWindow {
         SaveAsDialog {
             id: saveAs
         }
+        PrintPrompt {}
         GoToDialog {
             id: goTo
             pane: pane

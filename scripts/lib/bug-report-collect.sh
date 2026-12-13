@@ -64,6 +64,12 @@ _collect_system() {
         printf 'session: %s %s\n' "${XDG_SESSION_TYPE:-}" "${XDG_CURRENT_DESKTOP:-}"
         printf '\n$ git status --porcelain\n'
         git -C "$repo" status --porcelain 2>&1 | head -n 200 || true
+        # A program without its x bit cannot be started by the shell
+        # ("binary could not be found") and the app just times out.
+        printf '\n# programs without the executable bit (scripts/, install/)\n'
+        find "$repo/scripts" "$repo/install" -type f ! -perm -u+x 2>/dev/null | while IFS= read -r p; do
+            [ "$(head -c 2 "$p" 2>/dev/null)" = '#!' ] && printf '%s\n' "${p#"$repo"/}"
+        done | head -n 100 || true
     } >"$f"
     _grab failed-units.txt systemctl --failed --no-pager
     _grab failed-units.txt systemctl --user --failed --no-pager
@@ -123,6 +129,11 @@ _collect_hyprland() {
 _collect_logs() {
     local since="$1" state="${XDG_STATE_HOME:-$HOME/.local/state}/modern"
     _grab journal-user.txt journalctl --user -b --since="$since" --no-pager -o short-iso -n 5000
+    # Without a per-user journal file (volatile storage, a fresh install)
+    # --user finds nothing; the same lines sit in the system journal.
+    if grep -q 'No journal files were found' "$OUT/journal-user.txt" 2>/dev/null; then
+        _grab journal-user.txt journalctl -b "_UID=$(id -u)" --since="$since" --no-pager -o short-iso -n 5000
+    fi
     _grab journal-system.txt journalctl -b -p warning --since="$since" --no-pager -o short-iso -n 5000
     _grab journal-previous-boot.txt journalctl -b -1 -p err --no-pager -o short-iso -n 2000
     # Terminal colors in this log become noise once the file is read as text.
@@ -196,24 +207,31 @@ _collect_config() {
     return 0
 }
 
+# One part that stops (a file it cannot read, a command that fails under
+# set -e) must not cost the whole report: note it and go on with the rest.
+_collect_failed() {
+    printf '%s stopped with exit %s\n' "$1" "$2" >>"$OUT/collect-errors.txt"
+}
+
 # bug_report_collect <out-dir> <repo> <journal-since>
 bug_report_collect() {
     OUT="$1"
     local repo="$2" since="$3" f
     mkdir -p "$OUT"
     rm -f "$OUT"/*
-    _collect_system "$repo"
-    _collect_device
-    _collect_hyprland
-    _collect_logs "$since"
-    _collect_update "$repo"
-    _collect_hardware "$repo"
-    _collect_devices "$since"
-    _collect_games
-    _collect_apps
-    _collect_session "$since"
-    _collect_boot "$repo"
-    _collect_config
+    _collect_system "$repo" || _collect_failed _collect_system $?
+    _collect_device || _collect_failed _collect_device $?
+    _collect_hyprland || _collect_failed _collect_hyprland $?
+    _collect_logs "$since" || _collect_failed _collect_logs $?
+    _collect_update "$repo" || _collect_failed _collect_update $?
+    _collect_hardware "$repo" || _collect_failed _collect_hardware $?
+    _collect_devices "$since" || _collect_failed _collect_devices $?
+    _collect_printing "$since" || _collect_failed _collect_printing $?
+    _collect_games || _collect_failed _collect_games $?
+    _collect_apps || _collect_failed _collect_apps $?
+    _collect_session "$since" || _collect_failed _collect_session $?
+    _collect_boot "$repo" || _collect_failed _collect_boot $?
+    _collect_config || _collect_failed _collect_config $?
     for f in "$OUT"/*; do
         [ -f "$f" ] && _cap "$f"
     done

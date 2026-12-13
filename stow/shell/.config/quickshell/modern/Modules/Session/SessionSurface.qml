@@ -130,5 +130,16 @@ Item {
                 Layout.fillWidth: true
             }
         }
+
+        // Music keeps playing behind a lock; this pauses or skips it.
+        SessionMedia {
+            visible: root.mode === "lock" && Media.hasPlayer
+                && Config.design.bootScreen.mediaOnLock !== false
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.bottom: parent.bottom
+            anchors.bottomMargin: Tokens.spacing.xxl * 2
+            width: Math.min(parent.width - Tokens.spacing.xxl * 2, Tokens.spacing.xxl * 14)
+            onUsed: form.focusPassword()
+        }
     }
 }

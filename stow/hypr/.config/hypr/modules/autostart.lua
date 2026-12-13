@@ -50,6 +50,8 @@ hl.on("hyprland.start", function()
         .. "timeout 3 systemctl --user restart phylax || true) &'")
 
     hl.exec_cmd("sh -lc '" .. paths.scripts .. "/hypridle-apply.sh'")
+    -- Build the launch cursor plugin now, not on the first app start.
+    hl.exec_cmd("sh -lc '" .. paths.scripts .. "/cursor-busy.sh prepare >/dev/null 2>&1 &'")
     -- The ES8316 speaker amp hisses whenever its node is not playing,
     -- including with nothing else connected, and that hides the audio.
     hl.exec_cmd("sh -lc '" .. paths.scripts .. "/acp-speaker-gain.sh >/dev/null 2>&1 &'")

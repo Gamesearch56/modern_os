@@ -38,6 +38,7 @@ Right-click a file or folder for its menu:
 - The **modern_os** folder in the home folder is part of this desktop. Rename, Move to trash and Delete leave it where it is.
 - **Add to favorites** (Zu Favoriten, **Ctrl + D**).
 - **Compress to zip** (Als Zip komprimieren) and **Extract** (Entpacken).
+- **Print…** (Drucken…) for PDFs, pictures and text files: choose the printer, copies, one- or two-sided, colour or black and white, and which pages.
 - **Open with…** (Öffnen mit…) lists the programs for that kind of file: editors for a text file, players for music and videos, viewers for pictures. The default program comes first and says **Default** (Standard).
 - **Properties** (Eigenschaften): under **General** (Allgemein) the type, where the file is, its size (a folder's contents are counted for you), picture size or length, its dates, and how full the drive it is on is. Under **Permissions** (Berechtigungen) you choose for the owner, the group and everyone else between **No access**, **Read only** and **Read and change**, and whether a file may **Run as a program**. You can rename the file here too.
 
@@ -72,6 +73,7 @@ A simple, fast editor for notes and plain text files. Open it from the launcher,
 - The **File**, **Edit** (Bearbeiten) and **View** (Ansicht) menus hold every command, together with its shortcut.
 - **Find…** (Suchen…, **Ctrl + F**), **Replace…** (Ersetzen…, **Ctrl + H**) and **Go to line…** (Gehe zu Zeile…, **Ctrl + G**).
 - **F5** inserts the current **Time/Date** (Uhrzeit/Datum).
+- **Print…** (Drucken…, **Ctrl + P**) prints the text as you see it, saved or not.
 - In the View menu: word wrap (**Alt + Z**), **Monospace font** (Schrift mit fester Breite), **Status bar** (Statusleiste) and zoom.
 - **Save as** lets you choose the **Encoding** (Kodierung) and **Line endings** (Zeilenende).
 - If you close a file with unsaved changes, the editor asks first. Files you are not allowed to change are saved with **Save as** instead.
@@ -96,12 +98,13 @@ Open a picture from Files and the Imageviewer shows it, together with every othe
 | **Ctrl + C** / **Ctrl + Shift + C** | **Copy picture** (Bild kopieren) / copy its path |
 | **Del** | Move to trash (asks first) |
 | **Ctrl + E** | Show the picture in Files |
+| **Ctrl + P** | **Print…** (Drucken…) |
 
 Turning a picture only changes the view until you press **Ctrl + S**. The controls fade out after a few seconds without mouse movement.
 
 ### Marking up a picture
 
-Press **E** or the pencil button (**Edit** / Bearbeiten) to draw on the picture. Clicking a screenshot notification, or choosing **Edit** in the Files right-click menu, opens a picture this way straight away.
+Press **E** or the pencil button (**Edit** / Bearbeiten) to draw on the picture. Choosing **Edit** in the Files right-click menu opens a picture this way straight away.
 
 The bar at the bottom has:
 
@@ -142,7 +145,7 @@ The Mediaplayer plays both videos and music. When you open a file, the other fil
 
 ### Marking up a video
 
-Press **E** or the pencil button in the top bar (**Edit** / Bearbeiten) to draw on a video. Clicking a recording notification, or choosing **Edit** in the Files right-click menu, opens a video this way straight away.
+Press **E** or the pencil button in the top bar (**Edit** / Bearbeiten) to draw on a video. Choosing **Edit** in the Files right-click menu opens a video this way straight away.
 
 The video pauses when you start drawing. Every mark stays on screen for a few seconds from that moment: choose **2 s**, **4 s** or **8 s** next to **Shown for** (Sichtbar für) before you draw. Press **Space** to play on to the next spot. The tools are the same as in the Imageviewer: pen, highlighter, rectangle, ellipse, arrow, text and pixelate, in eight colors and three thicknesses.
 
@@ -161,12 +164,14 @@ The **App Store** is where you add and remove programs. Open it from the launche
 
 ### Installing and removing
 
-- Click **Install** or **Remove**. The store asks you to confirm and then asks for an administrator password.
+- Click **Install**, or the red trash button (**Remove** / Entfernen) on an installed app's page. The store asks you to confirm and then asks for an administrator password.
 - While it works, you can follow the progress and use **Copy log** (Protokoll kopieren) if something goes wrong.
 - Programs that ModernOS needs to run cannot be removed.
 - The store installs programs from the official Arch Linux software collection.
 
-When the dock is turned on, the details page also has **Add to Dock** (Zum Dock hinzufügen) or **Remove from Dock**.
+An installed app's page has **Open** (Öffnen) to start it. When the dock is turned on, it also has **Add to Dock** (Zum Dock hinzufügen) or **Remove from Dock**.
+
+Click an image to see it large.
 
 If updates are waiting, an **Updates available** button takes you to Settings > **Update** (Aktualisierung). See [Updates and backups](12-updates-and-backups.md).
 
@@ -208,13 +213,14 @@ ModernOS also includes a few popular apps, already set up:
 | Vivaldi | The web browser, themed to match the desktop | **SUPER + B**, private window **SUPER + Shift + B** |
 | Spotify | Music streaming | **SUPER + R** |
 | Steam | Games, see [Gaming](11-gaming.md) | |
-| Proton Pass | Password manager | |
 
 If the desktop ever misbehaves, **SUPER + Return** opens an emergency terminal.
 
 ### Web apps
 
-Proton Mail, Proton Calendar, Proton Drive and WhatsApp are included as web apps. Each opens in its own Vivaldi window, so it looks and behaves like a separate app. By default, Proton Mail, Proton Calendar and WhatsApp start hidden when you log in, so they can notify you. You can change this in Settings > **Applications** under **Autostart**.
+The installer's program list offers **Proton Suite** (Proton VPN, plus Proton Mail, Calendar, Drive and Pass) and **WhatsApp**. Mail, Calendar, Drive, Pass and WhatsApp are web apps: each opens in its own browser window, so it looks and behaves like a separate app. Proton Mail, Proton Calendar and WhatsApp start hidden when you log in, so they can notify you. You can change this in Settings > **Applications** under **Autostart**.
+
+Didn't tick them during installation? Each one is in the **App Store** (search for Proton or WhatsApp, or look under Communication, Office and Utilities), marked **Web app** (Web-App); **Install** adds it and the trash button removes it, without a password. Proton VPN is in the App Store as a normal app. In a terminal, `modern webapps add proton-suite`, `modern webapps list` and `modern webapps remove …` do the same.
 
 ### Default apps
 
@@ -225,9 +231,10 @@ Out of the box, ModernOS uses:
 | Job | App |
 |---|---|
 | Browser | Vivaldi |
-| Mail | Proton Mail |
-| Calendar | Proton Calendar |
-| Messenger | WhatsApp |
+| Search engine (for `?` in the launcher) | Startpage, or DuckDuckGo, Google, Bing, Brave Search, Ecosia, Qwant, Yahoo or Kagi |
+| Mail | Proton Mail, if installed |
+| Calendar | Proton Calendar, if installed |
+| Messenger | WhatsApp, if installed |
 | File manager | Files |
 | Video player | Mediaplayer |
 | Image viewer | Imageviewer |

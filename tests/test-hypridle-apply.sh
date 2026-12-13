@@ -61,9 +61,8 @@ fi
 
 printf '%s\n' '{"general":{}}' >"$MODERN_CONFIG_JSON"
 "$SCRIPT" --no-restart
-if grep -q 'timeout = 120' "$MODERN_HYPRIDLE_CONF" \
-    && grep -q 'timeout = 300' "$MODERN_HYPRIDLE_CONF" \
-    && grep -q 'timeout = 600' "$MODERN_HYPRIDLE_CONF" \
+if grep -q 'timeout = 300' "$MODERN_HYPRIDLE_CONF" \
+    && [ "$(grep -c 'timeout = 600' "$MODERN_HYPRIDLE_CONF")" = 2 ] \
     && grep -q 'timeout = 1800' "$MODERN_HYPRIDLE_CONF"; then
     ok "missing keys use defaults"
 else
@@ -130,6 +129,18 @@ if grep -F 'Paths.script("idle-inhibit.sh")' \
     ok "fullscreen/media inhibit uses ScreenSaver, not only logind"
 else
     err "IdleInhibit.qml must run idle-inhibit.sh"
+fi
+
+# On battery every wait halves, but never below a minute.
+printf '%s\n' '{"general":{"idleTimings":{"dimSec":100,"screenOffSec":300,"lockSec":0,"suspendSec":1800}}}' >"$MODERN_CONFIG_JSON"
+"$SCRIPT" --no-restart --battery
+if grep -q 'timeout = 60$' "$MODERN_HYPRIDLE_CONF" \
+    && grep -q 'timeout = 150$' "$MODERN_HYPRIDLE_CONF" \
+    && grep -q 'timeout = 900$' "$MODERN_HYPRIDLE_CONF" \
+    && [ "$(grep -c '^    timeout = ' "$MODERN_HYPRIDLE_CONF")" -eq 3 ]; then
+    ok "battery halves the waits, keeps Never"
+else
+    err "battery: $(cat "$MODERN_HYPRIDLE_CONF")"
 fi
 
 if [ "$FAIL" -ne 0 ]; then

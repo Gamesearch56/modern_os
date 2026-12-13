@@ -12,7 +12,8 @@ Flickable {
     boundsBehavior: Flickable.StopAtBounds
 
     SearchRank { id: rank }
-
+    // Columns a narrow list drops (type, created, updated, size), in a row. Full width shows all.
+    readonly property int _cols: [24, 20, 15, 11].filter(n => root.width >= Tokens.spacing.xxl * n).length
     readonly property var rows: {
         const folders = Files.foldersFirst;
         if (FilesSearch.active)
@@ -76,7 +77,7 @@ Flickable {
                 Layout.fillWidth: true
             }
             MText {
-                visible: Files.showSize && (Files.place !== "network" || FilesSearch.active)
+                visible: Files.showSize && root._cols >= 1 && (Files.place !== "network" || FilesSearch.active)
                 key: "files.details.size"
                 styleName: "labelSmall"
                 color: Colors.color.onSurfaceVariant
@@ -84,7 +85,7 @@ Flickable {
                 Layout.preferredWidth: facts.colSize
             }
             MText {
-                visible: Files.showCreated && (Files.place !== "network" || FilesSearch.active)
+                visible: Files.showCreated && root._cols >= 3 && (Files.place !== "network" || FilesSearch.active)
                 key: "files.details.created"
                 styleName: "labelSmall"
                 color: Colors.color.onSurfaceVariant
@@ -92,7 +93,7 @@ Flickable {
                 Layout.preferredWidth: facts.colDate
             }
             MText {
-                visible: Files.showModified && (Files.place !== "network" || FilesSearch.active)
+                visible: Files.showModified && root._cols >= 2 && (Files.place !== "network" || FilesSearch.active)
                 key: "files.details.updated"
                 styleName: "labelSmall"
                 color: Colors.color.onSurfaceVariant
@@ -100,7 +101,7 @@ Flickable {
                 Layout.preferredWidth: facts.colDate
             }
             MText {
-                visible: Files.showType && (Files.place !== "network" || FilesSearch.active)
+                visible: Files.showType && root._cols >= 4 && (Files.place !== "network" || FilesSearch.active)
                 key: "files.details.type"
                 styleName: "labelSmall"
                 color: Colors.color.onSurfaceVariant
@@ -175,7 +176,7 @@ Flickable {
                         onActiveFocusChanged: Files.typing = focused
                     }
                     MText {
-                        visible: Files.showSize && (Files.place !== "network" || FilesSearch.active)
+                        visible: Files.showSize && root._cols >= 1 && (Files.place !== "network" || FilesSearch.active)
                         Layout.preferredWidth: facts.colSize
                         horizontalAlignment: Text.AlignRight
                         styleName: "bodySmall"
@@ -184,7 +185,7 @@ Flickable {
                         text: facts.sizeText(row.modelData)
                     }
                     MText {
-                        visible: Files.showCreated && (Files.place !== "network" || FilesSearch.active)
+                        visible: Files.showCreated && root._cols >= 3 && (Files.place !== "network" || FilesSearch.active)
                         Layout.preferredWidth: facts.colDate
                         horizontalAlignment: Text.AlignRight
                         styleName: "bodySmall"
@@ -193,7 +194,7 @@ Flickable {
                         text: facts.whenText(row.modelData.created)
                     }
                     MText {
-                        visible: Files.showModified && (Files.place !== "network" || FilesSearch.active)
+                        visible: Files.showModified && root._cols >= 2 && (Files.place !== "network" || FilesSearch.active)
                         Layout.preferredWidth: facts.colDate
                         horizontalAlignment: Text.AlignRight
                         styleName: "bodySmall"
@@ -202,7 +203,7 @@ Flickable {
                         text: facts.whenText(row.modelData.mtime)
                     }
                     MText {
-                        visible: Files.showType && (Files.place !== "network" || FilesSearch.active)
+                        visible: Files.showType && root._cols >= 4 && (Files.place !== "network" || FilesSearch.active)
                         Layout.preferredWidth: facts.colType
                         horizontalAlignment: Text.AlignRight
                         styleName: "bodySmall"

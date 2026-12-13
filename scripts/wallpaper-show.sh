@@ -97,11 +97,11 @@ fi
 
 if [ -z "$KIND" ] && command -v jq >/dev/null 2>&1; then
     if [ -f "$DEFAULT_JSON" ] && [ -f "$LIVE_JSON" ]; then
-        KIND="$(jq -r -s '.[0] * .[1] | .design.wallpaperTransition // "fade"' "$DEFAULT_JSON" "$LIVE_JSON")"
+        KIND="$(jq -r -s '.[0] * .[1] | .design.wallpaperTransition // "random"' "$DEFAULT_JSON" "$LIVE_JSON")"
     elif [ -f "$LIVE_JSON" ]; then
-        KIND="$(jq -r '.design.wallpaperTransition // "fade"' "$LIVE_JSON")"
+        KIND="$(jq -r '.design.wallpaperTransition // "random"' "$LIVE_JSON")"
     elif [ -f "$DEFAULT_JSON" ]; then
-        KIND="$(jq -r '.design.wallpaperTransition // "fade"' "$DEFAULT_JSON")"
+        KIND="$(jq -r '.design.wallpaperTransition // "random"' "$DEFAULT_JSON")"
     fi
 fi
 

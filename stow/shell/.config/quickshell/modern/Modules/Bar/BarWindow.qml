@@ -28,8 +28,12 @@ PanelWindow {
         void Config.generation;
         if (which === "center")
             return (Config.bar.center || []).slice();
-        if (which === "right")
-            return (Config.bar.right || []).slice();
+        if (which === "right") {
+            // The privacy dot is not a pickable widget: it leads the right
+            // island whenever the mic, a camera or the screen is in use.
+            const right = (Config.bar.right || []).slice();
+            return PrivacyWatch.active ? ["privacy"].concat(right) : right;
+        }
         return (Config.bar.left || []).slice();
     }
 
@@ -208,7 +212,7 @@ PanelWindow {
             RowLayout {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                height: BarLayout.height
+                height: BarLayout.thickness
                 spacing: Tokens.spacing.sm
 
                 IslandRow {
@@ -241,7 +245,7 @@ PanelWindow {
             ColumnLayout {
                 anchors.top: parent.top
                 anchors.horizontalCenter: parent.horizontalCenter
-                width: BarLayout.height
+                width: BarLayout.thickness
                 spacing: Tokens.spacing.sm
 
                 IslandRow {

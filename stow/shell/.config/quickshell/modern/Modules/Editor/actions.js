@@ -10,6 +10,7 @@ var list = [
     { id: "open", key: "editor.actions.open", icon: "document-open", keys: ["Ctrl+O"], menu: "file" },
     { id: "save", key: "editor.actions.save", icon: "document-save", keys: ["Ctrl+S"], menu: "file" },
     { id: "saveAs", key: "editor.actions.saveAs", icon: "document-save-as", keys: ["Ctrl+Shift+S"], menu: "file" },
+    { id: "print", key: "editor.actions.print", icon: "document-print", keys: ["Ctrl+P"], menu: "file" },
     { id: "reveal", key: "editor.actions.reveal", icon: "folder-open", keys: [], menu: "file" },
     { id: "trash", key: "editor.actions.trash", icon: "user-trash", keys: [], menu: "file", danger: true },
     { id: "close", key: "editor.actions.close", icon: "window-close", keys: ["Ctrl+W"], menu: "file" },

@@ -25,8 +25,10 @@ Defaults (also in `stow/modern/.config/modern/config.default.json`):
 | `SUPER + Y` | ModernOS Manual | `scripts/modern-manual` |
 | `SUPER + I` | System Settings (Hyprland window) | `qs -c modern ipc call settings toggle` |
 | `SUPER + W` | Wallpaper picker | `qs -c modern ipc call wallpaper toggle` |
-| `SUPER + DELETE` | Applications | `qs -c modern ipc call taskbar toggle` |
+| `SUPER + DELETE` | Taskmanager (keybind id `taskbar`; leaves a fullscreen window first) | `scripts/modern-taskmanager` |
 | `SUPER + TAB` | Overview | `qs -c modern ipc call overview toggle` |
+| `SUPER + SHIFT + L` | Cycle the focused workspace's layout (dwindle → master → scrolling), saved as `windows.workspaceLayouts` | `qs -c modern ipc call layout cycle` |
+| `ALT + TAB` / `ALT + SHIFT + TAB` | Switch windows: a tap goes to the last window, holding Alt opens the Overview on it; releasing Alt switches | `qs -c modern ipc call switcher next` / `prev`, release bind → `commit` |
 | `SUPER + T` | Terminal | Configured `apps.defaults.terminal` via `modern-launch` |
 | `SUPER + RETURN` | Emergency terminal | `/usr/bin/kitty` (always bound; not in `config.json`) |
 | `SUPER + B` | Browser | Configured `apps.defaults.browser` via `modern-launch` |
@@ -38,7 +40,7 @@ Defaults (also in `stow/modern/.config/modern/config.default.json`):
 | `SUPER + F` | Fullscreen | |
 | `SUPER + V` | Toggle floating | `hl.dsp.window.float({ action = "toggle" })` |
 | `SUPER + P` | Pseudo-tile | `hl.dsp.window.pseudo()` |
-| `SUPER + J` | Toggle split direction | |
+| `SUPER + J` | Arrange: Tiles flips the split, Main window swaps with the main window, Columns steps the column width | |
 | `PRINT` | Screenshot region (HUD: still or video) | `modern screenshot region` → stills `~/Pictures/Screenshots`, recordings `~/Videos/Recordings` |
 | `SHIFT + PRINT` | Screenshot window | `modern screenshot window` |
 | `SUPER + PRINT` | Screenshot full; stops an active recording | `modern screenshot full` |
@@ -58,6 +60,7 @@ Defaults (also in `stow/modern/.config/modern/config.default.json`):
 | Brightness up / down | Those hardware keys | `modern brightness` |
 | Applications right-click | Float, fullscreen, togglesplit, close | |
 | `SUPER + SHIFT + C` | Color picker | |
+| `SUPER + SHIFT + V` | Clipboard history | Overlay; `qs ipc call clipboard toggle` |
 
 Gaming mode is a switch in Settings, not a shortcut. Scrolling with Super held does not change workspace.
 

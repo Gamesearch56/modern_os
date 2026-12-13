@@ -21,20 +21,25 @@ Item {
     readonly property string _class: String(root._ipc.class || root.win?.class || root._ipc.initialClass || "")
     readonly property string _rawTitle: String(root.win?.title || root._ipc.title || "").trim()
     readonly property string _appName: {
-        // The compositor title stays modern.files so window rules still match.
-        if (root._rawTitle === "modern.files")
-            return I18n.t("files.launcherName");
-        if (root._rawTitle === "modern.wallpaper")
-            return I18n.t("wallpaper.launcherName");
-        if (root._rawTitle === "modern.cheatsheet")
-            return I18n.t("cheatsheet.launcherName");
-        if (root._rawTitle === "modern.bugreport")
-            return I18n.t("bugReport.launcherName");
+        // Shell windows keep their id as the compositor title
+        // (modern.files, modern.settings) so window rules still match.
+        const titled = ModernApps.shortName(root._rawTitle);
+        if (titled.length)
+            return titled;
         const own = ModernApps.shortName(root._class);
         if (own.length)
             return own;
         const n = Apps.displayNameForHint(root._class);
         return n.length ? n : (root._rawTitle.length && root._rawTitle !== "~" ? root._rawTitle : root._class);
+    }
+    // The same icon the dock and the launcher show: ModernOS apps by their
+    // own mark (shell windows by title, the others by class).
+    readonly property string _icon: {
+        const titled = SystemIcons.glyph(root._rawTitle);
+        if (titled.length)
+            return titled;
+        const own = SystemIcons.glyph(root._class);
+        return own.length ? own : (Apps.resolveIcon(root._class) || "application-x-executable");
     }
     readonly property int _workspaceId: {
         const direct = root.win && root.win.workspace ? Number(root.win.workspace.id) : 0;
@@ -120,10 +125,7 @@ Item {
             MIcon {
                 anchors.centerIn: parent
                 visible: !capture.hasContent
-                name: {
-                    const mark = SystemIcons.glyph(root._rawTitle);
-                    return mark.length ? mark : (Apps.resolveIcon(root._class) || "application-x-executable");
-                }
+                name: root._icon
                 size: Tokens.icon.lg
                 tint: false
                 preferSymbolic: false
@@ -151,7 +153,7 @@ Item {
         spacing: Tokens.spacing.md
 
         MIcon {
-            name: Apps.resolveIcon(root._class) || "application-x-executable"
+            name: root._icon
             size: Tokens.icon.sm
             tint: false
             preferSymbolic: false

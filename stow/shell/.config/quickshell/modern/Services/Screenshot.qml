@@ -11,6 +11,9 @@ Singleton {
     id: root
 
     property bool hudOpen: false
+    // Where the capture toolbar ends, from the screen top (the tour card
+    // sits right under it).
+    property real toolbarBottom: 0
     property string mode: "region"
     property string tool: "screenshot"
     property string _lastPath: ""
@@ -26,9 +29,11 @@ Singleton {
 
     IpcHandler {
         target: "screenshot"
-        function region() { root.pick("region"); }
-        function window() { root.capture("window"); }
-        function full() { root.capture("full"); }
+        // The Print keys stop a recording; one still arming (its stop
+        // card on screen, wf-recorder not started yet) is cancelled.
+        function region() { if (!root._cancelArming()) root.pick("region"); }
+        function window() { if (!root._cancelArming()) root.capture("window"); }
+        function full() { if (!root._cancelArming()) root.capture("full"); }
         function pick() { root.pick("region"); }
     }
 
@@ -71,10 +76,22 @@ Singleton {
         }
     }
 
+    // Hyprland fades a closing layer out over the medium duration: a
+    // capture before that is over shows the toolbar and the dimming in
+    // the picture. Wait for the fade plus a frame or two.
+    readonly property int hudGoneMs: Math.max(60, Motion.mediumMs + Motion.shortMs)
+
     Timer {
         id: hudGone
-        interval: Motion.shortMs
+        interval: root.hudGoneMs
         onTriggered: root._runRegion()
+    }
+
+    Timer {
+        id: fullGone
+        interval: root.hudGoneMs
+        property string which: "full"
+        onTriggered: root._capture(fullGone.which)
     }
 
     function _resetCap() {
@@ -102,6 +119,22 @@ Singleton {
             Logger.warn("Screenshot", I18n.t("screenshot.failed"));
     }
 
+    // "text" / "qr": the HUD picks a part of the screen to read instead.
+    readonly property bool reading: root.tool === "text" || root.tool === "qr"
+
+    function _cancelArming(): bool {
+        if (!Recording.arming)
+            return false;
+        Recording.stop();
+        return true;
+    }
+
+    function pickTool(tool: string) {
+        root.tool = tool;
+        root.mode = "region";
+        root.hudOpen = true;
+    }
+
     function pick(which: string) {
         root.tool = "screenshot";
         const m = which || "region";
@@ -113,8 +146,22 @@ Singleton {
     }
 
     function capture(which: string) {
-        root.tool = "screenshot";
+        const wasOpen = root.hudOpen;
         root.hudOpen = false;
+        if (wasOpen) {
+            fullGone.which = which || "region";
+            fullGone.restart();
+            return;
+        }
+        root._capture(which);
+    }
+
+    function _capture(which: string) {
+        if (root.reading) {
+            ScreenRead.run(root.tool, which || "region", "", "");
+            return;
+        }
+        root.tool = "screenshot";
         root._resetCap();
         cap.command = [root.script, which || "region"];
         cap.running = true;
@@ -136,6 +183,10 @@ Singleton {
         root._pendingOutput = "";
         if (!geom || geom.length === 0)
             return;
+        if (root.reading) {
+            ScreenRead.run(root.tool, "region", geom, output);
+            return;
+        }
         root._resetCap();
         if (output.length > 0)
             cap.command = [root.script, "region", geom, output];

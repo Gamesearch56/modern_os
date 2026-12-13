@@ -17,6 +17,24 @@ Singleton {
     property int liveShowNames: -1
     property string liveTheme: ""
     property string liveHover: ""
+    // Instant preview for the two switches; dropped once the file agrees.
+    property int liveBackground: -1
+    property int liveAllApps: -1
+    readonly property bool background: root.liveBackground >= 0 ? root.liveBackground === 1
+        : !!(Config.dock && Config.dock.background === true)
+    readonly property bool allApps: root.liveAllApps >= 0 ? root.liveAllApps === 1
+        : !(Config.dock && Config.dock.allApps === false)
+    readonly property Connections _switchesSaved: Connections {
+        target: Config
+        function onGenerationChanged() { root._settleSwitches(); }
+    }
+    function _settleSwitches() {
+        const node = Config.dock || {};
+        if (root.liveBackground >= 0 && (node.background === true) === (root.liveBackground === 1))
+            root.liveBackground = -1;
+        if (root.liveAllApps >= 0 && (node.allApps !== false) === (root.liveAllApps === 1))
+            root.liveAllApps = -1;
+    }
 
     // A preview stays only while the file still has the value from the
     // previous load (the write has not landed). When the file moves —
@@ -206,12 +224,19 @@ Singleton {
     readonly property bool vertical: root.position === "left" || root.position === "right"
     readonly property real nameBand: root.showNames && !root.vertical
         ? Typography.style("labelMedium").lineHeight + Tokens.spacing.sm : 0
-    readonly property real cross: root.pad * 2 + root.iconSize + root.nameBand
+    // With the background on, the panel hugs the icons (backMargin around
+    // each icon's own spacing) and the pad is the room outside it, between
+    // the panel and the screen edge and beyond it.
+    readonly property real backMargin: Tokens.spacing.sm
+    readonly property real backCross: root.iconSize + Tokens.spacing.sm + root.nameBand + root.backMargin * 2
+    readonly property real cross: root.background ? root.pad * 2 + root.backCross
+        : root.pad * 2 + root.iconSize + root.nameBand
     // Same gap Hyprland leaves around windows, above and below the dock.
     readonly property real screenGap: {
         void Config.generation;
-        const node = Config.windows;
-        const raw = node && node.gapsOut !== undefined ? Number(node.gapsOut) : 10;
+        const node = Config.windows || {};
+        const side = node.gapsOut !== undefined ? Number(node.gapsOut) : 10;
+        const raw = root.vertical ? side : Number(node.gapsVertical ?? side);
         return raw >= 0 ? raw : 10;
     }
     // Clear space past a top or bottom strip for a pin that hops while
@@ -225,5 +250,5 @@ Singleton {
     readonly property real peek: Tokens.spacing.xs
     readonly property real windowPad: Tokens.spacing.xxs + Tokens.stroke.hairline
     readonly property real exclusive: !root.enabled || root.autoHide
-        ? 0 : Math.max(0, root.cross + root.windowPad - (Config.windows.gapsOut ?? 10))
+        ? 0 : Math.max(0, root.cross + root.windowPad - root.screenGap)
 }

@@ -20,9 +20,20 @@ Singleton {
         if (!t)
             return [];
         const vals = t.values;
-        if (vals && vals.length !== undefined)
-            return vals;
-        return [];
+        if (!vals || vals.length === undefined)
+            return [];
+        // Quickshell keeps a window whose closewindow event it missed, and
+        // refreshToplevels() never drops it (Steam's dock dot stayed after
+        // quitting). Only windows Hyprland still lists count.
+        const live = root._live;
+        return live ? vals.filter(w => live[root._addrKey(w && w.address)] === true) : vals;
+    }
+    // Addresses from the last `hyprctl clients -j`, kept current by the
+    // open/close events in between; null until the first answer.
+    property var _live: null
+
+    function _addrKey(a: var): string {
+        return String(a || "").toLowerCase().replace(/^0x/, "");
     }
     readonly property var focusedWorkspace: Hyprland.focusedWorkspace
     readonly property var focusedToplevel: Hyprland.focusedToplevel
@@ -134,8 +145,8 @@ Singleton {
         wins.moveWindowToWorkspace("", id);
     }
 
-    function moveWindowToWorkspace(address: string, id: int) {
-        wins.moveWindowToWorkspace(address, id);
+    function moveWindowToWorkspace(address: string, id: int, follow: var) {
+        wins.moveWindowToWorkspace(address, id, follow);
     }
 
     function _rangeForId(id: int): var {
@@ -273,6 +284,24 @@ Singleton {
         Quickshell.execDetached(["hyprctl", "keyword", k, v]);
     }
 
+    // Gaps to the screen edges: the sides (gapsOut), top and bottom
+    // (gapsVertical).
+    // Overrides preview a slider before it is saved.
+    function setGapsOut(win: var, overrides: var) {
+        const w = Object.assign({}, win || {}, overrides || {});
+        const n = v => Math.max(0, Math.round(Number(v)));
+        const side = n(w.gapsOut ?? 10);
+        const top = n(w.gapsVertical ?? side);
+        const bottom = top;
+        if (root._lua)
+            Quickshell.execDetached(["hyprctl", "eval",
+                "hl.config({ general = { gaps_out = { top = " + top + ", right = " + side
+                + ", bottom = " + bottom + ", left = " + side + " } } })"]);
+        else
+            Quickshell.execDetached(["hyprctl", "keyword", "general:gaps_out",
+                top + " " + side + " " + bottom + " " + side]);
+    }
+
     function setWindowOpacity(alpha: var) {
         const n = Math.max(0, Math.min(1, Number(alpha ?? 1)));
         const s = String(n);
@@ -323,14 +352,14 @@ Singleton {
         const design = (p === "design" && value && typeof value === "object")
             ? value : (Config.design || {});
         if (p === "windows.gapsIn")
-            root.keyword("general:gaps_in", String(value ?? win.gapsIn ?? 5));
-        else if (p === "windows.gapsOut")
-            root.keyword("general:gaps_out", String(value ?? win.gapsOut ?? 10));
+            root.keyword("general:gaps_in", String(value ?? win.gapsIn ?? 6));
+        else if (p === "windows.gapsOut" || p === "windows.gapsVertical")
+            root.setGapsOut(Config.windows || {});
         else if (p === "windows.opacity")
             root.setWindowOpacity(value ?? win.opacity ?? 1);
         else if (p === "windows") {
-            root.keyword("general:gaps_in", String(win.gapsIn ?? 5));
-            root.keyword("general:gaps_out", String(win.gapsOut ?? 10));
+            root.keyword("general:gaps_in", String(win.gapsIn ?? 6));
+            root.setGapsOut(win);
             root.setWindowOpacity(win.opacity ?? 1);
         } else if (p === "design.cornerRounding") {
             const r = value ?? design.cornerRounding ?? 1;
@@ -340,15 +369,16 @@ Singleton {
                 ? String(value || design.cursorTheme || "")
                 : String(design.cursorTheme || "");
             const size = p === "design.cursorSize"
-                ? (value || 24) : (design.cursorSize ?? 24);
+                ? (value || 28) : (design.cursorSize ?? 28);
             root.setCursor(theme, size);
         } else if (p === "design") {
             const r = design.cornerRounding ?? 1;
             root.keyword("decoration:rounding", String(Math.floor(16 * r)));
-            root.setCursor(String(design.cursorTheme || ""), design.cursorSize ?? 24);
+            root.setCursor(String(design.cursorTheme || ""), design.cursorSize ?? 28);
         }
     }
 
+    // [{ id, name, comment, previews: { arrow, hand, text, busy } }]
     property var cursorThemes: []
 
     function refreshCursorThemes() {
@@ -493,6 +523,73 @@ Singleton {
         } catch (e) {
             Logger.warn("Hypr", "refreshToplevels: " + e);
         }
+        if (!clientsProc.running) {
+            root._openedSince = ({});
+            clientsProc.running = true;
+        }
+    }
+    // Windows opened while `hyprctl clients` runs may miss its answer.
+    property var _openedSince: ({})
+
+    function _liveEvent(event: var) {
+        const name = String(event && event.name || "");
+        if (name !== "openwindow" && name !== "closewindow")
+            return;
+        const key = root._addrKey(String(event.data || "").split(",")[0]);
+        if (!key.length)
+            return;
+        if (clientsProc.running) {
+            const o = Object.assign({}, root._openedSince);
+            if (name === "openwindow")
+                o[key] = true;
+            else
+                delete o[key];
+            root._openedSince = o;
+        }
+        if (!root._live)
+            return;
+        const next = Object.assign({}, root._live);
+        if (name === "openwindow")
+            next[key] = true;
+        else
+            delete next[key];
+        root._live = next;
+        if (name === "closewindow")
+            liveSettle.restart();
+    }
+
+    Connections {
+        target: Hyprland
+        function onRawEvent(event) { root._liveEvent(event); }
+    }
+
+    // A close can come in a burst (Steam quits several windows at once).
+    Timer {
+        id: liveSettle
+        interval: Motion.mediumMs
+        onTriggered: root.refreshToplevels()
+    }
+
+    Process {
+        id: clientsProc
+        command: ["hyprctl", "clients", "-j"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try {
+                    const list = JSON.parse(this.text || "[]");
+                    if (!Array.isArray(list))
+                        return;
+                    const live = {};
+                    for (const c of list)
+                        live[root._addrKey(c && c.address)] = true;
+                    for (const k in root._openedSince)
+                        live[k] = true;
+                    root._live = live;
+                } catch (e) {
+                    Logger.warn("Hypr", "clients: " + e);
+                }
+            }
+        }
     }
 
     function _workspaceHasWindows(id: int): bool {
@@ -582,7 +679,15 @@ Singleton {
         command: [Paths.script("cursor-themes.sh")]
         stdout: StdioCollector {
             onStreamFinished: {
-                root.cursorThemes = this.text.trim().split("\n").filter(s => s.length > 0);
+                // cursor-themes.sh: one JSON line per theme, with previews.
+                const out = [];
+                for (const line of this.text.split("\n")) {
+                    try {
+                        if (line.trim().length)
+                            out.push(JSON.parse(line));
+                    } catch (e) {}
+                }
+                root.cursorThemes = out;
             }
         }
     }

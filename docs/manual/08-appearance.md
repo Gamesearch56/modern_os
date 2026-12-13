@@ -109,8 +109,8 @@ The rest of the Design page shapes the look of windows:
 
 - **Transparency** (Transparenz): how see-through panels and menus are.
 - **Corner rounding** (Eckenrundung): rounder or squarer corners on windows, panels and buttons.
-- **Window gaps** (Fensterabstände): space between windows (**Inner gaps**, Innere Abstände) and to the screen edge (**Outer gaps**, Äußere Abstände).
+- **Window gaps** (Fensterabstände): space between windows (**Inner gaps**, Innere Abstände) and to the screen edges (**Gap left and right**, Abstand links und rechts; **Gap at the top and bottom**, Abstand oben und unten).
 - **Window opacity** (Fensterdeckkraft): how solid app windows are.
-- **Cursor theme** (Cursor-Thema) and **Cursor size** (Cursor-Größe).
+- **Pointer style** (Mauszeiger-Stil), picked from cards that show each pointer, and **Pointer size** (Mauszeiger-Größe).
 
 Every option is described in [Settings](07-settings.md). For the bar and dock layout, see [The desktop](03-desktop.md).

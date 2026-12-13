@@ -12,6 +12,7 @@ MBadge 1.0 MBadge.qml
 MTextField 1.0 MTextField.qml
 MPopup 1.0 MPopup.qml
 MDialog 1.0 MDialog.qml
+MPrintDialog 1.0 MPrintDialog.qml
 MOverlay 1.0 MOverlay.qml
 MStatusCard 1.0 MStatusCard.qml
 MStepper 1.0 MStepper.qml
@@ -63,3 +64,4 @@ MMarkCrop 1.0 MMarkCrop.qml
 MMarkLayer 1.0 MMarkLayer.qml
 MMarkTools 1.0 MMarkTools.qml
 MSpinner 1.0 MSpinner.qml
+MLineChart 1.0 MLineChart.qml

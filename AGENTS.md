@@ -65,13 +65,15 @@ else changes — no central switch statement to edit.
 **A new Settings section.** Create `Modules/Settings/sections/<id>/` with
 `Section.qml`, `section.json` (id, icon, translation key, order, search
 keywords) and `Model.qml` that reads only `config.<id>` from
-`Commons/Config.qml`. Add the id to **`Modules/Settings/Catalog.qml`**
-(`ids` and `_byId`; `groupOrder` if you add a nav group). Search uses
+`Commons/Config.qml`. Add the id to **`Commons/settingsIndex.js`**
+(`ids` and `byId`; `groupOrder` if you add a nav group). Search uses
 the catalog — a folder alone is not enough. See `docs/SETTINGS.md`.
 
-**A new launcher provider.** Add a file under
-`Modules/Launcher/providers/<name>.qml` implementing `query(text) -> results[]`
-and register its prefix in `config.default.json` under `launcher.providers`.
+**A new launcher provider.** Register its prefix in `config.default.json`
+and `Commons/Config.qml` under `launcher.providers`, add the matching in
+`Services/launcherFind.js` (pure, tested by `tests/test-launcher-find.sh`),
+any file or process read in `Services/LauncherSources.qml`, and its rows,
+and activation in `Modules/Launcher/Providers.qml`.
 
 **A new ModernOS app (own window, own process).** Follow the Texteditor
 (`docs/EDITOR.md`), the Imageviewer (`docs/VIEWER.md`), the Mediaplayer

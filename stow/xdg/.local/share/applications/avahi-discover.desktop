@@ -1,0 +1,6 @@
+[Desktop Entry]
+# Hidden: Avahi (installed for printer discovery) ships this developer tool.
+Type=Application
+Name=Avahi Zeroconf Browser
+Exec=avahi-discover
+NoDisplay=true

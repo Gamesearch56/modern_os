@@ -98,6 +98,113 @@ ColumnLayout {
     }
 
     MSectionHeader {
+        key: "settings.privacy.clipboard"
+        topMargin: Tokens.spacing.xxl
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Tokens.spacing.md
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+            MText {
+                key: "settings.privacy.clipboardHistory"
+                styleName: "bodyMedium"
+                color: Colors.color.onSurfaceVariant
+                Layout.fillWidth: true
+            }
+            MText {
+                key: "settings.privacy.clipboardHint"
+                styleName: "bodySmall"
+                color: Colors.color.onSurfaceVariant
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+            }
+        }
+        MSwitch {
+            checked: Clipboard.enabled
+            onToggled: (v) => ConfigWrite.set("clipboard.enabled", v)
+        }
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        visible: Clipboard.enabled
+        spacing: Tokens.spacing.md
+        MText {
+            key: "settings.privacy.clipboardKeep"
+            styleName: "bodyMedium"
+            color: Colors.color.onSurfaceVariant
+            Layout.preferredWidth: Tokens.spacing.xxl * 8
+        }
+        MSlider {
+            Layout.fillWidth: true
+            from: 10
+            to: 500
+            value: Clipboard.maxItems
+            showValue: true
+            onCommitted: (v) => ConfigWrite.set("clipboard.maxItems", Math.round(v / 10) * 10)
+        }
+    }
+    MButton {
+        kind: "text"
+        key: "settings.privacy.clipboardClear"
+        iconName: "edit-clear-all-symbolic"
+        onClicked: Clipboard.wipe()
+    }
+
+    RowLayout {
+        Layout.fillWidth: true
+        Layout.topMargin: Tokens.spacing.xl
+        spacing: Tokens.spacing.md
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+            MText {
+                key: "settings.privacy.indicators"
+                styleName: "bodyMedium"
+                color: Colors.color.onSurfaceVariant
+                Layout.fillWidth: true
+            }
+            MText {
+                key: "settings.privacy.indicatorsHint"
+                styleName: "bodySmall"
+                color: Colors.color.onSurfaceVariant
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+            }
+        }
+        MSwitch {
+            checked: Config.privacyIndicators.enabled !== false
+            onToggled: (v) => ConfigWrite.set("privacyIndicators.enabled", v)
+        }
+    }
+    RowLayout {
+        Layout.fillWidth: true
+        spacing: Tokens.spacing.md
+        ColumnLayout {
+            Layout.fillWidth: true
+            spacing: 0
+            MText {
+                key: "settings.privacy.mediaOnLock"
+                styleName: "bodyMedium"
+                color: Colors.color.onSurfaceVariant
+                Layout.fillWidth: true
+            }
+            MText {
+                key: "settings.privacy.mediaOnLockHint"
+                styleName: "bodySmall"
+                color: Colors.color.onSurfaceVariant
+                wrapMode: Text.WordWrap
+                Layout.fillWidth: true
+            }
+        }
+        MSwitch {
+            checked: Config.design.bootScreen.mediaOnLock !== false
+            onToggled: (v) => ConfigWrite.set("design.bootScreen.mediaOnLock", v)
+        }
+    }
+
+    MSectionHeader {
         key: "settings.privacy.census"
         topMargin: Tokens.spacing.xxl
     }

@@ -6,9 +6,19 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=lib/pkg-name.sh
 source "$ROOT/lib/pkg-name.sh"
 
-mapfile -t names < <(filter_pkg_names "$@")
+mapfile -t all < <(filter_pkg_names "$@")
+# Web apps (webapp-*) are not pacman packages: lib/webapp_pkgs.py answers.
+names=()
+web=()
+for n in "${all[@]}"; do
+    if [[ "$n" == webapp-* ]]; then web+=("$n"); else names+=("$n"); fi
+done
+webrows='[]'
+if [ "${#web[@]}" -gt 0 ]; then
+    webrows="$(python3 "$ROOT/lib/webapp_pkgs.py" info "${web[@]}" 2>/dev/null || printf '[]')"
+fi
 if [ "${#names[@]}" -eq 0 ]; then
-    printf '%s\n' '[]'
+    printf '%s\n' "$webrows"
     exit 0
 fi
 
@@ -16,7 +26,7 @@ PACMAN="/usr/bin/pacman"
 info="$(LC_ALL=C "$PACMAN" -Si -- "${names[@]}" 2>/dev/null || true)"
 installed="$(LC_ALL=C "$PACMAN" -Qq -- "${names[@]}" 2>/dev/null || true)"
 
-INSTALLED="$installed" python3 -c '
+WEBROWS="$webrows" INSTALLED="$installed" python3 -c '
 import json, os, sys
 text = sys.stdin.read()
 have = {n for n in os.environ.get("INSTALLED", "").splitlines() if n.strip()}
@@ -57,5 +67,6 @@ for line in text.splitlines():
     elif key == "description":
         cur["desc"] = val
 flush()
-print(json.dumps(rows, ensure_ascii=False))
+web = json.loads(os.environ.get("WEBROWS") or "[]")
+print(json.dumps(web + rows, ensure_ascii=False))
 ' <<<"$info"

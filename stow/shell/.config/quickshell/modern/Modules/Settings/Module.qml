@@ -58,14 +58,14 @@ Scope {
                     Settings.close();
                     return;
                 }
-                Qt.callLater(() => { nav.focusSearch(); Hypr.refreshToplevels(); });
+                Qt.callLater(() => { if (nav) nav.focusSearch(); Hypr.refreshToplevels(); });
             }
 
             MWindowShell {
                 id: card
                 anchors.fill: parent
                 titleKey: "settings.title"; iconName: "modern-settings-symbolic"
-                titleColumnWidth: Tokens.spacing.xxl * 9
+                titleColumnWidth: card.sideWidth
                 busy: ConfigWrite.pending || Theme.busy
                 onClosed: Settings.close()
 
@@ -73,7 +73,7 @@ Scope {
                     spacing: Tokens.spacing.lg
 
                     MPane {
-                        Layout.preferredWidth: Tokens.spacing.xxl * 9
+                        Layout.preferredWidth: card.sideWidth
                         Layout.fillHeight: true
 
                         Nav {

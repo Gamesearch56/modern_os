@@ -1,0 +1,7 @@
+[Desktop Entry]
+# Hides CUPS' own "Manage Printing" entry (it opens the CUPS web page at
+# localhost:631). Printers are in Settings → Printers instead.
+Type=Application
+Name=Manage Printing
+Exec=xdg-open http://localhost:631/
+NoDisplay=true

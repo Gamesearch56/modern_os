@@ -49,10 +49,11 @@ stub hyprctl 'case "$1 $2" in
   *) printf "[]" ;;
 esac'
 stub grim 'for a; do out="$a"; done; printf "JPEG" >"$out"'
-stub journalctl 'printf "Nov 03 alice@example.org joined from 192.168.0.5 on devbox\n"
+stub journalctl 'case "$*" in *--user*) echo "No journal files were found."; exit 0 ;; *_UID=*) echo "user-unit line from the system journal" ;; esac
+printf "Nov 03 alice@example.org joined from 192.168.0.5 on devbox\n"
 printf "NetworkManager: (wifi) access point '"'"'Cafe Net 5G'"'"' has security\n"
 printf "wpa_supplicant: CTRL-EVENT-SSID-TEMP-DISABLED id=0 ssid=\"Home Box\" auth_failures=1\n"'
-for s in systemctl coredumpctl lspci lsusb wpctl pactl pw-metadata bluetoothctl nmcli iw rfkill umu-run; do
+for s in systemctl coredumpctl lspci lsusb wpctl pactl pw-metadata bluetoothctl nmcli iw rfkill umu-run lpstat; do
     stub "$s" 'printf "%s output\n" "$(basename "$0")"'
 done
 stub notify-send 'printf "%s\n" "$*" >>"'"$tmp"'/calls/notify"'
@@ -93,6 +94,8 @@ echo '[{"event":"authFailure","message":"Authentication failure"}]' >"$tmp/share
 printf 1 >"$XDG_RUNTIME_DIR/modern-session-locked"
 echo 'qml: TypeError in Playback.qml' >"$XDG_STATE_HOME/modern/mediaplayer.log"
 echo 'qml: Editor save failed' >"$XDG_STATE_HOME/modern/editor.log.1"
+echo 'modern-taskmanager: qs exited during start' >"$XDG_STATE_HOME/modern/taskmanager.log"
+echo '2026-12-12T03:00:00 print failed: print client-error-document-format-not-supported' >"$XDG_STATE_HOME/modern/printers.log"
 files="$("$BR" collect "$id" now)"
 dir="$REPORTS/$id/files"
 if grep -q 'session-locked marker: 1' "$dir/session.txt" \
@@ -115,8 +118,15 @@ fi
 rm -f "$XDG_STATE_HOME/modern/update.rc" "$XDG_STATE_HOME/modern/root-plan" \
     "$XDG_STATE_HOME/modern/release-incomplete" "$XDG_STATE_HOME/modern/update.log.1"
 [ -f "$dir/hyprland.txt" ] || err "collection wrote no hyprland.txt"
+grep -q 'user-unit line from the system journal' "$dir/journal-user.txt" \
+    && ok "without a user journal file the user's lines come from the system journal" || err "journal-user.txt: $(cat "$dir/journal-user.txt")"
+grep -q '# programs without the executable bit' "$dir/system.txt" \
+    && ok "system.txt lists programs that lost their executable bit" || err "system.txt has no executable-bit check"
 grep -q 'TypeError in Playback.qml' "$dir/apps.txt" && grep -q 'Editor save failed' "$dir/apps.txt" \
-    && ok "the Texteditor, Imageviewer and Mediaplayer logs reach the report" || err "apps.txt: $(cat "$dir/apps.txt" 2>/dev/null)"
+    && grep -q 'qs exited during start' "$dir/apps.txt" \
+    && ok "the Texteditor, Imageviewer, Mediaplayer and Taskmanager logs reach the report" || err "apps.txt: $(cat "$dir/apps.txt" 2>/dev/null)"
+grep -q 'lpstat output' "$dir/printing.txt" && grep -q 'document-format-not-supported' "$dir/printing.txt" \
+    && ok "printing.txt carries the queues and the print failures" || err "printing.txt: $(cat "$dir/printing.txt" 2>/dev/null)"
 unlabeled=""
 while read -r name; do
     for lang in en de; do
@@ -221,7 +231,9 @@ rc=0; "$BR" send "$id3" "$req" >/dev/null || rc=$?
     && ok "status is not ready without a GitHub login" || err "status without gh: $("$BR" status)"
 
 path="$("$BR" export "$id3")"
-tar -tJf "$path" | grep -q 'files/system.txt' && ok "export writes a bundle to Downloads" || err "export: $path"
+# grep -q stops reading early; under pipefail tar's SIGPIPE failed this.
+tar -tJf "$path" >"$tmp/export.list" 2>/dev/null || true
+grep -q 'files/system.txt' "$tmp/export.list" && ok "export writes a bundle to Downloads" || err "export: $path"
 
 "$BR" quick sound >/dev/null 2>&1 || true
 grep -q "$(jq -r '.bugReport.notSetUp' "$ROOT/stow/modern/.config/modern/translations/en.json")" "$tmp/calls/notify" \
@@ -248,6 +260,25 @@ size = "{ %d, %d }" % (wide * xxl + lg, tall * xxl + lg + xs)
 if size not in windows:
     raise SystemExit(size)
 PY
+
+# One part that stops (here: unreadable like a 0600 /etc/nsswitch.conf)
+# must not cost the rest of the report.
+part="$tmp/part"
+( set -euo pipefail
+  # shellcheck source=../scripts/lib/bug-report-collect.sh
+  source "$ROOT/scripts/lib/bug-report-collect.sh"
+  _collect_printing() { set -e; grep x "$tmp/nope-unreadable"; echo after >>"$OUT/printing.txt"; }
+  _collect_games() { return 3; }
+  bug_report_collect "$part" "$ROOT" "-1min" ) >/dev/null 2>&1
+rc=$?
+if [ "$rc" = 0 ] && [ -s "$part/system.txt" ] && [ -s "$part/hyprland.txt" ] \
+    && grep -q '_collect_games stopped with exit 3' "$part/collect-errors.txt"; then
+    ok "a part that fails is noted and the rest is still collected"
+else
+    err "collection stopped at a failing part: rc=$rc $(find "$part" -maxdepth 1 -type f -printf '%f ' 2>/dev/null)"
+fi
+grep -q "grep '^hosts:' /etc/nsswitch.conf 2>&1 || printf" "$ROOT/scripts/lib/bug-report-devices.sh" \
+    && ok "an unreadable nsswitch.conf is reported, not fatal" || err "printing collector must survive an unreadable nsswitch.conf"
 
 [ "$FAIL" -eq 0 ] && printf 'test-bug-report: all passed\n'
 exit "$FAIL"

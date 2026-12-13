@@ -88,16 +88,51 @@ local blur_on = not soft and not light and blur > 0
 -- Without blur a see-through window only shows the clutter behind it,
 -- and blending it costs fill rate.
 local win_alpha = light and 1 or math.max(0, math.min(1, config.value("windows.opacity", 1.0)))
-local gaps_in = config.value("windows.gapsIn", 5)
-local gaps_out = config.value("windows.gapsOut", 10)
+local gaps_in = config.value("windows.gapsIn", 6)
+-- Settings → Design → Windows: one gap left and right (gapsOut), one top
+-- and bottom (gapsVertical; an older config without it keeps gapsOut).
+local gaps_side = config.value("windows.gapsOut", 10)
+local gaps_vert = config.value("windows.gapsVertical", gaps_side)
+local gaps_out = { top = gaps_vert, right = gaps_side, bottom = gaps_vert, left = gaps_side }
+-- Settings → Design → Windows: how tiles are arranged, and whether a
+-- dragged floating window snaps to screen edges and other windows.
+local layouts = { dwindle = true, master = true, scrolling = true }
+local function layout_name(v)
+    v = tostring(v or "")
+    return layouts[v] and v or "dwindle"
+end
+local snap_on = config.value("windows.snap", true) ~= false
+
+-- One workspace can use its own arrangement (SUPER + SHIFT + L cycles it;
+-- windows.workspaceLayouts maps "3" -> "master").
+if hl.workspace_rule then
+    local per = config.value("windows.workspaceLayouts", {})
+    if type(per) == "table" then
+        for id, lay in pairs(per) do
+            local n = tonumber(id)
+            if n and n > 0 and layouts[tostring(lay)] then
+                hl.workspace_rule({ workspace = tostring(math.floor(n)), layout = tostring(lay) })
+            end
+        end
+    end
+end
 
 hl.config({
     general = {
         gaps_in = gaps_in,
         gaps_out = gaps_out,
         border_size = 1,
-        layout = "dwindle",
+        layout = layout_name(config.value("windows.layout", "dwindle")),
         resize_on_border = true,
+        -- Floating windows only (tiles have their place). It pulls from
+        -- a little further away, and lands one gap from the neighbour
+        -- or the screen edge, like the tiles around it.
+        snap = {
+            enabled = snap_on,
+            window_gap = 24,
+            monitor_gap = 24,
+            respect_gaps = true,
+        },
         allow_tearing = light,
     },
     decoration = {
@@ -153,6 +188,21 @@ hl.config({
         -- Dragging a window still inserts toward the cursor.
         split_width_multiplier = 1.0,
         precise_mouse_move = true,
+    },
+    -- Main window: the focused one swaps into the left 55 %, new windows
+    -- stack on the right.
+    master = {
+        orientation = "left",
+        mfact = 0.55,
+        new_status = "slave",
+        drop_at_cursor = true,
+    },
+    -- Columns: half a screen each, one window alone fills the screen,
+    -- SUPER + J steps a column through these widths.
+    scrolling = {
+        column_width = 0.5,
+        fullscreen_on_one_column = true,
+        explicit_column_widths = "0.333, 0.5, 0.667, 1.0",
     },
     binds = {
         window_direction_monitor_fallback = true,
@@ -216,6 +266,14 @@ if hl.layer_rule then
             match = { namespace = "quickshell" },
             blur = true,
             ignore_alpha = 0.2,
+        })
+        -- The tour's backdrop blurs the desktop except the clear hole
+        -- around what a step is about (alpha 0 there).
+        hl.layer_rule({
+            name = "modern-tour-blur",
+            match = { namespace = "modern-tour-backdrop" },
+            blur = true,
+            ignore_alpha = 0.1,
         })
     end
 end

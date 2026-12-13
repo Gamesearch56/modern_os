@@ -9,6 +9,7 @@ local config = require("modules.config")
 local windows = require("modules.windows")
 local motion = require("modules.motion_tokens")
 local workspaces = require("modules.workspaces")
+local float_keep = require("modules.float_keep")
 
 local runtime = os.getenv("XDG_RUNTIME_DIR")
 if not runtime or runtime == "" then
@@ -458,6 +459,10 @@ local function finish(drop_it)
     write_hover(nil)
     if not (d and d.win and drop_it and d.target > 0) then
         restore(d, false)
+        -- Let go off a chip: a floating window past the edge comes back in.
+        if d and d.win then
+            float_keep.keep_later(d.win)
+        end
         return
     end
     local src = (d.home and d.home > 0) and d.home or ws_of(d.win)
@@ -603,7 +608,9 @@ local function arm()
         reveal = "",
         bar_auto = config.value("bar.autoHide", false) == true,
         bar_pos = tostring(config.value("bar.position", "top")),
-        bar_band = (tonumber(config.value("bar.height", 36)) or 36)
+        -- BarLayout.strip: (20 + 2 * padding) scaled by height / 36.
+        bar_band = math.floor((tonumber(config.value("bar.height", 38)) or 38) / 36
+            * (20 + 2 * (tonumber(config.value("bar.padding", 8)) or 8)) + 0.5)
             + 2 * (tonumber(config.value("bar.edgeGap", 8)) or 8),
     }
     pump()

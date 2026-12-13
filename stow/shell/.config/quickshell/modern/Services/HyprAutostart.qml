@@ -32,6 +32,11 @@ QtObject {
         if (needle.indexOf("whatsapp") !== -1
                 && (fieldn.indexOf("whatsapp") !== -1 || fieldn.indexOf("webwhatsapp") !== -1))
             return true;
+        // Any other Proton web app: proton-drive is drive.proton.me,
+        // proton-pass pass.proton.me (vivaldi-drive.proton.me__-Default).
+        const proton = /^proton([a-z]{3,})$/.exec(needle);
+        if (proton && fieldn.indexOf(proton[1] + "protonme") !== -1)
+            return true;
         return false;
     }
 
@@ -39,6 +44,10 @@ QtObject {
         const needle = root._norm(desktopId);
         const fieldn = root._norm(String(raw || ""));
         if (!needle.length || !fieldn.length)
+            return false;
+        // Proton and umu games (Battle.net, WoW) carry steam_app_… classes:
+        // they are not the Steam client, so Steam's dock dot stays off.
+        if (/^steam_(app|proton)/i.test(String(raw || "")) && fieldn !== needle)
             return false;
         if (root._urlTokens(needle, fieldn))
             return true;

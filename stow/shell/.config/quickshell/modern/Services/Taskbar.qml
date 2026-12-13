@@ -22,6 +22,8 @@ Singleton {
         void Tray.items;
         void RunningApps.apps;
         const wins = Hypr.toplevelList || [];
+        // ModernOS windows are titled with their id (modern.settings):
+        // show the app's name instead.
         return Entries.build(
             wins,
             Tray.orphans(wins),
@@ -36,7 +38,10 @@ Singleton {
                 }
                 return Apps.resolveIcon(hint);
             }
-        );
+        ).map(e => {
+            const own = ModernApps.shortName(String(e.title || ""));
+            return own.length ? Object.assign({}, e, { title: own }) : e;
+        });
     }
 
     // Set from onEntriesChanged, not bound: a reload tears the old binding
@@ -131,6 +136,17 @@ Singleton {
             const addrs = entry.addresses && entry.addresses.length
                 ? entry.addresses
                 : [String(entry.address || "")];
+            // Settings, Files, the Store: windows of the shell itself.
+            // Killing their client would take the bar and everything else
+            // with them, so they get the same close as their × button.
+            if (String(entry.cls || "").toLowerCase().indexOf("quickshell") !== -1) {
+                for (let s = 0; s < addrs.length; s++) {
+                    if (String(addrs[s] || "").length)
+                        Hypr.closeWindow(String(addrs[s]));
+                }
+                Hypr.refreshToplevels();
+                return;
+            }
             let anyAutostart = false;
             for (let i = 0; i < addrs.length; i++) {
                 const a = String(addrs[i] || "");

@@ -105,9 +105,12 @@ Singleton {
         }
         onLoadFailed: (error) => {
             // Atomic replace reports the file missing between unlink and rename.
-            if (error === FileViewError.FileNotFound && root._dropMisses < 8) {
-                root._dropMisses++;
-                Qt.callLater(() => dropFile.reload());
+            if (error === FileViewError.FileNotFound) {
+                if (root._dropMisses < 8) {
+                    root._dropMisses++;
+                    Qt.callLater(() => dropFile.reload());
+                }
+                // No drop yet (a fresh session) is not a fault.
                 return;
             }
             Logger.warn("WorkspaceDrop", "drop file unreadable " + error);

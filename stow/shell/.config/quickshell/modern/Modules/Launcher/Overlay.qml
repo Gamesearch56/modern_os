@@ -8,6 +8,7 @@ Item {
 
     property string query: ""
     property var results: []
+    property var help: []
     property var catalog: []
     property int currentIndex: 0
 
@@ -25,7 +26,30 @@ Item {
     property bool _entered: false
     readonly property bool _shown: root._entered
 
-    Component.onCompleted: root._entered = true
+    Component.onCompleted: {
+        root._entered = true;
+        root._takeAppsRequest();
+    }
+
+    function _takeAppsRequest() {
+        if (!Launcher.appsRequested)
+            return;
+        Launcher.appsRequested = false;
+        root.appsOpen = true;
+        root._buttonOn = false;
+        root.appsIndex = 0;
+    }
+
+    Connections {
+        target: Launcher
+        function onAppsRequestedChanged() { root._takeAppsRequest(); }
+        // The tour's examples: as if typed.
+        function onDemoRevChanged() {
+            root.appsOpen = false;
+            search.text = Launcher.demoQuery;
+            root.queryEdited(Launcher.demoQuery);
+        }
+    }
 
     function focusSearch() {
         search.forceActiveFocus();
@@ -129,6 +153,9 @@ Item {
             Search {
                 id: search
                 Layout.fillWidth: true
+                // The help card hangs below the field, over the results.
+                z: 2
+                helpRows: root.help
                 onQueryEdited: (t) => {
                     root._buttonOn = false;
                     root.queryEdited(t);

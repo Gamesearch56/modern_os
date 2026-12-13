@@ -65,25 +65,8 @@ ColumnLayout {
         key: "diagnostics.hardware"
         topMargin: Tokens.spacing.xxl
     }
-    FactRow {
-        labelKey: "settings.overview.cpu"
-        value: Diagnostics.cpu
-    }
-    FactRow {
-        labelKey: "settings.overview.gpu"
-        value: Diagnostics.gpu
-    }
-    FactRow {
-        labelKey: "settings.overview.memory"
-        value: Diagnostics.memory
-    }
-    FactRow {
-        labelKey: "settings.overview.board"
-        value: Diagnostics.board
-    }
-    FactRow {
-        labelKey: "settings.overview.disk"
-        value: Diagnostics.disk
+    HardwareView {
+        Layout.fillWidth: true
     }
 
     MSectionHeader {

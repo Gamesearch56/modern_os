@@ -24,6 +24,8 @@ import "Modules/FilePreview" as FilePreviewMod
 import "Modules/Files" as FilesMod
 import "Modules/BugReport" as BugReportMod
 import "Modules/LaunchFeedback" as LaunchFeedbackMod
+import "Modules/Clipboard" as ClipboardMod
+import "Modules/Tour" as TourMod
 
 ShellRoot {
     // Instantiates the session that tracks an open game.
@@ -32,6 +34,8 @@ ShellRoot {
     Bar.Module {}
     DockMod.Module {}
     LaunchFeedbackMod.Module {}
+    ClipboardMod.Module {}
+    TourMod.Module {}
     LauncherMod.Module {}
     PowerMenuMod.Module {}
     CheatsheetMod.Module {}
@@ -241,5 +245,18 @@ ShellRoot {
         Logger.info("shell", "session started");
         Brightness.refresh();
         UpdateBoot.arm();
+        // Night light keeps its schedule from login, not from the first
+        // time the control panel opens.
+        void NightLight.active;
+        // Singletons load on first use; these answer Hyprland's keys over
+        // IPC (Alt+Tab, screen tools), so they have to exist from the start.
+        void Switcher.active;
+        void WorkspaceLayout.defaultLayout;
+        // Laptops: battery vs mains power from login on.
+        void EnergyPolicy.onBattery;
+        void ScreenRead.busy;
+        void HideUi.hidden;
+        // The first-run tour: once, after the first-run wizard.
+        Tour.arm();
     }
 }

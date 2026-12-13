@@ -24,16 +24,25 @@ FloatingWindow {
     Component.onCompleted: Qt.callLater(() => nav.focusSearch())
 
     MWindowShell {
+        id: manualShell
         anchors.fill: parent
         titleKey: "manual.title"
         iconName: "modern-manual-symbolic"
-        titleColumnWidth: Tokens.spacing.xxl * 9
+        titleColumnWidth: manualShell.sideWidth
         chromeOpacity: 1
         busy: ManualDocs.loading
         onClosed: Qt.quit()
 
         trailing: Row {
             spacing: Tokens.spacing.xs
+            // Shows the first-run tour again (in the shell, over IPC).
+            MButton {
+                kind: "tonal"
+                iconName: "media-playback-start-symbolic"
+                key: "tour.startAgain"
+                anchors.verticalCenter: parent.verticalCenter
+                onClicked: Tour.requestStart()
+            }
             MIconButton {
                 iconName: "go-previous"
                 key: "manual.back"
@@ -54,7 +63,7 @@ FloatingWindow {
             spacing: Tokens.spacing.lg
 
             MPane {
-                Layout.preferredWidth: Tokens.spacing.xxl * 9
+                Layout.preferredWidth: manualShell.sideWidth
                 Layout.fillHeight: true
 
                 Nav {

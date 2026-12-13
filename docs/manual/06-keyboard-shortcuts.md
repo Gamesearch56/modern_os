@@ -33,11 +33,15 @@ Each name is given in English with the German label in parentheses. You can swit
 | `SUPER + N` | Control panel (Kontrollzentrum) |
 | `SUPER + A` | Assistant chat (Assistent-Chat) |
 | `SUPER + TAB` | Overview (Übersicht) |
+| `SUPER + SHIFT + L` | Change the workspace's window arrangement (Fensteranordnung der Arbeitsfläche wechseln) |
+| `ALT + TAB` | Switch windows (Fenster wechseln). Hold Alt to choose, `ALT + SHIFT + TAB` goes back |
 | `SUPER + DELETE` | Applications (Anwendungen), the list of running apps |
+| `SUPER + X` | Hide bar and dock (Leiste und Dock ausblenden): turns auto-hide on for both, or off again. They come back while the pointer is at their edge. |
 | `SUPER + W` | Wallpaper picker (Hintergrund wählen) |
 | `SUPER + K` | Keyboard shortcuts (Tastenkombinationen) |
 | `SUPER + Y` | Open the ModernOS manual |
 | `SUPER + SHIFT + C` | Color picker (Farbwähler) |
+| `SUPER + SHIFT + V` | Clipboard history (Verlauf der Zwischenablage) |
 | `SUPER + #` | Report a problem (Problem melden) |
 | `SUPER + L` | Lock screen (Sperrbildschirm) |
 | `SUPER + M` | Power menu (Ein/Aus-Menü) |
@@ -84,7 +88,7 @@ The play, next and previous keys control whatever is currently playing, such as 
 | `SUPER + F` | Fullscreen (Vollbild) |
 | `SUPER + V` | Toggle floating (Schwebend umschalten) |
 | `SUPER + P` | Pseudo tile (Pseudo-Kachel) |
-| `SUPER + J` | Toggle split (Teilung umschalten) |
+| `SUPER + J` | Arrange: split, main window or column width (Anordnen) |
 | `SUPER + LEFT` | Focus left (Fokus links) |
 | `SUPER + RIGHT` | Focus right (Fokus rechts) |
 | `SUPER + UP` | Focus up (Fokus oben) |
@@ -114,6 +118,7 @@ Use the number keys in the row above the letters, not the number pad.
 | `SUPER` + left button, drag | Move window (Fenster verschieben) |
 | `SUPER` + right button, drag | Resize window (Fenstergröße ändern) |
 | Drag a window border | Resize window from edge (Fenster am Rand skalieren) |
+| `SUPER` + mouse wheel | Scroll through columns (Spalten durchblättern), in the Columns arrangement |
 | Middle button on an entry in Applications | Close in Applications (In Anwendungen schließen) |
 | Hold MB4, move the mouse | Move window (side button) |
 | Hold MB5, move the mouse | Resize window (side button) |
