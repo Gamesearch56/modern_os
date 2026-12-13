@@ -2977,6 +2977,7 @@
       "services": "Hintergrunddienste",
       "empty": "Es laufen keine Apps",
       "summary": "{count} Apps · CPU {cpu} · Arbeitsspeicher {mem}",
+      "summaryGpu": "{count} Apps · CPU {cpu} · GPU {gpu} · Arbeitsspeicher {mem}",
       "confirmTitle": "{name} beenden?",
       "confirmBody": "{name} und alles, was es gestartet hat, wird sofort beendet. Nicht gespeicherte Arbeit darin geht verloren.",
       "sharedWith": "Läuft in {name}"

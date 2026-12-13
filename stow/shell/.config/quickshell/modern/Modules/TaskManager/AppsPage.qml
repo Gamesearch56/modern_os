@@ -125,10 +125,12 @@ ColumnLayout {
     MText {
         Layout.fillWidth: true
         visible: TaskManagerStats.ready
-        key: "taskManager.apps.summary"
+        // GPU is the whole card's use; left out when the driver says none.
+        key: (TaskManagerStats.now.gpu ?? -1) >= 0 ? "taskManager.apps.summaryGpu" : "taskManager.apps.summary"
         params: ({
             count: TaskManager.apps.length,
             cpu: Model.percent(TaskManagerStats.now.cpu),
+            gpu: Model.percent(TaskManagerStats.now.gpu),
             mem: Model.bytes(TaskManagerStats.now.ramUsed)
         })
         styleName: "bodySmall"
