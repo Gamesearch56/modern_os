@@ -5,7 +5,8 @@ scripts/lib/hw_info.py against a fake /sys, /proc, udev dump and stub
 lsblk/findmnt/hyprctl: RAM type and speed from the DMI table, the disk
 kinds, the system disk, displays. scripts/lib/hw_live.py against a fake
 /sys and /proc: a sensor that errors does not cost the others, disk and
-network rates come from the counters.
+network rates come from the counters. The control panel's own reader
+(SystemStats) gets the same broken sensor.
 """
 import json
 import os
@@ -118,7 +119,9 @@ with tempfile.TemporaryDirectory() as t:
     put(s, "block/nvme0n1/nvme0n1p2/partition", "2\n")
     os.makedirs(os.path.join(s, "class/block"))
     os.symlink(os.path.join(s, "block/nvme0n1/nvme0n1p2"), os.path.join(s, "class/block/nvme0n1p2"))
-    put(p, "diskstats", " 259 0 nvme0n1 10 0 2048 0 5 0 4096 0 0 0 0\n")
+    put(p, "diskstats", " 259 0 nvme0n1 10 0 2048 0 5 0 4096 0 0 0 0\n"
+        " 259 1 nvme0n1p2 10 0 2048 0 5 0 4096 0 0 0 0\n   8 0 sda 1 0 100 0 1 0 0 0 0 0 0\n"
+        "   7 0 loop0 1 0 100 0 1 0 0 0 0 0 0\n")
     put(p, "net/dev", "h1\nh2\n    lo: 999 0 0 0 0 0 0 0 999 0\n  eth0: 1000 0 0 0 0 0 0 0 500 0\n")
     sys.path.insert(0, os.path.dirname(LIVE))
     os.environ["MODERN_HW_SYS"], os.environ["MODERN_HW_PROC"] = s, p
@@ -133,11 +136,29 @@ with tempfile.TemporaryDirectory() as t:
     check("live vram and power", (first["vramUsed"], first["gpuPower"]) == (2 << 30, 87), first)
     check("live ram", (first["ramUsed"], first["ramTotal"]) == (600 * 1024, 1000 * 1024), first)
     check("live clock and load", (first["cpuMHz"], first["load"]) == (4000, 1.5), first)
-    put(p, "diskstats", " 259 0 nvme0n1 20 0 4096 0 9 0 8192 0 0 0 0\n")
+    put(p, "diskstats", " 259 0 nvme0n1 20 0 4096 0 9 0 8192 0 0 0 0\n"
+        "   8 0 sda 1 0 300 0 1 0 0 0 0 0 0\n   7 0 loop0 1 0 900 0 1 0 0 0 0 0 0\n")
     put(p, "net/dev", "h1\nh2\n    lo: 5000 0 0 0 0 0 0 0 5000 0\n  eth0: 3000 0 0 0 0 0 0 0 1500 0\n")
     second, _ = hw_live.sample(prev, 2, disk)
     check("live disk rates", (second["diskRead"], second["diskWrite"]) == (2048 * 512 // 2, 4096 * 512 // 2), second)
+    check("live per-disk rates, whole disks only", second["disks"] == {
+        "nvme0n1": {"read": 524288, "write": 1048576}, "sda": {"read": 51200, "write": 0}}, second["disks"])
     check("live net rates skip lo", (second["netDown"], second["netUp"]) == (1000, 500), second)
+
+# The control panel's reader (Services/SystemStats.qml): a sensor that
+# errors on read must not turn the temperature into 0.
+qml = open(os.path.join(ROOT, "stow/shell/.config/quickshell/modern/Services/SystemStats.qml")).read()
+cmd = json.loads(qml.split("command: ", 1)[1].split("\n", 1)[0])[2]
+with tempfile.TemporaryDirectory() as t:
+    for i, (name, temp) in enumerate([("spd5118", None), ("k10temp", "46250"), ("nvme", "39000")]):
+        put(t, "hwmon%d/name" % i, name + "\n")
+        if temp:
+            put(t, "hwmon%d/temp1_input" % i, temp + "\n")
+        else:
+            os.makedirs(os.path.join(t, "hwmon%d/temp1_input" % i))
+    out = subprocess.run(["sh", "-c", cmd.replace("/sys/class/hwmon", t)], capture_output=True, text=True)
+    lines = out.stdout.strip().splitlines()
+    check("control panel temp survives a broken sensor", len(lines) >= 5 and lines[4] == "46", lines)
 
 if fails:
     for f in fails:

@@ -25,9 +25,12 @@ Singleton {
     property var ramSamples: []
     property var diskSamples: []
 
+    // Temperature: each hwmon file read on its own. Some sensors (DDR5
+    // SPD hubs, board chips) answer a read with an error, and awk reading
+    // them directly stopped there and printed nothing, so it showed 0 °C.
     Process {
         id: proc
-        command: ["sh", "-c", "grep -m1 '^cpu ' /proc/stat; awk '/MemTotal/{t=$2}/MemAvailable/{a=$2} END{print t,a}' /proc/meminfo; df -P -k / | awk 'NR==2{print $2,$3}'; (cat /sys/class/drm/card*/device/gpu_busy_percent /sys/class/drm/card*/gt/gt0/busy_percent 2>/dev/null | head -1; nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits 2>/dev/null; echo 0) | awk 'NF{print $1; exit}'; awk 'BEGIN{best=0;br=99} FNR==1{dir=FILENAME;sub(/\\/[^\\/]+$/,\"\",dir);n=\"\";getline n<(dir\"/name\");close(dir\"/name\");r=8;if(n==\"k10temp\"||n==\"coretemp\"||n==\"zenpower\")r=0;else if(n==\"cpu_thermal\"||n==\"acpitz\")r=1;else if(n==\"amdgpu\"||n==\"nouveau\"||n==\"i915\")r=3}{c=int($1/1000);if(c>0&&c<125&&(r<br||(r==br&&c>best))){best=c;br=r}} END{print best+0}' /sys/class/hwmon/hwmon*/temp*_input 2>/dev/null || echo 0"]
+        command: ["sh", "-c", "grep -m1 '^cpu ' /proc/stat; awk '/MemTotal/{t=$2}/MemAvailable/{a=$2} END{print t,a}' /proc/meminfo; df -P -k / | awk 'NR==2{print $2,$3}'; (cat /sys/class/drm/card*/device/gpu_busy_percent /sys/class/drm/card*/gt/gt0/busy_percent 2>/dev/null | head -1; nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits 2>/dev/null; echo 0) | awk 'NF{print $1; exit}'; for d in /sys/class/hwmon/hwmon*; do n=$(cat \"$d/name\" 2>/dev/null); for f in \"$d\"/temp*_input; do v=$(cat \"$f\" 2>/dev/null) && echo \"$n $v\"; done; done | awk 'BEGIN{best=0;br=99} {r=8; if($1==\"k10temp\"||$1==\"coretemp\"||$1==\"zenpower\")r=0; else if($1==\"cpu_thermal\"||$1==\"acpitz\")r=1; else if($1==\"amdgpu\"||$1==\"nouveau\"||$1==\"i915\")r=3; c=int($2/1000); if(c>0&&c<125&&(r<br||(r==br&&c>best))){best=c;br=r}} END{print best+0}'"]
         running: false
         stdout: StdioCollector {
             onStreamFinished: root._parse(this.text)

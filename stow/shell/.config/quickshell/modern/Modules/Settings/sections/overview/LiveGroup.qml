@@ -13,6 +13,8 @@ Rectangle {
     property real percent: 0
     property bool showTrack: true
     // [{ key: "settings.overview.live.clock", value: "3.13 GHz" }, …]
+    // A row with `label` instead of `key` shows that text; `heading: true`
+    // starts a sub-group (one disk) and needs no value.
     property var rows: []
 
     Layout.fillWidth: true
@@ -61,19 +63,22 @@ Rectangle {
         }
 
         Repeater {
-            model: root.rows.filter(r => r && String(r.value || "").length)
+            model: root.rows.filter(r => r && (r.heading || String(r.value || "").length))
             RowLayout {
                 required property var modelData
                 Layout.fillWidth: true
                 spacing: Tokens.spacing.xs
+                Layout.topMargin: modelData.heading ? Tokens.spacing.xs : 0
                 MText {
-                    key: modelData.key
-                    styleName: "bodyMedium"
-                    color: Colors.color.onSurfaceVariant
+                    key: modelData.key || ""
+                    value: modelData.label || ""
+                    styleName: modelData.heading ? "labelLarge" : "bodyMedium"
+                    color: modelData.heading ? Colors.color.onSurface : Colors.color.onSurfaceVariant
                     Layout.fillWidth: true
                 }
                 MText {
-                    value: modelData.value
+                    visible: !modelData.heading
+                    value: modelData.value || ""
                     styleName: "bodyMedium"
                     familyRole: "monospace"
                 }
