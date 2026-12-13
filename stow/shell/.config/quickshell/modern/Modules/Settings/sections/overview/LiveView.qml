@@ -50,8 +50,8 @@ GridLayout {
         valueText: root.pctText(SystemStats.cpuPercent)
         percent: SystemStats.cpuPercent
         rows: [
-            { key: "settings.overview.live.clock", value: root.v.cpuMHz ? (root.v.cpuMHz / 1000).toFixed(2) + " GHz" : "" },
             { key: "settings.overview.live.temp", value: root.temp(root.v.cpuTemp || SystemStats.cpuTemp) },
+            { key: "settings.overview.live.clock", value: root.v.cpuMHz ? (root.v.cpuMHz / 1000).toFixed(2) + " GHz" : "" },
             { key: "settings.overview.live.load", value: SystemLive.ready ? Number(root.v.load || 0).toFixed(2) : "" }
         ]
     }
