@@ -18,12 +18,16 @@ FloatingWindow {
 
     onClosed: Qt.quit()
 
+    // Two short page names: a narrower side list than Settings' leaves
+    // the graphs and the app columns the room.
+    readonly property real navWidth: Tokens.spacing.xxl * 6
+
     MWindowShell {
         id: shell
         anchors.fill: parent
         titleKey: "taskManager.title"
         iconName: "modern-taskmanager-symbolic"
-        titleColumnWidth: shell.sideWidth
+        titleColumnWidth: win.navWidth
         chromeOpacity: 1
         busy: !TaskManagerStats.ready
         onClosed: Qt.quit()
@@ -32,7 +36,7 @@ FloatingWindow {
             spacing: Tokens.spacing.lg
 
             MPane {
-                Layout.preferredWidth: shell.sideWidth
+                Layout.preferredWidth: win.navWidth
                 Layout.fillHeight: true
 
                 Nav {
