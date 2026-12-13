@@ -808,6 +808,9 @@ git -C "$overlay_tmp/tree" init -q
 printf 'moved\n' >"$overlay_tmp/tree/stow/shell/Moved.qml"
 printf 'moved\n' >"$overlay_tmp/bundle/stow/shell/Moved.qml"
 git -C "$overlay_tmp/bundle" add -A
+# A launcher that lost its x bit on the way (a patch over a share).
+printf '#!/usr/bin/env bash\necho hi\n' >"$overlay_tmp/tree/scripts/modern-new"
+chmod 0644 "$overlay_tmp/tree/scripts/modern-new"
 git -C "$overlay_tmp/tree" add stow/shell/Widget.qml stow/shell/Moved.qml install/keep.sh .gitignore
 # Still in the index, deleted in the tree (a move not committed yet).
 rm "$overlay_tmp/tree/stow/shell/Moved.qml"
@@ -821,6 +824,7 @@ if [ "$(cat "$overlay_tmp/bundle/stow/shell/Widget.qml")" = artwork ] \
     && [ ! -e "$overlay_tmp/bundle/stow/shell/Moved.qml" ] \
     && [ "$(stat -c %a "$overlay_tmp/bundle/scripts/extra.sh")" = 755 ] \
     && [ "$(stat -c %a "$overlay_tmp/bundle/install/keep.sh")" = 644 ] \
+    && [ "$(stat -c %a "$overlay_tmp/bundle/scripts/modern-new")" = 755 ] \
     && grep -F 'overlay_worktree_bundle' "$BUILD" >/dev/null \
     && grep -F 'ALLOW_STALE_BUNDLE' "$BUILD" >/dev/null; then
     ok "stale bundle installs this working tree's install, stow and scripts"

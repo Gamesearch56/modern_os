@@ -67,7 +67,7 @@ Singleton {
     }
 
     function launch() {
-        Quickshell.execDetached([Paths.script("modern-taskmanager")]);
+        Quickshell.execDetached(["bash", Paths.script("modern-taskmanager")]);
     }
 
     function sortBy(column: string) {

@@ -235,7 +235,7 @@ fi
 
 # --- how it opens -------------------------------------------------------
 KB="$ROOT/stow/hypr/.config/hypr/modules/keybinds.lua"
-if grep -Fq 'taskbar = task_manager,' "$KB" && grep -Fq 'dispatch_exec(paths.scripts .. "/modern-taskmanager --toggle")' "$KB" \
+if grep -Fq 'taskbar = task_manager,' "$KB" && grep -Fq 'dispatch_exec("bash " .. paths.scripts .. "/modern-taskmanager --toggle")' "$KB" \
     && awk '/^local function task_manager/,/^end/' "$KB" | grep -Fq 'games.toggle_fullscreen()' \
     && grep -Fq '"taskbar": "SUPER + DELETE"' "$ROOT/stow/modern/.config/modern/config.default.json"; then
     ok "SUPER + DELETE opens the Taskmanager, above a fullscreen game too"

@@ -165,7 +165,8 @@ local function task_manager()
         end
     end)
     -- --toggle: pressed again while it is in front, it closes.
-    dispatch_exec(paths.scripts .. "/modern-taskmanager --toggle")
+    -- Through bash, so a launcher that lost its x bit still starts.
+    dispatch_exec("bash " .. paths.scripts .. "/modern-taskmanager --toggle")
 end
 
 local bindings = {
