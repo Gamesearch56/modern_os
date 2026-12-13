@@ -20,7 +20,7 @@ FloatingWindow {
 
     // Two short page names: a narrower side list than Settings' leaves
     // the graphs and the app columns the room.
-    readonly property real navWidth: Tokens.spacing.xxl * 6
+    readonly property real navWidth: Tokens.spacing.xxl * 6 + Tokens.spacing.lg + Tokens.spacing.xxs // 210
 
     MWindowShell {
         id: shell
