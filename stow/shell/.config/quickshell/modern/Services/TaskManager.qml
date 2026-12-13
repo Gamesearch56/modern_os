@@ -66,8 +66,12 @@ Singleton {
         return name === cls && /[._]/.test(cls) ? "" : name;
     }
 
-    function launch() {
-        Quickshell.execDetached(["bash", Paths.script("modern-taskmanager")]);
+    // page: "" (as it was), "performance" or "apps".
+    function launch(page: string) {
+        const args = ["bash", Paths.script("modern-taskmanager")];
+        if (page === "apps" || page === "performance")
+            args.push("--page", page);
+        Quickshell.execDetached(args);
     }
 
     function sortBy(column: string) {

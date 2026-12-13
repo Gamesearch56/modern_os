@@ -280,7 +280,7 @@ if grep -Fq 'taskbar = task_manager,' "$KB" && grep -Fq 'dispatch_exec("bash " .
 else
     err "SUPER + DELETE must run modern-taskmanager"
 fi
-if grep -Fq 'TaskManager.launch()' "$QS/Modules/Notifications/Stats.qml" && grep -Fq 'Notifications.hide()' "$QS/Modules/Notifications/Stats.qml"; then
+if grep -Fq 'TaskManager.launch("performance")' "$QS/Modules/Notifications/Stats.qml" && grep -Fq 'Notifications.hide()' "$QS/Modules/Notifications/Stats.qml"; then
     ok "the control panel opens it beside Leistung"
 else
     err "control panel needs the Taskmanager button"
@@ -325,6 +325,17 @@ both='[{"class":"modern.taskmanager","address":"0xabc"}]'
 shut=$(PATH="$work/bin:$PATH" CLIENTS="$both" ACTIVE='{"address":"0xabc"}' MODERN_TASKMANAGER_DRY=1 "$ROOT/scripts/modern-taskmanager" --toggle)
 behind=$(PATH="$work/bin:$PATH" CLIENTS="$both" ACTIVE='{"address":"0x1"}' MODERN_TASKMANAGER_DRY=1 "$ROOT/scripts/modern-taskmanager" --toggle)
 button=$(PATH="$work/bin:$PATH" CLIENTS="$both" ACTIVE='{"address":"0xabc"}' MODERN_TASKMANAGER_DRY=1 "$ROOT/scripts/modern-taskmanager")
+paged=$(PATH="$work/bin:$PATH" CLIENTS="$both" ACTIVE='{"address":"0x1"}' MODERN_TASKMANAGER_DRY=1 "$ROOT/scripts/modern-taskmanager" --page apps)
+newpage=$(PATH="$work/bin:$PATH" MODERN_TASKMANAGER_DRY=1 XDG_CONFIG_HOME="$work" "$ROOT/scripts/modern-taskmanager" --page apps)
+oddpage=$(PATH="$work/bin:$PATH" MODERN_TASKMANAGER_DRY=1 XDG_CONFIG_HOME="$work" "$ROOT/scripts/modern-taskmanager" --page 'bogus;page')
+if [ "$paged" = "focus 0xabc page apps" ] && [ "$newpage" = "start $work/quickshell/modern/taskmanager.qml page apps" ] \
+    && [ "$oddpage" = "start $work/quickshell/modern/taskmanager.qml" ] \
+    && grep -Fq 'TaskManager.launch("apps")' "$QS/Modules/Bar/widgets/taskbar/TaskManagerButton.qml" && grep -Fq "actions: TaskManagerButton" "$QS/Modules/Bar/widgets/taskbar/Panel.qml" \
+    && grep -Fq 'target: "taskmanager"' "$QS/Modules/TaskManager/Module.qml"; then
+    ok "the Applications panel opens it on Apps; an unknown page is ignored"
+else
+    err "page: paged='$paged' new='$newpage' odd='$oddpage'"
+fi
 if [ "$shut" = "close 0xabc" ] && [ "$behind" = "focus 0xabc" ] && [ "$button" = "focus 0xabc" ]; then
     ok "SUPER + DELETE again closes it when in front, brings it forward when behind"
 else

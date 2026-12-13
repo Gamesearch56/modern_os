@@ -3,9 +3,11 @@
 # window is enough: a call while it is open brings it forward instead of
 # opening another. Its own process, so it opens when the shell is stuck.
 #
-# Usage: modern-taskmanager [--toggle]
+# Usage: modern-taskmanager [--toggle] [--page performance|apps]
 # --toggle (the shortcut): closes the window when it is the focused one,
 # so pressing SUPER+DELETE again puts it away.
+# --page opens on that page (the Applications panel asks for apps); an
+# open window switches to it over IPC.
 #
 # MODERN_TASKMANAGER_DRY=1 prints what would run instead of running it.
 set -euo pipefail
@@ -30,7 +32,15 @@ open_window() {
 }
 
 toggle=0
-[ "${1:-}" = "--toggle" ] && toggle=1
+page=""
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        --toggle) toggle=1 ;;
+        --page) page="${2:-}"; shift ;;
+    esac
+    shift
+done
+case "$page" in performance | apps | "") ;; *) page="" ;; esac
 
 active_window() {
     hyprctl activewindow -j 2>/dev/null | jq -r '.address // empty' 2>/dev/null || true
@@ -48,15 +58,16 @@ if [ -n "$addr" ] && [ "$toggle" = 1 ] && [ "$(active_window)" = "$addr" ]; then
 fi
 if [ -n "$addr" ]; then
     if [ "${MODERN_TASKMANAGER_DRY:-}" = "1" ]; then
-        printf 'focus %s\n' "$addr"
+        printf 'focus %s%s\n' "$addr" "${page:+ page $page}"
         exit 0
     fi
+    [ -z "$page" ] || timeout 3 qs -p "$config" ipc call taskmanager show "$page" >/dev/null 2>&1 || true
     hyprctl dispatch "hl.dsp.focus({ window = \"address:${addr}\" })" >/dev/null 2>&1 && exit 0
     note "window $addr did not take focus; opening another"
 fi
 
 if [ "${MODERN_TASKMANAGER_DRY:-}" = "1" ]; then
-    printf 'start %s\n' "$config"
+    printf 'start %s%s\n' "$config" "${page:+ page $page}"
     exit 0
 fi
 if [ ! -f "$config" ]; then
@@ -67,7 +78,7 @@ fi
 out=/dev/null
 app_log_open "$log" && out="$log"
 note "starting"
-setsid qs -p "$config" >>"$out" 2>&1 </dev/null &
+MODERN_TASKMANAGER_PAGE="$page" setsid qs -p "$config" >>"$out" 2>&1 </dev/null &
 pid=$!
 disown "$pid" 2>/dev/null || true
 # A window that cannot load (a QML error, a missing file) exits at once.

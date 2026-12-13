@@ -28,7 +28,7 @@ ColumnLayout {
             glyphColor: Colors.color.onSurfaceVariant
             onClicked: {
                 Notifications.hide();
-                TaskManager.launch();
+                TaskManager.launch("performance");
             }
         }
     }

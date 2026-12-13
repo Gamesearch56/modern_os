@@ -219,6 +219,7 @@ FocusScope {
         anchors.fill: parent
         titleKey: "bar.taskbar"
 
+        actions: TaskManagerButton { onOpening: root.closeMenu() }
         MPane {
             Layout.fillWidth: true
             Layout.fillHeight: true
