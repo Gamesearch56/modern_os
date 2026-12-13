@@ -25,6 +25,7 @@
     "taskbarFloat": "Schwebend",
     "taskbarFullscreen": "Vollbild",
     "taskbarSplit": "Teilung umschalten",
+    "taskbarEnd": "Beenden",
     "taskbarWorkspace": "Arbeitsbereich {id}",
     "taskbarBackground": "Hintergrund",
     "soundSettings": "Klangeinstellungen",

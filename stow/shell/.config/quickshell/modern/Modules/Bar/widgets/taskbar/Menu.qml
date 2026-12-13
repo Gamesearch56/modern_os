@@ -195,7 +195,7 @@ FocusScope {
                 selected: (root.actionIds || [])[root.actionIndex] === "close"
                 visible: true
                 iconName: "window-close-symbolic"
-                titleKey: "bar.close"
+                titleKey: "bar.taskbarEnd"
                 destructive: true
                 onClicked: root.closeApp()
             }

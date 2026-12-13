@@ -73,7 +73,7 @@ MListItem {
         tabFocus: false
         escapeClicks: false
         iconName: "window-close-symbolic"
-        key: "bar.close"
+        key: "bar.taskbarEnd"
         size: Tokens.spacing.xl
         iconSize: Tokens.icon.xs
         highlighted: !!(host && host.closeFocus && host.currentIndex === item.index)

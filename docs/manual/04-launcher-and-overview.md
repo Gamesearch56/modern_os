@@ -126,7 +126,7 @@ If nothing is running, it shows No running apps (Keine laufenden Apps). When a f
 ### With the mouse
 
 - Click an entry to go to it. A background app is brought to the workspace you are on.
-- Middle-click an entry, or click its close button, to end it.
+- Middle-click an entry, or click its End (Beenden) button, to end it.
 - Right-click an entry for more actions:
 
 | Action | What it does |
@@ -136,7 +136,7 @@ If nothing is running, it shows No running apps (Keine laufenden Apps). When a f
 | Float (Schwebend) | Switches the window between tiled and floating |
 | Fullscreen (Vollbild) | Switches fullscreen on or off |
 | Toggle split (Teilung umschalten) | Switches the window's tile between side by side and stacked |
-| Close (Schließen) | Ends the app |
+| End (Beenden) | Ends the app |
 
 ### With the keyboard
 

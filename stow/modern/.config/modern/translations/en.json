@@ -25,6 +25,7 @@
     "taskbarFloat": "Float",
     "taskbarFullscreen": "Fullscreen",
     "taskbarSplit": "Toggle split",
+    "taskbarEnd": "End",
     "taskbarWorkspace": "Workspace {id}",
     "taskbarBackground": "Background",
     "soundSettings": "Sound settings",
