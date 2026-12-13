@@ -64,6 +64,12 @@ _collect_system() {
         printf 'session: %s %s\n' "${XDG_SESSION_TYPE:-}" "${XDG_CURRENT_DESKTOP:-}"
         printf '\n$ git status --porcelain\n'
         git -C "$repo" status --porcelain 2>&1 | head -n 200 || true
+        # A program without its x bit cannot be started by the shell
+        # ("binary could not be found") and the app just times out.
+        printf '\n# programs without the executable bit (scripts/, install/)\n'
+        find "$repo/scripts" "$repo/install" -type f ! -perm -u+x 2>/dev/null | while IFS= read -r p; do
+            [ "$(head -c 2 "$p" 2>/dev/null)" = '#!' ] && printf '%s\n' "${p#"$repo"/}"
+        done | head -n 100 || true
     } >"$f"
     _grab failed-units.txt systemctl --failed --no-pager
     _grab failed-units.txt systemctl --user --failed --no-pager

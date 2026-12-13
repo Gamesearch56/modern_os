@@ -93,6 +93,7 @@ echo '[{"event":"authFailure","message":"Authentication failure"}]' >"$tmp/share
 printf 1 >"$XDG_RUNTIME_DIR/modern-session-locked"
 echo 'qml: TypeError in Playback.qml' >"$XDG_STATE_HOME/modern/mediaplayer.log"
 echo 'qml: Editor save failed' >"$XDG_STATE_HOME/modern/editor.log.1"
+echo 'modern-taskmanager: qs exited during start' >"$XDG_STATE_HOME/modern/taskmanager.log"
 echo '2026-12-12T03:00:00 print failed: print client-error-document-format-not-supported' >"$XDG_STATE_HOME/modern/printers.log"
 files="$("$BR" collect "$id" now)"
 dir="$REPORTS/$id/files"
@@ -116,8 +117,11 @@ fi
 rm -f "$XDG_STATE_HOME/modern/update.rc" "$XDG_STATE_HOME/modern/root-plan" \
     "$XDG_STATE_HOME/modern/release-incomplete" "$XDG_STATE_HOME/modern/update.log.1"
 [ -f "$dir/hyprland.txt" ] || err "collection wrote no hyprland.txt"
+grep -q '# programs without the executable bit' "$dir/system.txt" \
+    && ok "system.txt lists programs that lost their executable bit" || err "system.txt has no executable-bit check"
 grep -q 'TypeError in Playback.qml' "$dir/apps.txt" && grep -q 'Editor save failed' "$dir/apps.txt" \
-    && ok "the Texteditor, Imageviewer and Mediaplayer logs reach the report" || err "apps.txt: $(cat "$dir/apps.txt" 2>/dev/null)"
+    && grep -q 'qs exited during start' "$dir/apps.txt" \
+    && ok "the Texteditor, Imageviewer, Mediaplayer and Taskmanager logs reach the report" || err "apps.txt: $(cat "$dir/apps.txt" 2>/dev/null)"
 grep -q 'lpstat output' "$dir/printing.txt" && grep -q 'document-format-not-supported' "$dir/printing.txt" \
     && ok "printing.txt carries the queues and the print failures" || err "printing.txt: $(cat "$dir/printing.txt" 2>/dev/null)"
 unlabeled=""

@@ -621,12 +621,17 @@ printf '#!/usr/bin/env bash\n' >"$stripped/install/system/provision-iso.sh"
 printf '#!/usr/bin/env bash\n' >"$stripped/scripts/theme-apply.sh"
 git -C "$stripped" add install scripts
 git -C "$stripped" update-index --chmod=+x install/system/provision-iso.sh scripts/theme-apply.sh
+# Added after the pin (a --stale-bundle ISO): not in the index at all.
+printf '#!/usr/bin/env bash\n' >"$stripped/scripts/modern-new-app"
+printf 'not a program\n' >"$stripped/scripts/data.txt"
 chmod -R a-x+X "$stripped/install" "$stripped/scripts"
 rm -rf "${WORKDIR:?}/home"
 if out="$(MODERN_LATE_BUNDLE="$stripped" MODERN_LATE_CLONE_URL="$missing" run_late clone 2>&1)"; then
     if [ -x "$WORKDIR/home/modern_os/install/system/provision-iso.sh" ] \
-        && [ -x "$WORKDIR/home/modern_os/scripts/theme-apply.sh" ]; then
-        ok "clone phase restores exec bits mkarchiso stripped"
+        && [ -x "$WORKDIR/home/modern_os/scripts/theme-apply.sh" ] \
+        && [ -x "$WORKDIR/home/modern_os/scripts/modern-new-app" ] \
+        && [ ! -x "$WORKDIR/home/modern_os/scripts/data.txt" ]; then
+        ok "clone phase restores exec bits mkarchiso stripped, also for scripts newer than the pin"
     else
         err "exec bits not restored on the mode-stripped bundle: $out"
     fi

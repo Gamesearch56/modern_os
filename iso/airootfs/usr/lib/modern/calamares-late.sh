@@ -293,6 +293,16 @@ overlay_pin_aur_names() {
         "$f" || true
 }
 
+restore_shebang_bits() {
+    local f head
+    while IFS= read -r -d '' f; do
+        [ -x "$f" ] && continue
+        head="$(head -c 2 "$f" 2>/dev/null || true)"
+        [ "$head" = '#!' ] && chmod +x "$f"
+    done < <(find "$REPO/scripts" "$REPO/install" -type f -print0 2>/dev/null)
+    return 0
+}
+
 # mkarchiso copies the profile airootfs with `cp -af --no-preserve=mode`,
 # so every file in the bundled clone lands 0644. profiledef's
 # file_permissions only restores /usr/lib/modern. Without this,
@@ -312,6 +322,11 @@ restore_exec_bits() {
             esac
         done < <(GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null \
             git -C "$REPO" -c "safe.directory=$REPO" ls-files -sz 2>/dev/null)
+        # A --stale-bundle ISO also carries files the pin's index does not
+        # know (scripts added since that tag): a program there starts with
+        # #!. They stayed 0644, so the Taskmanager, the camera privacy dot
+        # and Night Light failed with "binary could not be found".
+        restore_shebang_bits
         return 0
     fi
     find "$REPO" -type f \( -name '*.sh' -o -name '*.py' \) -exec chmod +x {} +
