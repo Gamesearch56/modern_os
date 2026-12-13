@@ -330,7 +330,7 @@ newpage=$(PATH="$work/bin:$PATH" MODERN_TASKMANAGER_DRY=1 XDG_CONFIG_HOME="$work
 oddpage=$(PATH="$work/bin:$PATH" MODERN_TASKMANAGER_DRY=1 XDG_CONFIG_HOME="$work" "$ROOT/scripts/modern-taskmanager" --page 'bogus;page')
 if [ "$paged" = "focus 0xabc page apps" ] && [ "$newpage" = "start $work/quickshell/modern/taskmanager.qml page apps" ] \
     && [ "$oddpage" = "start $work/quickshell/modern/taskmanager.qml" ] \
-    && grep -Fq 'TaskManager.launch("apps")' "$QS/Modules/Bar/widgets/taskbar/TaskManagerButton.qml" && grep -Fq "actions: TaskManagerButton" "$QS/Modules/Bar/widgets/taskbar/Panel.qml" \
+    && grep 'actions: MIconButton' "$QS/Modules/Bar/widgets/taskbar/Panel.qml" | grep -Fq 'TaskManager.launch("apps")' \
     && grep -Fq 'target: "taskmanager"' "$QS/Modules/TaskManager/Module.qml"; then
     ok "the Applications panel opens it on Apps; an unknown page is ignored"
 else
