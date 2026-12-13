@@ -254,5 +254,24 @@ if size not in windows:
     raise SystemExit(size)
 PY
 
+# One part that stops (here: unreadable like a 0600 /etc/nsswitch.conf)
+# must not cost the rest of the report.
+part="$tmp/part"
+( set -euo pipefail
+  # shellcheck source=../scripts/lib/bug-report-collect.sh
+  source "$ROOT/scripts/lib/bug-report-collect.sh"
+  _collect_printing() { set -e; grep x "$tmp/nope-unreadable"; echo after >>"$OUT/printing.txt"; }
+  _collect_games() { return 3; }
+  bug_report_collect "$part" "$ROOT" "-1min" ) >/dev/null 2>&1
+rc=$?
+if [ "$rc" = 0 ] && [ -s "$part/system.txt" ] && [ -s "$part/hyprland.txt" ] \
+    && grep -q '_collect_games stopped with exit 3' "$part/collect-errors.txt"; then
+    ok "a part that fails is noted and the rest is still collected"
+else
+    err "collection stopped at a failing part: rc=$rc $(find "$part" -maxdepth 1 -type f -printf '%f ' 2>/dev/null)"
+fi
+grep -q "grep '^hosts:' /etc/nsswitch.conf 2>&1 || printf" "$ROOT/scripts/lib/bug-report-devices.sh" \
+    && ok "an unreadable nsswitch.conf is reported, not fatal" || err "printing collector must survive an unreadable nsswitch.conf"
+
 [ "$FAIL" -eq 0 ] && printf 'test-bug-report: all passed\n'
 exit "$FAIL"

@@ -196,7 +196,7 @@ _collect_printing() {
     _grab printing.txt pacman -Q cups cups-filters ghostscript avahi nss-mdns ipp-usb
     _grab printing.txt systemctl is-enabled cups.socket cups.service avahi-daemon.service ipp-usb.service
     _grab printing.txt systemctl is-active cups.socket cups.service avahi-daemon.service ipp-usb.service
-    { printf '$ grep ^hosts: /etc/nsswitch.conf\n'; grep '^hosts:' /etc/nsswitch.conf 2>/dev/null; printf '\n'; } >>"$OUT/printing.txt"
+    { printf '$ grep ^hosts: /etc/nsswitch.conf\n'; grep '^hosts:' /etc/nsswitch.conf 2>&1 || printf '[exit %s]\n' "$?"; printf '\n'; } >>"$OUT/printing.txt"
     _grab printing.txt journalctl -b -u cups -u avahi-daemon -u ipp-usb --since="$since" --no-pager -o short-iso -n 800
     _copy printing.txt /var/log/cups/error_log 800
     _copy printing.txt "$state/printers.log" 400

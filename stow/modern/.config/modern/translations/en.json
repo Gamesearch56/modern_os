@@ -1703,7 +1703,8 @@
       "config": "Settings",
       "doctor": "Health check",
       "failed-units": "Failed services",
-      "coredumps": "Crashed programs"
+      "coredumps": "Crashed programs",
+      "collect-errors": "What could not be collected"
     },
     "send": "Send report",
     "sending": "Sending…",

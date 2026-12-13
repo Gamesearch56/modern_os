@@ -196,25 +196,31 @@ _collect_config() {
     return 0
 }
 
+# One part that stops (a file it cannot read, a command that fails under
+# set -e) must not cost the whole report: note it and go on with the rest.
+_collect_failed() {
+    printf '%s stopped with exit %s\n' "$1" "$2" >>"$OUT/collect-errors.txt"
+}
+
 # bug_report_collect <out-dir> <repo> <journal-since>
 bug_report_collect() {
     OUT="$1"
     local repo="$2" since="$3" f
     mkdir -p "$OUT"
     rm -f "$OUT"/*
-    _collect_system "$repo"
-    _collect_device
-    _collect_hyprland
-    _collect_logs "$since"
-    _collect_update "$repo"
-    _collect_hardware "$repo"
-    _collect_devices "$since"
-    _collect_printing "$since"
-    _collect_games
-    _collect_apps
-    _collect_session "$since"
-    _collect_boot "$repo"
-    _collect_config
+    _collect_system "$repo" || _collect_failed _collect_system $?
+    _collect_device || _collect_failed _collect_device $?
+    _collect_hyprland || _collect_failed _collect_hyprland $?
+    _collect_logs "$since" || _collect_failed _collect_logs $?
+    _collect_update "$repo" || _collect_failed _collect_update $?
+    _collect_hardware "$repo" || _collect_failed _collect_hardware $?
+    _collect_devices "$since" || _collect_failed _collect_devices $?
+    _collect_printing "$since" || _collect_failed _collect_printing $?
+    _collect_games || _collect_failed _collect_games $?
+    _collect_apps || _collect_failed _collect_apps $?
+    _collect_session "$since" || _collect_failed _collect_session $?
+    _collect_boot "$repo" || _collect_failed _collect_boot $?
+    _collect_config || _collect_failed _collect_config $?
     for f in "$OUT"/*; do
         [ -f "$f" ] && _cap "$f"
     done

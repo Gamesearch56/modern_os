@@ -1703,7 +1703,8 @@
       "config": "Einstellungen",
       "doctor": "Systemprüfung",
       "failed-units": "Fehlgeschlagene Dienste",
-      "coredumps": "Abgestürzte Programme"
+      "coredumps": "Abgestürzte Programme",
+      "collect-errors": "Was nicht gesammelt werden konnte"
     },
     "send": "Bericht senden",
     "sending": "Wird gesendet…",

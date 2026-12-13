@@ -27,7 +27,23 @@ printing_nsswitch() {
     rm -f "$tmp"
 }
 
+# Installs before this fix wrote /etc/nsswitch.conf and /etc/resolv.conf
+# 0600 (calamares-late.sh mktemp + mv). Unreadable for the user, so
+# lookups fell back to glibc's defaults and the bug report stopped on them.
+printing_etc_readable() {
+    local f
+    for f in /etc/nsswitch.conf /etc/resolv.conf; do
+        [ -f "$f" ] && [ ! -L "$f" ] && [ ! -r "$f" ] || continue
+        if command -v greetd_as_root >/dev/null 2>&1; then
+            greetd_as_root chmod 0644 "$f"
+        fi
+    done
+}
+
 printing_apply() {
+    if [ "${DRY_RUN:-0}" != "1" ]; then
+        printing_etc_readable
+    fi
     enable_unit cups.socket optional
     enable_unit avahi-daemon.service optional
     # USB printers that speak IPP (most since 2015) work driverless.

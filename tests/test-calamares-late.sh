@@ -689,7 +689,8 @@ rm -rf "${WORKDIR:?}/home"
 if out="$(MODERN_LATE_BUNDLE="$bundle" MODERN_LATE_NSSWITCH="$nss" run_late clone 2>&1)"; then
     grep -qx 'hosts: files dns' "$nss" \
         && grep -q '^passwd: files' "$nss" \
-        && ok "nsswitch hosts is files dns (not systemd-resolved)" \
+        && [ "$(stat -c %a "$nss")" = 644 ] \
+        && ok "nsswitch hosts is files dns (not systemd-resolved), readable by everyone" \
         || err "nsswitch not rewritten: $(cat "$nss") $out"
 else
     err "clone with nsswitch rewrite failed: $out"

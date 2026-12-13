@@ -100,6 +100,8 @@ ensure_dns() {
     else
         printf 'nameserver 1.1.1.1\nnameserver 9.9.9.9\n' >"$tmp"
     fi
+    # mktemp makes 0600: every program not run as root must read this.
+    chmod 0644 "$tmp"
     rm -f "$resolv"
     mv -f "$tmp" "$resolv" || die "cannot write $resolv"
 }
@@ -122,6 +124,9 @@ ensure_nss() {
     if ! grep -qE '^hosts:' "$tmp"; then
         printf '\nhosts: files dns\n' >>"$tmp"
     fi
+    # mktemp makes 0600; a 0600 nsswitch.conf is unreadable for the user,
+    # so their programs fall back to built-in lookups and grep fails on it.
+    chmod 0644 "$tmp"
     mv -f "$tmp" "$nss" || die "cannot write $nss"
 }
 
