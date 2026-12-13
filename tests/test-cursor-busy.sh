@@ -215,6 +215,47 @@ else
     err "busy cursor ended after ${other} ms (other window) and ${own} ms (own window)"
 fi
 
+# The program's window opened before the watch was listening (a slow
+# start): a window of it that was not there at launch ends the wait at
+# once; one that was already open does not.
+mkdir -p "$work/bin"
+cat >"$work/bin/hyprctl" <<'X'
+#!/bin/sh
+[ "$1 $2" = "clients -j" ] && printf '[{"address":"0xold1","class":"kitty"},{"address":"0xnew2","class":"steam"}]\n'
+exit 0
+X
+chmod +x "$work/bin/hyprctl"
+early() {
+    local start end
+    printf '%s\n' "$1" >"$work/run6/before"
+    printf 'g6\n' >"$work/run6/gen"
+    start=$(date +%s%N)
+    PATH="$work/bin:$PATH" MODERN_CURSOR_BUSY_DRY=1 MODERN_CURSOR_BUSY_TIMEOUT=1 \
+        MODERN_CURSOR_BUSY_RUNTIME="$work/run6" \
+        HYPRLAND_INSTANCE_SIGNATURE=testsig XDG_RUNTIME_DIR="$work" \
+        "$BUSY" watch g6 >/dev/null
+    end=$(date +%s%N)
+    echo $(((end - start) / 1000000))
+}
+serve_hold "$sock" ''
+opened=$(early old1)
+wait || true
+serve_hold "$sock" ''
+already=$(early $'old1\nnew2')
+wait || true
+rm -f "$work/run6/before"
+if [[ "$opened" -lt 700 && "$already" -ge 900 ]]; then
+    ok "a window that opened before the watch listened still ends it"
+else
+    err "early window: ${opened} ms (new) and ${already} ms (already open)"
+fi
+
+if grep -q 'plugin_ready' "$BUSY" && ! sed -n '/^plugin_begin()/,/^}/p' "$BUSY" | grep -q 'compile_plugin'; then
+    ok "a launch never waits for the plugin to build"
+else
+    err "plugin_begin must not build the plugin"
+fi
+
 mkdir -p "$work/run5"
 printf 'TestTheme\n' >"$work/run5/theme"
 printf '32\n' >"$work/run5/size"
