@@ -94,6 +94,35 @@ ColumnLayout {
             spacing: Tokens.spacing.xs
             boundsBehavior: Flickable.StopAtBounds
             model: rows
+            // No app running: the Apps heading stays, with one quiet line
+            // under it, above the System rows.
+            header: Column {
+                width: view.width
+                visible: TaskManagerStats.ready && TaskManager.apps.length === 0
+                height: visible ? implicitHeight : 0
+                spacing: Tokens.spacing.xs
+                bottomPadding: visible ? Tokens.spacing.xs : 0
+                MText {
+                    leftPadding: Tokens.spacing.md
+                    key: "taskManager.nav.apps"
+                    styleName: "labelLarge"
+                    color: Colors.color.primary
+                }
+                Rectangle {
+                    width: parent.width
+                    implicitHeight: Tokens.spacing.xxl * 1.75
+                    radius: Tokens.radius.small
+                    color: Colors.color.surfaceContainer
+                    MText {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.leftMargin: Tokens.spacing.md
+                        key: "taskManager.apps.empty"
+                        styleName: "bodyMedium"
+                        color: Colors.color.onSurfaceVariant
+                    }
+                }
+            }
             section.property: "group"
             section.delegate: MText {
                 required property string section
@@ -114,12 +143,6 @@ ColumnLayout {
             }
         }
 
-        MEmptyState {
-            anchors.centerIn: parent
-            visible: TaskManagerStats.ready && TaskManager.apps.length === 0
-            iconName: "view-app-grid-symbolic"
-            titleKey: "taskManager.apps.empty"
-        }
     }
 
     MText {
