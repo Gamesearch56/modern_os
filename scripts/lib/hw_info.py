@@ -205,15 +205,16 @@ def disk_brand(name, kind, model, vendor):
                     return b
                 break
             d = os.path.dirname(d)
+    # The model number first: Crucial drives carry Micron's PCI id.
+    for pat, b in MODEL_PREFIX:
+        if re.search(pat, model or "", re.I):
+            return b
     if kind == "nvme":
         for p in ("/sys/block/%s/device/device/subsystem_vendor" % name,
                   "/sys/class/nvme/%s/device/subsystem_vendor" % re.sub(r"n\d+$", "", name)):
             vid = read(p).lower().replace("0x", "")
             if vid in NVME_IDS:
                 return NVME_IDS[vid]
-    for pat, b in MODEL_PREFIX:
-        if re.search(pat, model or "", re.I):
-            return b
     return brand(vendor)
 
 
