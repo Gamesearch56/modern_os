@@ -4,27 +4,39 @@ import "../../../../Commons"
 import "../../../../Widgets"
 import "../../../../Services"
 
-// Settings → Overview → Live stats, beyond the control panel's tiles:
-// clock and temperatures, GPU memory and power, RAM and swap in GB, disk
-// read/write and network down/up (Services/SystemLive).
+// Settings → Overview → Live stats, one card per part: processor,
+// graphics, memory, storage, network. Load and usage from SystemStats
+// (the control panel's reader), the rest from Services/SystemLive while
+// this page is open.
 GridLayout {
     id: root
 
     readonly property var v: SystemLive.v || ({})
-    readonly property bool wide: root.width > Tokens.spacing.xxl * 20
+    readonly property var cpuInfo: Diagnostics.details.cpu || ({})
+    readonly property bool hasGpu: (Config.widgets.performance?.showGpu ?? true)
+        && (SystemStats.gpuPercent > 0 || (root.v.gpuTemp || 0) > 0 || (root.v.vramTotal || 0) > 0)
 
-    columns: root.wide ? 3 : 2
+    columns: 2
     columnSpacing: Tokens.spacing.xs
     rowSpacing: Tokens.spacing.xs
-    visible: SystemLive.ready
 
     Component.onCompleted: SystemLive.watch(true)
     Component.onDestruction: SystemLive.watch(false)
 
-    function gb(bytes: real): string {
-        return (Number(bytes || 0) / 1073741824).toFixed(1);
+    function pctText(p: real): string {
+        return Math.round(Number(p) || 0) + " %";
+    }
+    function temp(c: real): string {
+        return c > 0 ? I18n.t("performance.tempValue", { c: Math.round(c) }) : "";
+    }
+    function gbPair(used: real, total: real): string {
+        if (!(total > 0))
+            return "";
+        return (used / 1073741824).toFixed(1) + " / " + I18n.t("units.gb", { n: (total / 1073741824).toFixed(1) });
     }
     function rate(bps: real): string {
+        if (!SystemLive.ready)
+            return "";
         const v = Number(bps) || 0;
         if (v >= 1e9)
             return I18n.t("settings.overview.rate", { n: (v / 1e9).toFixed(1), unit: "GB" });
@@ -32,79 +44,55 @@ GridLayout {
             return I18n.t("settings.overview.rate", { n: (v / 1e6).toFixed(1), unit: "MB" });
         return I18n.t("settings.overview.rate", { n: Math.round(v / 1e3), unit: "KB" });
     }
-    function pct(a: real, b: real): real {
-        return b > 0 ? Math.min(100, a / b * 100) : 0;
-    }
 
-    MPercentTile {
-        Layout.fillWidth: true
-        titleKey: "settings.overview.live.clock"
-        valueText: root.v.cpuMHz ? (root.v.cpuMHz / 1000).toFixed(2) + " GHz" : "–"
-        percent: root.pct(root.v.cpuMHz || 0, (Diagnostics.details.cpu || {}).maxMHz || 0)
-        showTrack: ((Diagnostics.details.cpu || {}).maxMHz || 0) > 0
+    LiveGroup {
+        titleKey: "settings.overview.live.cpu"
+        valueText: root.pctText(SystemStats.cpuPercent)
+        percent: SystemStats.cpuPercent
+        rows: [
+            { key: "settings.overview.live.clock", value: root.v.cpuMHz ? (root.v.cpuMHz / 1000).toFixed(2) + " GHz" : "" },
+            { key: "settings.overview.live.temp", value: root.temp(root.v.cpuTemp || SystemStats.cpuTemp) },
+            { key: "settings.overview.live.load", value: SystemLive.ready ? Number(root.v.load || 0).toFixed(2) : "" }
+        ]
     }
-    MPercentTile {
-        Layout.fillWidth: true
-        titleKey: "settings.overview.live.cpuTemp"
-        valueText: root.v.cpuTemp ? I18n.t("performance.tempValue", { c: root.v.cpuTemp }) : "–"
-        percent: Math.min(100, root.v.cpuTemp || 0)
+    LiveGroup {
+        visible: root.hasGpu
+        titleKey: "settings.overview.live.gpu"
+        valueText: root.pctText(SystemStats.gpuPercent)
+        percent: SystemStats.gpuPercent
+        rows: [
+            { key: "settings.overview.live.temp", value: root.temp(root.v.gpuTemp) },
+            { key: "settings.overview.live.vram", value: root.gbPair(root.v.vramUsed || 0, root.v.vramTotal || 0) },
+            { key: "settings.overview.live.power", value: root.v.gpuPower ? I18n.t("settings.overview.live.watts", { n: root.v.gpuPower }) : "" }
+        ]
     }
-    MPercentTile {
-        visible: (root.v.gpuTemp || 0) > 0
-        Layout.fillWidth: true
-        titleKey: "settings.overview.live.gpuTemp"
-        valueText: I18n.t("performance.tempValue", { c: root.v.gpuTemp || 0 })
-        percent: Math.min(100, root.v.gpuTemp || 0)
-    }
-    MPercentTile {
-        visible: (root.v.vramTotal || 0) > 0
-        Layout.fillWidth: true
-        titleKey: "settings.overview.live.vram"
-        valueText: root.gb(root.v.vramUsed) + " / " + I18n.t("units.gb", { n: Math.round((root.v.vramTotal || 0) / 1073741824) })
-        detailText: root.v.gpuPower ? I18n.t("settings.overview.live.watts", { n: root.v.gpuPower }) : ""
-        percent: root.pct(root.v.vramUsed || 0, root.v.vramTotal || 0)
-    }
-    MPercentTile {
-        Layout.fillWidth: true
+    LiveGroup {
         titleKey: "settings.overview.live.ram"
-        valueText: root.gb(root.v.ramUsed) + " / " + I18n.t("units.gb", { n: root.gb(root.v.ramTotal) })
-        percent: root.pct(root.v.ramUsed || 0, root.v.ramTotal || 0)
+        valueText: root.pctText(SystemStats.ramPercent)
+        percent: SystemStats.ramPercent
+        rows: [
+            { key: "settings.overview.live.used", value: root.gbPair(root.v.ramUsed || 0, root.v.ramTotal || 0) },
+            { key: "settings.overview.live.swap", value: root.gbPair(root.v.swapUsed || 0, root.v.swapTotal || 0) }
+        ]
     }
-    MPercentTile {
-        visible: (root.v.swapTotal || 0) > 0
-        Layout.fillWidth: true
-        titleKey: "settings.overview.live.swap"
-        valueText: root.gb(root.v.swapUsed) + " / " + I18n.t("units.gb", { n: root.gb(root.v.swapTotal) })
-        percent: root.pct(root.v.swapUsed || 0, root.v.swapTotal || 0)
+    LiveGroup {
+        titleKey: "settings.overview.live.disk"
+        valueText: root.pctText(SystemStats.diskPercent)
+        percent: SystemStats.diskPercent
+        rows: [
+            { key: "settings.overview.live.read", value: root.rate(root.v.diskRead) },
+            { key: "settings.overview.live.write", value: root.rate(root.v.diskWrite) }
+        ]
     }
-    MPercentTile {
-        Layout.fillWidth: true
-        titleKey: "settings.overview.live.diskRead"
-        valueText: root.rate(root.v.diskRead)
+    // Five cards: the last takes the whole row. Without the GPU card
+    // there are four and it stays beside storage.
+    LiveGroup {
+        Layout.columnSpan: root.hasGpu ? 2 : 1
+        titleKey: "settings.overview.live.net"
         showTrack: false
-    }
-    MPercentTile {
-        Layout.fillWidth: true
-        titleKey: "settings.overview.live.diskWrite"
-        valueText: root.rate(root.v.diskWrite)
-        showTrack: false
-    }
-    MPercentTile {
-        Layout.fillWidth: true
-        titleKey: "settings.overview.live.netDown"
-        valueText: root.rate(root.v.netDown)
-        showTrack: false
-    }
-    MPercentTile {
-        Layout.fillWidth: true
-        titleKey: "settings.overview.live.netUp"
-        valueText: root.rate(root.v.netUp)
-        showTrack: false
-    }
-    MPercentTile {
-        Layout.fillWidth: true
-        titleKey: "settings.overview.live.load"
-        valueText: Number(root.v.load || 0).toFixed(2)
-        percent: root.pct(root.v.load || 0, (Diagnostics.details.cpu || {}).threads || 0)
+        rows: [
+            { key: "settings.overview.live.down", value: root.rate(root.v.netDown) },
+            { key: "settings.overview.live.up", value: root.rate(root.v.netUp) }
+        ]
     }
 }

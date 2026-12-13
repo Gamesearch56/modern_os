@@ -1267,18 +1267,23 @@
       "scale": "scale {n}",
       "rate": "{n} {unit}/s",
       "live": {
-        "clock": "CPU clock",
-        "cpuTemp": "CPU temperature",
-        "gpuTemp": "GPU temperature",
-        "vram": "Video memory",
-        "watts": "{n} W",
+        "cpu": "Processor",
+        "gpu": "Graphics",
         "ram": "Memory",
+        "disk": "Storage",
+        "net": "Network",
+        "clock": "Clock",
+        "temp": "Temperature",
+        "load": "Load",
+        "vram": "Video memory",
+        "power": "Power",
+        "watts": "{n} W",
+        "used": "In use",
         "swap": "Swap",
-        "diskRead": "Disk read",
-        "diskWrite": "Disk write",
-        "netDown": "Download",
-        "netUp": "Upload",
-        "load": "Load"
+        "read": "Read",
+        "write": "Write",
+        "down": "Download",
+        "up": "Upload"
       }
     },
     "bar": {

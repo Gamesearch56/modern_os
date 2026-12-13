@@ -1267,18 +1267,23 @@
       "scale": "Skalierung {n}",
       "rate": "{n} {unit}/s",
       "live": {
-        "clock": "CPU-Takt",
-        "cpuTemp": "CPU-Temperatur",
-        "gpuTemp": "GPU-Temperatur",
-        "vram": "Grafikspeicher",
-        "watts": "{n} W",
+        "cpu": "Prozessor",
+        "gpu": "Grafikkarte",
         "ram": "Arbeitsspeicher",
+        "disk": "Datenträger",
+        "net": "Netzwerk",
+        "clock": "Takt",
+        "temp": "Temperatur",
+        "load": "Systemlast",
+        "vram": "Grafikspeicher",
+        "power": "Leistung",
+        "watts": "{n} W",
+        "used": "Belegt",
         "swap": "Auslagerung",
-        "diskRead": "Datenträger lesen",
-        "diskWrite": "Datenträger schreiben",
-        "netDown": "Download",
-        "netUp": "Upload",
-        "load": "Auslastung"
+        "read": "Lesen",
+        "write": "Schreiben",
+        "down": "Download",
+        "up": "Upload"
       }
     },
     "bar": {
