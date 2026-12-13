@@ -157,7 +157,7 @@ See [Windows and workspaces](05-windows-and-workspaces.md) for more about the ba
 
 Press `SUPER + DELETE`, or the small button beside Performance (Leistung) in the Control panel, to open the Taskmanager. Press `SUPER + DELETE` again to close it. If a game covers the whole screen, it leaves fullscreen first, so the Taskmanager is never hidden behind it.
 
-- **Performance (Leistung)** has a card each for the processor, memory, graphics card, storage and network, each with a small graph. Click one to see its graph for the last minute and all its figures, such as temperature, clock, video memory, and read and write speed.
+- **Performance (Leistung)** has a card each for the processor, graphics card, memory, storage and network, each with a small graph. Click one to see its graph for the last minute and all its figures, such as temperature, clock, video memory, and read and write speed.
 - **Apps** lists every running app with how much processor (CPU), graphics card (GPU), memory (Arbeitsspeicher) and disk (Datenträger) it uses right now. GPU shows a dash when the graphics driver does not report it per app. Click a column name to sort by it. Click again to reverse the order.
 
 To end an app that hangs, click the × in its row and confirm with End (Beenden). Work you have not saved in that app is lost. The two rows under System, ModernOS desktop (ModernOS-Oberfläche) and Background services (Hintergrunddienste), are shown so you can see what they use. They cannot be ended here.

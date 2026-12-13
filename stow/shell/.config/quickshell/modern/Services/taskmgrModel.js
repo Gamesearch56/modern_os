@@ -323,5 +323,6 @@ function categories(now, h, d) {
             { key: "taskManager.stat.up", value: rate(s.netUp) }
         ]
     });
-    return out;
+    var order = ["cpu", "gpu", "ram", "disk", "net"];
+    return out.sort(function (a, b) { return order.indexOf(a.id) - order.indexOf(b.id); });
 }

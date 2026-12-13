@@ -114,6 +114,7 @@ eq([cats[0].value, stat(cats[0], "clock"), stat(cats[0], "temp"), stat(cats[0], 
 eq([cats[1].value, cats[1].name, stat(cats[1], "swap"), stat(cats[1], "slots")], ["8.0 / 32.0 GB", "DDR5 · 6000 MT/s", "–", "2 / 4"], "memory figures");
 eq([cats[2].name, stat(cats[2], "read"), stat(cats[2], "link")], ["Samsung 990", "1.0 MB/s", "PCIe 4.0 ×4"], "storage figures");
 cats = M.categories(Object.assign({}, now, { gpu: 40, gpuTemp: 55, vramUsed: 1073741824, vramTotal: 16 * 1073741824, gpuPower: 90 }), {}, d);
+eq(cats.map(c => c.id), ["cpu", "gpu", "ram", "disk", "net"], "cards: processor, graphics, memory, storage, network");
 const gpu = cats.find(c => c.id === "gpu");
 eq([gpu.value, stat(gpu, "vram"), stat(gpu, "power")], ["40 %", "1.0 / 16.0 GB", "90 W"], "graphics figures");
 eq(M.categories({}, {}, null).map(c => c.value), ["0 %", "–", "0 KB/s", "0 KB/s"], "before the first sample: placeholders, no errors");
