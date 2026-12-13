@@ -126,4 +126,52 @@ else
 fi
 expect 'compare/v0.1.1...v0.2.0' "compare link from the previous tag" "wrong compare range"
 
+# tag-release.yml: a session that may push branches but not tags tags a
+# release by pushing release/vX.Y.Z. Its check-and-tag step, run against
+# a local "GitHub".
+tr="$(mktemp -d)"
+python3 - "$ROOT/.github/workflows/tag-release.yml" >"$tr/step.sh" <<'PY'
+import sys, yaml
+wf = yaml.safe_load(open(sys.argv[1]))
+print(next(s["run"] for s in wf["jobs"]["tag"]["steps"] if s.get("id") == "tag"))
+PY
+git init -q --bare "$tr/origin.git"
+git init -q -b main "$tr/w"
+( cd "$tr/w"
+  git -c user.name=t -c user.email=t@t commit -q --allow-empty -m "base"
+  git -c user.name=t -c user.email=t@t commit -q --allow-empty -m "Release v1.2.3 (#9)"
+  git remote add origin "$tr/origin.git"
+  git push -q origin main )
+try_tag() { # name, commit message, extra file?
+    ( cd "$tr/w" || exit 1
+      git checkout -q --detach origin/main
+      [ -z "${3:-}" ] || { echo x >"$3"; git add "$3"; }
+      git -c user.name=t -c user.email=t@t commit -q --allow-empty -m "$2"
+      GITHUB_OUTPUT="$tr/out" BRANCH="$1" GIT_CONFIG_GLOBAL=/dev/null bash -e "$tr/step.sh" >"$tr/log" 2>&1 )
+}
+if try_tag release/v1.2.3 $'ModernOS v1.2.3\n\nHighlights here.' \
+    && [ "$(git -C "$tr/origin.git" rev-parse 'v1.2.3^{commit}')" = "$(git -C "$tr/origin.git" rev-parse main)" ] \
+    && git -C "$tr/origin.git" cat-file -p v1.2.3 | grep -q 'Highlights here.' \
+    && grep -qx 'tag=v1.2.3' "$tr/out"; then
+    ok "tag-release: an empty commit on the release merge becomes the annotated tag on it"
+else
+    err "tag-release did not tag: $(cat "$tr/log")"
+fi
+if ! try_tag release/v1.2.3 $'ModernOS v1.2.3\n\nagain' && grep -q 'exists already' "$tr/log" \
+    && ! try_tag release/v1.2.4 $'ModernOS v1.2.4\n\nx' && grep -q "not the 'Release v1.2.4' merge commit" "$tr/log" \
+    && ! try_tag release/v1.2.3x $'ModernOS v1.2.3\n' && grep -q 'is not release/vX.Y.Z' "$tr/log"; then
+    ok "tag-release refuses a second tag, a commit that is not the release merge, and a bad branch name"
+else
+    err "tag-release accepted what it should refuse: $(cat "$tr/log")"
+fi
+git -C "$tr/w" -c user.name=t -c user.email=t@t commit -q --allow-empty -m "Release v1.3.0 (#10)"
+git -C "$tr/w" push -q origin HEAD:main
+if ! try_tag release/v1.3.0 $'ModernOS v1.3.0\n\nx' sneaky.txt && grep -q 'must not change files' "$tr/log" \
+    && ! try_tag release/v1.3.0 $'Something else\n\nx' && grep -q "must start with 'ModernOS v1.3.0'" "$tr/log"; then
+    ok "tag-release refuses a commit that changes files or a message without the title"
+else
+    err "tag-release let a file change or a wrong title through: $(cat "$tr/log")"
+fi
+rm -rf "$tr"
+
 [ "$FAIL" -eq 0 ]

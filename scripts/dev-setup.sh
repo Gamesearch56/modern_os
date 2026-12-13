@@ -67,10 +67,10 @@ if [ -n "$FROM" ]; then
         *.gpg)
             plain="$work/backup.tar.gz"
             if [ -n "${MODERN_BACKUP_PASSPHRASE:-}" ]; then
-                (umask 077 && gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 \
+                (umask 077 && gpg --batch --yes --no-symkey-cache --pinentry-mode loopback --passphrase-fd 3 \
                     -o "$plain" --decrypt "$FROM" 3<<<"$MODERN_BACKUP_PASSPHRASE")
             else
-                (umask 077 && gpg --yes --pinentry-mode loopback -o "$plain" --decrypt "$FROM" </dev/tty)
+                (umask 077 && gpg --yes --no-symkey-cache --pinentry-mode loopback -o "$plain" --decrypt "$FROM" </dev/tty)
             fi || die "could not decrypt $FROM"
             FROM="$plain"
             ;;

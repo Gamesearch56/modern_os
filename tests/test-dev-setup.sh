@@ -12,7 +12,22 @@ err() { printf 'test-dev-setup: FAIL %s\n' "$*" >&2; FAIL=1; }
 ok() { printf 'test-dev-setup: ok %s\n' "$*"; }
 
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/modern-devsetup-test-XXXXXX")"
-trap '[ -n "${KEEP:-}" ] || rm -rf "$TMP"' EXIT
+# gpg-agent starts per GNUPGHOME; stop the test's ones with it.
+cleanup() {
+    local h
+    for h in "$TMP/gnupg-main" "$TMP/gnupg"; do
+        [ -d "$h" ] && GNUPGHOME="$h" gpgconf --kill all >/dev/null 2>&1 || true
+    done
+    [ -n "${KEEP:-}" ] || rm -rf "$TMP"
+}
+trap cleanup EXIT
+# Nothing from the machine running it: a push hook, a terminal or a
+# desktop app can hand git config and repository paths down in the
+# environment (GIT_CONFIG_COUNT, GIT_DIR, …), and gpg-agent can remember
+# passphrases. The fixtures get their own git config and gpg home.
+while IFS= read -r v; do unset "$v"; done < <(compgen -e | grep -E '^GIT_' || true)
+export GNUPGHOME="$TMP/gnupg-main"
+mkdir -m 700 "$GNUPGHOME"
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 export GIT_CONFIG_GLOBAL="$TMP/gitconfig" GIT_CONFIG_NOSYSTEM=1
 git config --global init.defaultBranch main
@@ -98,7 +113,12 @@ if [ "$(git -C "$nw" rev-parse --abbrev-ref HEAD 2>/dev/null)" = dev ] \
     && [ "$(git -C "$nw" remote get-url origin)" = "$github" ]; then
     ok "working copy: unpushed commit, every branch, uncommitted change, new file, origin on GitHub"
 else
-    err "working copy not rebuilt: $(cat "$TMP/setup.log")"
+    err "working copy not rebuilt: branch=$(git -C "$nw" rev-parse --abbrev-ref HEAD 2>&1) \
+feature=$([ -f "$nw/feature.txt" ] && echo yes || echo no) \
+feat/idea=$(git -C "$nw" show-ref -q --verify refs/heads/feat/idea && echo yes || echo no) \
+README=$(cat "$nw/README.md" 2>&1) notes=$(cat "$nw/notes-new.txt" 2>&1) \
+origin=$(git -C "$nw" remote get-url origin 2>&1) want=$github git=$(git --version)
+$(cat "$TMP/setup.log")"
 fi
 if [ "$(cat "$NEW/.config/modern/repo")" = "$nw" ] && [ -x "$nw/.git/hooks/pre-commit" ] \
     && [ "$(cat "$TMP/installer.args")" = "--dotfiles-only --yes --target $NEW" ]; then
@@ -145,7 +165,12 @@ if command -v gpg >/dev/null 2>&1; then
         && ! HOME="$ENC" MODERN_BACKUP_PASSPHRASE=wrong "$ROOT/scripts/dev-backup.sh" list "$enc.gpg" >/dev/null 2>&1; then
         ok "encrypted backup: only the .gpg is left, it opens with the passphrase and not without"
     else
-        err "encrypted round trip: $(cat "$TMP/enc.log")"
+        err "encrypted round trip: plain-left=$([ -e "$enc" ] && echo yes || echo no) \
+gpg-file=$([ -f "$enc.gpg" ] && echo yes || echo no) \
+feature=$([ -f "$ENC/CursorProjects/modern_dotfile/feature.txt" ] && echo yes || echo no) \
+wrong-passphrase-opens=$(HOME="$ENC" MODERN_BACKUP_PASSPHRASE=wrong "$ROOT/scripts/dev-backup.sh" list "$enc.gpg" >/dev/null 2>&1 && echo yes || echo no) \
+$(gpg --version | head -n 1)
+$(cat "$TMP/enc.log")"
     fi
 fi
 
