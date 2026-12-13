@@ -19,10 +19,13 @@ printing_nsswitch() {
         rm -f "$tmp"
         return 0
     fi
+    # Best effort: during the ISO install the file is pinned immutable
+    # (calamares-late.sh pin_resolver), and it adds mdns itself once it
+    # unpins. A failed edit only means .local names wait for that.
     if [ -w "$f" ]; then
-        cat "$tmp" >"$f"
+        cat "$tmp" >"$f" 2>/dev/null || log_warn "could not add mdns to $f"
     elif command -v greetd_as_root >/dev/null 2>&1; then
-        greetd_as_root install -m 0644 "$tmp" "$f"
+        greetd_as_root install -m 0644 "$tmp" "$f" || log_warn "could not add mdns to $f (left as it was)"
     fi
     rm -f "$tmp"
 }
@@ -35,7 +38,7 @@ printing_etc_readable() {
     for f in /etc/nsswitch.conf /etc/resolv.conf; do
         [ -f "$f" ] && [ ! -L "$f" ] && [ ! -r "$f" ] || continue
         if command -v greetd_as_root >/dev/null 2>&1; then
-            greetd_as_root chmod 0644 "$f"
+            greetd_as_root chmod 0644 "$f" || log_warn "could not make $f readable"
         fi
     done
 }

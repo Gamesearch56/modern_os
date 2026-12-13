@@ -361,6 +361,13 @@ restore_boot_dns() {
     if [ -n "${MODERN_LATE_TEST:-}" ]; then
         return 0
     fi
+    # Printer names (*.local) through Avahi: the same edit as
+    # install/lib/printing.sh, which could not write while the file was
+    # pinned. sed -i keeps the file's mode.
+    if [ -e /usr/lib/libnss_mdns_minimal.so.2 ] && ! grep -q 'mdns_minimal' /etc/nsswitch.conf 2>/dev/null; then
+        sed -Ei '/^hosts:/{/mdns/!s/(resolve|dns)/mdns_minimal [NOTFOUND=return] \1/}' /etc/nsswitch.conf \
+            || log "could not add mdns to nsswitch.conf"
+    fi
     systemctl enable systemd-resolved.service 2>/dev/null || true
     log "DNS handed back to systemd-resolved"
 }

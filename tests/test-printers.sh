@@ -130,6 +130,37 @@ printing_nsswitch "$NSS"; printing_nsswitch "$NSS"
 [ "$(grep -c mdns_minimal "$NSS")" = 1 ] && grep -q '^hosts: mymachines mdns_minimal \[NOTFOUND=return\] resolve \[!UNAVAIL=return\] files myhostname dns$' "$NSS" \
     && ok "nsswitch gets mdns once, before resolve" || err "nsswitch: $(cat "$NSS")"
 
+# During the ISO install the file is immutable and only root may write:
+# the edit fails, the install goes on (it stopped Calamares before).
+LOCKED_DIR="$(mktemp -d)"
+chmod 0755 "$LOCKED_DIR"
+LOCKED="$LOCKED_DIR/nsswitch.conf"
+printf 'hosts: files dns\n' >"$LOCKED"
+chmod 0444 "$LOCKED"
+cp "$ROOT/install/lib/printing.sh" "$LOCKED_DIR/printing.sh"
+chmod 0644 "$LOCKED_DIR/printing.sh"
+cat >"$LOCKED_DIR/run.sh" <<'X'
+set -euo pipefail
+log_warn() { printf 'WARN %s\n' "$*"; }
+greetd_as_root() { echo "install: cannot remove '/etc/nsswitch.conf': Operation not permitted" >&2; return 1; }
+source "$1/printing.sh"
+printing_nsswitch "$1/nsswitch.conf"
+echo survived
+X
+# The user's side of an install: root could write the file directly.
+as_user=(bash)
+[ "$(id -u)" != 0 ] || as_user=(setpriv --reuid=65534 --regid=65534 --clear-groups bash)
+if out="$("${as_user[@]}" "$LOCKED_DIR/run.sh" "$LOCKED_DIR" 2>&1)" && grep -q survived <<<"$out" \
+    && grep -q 'could not add mdns' <<<"$out" && [ "$(cat "$LOCKED")" = 'hosts: files dns' ]; then
+    ok "a locked nsswitch.conf is a warning, not a failed install"
+else
+    err "locked nsswitch.conf: $out"
+fi
+rm -rf "$LOCKED_DIR"
+grep -q "mdns_minimal \[NOTFOUND=return\]" "$ROOT/iso/airootfs/usr/lib/modern/calamares-late.sh" \
+    && awk '/^restore_boot_dns\(\)/,/^}/' "$ROOT/iso/airootfs/usr/lib/modern/calamares-late.sh" | grep -q 'chattr -i' \
+    && ok "the installer adds mdns after it unpins nsswitch.conf" || err "calamares-late must add mdns after unpinning"
+
 # QML refuses a method named like a JS global ("Illegal method name"),
 # and one bad Service takes the whole shell down with it.
 QML="$ROOT/stow/shell/.config/quickshell/modern"
