@@ -260,6 +260,11 @@ grep -Fq 'Accessible.role: Accessible.StaticText' "$TMM/PerfDetail.qml" || a11y_
 grep -Fq 'Accessible.onPressAction: TaskManager.sortBy' "$TMM/AppsHeader.qml" || a11y_ok=0
 grep -Fq 'onMoveRequested' "$TMM/PerfPage.qml" || a11y_ok=0
 grep -Fq 'onMoveRequested' "$TMM/AppsPage.qml" || a11y_ok=0
+grep -Fq 'Keys.onRightPressed: root.contentRequested()' "$TMM/Nav.qml" || a11y_ok=0
+grep -Fq 'Keys.onDownPressed: root._go("apps")' "$TMM/Nav.qml" || a11y_ok=0
+grep -Fq 'Keys.onLeftPressed: root.navRequested()' "$TMM/PerfPage.qml" || a11y_ok=0
+grep -Fq 'Keys.onLeftPressed: root.navRequested()' "$TMM/AppsPage.qml" || a11y_ok=0
+grep -Fq 'Component.onCompleted: Qt.callLater(() => nav.focusCurrent())' "$TMM/TaskManagerWindow.qml" || a11y_ok=0
 if [ "$a11y_ok" = 1 ]; then
     ok "rows, cards, charts and column headers have names and keys for screen readers and the keyboard"
 else

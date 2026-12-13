@@ -17,6 +17,8 @@ FloatingWindow {
     minimumSize: Qt.size(Tokens.spacing.xxl * 20, Tokens.spacing.xxl * 14)
 
     onClosed: Qt.quit()
+    // The keyboard starts in the side list, so arrows work right away.
+    Component.onCompleted: Qt.callLater(() => nav.focusCurrent())
 
     // Two short page names: a narrower side list than Settings' leaves
     // the graphs and the app columns the room.
@@ -40,7 +42,9 @@ FloatingWindow {
                 Layout.fillHeight: true
 
                 Nav {
+                    id: nav
                     anchors.fill: parent
+                    onContentRequested: TaskManager.page === "apps" ? appsPage.focusFirst() : perfPage.focusFirst()
                 }
             }
 
@@ -49,8 +53,14 @@ FloatingWindow {
                 Layout.fillHeight: true
                 currentIndex: TaskManager.page === "apps" ? 1 : 0
 
-                PerfPage {}
-                AppsPage {}
+                PerfPage {
+                    id: perfPage
+                    onNavRequested: nav.focusCurrent()
+                }
+                AppsPage {
+                    id: appsPage
+                    onNavRequested: nav.focusCurrent()
+                }
             }
         }
     }
@@ -88,10 +98,16 @@ FloatingWindow {
     }
     Shortcut {
         sequence: "Ctrl+1"
-        onActivated: TaskManager.page = "performance"
+        onActivated: {
+            TaskManager.page = "performance";
+            Qt.callLater(() => nav.focusCurrent());
+        }
     }
     Shortcut {
         sequence: "Ctrl+2"
-        onActivated: TaskManager.page = "apps"
+        onActivated: {
+            TaskManager.page = "apps";
+            Qt.callLater(() => nav.focusCurrent());
+        }
     }
 }

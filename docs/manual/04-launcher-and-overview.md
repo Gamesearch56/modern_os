@@ -164,7 +164,7 @@ To end an app that hangs, click the × in its row and confirm with End (Beenden)
 
 Ctrl+1 and Ctrl+2 switch between the two pages. Esc closes the window.
 
-The Taskmanager works without a mouse: Tab moves between the parts, Up and Down walk the cards and the app list, Enter picks a card or sorts by a column name, and Delete ends the selected app after you confirm. Screen readers read each app with all its figures.
+The Taskmanager works without a mouse: Up and Down switch between Performance and Apps, Right goes into the page and Left back, Tab moves between the parts, Up and Down walk the cards and the app list, Enter picks a card or sorts by a column name, and Delete ends the selected app after you confirm. Screen readers read each app with all its figures.
 
 ## The keyboard shortcut sheet
 

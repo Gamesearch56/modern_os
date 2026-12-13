@@ -26,6 +26,18 @@ ColumnLayout {
 
     ListModel { id: rows }
 
+    signal navRequested()
+
+    // Keyboard entry from the side list: the first row.
+    function focusFirst() {
+        if (view.count === 0)
+            return;
+        view.positionViewAtBeginning();
+        const first = view.itemAtIndex(0);
+        if (first)
+            first.forceActiveFocus();
+    }
+
     function rowById(id: string): var {
         for (let i = 0; i < root.all.length; i++) {
             if (root.all[i].id === id)
@@ -139,6 +151,7 @@ ColumnLayout {
                 required property int index
                 width: view.width
                 cols: root.cols
+                Keys.onLeftPressed: root.navRequested()
                 onMoveRequested: (delta) => {
                     const n = Math.max(0, Math.min(view.count - 1, index + delta));
                     view.positionViewAtIndex(n, ListView.Contain);

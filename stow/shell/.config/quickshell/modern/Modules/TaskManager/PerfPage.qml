@@ -12,6 +12,20 @@ RowLayout {
 
     spacing: Tokens.spacing.lg
 
+    signal navRequested()
+
+    // Keyboard entry from the side list: the chosen card.
+    function focusFirst() {
+        let n = 0;
+        for (let i = 0; i < root.cats.length; i++) {
+            if (root.current && root.cats[i].id === root.current.id)
+                n = i;
+        }
+        const card = cards.itemAt(n);
+        if (card)
+            card.forceActiveFocus();
+    }
+
     readonly property var cats: Model.categories(TaskManagerStats.now, {
         cpu: TaskManagerStats.cpu, ram: TaskManagerStats.ram, gpu: TaskManagerStats.gpu,
         diskRead: TaskManagerStats.diskRead, diskWrite: TaskManagerStats.diskWrite,
@@ -47,6 +61,7 @@ RowLayout {
                     cat: modelData
                     selected: root.current && root.current.id === modelData.id
                     onClicked: TaskManager.category = modelData.id
+                    Keys.onLeftPressed: root.navRequested()
                     onMoveRequested: (delta) => {
                         const n = Math.max(0, Math.min(root.cats.length - 1, index + delta));
                         TaskManager.category = root.cats[n].id;
