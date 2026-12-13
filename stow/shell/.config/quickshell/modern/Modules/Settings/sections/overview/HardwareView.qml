@@ -17,6 +17,16 @@ ColumnLayout {
 
     spacing: Tokens.spacing.md
 
+    // "Samsung" + "990 PRO" → "Samsung 990 PRO"; a name that already
+    // starts with the maker (or its long firmware name) keeps one copy.
+    function withBrand(b: string, name: string, longName: string): string {
+        let n = String(name || "");
+        if (longName && n.toLowerCase().startsWith(longName.toLowerCase()))
+            n = n.slice(longName.length).trim();
+        if (!b)
+            return longName && !n.length ? longName : (longName && n !== name ? longName + " " + n : n);
+        return n.toLowerCase().startsWith(b.toLowerCase()) ? n : (b + " " + n).trim();
+    }
     function join(parts: var): string {
         return parts.filter(p => String(p || "").length).join(" · ");
     }
@@ -60,12 +70,13 @@ ColumnLayout {
             root.mem.configuredMTs && root.mem.speedMTs && root.mem.configuredMTs !== root.mem.speedMTs
                 ? I18n.t("settings.overview.mtsRated", { n: root.mem.speedMTs }) : "",
             root.mem.slots ? I18n.t("settings.overview.slots", { used: root.mem.slotsUsed, slots: root.mem.slots }) : "",
-            Array.from(new Set((root.mem.modules || []).map(m => String(m.part || "").trim()).filter(p => p.length))).join(", ")
+            root.withBrand(root.mem.brand || "",
+                Array.from(new Set((root.mem.modules || []).map(m => String(m.part || "").trim()).filter(p => p.length))).join(", "), "")
         ])
     }
     FactRow {
         labelKey: "settings.overview.board"
-        value: Diagnostics.board
+        value: root.withBrand(root.board.brand || "", Diagnostics.board, root.board.vendor || "")
         detail: root.board.bios ? I18n.t("settings.overview.bios", { version: root.board.bios, date: root.board.biosDate || "" }).replace(/ \(\)$/, "") : ""
     }
 
@@ -76,7 +87,7 @@ ColumnLayout {
             required property int index
             readonly property var disk: (root.d.disks || [])[index] || null
             labelKey: index === 0 ? "settings.overview.disk" : ""
-            value: disk ? (disk.model || disk.name) : Diagnostics.disk
+            value: disk ? root.withBrand(disk.brand || "", disk.model || disk.name, "") : Diagnostics.disk
             detail: disk ? root.join([
                 I18n.t("settings.overview.diskKind." + disk.kind),
                 root.size(disk.sizeBytes),

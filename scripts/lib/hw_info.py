@@ -6,15 +6,18 @@
     cpu       { model, cores, threads, maxMHz }
     gpus      [ { name, vendor, driver, vramBytes, primary } ]
     memory    { totalBytes, type, speedMTs, configuredMTs, formFactor,
-                slots, slotsUsed, modules: [ { sizeBytes, type, speedMTs,
+                brand, slots, slotsUsed, modules: [ { sizeBytes, type, speedMTs,
                 manufacturer, part, locator } ] }
-    board     { vendor, name, product, bios, biosDate }
+    board     { vendor, brand, name, product, bios, biosDate }
     disks     [ { name, model, sizeBytes, kind: nvme|ssd|hdd|usb|virtual,
-                system, bus, maxBytes } ]  (1 GB and up)
+                system, bus, maxBytes, brand } ]  (1 GB and up)
               bus: how it is connected right now ("PCIe 4.0 ×4", "SATA 6
               Gbit/s", "USB 10 Gbit/s"); maxBytes: what that connection
               carries at most per second, the ceiling for read and write.
               The drive's own rating is not reported by the hardware.
+              brand: the maker as people know it ("Samsung", "MSI"), from
+              the firmware's vendor string, the NVMe card's PCI subsystem
+              vendor, the USB device, or the model number's prefix.
     displays  [ { name, model, width, height, refresh, scale } ]
 
 RAM type and speed come from udev's DMI memory properties (systemd's
@@ -142,16 +145,83 @@ def memory():
         "speedMTs": first.get("speedMTs", 0),
         "configuredMTs": first.get("configuredMTs", 0),
         "formFactor": first.get("formFactor", ""),
+        "brand": next((brand(m["manufacturer"]) for m in modules if brand(m["manufacturer"])), ""),
         "slots": slots,
         "slotsUsed": len(modules),
         "modules": modules,
     }
 
 
+# Firmware vendor strings → the name on the box.
+BRANDS = [
+    (r"micro-?star|^msi\b", "MSI"), (r"asustek|^asus", "ASUS"), (r"gigabyte", "Gigabyte"),
+    (r"asrock", "ASRock"), (r"lenovo", "Lenovo"), (r"^dell", "Dell"), (r"hewlett|^hp\b", "HP"),
+    (r"^acer", "Acer"), (r"framework", "Framework"), (r"^apple", "Apple"), (r"biostar", "Biostar"),
+    (r"nzxt", "NZXT"), (r"supermicro", "Supermicro"), (r"^intel", "Intel"), (r"g\.? ?skill", "G.Skill"),
+    (r"kingston", "Kingston"), (r"corsair", "Corsair"), (r"crucial", "Crucial"), (r"micron", "Micron"),
+    (r"samsung", "Samsung"), (r"hynix", "SK hynix"), (r"teamgroup|team group", "TeamGroup"),
+    (r"patriot", "Patriot"), (r"adata|xpg", "ADATA"), (r"sandisk", "SanDisk"),
+    (r"western digital|^wdc?\b", "Western Digital"), (r"seagate", "Seagate"), (r"toshiba", "Toshiba"),
+    (r"kioxia", "Kioxia"), (r"lexar", "Lexar"), (r"transcend", "Transcend"), (r"verbatim", "Verbatim"),
+    (r"phison", "Phison"), (r"sabrent", "Sabrent"), (r"^pny", "PNY"), (r"netac", "Netac"),
+    (r"fikwot", "Fikwot"), (r"silicon power", "Silicon Power"), (r"^hgst", "HGST"),
+]
+# NVMe PCI subsystem vendor ids (the brand that sells the drive).
+NVME_IDS = {"144d": "Samsung", "c0a9": "Crucial", "1344": "Micron", "15b7": "SanDisk", "1b96": "Western Digital",
+            "2646": "Kingston", "1e0f": "Kioxia", "1179": "Toshiba", "1cc1": "ADATA", "1c5c": "SK hynix",
+            "1bb1": "Seagate", "8086": "Intel", "1987": "Phison", "1d97": "Lexar", "1e4b": "MAXIO",
+            "126f": "Silicon Motion", "10ec": "Realtek", "1dbe": "INNOGRIT", "1e49": "YMTC", "1f40": "Netac",
+            "1cfa": "Corsair", "1d79": "Transcend", "1c5f": "Memblaze", "1e95": "Solid State Storage"}
+# Model numbers that start with the maker's code.
+MODEL_PREFIX = [(r"^CT\d", "Crucial"), (r"^MZ|^Samsung", "Samsung"), (r"^WDC?[ _-]?|^WD[SB]", "Western Digital"),
+                (r"^ST\d", "Seagate"), (r"^KINGSTON|^SA400|^SNV|^SKC|^SFYR", "Kingston"),
+                (r"^SanDisk|^SD[SAB]", "SanDisk"), (r"^TOSHIBA|^KXG|^KBG", "Kioxia"), (r"^HGST|^HUS", "HGST"),
+                (r"^INTEL|^SSDPE", "Intel"), (r"^Corsair|^CSSD", "Corsair"), (r"^Patriot", "Patriot")]
+
+
+def brand(text):
+    t = (text or "").strip()
+    if not t or re.fullmatch(r"(?i)(ata|default string|to be filled.*|unknown|n/?a|not specified|0x0+|none)", t):
+        return ""
+    for pat, name in BRANDS:
+        if re.search(pat, t, re.I):
+            return name
+    # Unknown maker: its name without the company suffixes.
+    t = re.sub(r"(?i)[ ,]+(co\.?,?|ltd\.?|inc\.?|corp(oration)?\.?|gmbh|technology|international|computer)\b", "", t)
+    return t.strip(" ,.")
+
+
+def disk_brand(name, kind, model, vendor):
+    if kind == "usb":
+        d = os.path.realpath(path("/sys/block/%s/device" % name))
+        while len(d) > len(ROOT.rstrip("/")) + 1:
+            m = os.path.join(d, "manufacturer")
+            if os.path.exists(os.path.join(d, "speed")) and os.path.exists(m):
+                try:
+                    b = brand(open(m).read())
+                except OSError:
+                    b = ""
+                if b:
+                    return b
+                break
+            d = os.path.dirname(d)
+    if kind == "nvme":
+        for p in ("/sys/block/%s/device/device/subsystem_vendor" % name,
+                  "/sys/class/nvme/%s/device/subsystem_vendor" % re.sub(r"n\d+$", "", name)):
+            vid = read(p).lower().replace("0x", "")
+            if vid in NVME_IDS:
+                return NVME_IDS[vid]
+    for pat, b in MODEL_PREFIX:
+        if re.search(pat, model or "", re.I):
+            return b
+    return brand(vendor)
+
+
 def board():
     d = "/sys/class/dmi/id/"
     return {
         "vendor": read(d + "board_vendor"),
+        "brand": brand(read(d + "board_vendor")) or brand(read(d + "sys_vendor")),
         "name": read(d + "board_name"),
         "product": read(d + "product_name"),
         "bios": read(d + "bios_version"),
@@ -212,7 +282,7 @@ def link(name, kind):
 
 def disks():
     try:
-        data = json.loads(run(["lsblk", "-J", "-b", "-d", "-o", "NAME,MODEL,SIZE,ROTA,TRAN,TYPE,RM"]) or "{}")
+        data = json.loads(run(["lsblk", "-J", "-b", "-d", "-o", "NAME,MODEL,VENDOR,SIZE,ROTA,TRAN,TYPE,RM"]) or "{}")
     except ValueError:
         data = {}
     src = run(["findmnt", "-nro", "SOURCE", "/"]).strip().split("[")[0]
@@ -237,6 +307,8 @@ def disks():
         bus, top = link(name, kind)
         out.append({
             "bus": bus,
+            "brand": disk_brand(name, kind, re.sub(r"\s+", " ", str(d.get("model") or "")).strip(),
+                                str(d.get("vendor") or "")),
             "maxBytes": top,
             "name": d.get("name", ""),
             "model": re.sub(r"\s+", " ", str(d.get("model") or "")).strip(),

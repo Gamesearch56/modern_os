@@ -53,12 +53,13 @@ with tempfile.TemporaryDirectory() as t:
         "MEMORY_DEVICE_0_PRESENT=0", "MEMORY_DEVICE_0_LOCATOR=DIMM 0",
         "MEMORY_DEVICE_1_SIZE=17179869184", "MEMORY_DEVICE_1_TYPE=DDR5", "MEMORY_DEVICE_1_SPEED_MTS=6000",
         "MEMORY_DEVICE_1_CONFIGURED_SPEED_MTS=4800", "MEMORY_DEVICE_1_PART_NUMBER=F5-6000J3038F16G   ",
-        "MEMORY_DEVICE_1_LOCATOR=DIMM 1", "MEMORY_DEVICE_1_FORM_FACTOR=DIMM",
+        "MEMORY_DEVICE_1_LOCATOR=DIMM 1", "MEMORY_DEVICE_1_MANUFACTURER=G Skill Intl", "MEMORY_DEVICE_1_FORM_FACTOR=DIMM",
         "MEMORY_DEVICE_2_PRESENT=0", "MEMORY_DEVICE_2_LOCATOR=DIMM 2",
         "MEMORY_DEVICE_3_SIZE=17179869184", "MEMORY_DEVICE_3_TYPE=DDR5", "MEMORY_DEVICE_3_SPEED_MTS=6000",
         "MEMORY_DEVICE_3_CONFIGURED_SPEED_MTS=4800", "MEMORY_DEVICE_3_PART_NUMBER=F5-6000J3038F16G",
         "MEMORY_DEVICE_3_LOCATOR=DIMM 3", ""]))
     put(r, "sys/class/dmi/id/board_name", "X670E\n")
+    put(r, "sys/class/dmi/id/board_vendor", "Micro-Star International Co., Ltd.\n")
     put(r, "sys/class/dmi/id/bios_version", "1.21\n")
     # lsblk answers both the -J listing and the PKNAME lookup.
     with open(os.path.join(b, "lsblk"), "w") as f:
@@ -77,6 +78,8 @@ with tempfile.TemporaryDirectory() as t:
     # sdc behind a 10 Gbit/s USB port.
     put(r, "sys/class/nvme/nvme0/device/current_link_speed", "16.0 GT/s PCIe\n")
     put(r, "sys/class/nvme/nvme0/device/current_link_width", "4\n")
+    put(r, "sys/class/nvme/nvme0/device/subsystem_vendor", "0x144d\n")
+    put(r, "sys/devices/pci0/usb2/2-1/manufacturer", "SanDisk\n")
     put(r, "sys/devices/pci0/ata3/host2/target2:0:0/2:0:0:0/block/sda/size", "1\n")
     put(r, "sys/class/ata_link/link3/sata_spd", "6.0 Gbps\n")
     put(r, "sys/devices/pci0/usb2/2-1/speed", "10000\n")
@@ -107,6 +110,9 @@ with tempfile.TemporaryDirectory() as t:
     check("disk links", [(x["bus"], x["maxBytes"]) for x in disks] == [
         ("PCIe 4.0 \u00d74", 7876000000), ("SATA 6 Gbit/s", 600000000), ("USB 10 Gbit/s", 1212121212)],
         [(x["bus"], x["maxBytes"]) for x in disks])
+    check("brands", ([x["brand"] for x in disks], mem.get("brand"), d.get("board", {}).get("brand"))
+          == (["Samsung", "Western Digital", "SanDisk"], "G.Skill", "MSI"),
+          ([x["brand"] for x in disks], mem.get("brand"), d.get("board", {}).get("brand")))
     check("system disk", [x["name"] for x in disks if x["system"]] == ["nvme0n1"], disks)
     check("disk model spaces", disks[1]["model"] == "WDC WD40EZAZ" if len(disks) > 1 else False, disks)
     mon = (d.get("displays") or [{}])[0]
