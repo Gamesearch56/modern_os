@@ -2976,6 +2976,7 @@
       "system": "System",
       "desktop": "ModernOS-Oberfläche",
       "services": "Hintergrunddienste",
+      "root": "Systemprozesse",
       "empty": "Es laufen keine Apps",
       "summary": "{count} Apps · CPU {cpu} · Arbeitsspeicher {mem}",
       "summaryGpu": "{count} Apps · CPU {cpu} · GPU {gpu} · Arbeitsspeicher {mem}",

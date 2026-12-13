@@ -8,8 +8,11 @@
 // A shell window (Settings, Files) is part of the desktop process, so its
 // row shows no figures of its own and closes like its × button.
 //
-// procs: [[pid, ppid, cpu, rssBytes, ioBytesPerSecond, name, gpu], …]
-// from scripts/lib/taskmgr.py (gpu may be missing: older samples).
+// procs: [[pid, ppid, cpu, memBytes, ioBytesPerSecond, name, gpu, mine], …]
+// from scripts/lib/taskmgr.py (gpu and mine may be missing: older
+// samples, then every process counts as this user's). Another user's
+// process (a sudo build in a terminal) counts for the app that started
+// it; one no app started goes to the "system processes" row.
 .pragma library
 
 var SHELL_NAMES = { "qs": true, "quickshell": true, ".quickshell-wra": true };
@@ -28,7 +31,8 @@ function index(procs) {
             continue;
         var pid = Number(p[0]);
         byPid[pid] = { pid: pid, ppid: Number(p[1]), cpu: Number(p[2]) || 0, mem: Number(p[3]) || 0,
-                       io: Number(p[4]) || 0, name: String(p[5] || ""), gpu: Number(p[6]) || 0 };
+                       io: Number(p[4]) || 0, name: String(p[5] || ""), gpu: Number(p[6]) || 0,
+                       mine: p.length > 7 ? !!p[7] : true };
         (kids[Number(p[1])] = kids[Number(p[1])] || []).push(pid);
     }
     return { byPid: byPid, kids: kids };
@@ -145,21 +149,24 @@ function rows(entries, procs, selfClass, nameOf) {
     }
     var shellRoots = [];
     for (var pid in ix.byPid) {
-        if (claimed[pid] === undefined && SHELL_NAMES[ix.byPid[pid].name.toLowerCase()])
+        if (claimed[pid] === undefined && ix.byPid[pid].mine && SHELL_NAMES[ix.byPid[pid].name.toLowerCase()])
             shellRoots.push(Number(pid));
     }
     var desk = sum(claim(own(shellRoots, ix, claimed, "desktop"), ix, claimed, "desktop"), ix);
-    var rest = [];
+    var rest = [], root = [];
     for (pid in ix.byPid) {
         if (claimed[pid] === undefined)
-            rest.push(Number(pid));
+            (ix.byPid[pid].mine ? rest : root).push(Number(pid));
     }
     var bg = sum(own(rest, ix, claimed, "services"), ix);
+    var sys = sum(own(root, ix, claimed, "system"), ix);
     var system = [
         { id: "system:desktop", titleKey: "taskManager.apps.desktop", icon: "modern-settings",
           closable: false, shared: false, background: false, cpu: desk.cpu, gpu: desk.gpu, mem: desk.mem, io: desk.io, count: desk.count },
         { id: "system:services", titleKey: "taskManager.apps.services", icon: "preferences-system",
-          closable: false, shared: false, background: true, cpu: bg.cpu, gpu: bg.gpu, mem: bg.mem, io: bg.io, count: bg.count }
+          closable: false, shared: false, background: true, cpu: bg.cpu, gpu: bg.gpu, mem: bg.mem, io: bg.io, count: bg.count },
+        { id: "system:root", titleKey: "taskManager.apps.root", icon: "system-run",
+          closable: false, shared: false, background: true, cpu: sys.cpu, gpu: sys.gpu, mem: sys.mem, io: sys.io, count: sys.count }
     ];
     return { apps: apps, system: system };
 }

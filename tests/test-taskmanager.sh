@@ -50,10 +50,18 @@ eq([by.Zombie.count, by.Zombie.closable], [0, true], "a window whose processes a
 const [desk, svc] = r.system;
 eq([desk.id, desk.count, desk.cpu, desk.closable], ["system:desktop", 4, 3, false], "the desktop row holds the shell and this window");
 eq([svc.id, svc.count, svc.closable], ["system:services", 2, false], "everything else is background services");
-const total = r.apps.reduce((n, a) => n + a.count, 0) + desk.count + svc.count;
+const total = r.apps.reduce((n, a) => n + a.count, 0) + r.system.reduce((n, a) => n + a.count, 0);
 eq(total, procs.length, "every process is counted exactly once");
 eq(M.rows([entries[0], entries[0]], procs, "").apps.map(a => a.count), [5, 0], "the same pids in two rows count once");
 eq(M.rows(null, null, "").apps, [], "no data is no rows");
+// A root build started from a terminal (sudo) counts for the terminal;
+// root daemons nobody started go to the system processes row.
+const rootProcs = procs.concat([[700, 301, 0, 1, 0, "sudo", 0, 0], [701, 700, 90, 500, 0, "mkarchiso", 0, 0],
+    [800, 1, 3, 70, 0, "cupsd", 0, 0]]);
+const rr = M.rows([entries[0]], rootProcs, "");
+eq([rr.apps[0].title, rr.apps[0].cpu, rr.apps[0].count], ["kitty", 117, 7], "a sudo build counts for the terminal that started it");
+eq([rr.system[2].id, rr.system[2].count, rr.system[2].cpu, rr.system[2].closable], ["system:root", 1, 3, false], "other users' daemons are system processes");
+eq(rr.system.reduce((n, a) => n + a.count, 0) + rr.apps[0].count, rootProcs.length, "every process counted once, root ones too");
 // A web app is a window of the browser's own processes; the first row
 // to name them owns the figures, the other says where it runs.
 const web = M.rows([
@@ -142,6 +150,11 @@ with tempfile.TemporaryDirectory() as t:
         put(proc, "%d/stat" % pid, stat(pid, name, ppid, ticks, 3))
     put(proc, "10/io", "rchar: 5\nread_bytes: 1000\nwrite_bytes: 1000\n")
     put(sysd, "class/drm/card1/device/gpu_busy_percent", "37\n")
+    # A kernel thread is no program.
+    put(proc, "2/status", "Name:\tkthreadd\nUid:\t0\t0\t0\t0\n")
+    put(proc, "2/stat", stat(2, "kthreadd", 0, 5, 0))
+    put(proc, "30/status", "Name:\tkworker\nUid:\t0\t0\t0\t0\n")
+    put(proc, "30/stat", stat(30, "kworker/0:1", 2, 5, 0))
     # GPU clients: pid 10 holds one on two fds, pid 11 shares the same
     # client (inherited) and an fd that is no GPU.
     def drm(pid, fd, cid, gfx, comp):
@@ -162,8 +175,8 @@ with tempfile.TemporaryDirectory() as t:
     check("broken stat lines are skipped", taskmgr.parse_stat("garbage") is None and taskmgr.parse_stat("1 (x) S") is None)
     s = taskmgr.Sampler(uid)
     first = s.sample()
-    pids = sorted(p[0] for p in first["procs"])
-    check("only this user's processes", pids == [10, 11], pids)
+    mine = {p[0]: p[7] for p in first["procs"]}
+    check("other users' processes are listed and marked", mine == {10: 1, 11: 1, 12: 0}, mine)
     check("first sample has no rates", all(p[2] == 0 and p[4] == 0 for p in first["procs"]), first["procs"])
     check("GPU use from the driver", first["gpu"] == 37, first["gpu"])
     check("logical CPUs", first["cores"] == 2, first["cores"])

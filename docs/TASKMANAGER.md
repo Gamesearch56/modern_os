@@ -36,7 +36,8 @@ Ctrl+1 and Ctrl+2 switch pages. Escape closes the confirm step, or the window.
   (`keybinds.lua` `task_manager`).
 - `scripts/lib/taskmgr.py` writes one sample a second while the window is
   open. A sample holds `hw_live.py`'s figures, CPU and GPU use, disk usage,
-  and every process of this user (pid, parent, CPU share of the whole
+  and every process except kernel threads, each marked as this user's or
+  not (pid, parent, CPU share of the whole
   machine, private memory (`RssAnon`, not RSS, which counts shared pages
   again in every process), disk rate, GPU). GPU per process comes from the DRM
   client stats in `/proc/PID/fdinfo`: the busiest engine. A client that
@@ -50,7 +51,10 @@ Ctrl+1 and Ctrl+2 switch pages. Escape closes the confirm step, or the window.
   app window (class with `__`) shares its browser's processes. The
   browser's own row owns them when it is open; the web app's row says
   where it runs. Each process is
-  counted once. Settings, Files and the Store are windows of the shell,
+  counted once. A process of another user that an app started (a `sudo`
+  ISO build in a terminal) counts for that app; its disk and GPU use
+  cannot be read. Other users' processes that no app started (root
+  daemons) form the "System processes" row. Settings, Files and the Store are windows of the shell,
   so their rows show no figures of their own, and ending one closes the
   window instead of the shell.
 - Ending an app is `TaskManager.confirm()` → `Taskbar.close()` →

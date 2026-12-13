@@ -11,8 +11,10 @@ video memory, RAM, swap, disk and network rates, load) and:
     cores       logical CPUs
     gpu         GPU use 0–100, -1 when the driver does not say
     diskUsed    diskTotal (bytes) of the file system holding /
-    procs       [[pid, ppid, cpu, memBytes, ioBytesPerSecond, name, gpu], …]
-                every process of this user; cpu is the share of the
+    procs       [[pid, ppid, cpu, memBytes, ioBytesPerSecond, name, gpu, mine], …]
+                every process but kernel threads; mine is 1 for this
+                user's (others: root daemons, a sudo build started from
+                a terminal, whose disk and GPU use cannot be read); cpu is the share of the
                 whole machine (all cores = 100), like the CPU figure;
                 mem is its private memory (RssAnon), not RSS, which
                 counts shared pages once per process;
@@ -104,7 +106,10 @@ def parse_stat(text):
 
 
 def processes(uid):
-    """{pid: (ppid, ticks, rss, io bytes, name)} for this user's processes."""
+    """{pid: (ppid, ticks, mem, io bytes, name, mine)} for every process
+    but kernel threads. mine: this user's. Another user's (a sudo build,
+    pkexec) is listed too, so what a terminal started as root still counts
+    for that terminal; its disk and GPU use are not readable."""
     out = {}
     try:
         names = os.listdir(PROC)
@@ -124,10 +129,12 @@ def processes(uid):
                 parts = line.split()
                 if len(parts) > 1 and parts[1].isdigit():
                     private = int(parts[1]) * 1024
-        if owner != str(uid):
-            continue
+        mine = owner == str(uid)
         st = parse_stat(hw_live.read(os.path.join(base, "stat")))
-        if not st:
+        if not st or not owner:
+            continue
+        # Kernel threads (kthreadd and its children) are no program.
+        if int(n) == 2 or st[1] == 2:
             continue
         io = 0
         for line in hw_live.read(os.path.join(base, "io")).splitlines():
@@ -138,7 +145,7 @@ def processes(uid):
         # also counts libraries and shared buffers in every process that
         # maps them, so a browser's twenty processes added up to several
         # times what it really uses.
-        out[int(n)] = (st[1], st[2], private if private is not None else st[3], io, st[0])
+        out[int(n)] = (st[1], st[2], private if private is not None else st[3], io, st[0], mine)
     return out
 
 
@@ -205,6 +212,9 @@ class Sampler:
         fresh = self.round % 5 == 1
         cache = {}
         for pid in procs:
+            if not procs[pid][5]:
+                cache[pid] = []
+                continue
             cache[pid] = drm_fds(pid) if (fresh or pid not in self.fd_cache) else self.fd_cache[pid]
         self.fd_cache = cache
         now, owner, use = {}, {}, {}
@@ -237,7 +247,7 @@ class Sampler:
         procs = processes(self.uid)
         gpu, any_gpu = self.gpu_use(procs, dt)
         rows = []
-        for pid, (ppid, ticks, rss, io, name) in sorted(procs.items()):
+        for pid, (ppid, ticks, rss, io, name, mine) in sorted(procs.items()):
             old = self.prev_procs.get(pid) if self.last is not None else None
             # A reused pid (different parent) starts over instead of a jump.
             if old and old[0] == ppid:
@@ -245,7 +255,7 @@ class Sampler:
                 pio = max(0, round((io - old[3]) / dt))
             else:
                 pcpu, pio = 0.0, 0
-            rows.append([pid, ppid, round(min(100.0, pcpu), 1), rss, pio, name, gpu.get(pid, 0.0)])
+            rows.append([pid, ppid, round(min(100.0, pcpu), 1), rss, pio, name, gpu.get(pid, 0.0), 1 if mine else 0])
         self.prev_procs = procs
         self.last = now
         used, size = disk_usage()

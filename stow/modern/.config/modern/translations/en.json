@@ -2976,6 +2976,7 @@
       "system": "System",
       "desktop": "ModernOS desktop",
       "services": "Background services",
+      "root": "System processes",
       "empty": "No apps are running",
       "summary": "{count} apps · CPU {cpu} · Memory {mem}",
       "summaryGpu": "{count} apps · CPU {cpu} · GPU {gpu} · Memory {mem}",
