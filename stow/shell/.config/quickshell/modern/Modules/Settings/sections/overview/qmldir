@@ -2,5 +2,3 @@ Model 1.0 Model.qml
 DiagnosticsView 1.0 DiagnosticsView.qml
 FactRow 1.0 FactRow.qml
 HardwareView 1.0 HardwareView.qml
-LiveGroup 1.0 LiveGroup.qml
-LiveView 1.0 LiveView.qml

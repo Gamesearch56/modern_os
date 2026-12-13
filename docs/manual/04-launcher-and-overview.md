@@ -6,7 +6,7 @@ Four full-screen helpers let you find things quickly without hunting through men
 |---|---|---|
 | `SUPER + SPACE` | Launcher | Find and start apps |
 | `SUPER + TAB` | Overview | See every open window and jump to one |
-| `SUPER + DELETE` | Applications | See everything that runs, including background apps, and end tasks |
+| `SUPER + DELETE` | Taskmanager | Graphs of your computer's load and what each app uses; end apps that hang |
 | `SUPER + K` | Keyboard shortcuts | Look up any shortcut |
 
 SUPER is the key with the Windows or logo symbol. Labels are given in English with the German label in parentheses. You can switch the desktop language in System Settings under Language & Time (Sprache & Zeit).
@@ -119,7 +119,7 @@ Apps that run in the background, such as mail, calendar and messenger apps start
 
 ## Applications: what's running
 
-Press `SUPER + DELETE`, or click the window icon on the right side of the bar, to open Applications (Anwendungen). It is a list of everything that runs right now: normal windows, apps in the background, and small tray helpers. Each entry tells you which workspace it is on, or says Background (Hintergrund).
+Click the window icon on the right side of the bar to open Applications (Anwendungen). It is a list of everything that runs right now: normal windows, apps in the background, and small tray helpers. Each entry tells you which workspace it is on, or says Background (Hintergrund).
 
 If nothing is running, it shows No running apps (Keine laufenden Apps). When a fullscreen app is in front, such as a game or a video, the list opens on top of it.
 
@@ -152,6 +152,17 @@ If nothing is running, it shows No running apps (Keine laufenden Apps). When a f
 Ending an app here also ends the processes it started, which is handy when a program hangs. Apps that start automatically at sign-in are treated more gently. The first close sends them to the background, so they can keep showing notifications. Closing them again from there really ends them. Which apps start at sign-in is set in Settings → Applications (Anwendungen) under Autostart.
 
 See [Windows and workspaces](05-windows-and-workspaces.md) for more about the background.
+
+## Taskmanager
+
+Press `SUPER + DELETE`, or the small button beside Performance (Leistung) in the Control panel, to open the Taskmanager. If a game covers the whole screen, it leaves fullscreen first, so the Taskmanager is never hidden behind it.
+
+- **Performance (Leistung)** has a card each for the processor, memory, graphics card, storage and network, each with a small graph. Click one to see its graph for the last minute and all its figures, such as temperature, clock, video memory, and read and write speed.
+- **Apps** lists every running app with how much processor (CPU), memory (Arbeitsspeicher) and disk (Datenträger) it uses right now. Click a column name to sort by it. Click again to reverse the order.
+
+To end an app that hangs, click the × in its row and confirm with End (Beenden). Work you have not saved in that app is lost. The two rows under System, ModernOS desktop (ModernOS-Oberfläche) and Background services (Hintergrunddienste), are shown so you can see what they use. They cannot be ended here.
+
+Ctrl+1 and Ctrl+2 switch between the two pages. Esc closes the window.
 
 ## The keyboard shortcut sheet
 

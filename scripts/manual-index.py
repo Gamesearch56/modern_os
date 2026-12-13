@@ -32,7 +32,7 @@ REFERENCE_SECTIONS = [
     ("project", ["README.md", "docs/ARCHITECTURE.md", "docs/DECISIONS.md", "CONTRIBUTING.md", "docs/GIT.md"]),
     ("look", ["docs/DESIGN.md", "docs/THEMING.md", "docs/MOTION.md", "docs/I18N.md", "docs/KEYBINDS.md"]),
     ("shell", ["docs/WIDGETS.md", "docs/SETTINGS.md", "docs/EDITOR.md", "docs/VIEWER.md",
-               "docs/PLAYER.md", "docs/MANUAL.md", "docs/BUGREPORT.md"]),
+               "docs/PLAYER.md", "docs/MANUAL.md", "docs/BUGREPORT.md", "docs/TASKMANAGER.md"]),
     ("system", ["docs/INSTALL.md", "docs/CUTOVER.md", "docs/BOOT.md", "docs/ISOLATION.md", "docs/SECURITY.md",
                 "docs/BACKUP.md", "docs/GAMING.md", "docs/CURSOR-SETUP.md", "docs/TROUBLESHOOTING.md",
                 "docs/MODDING.md", "docs/CENSUS.md"]),

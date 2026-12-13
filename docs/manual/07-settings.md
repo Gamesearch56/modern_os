@@ -45,7 +45,8 @@ A summary of your computer.
 - **Software**: the system, kernel, session, window manager, shell, and which apps are set as your launcher, file manager, video player, image viewer, text editor, browser and terminal.
 - **Hardware**: processor, graphics card, memory, motherboard and storage.
 - **Boot time** (Startzeit): how long the last start took, split into firmware, boot loader, early start and the rest of the system.
-- **Live stats** (Live-Werte): current processor, graphics, memory and disk usage plus temperature.
+
+Live figures and graphs are in the Taskmanager (`SUPER + DELETE`).
 
 The **Support ModernOS** (ModernOS unterstützen) button at the top opens the project's donation page in your browser.
 

@@ -193,8 +193,10 @@ Settings → Gaming can turn fullscreen or optimize off. An old
 to `special:game` and hide them). That name is no longer in the defaults.
 
 Fullscreen games cover the bar, so AI (`SUPER + A`) and the taskbar
-(`SUPER + DELETE`) open as Overlay layer-shell windows — the same path
-as the launcher and control panel — instead of bar-anchored popups.
+open as Overlay layer-shell windows — the same path as the launcher and
+control panel — instead of bar-anchored popups. The Taskmanager
+(`SUPER + DELETE`) is a normal window. It takes the game out of
+fullscreen first, so a hung game can still be ended.
 
 ## Slow hardware
 

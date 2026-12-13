@@ -36,6 +36,8 @@ Singleton {
             return "modern-cheatsheet-symbolic";
         if (s === "modern.bugreport" || s === "modern-bugreport" || s === "modern-bugreport-symbolic")
             return "modern-bugreport-symbolic";
+        if (s === "modern.taskmanager" || s === "modern-taskmanager" || s === "modern-taskmanager-symbolic")
+            return "modern-taskmanager-symbolic";
         // The default browser joins the same plate. App windows keep their own marks.
         if (s === "vivaldi" || s === "vivaldi-stable" || s === "vivaldi-bin"
                 || s === "modern-vivaldi" || s === "modern-vivaldi-symbolic")

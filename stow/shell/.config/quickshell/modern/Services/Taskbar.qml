@@ -136,6 +136,17 @@ Singleton {
             const addrs = entry.addresses && entry.addresses.length
                 ? entry.addresses
                 : [String(entry.address || "")];
+            // Settings, Files, the Store: windows of the shell itself.
+            // Killing their client would take the bar and everything else
+            // with them, so they get the same close as their × button.
+            if (String(entry.cls || "").toLowerCase().indexOf("quickshell") !== -1) {
+                for (let s = 0; s < addrs.length; s++) {
+                    if (String(addrs[s] || "").length)
+                        Hypr.closeWindow(String(addrs[s]));
+                }
+                Hypr.refreshToplevels();
+                return;
+            }
             let anyAutostart = false;
             for (let i = 0; i < addrs.length; i++) {
                 const a = String(addrs[i] || "");

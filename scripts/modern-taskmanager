@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# ModernOS Taskmanager (SUPER+DELETE, control panel → Leistung). One
+# window is enough: a call while it is open brings it forward instead of
+# opening another. Its own process, so it opens when the shell is stuck.
+#
+# MODERN_TASKMANAGER_DRY=1 prints what would run instead of running it.
+set -euo pipefail
+
+dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+config="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/modern/taskmanager.qml"
+log="${XDG_STATE_HOME:-$HOME/.local/state}/modern/taskmanager.log"
+# shellcheck source=lib/app-log.sh
+. "$dir/lib/app-log.sh"
+
+note() {
+    app_log_open "$log" || return 0
+    printf '%s modern-taskmanager: %s\n' "$(date '+%F %T')" "$*" >>"$log" 2>/dev/null || true
+}
+
+open_window() {
+    hyprctl clients -j 2>/dev/null \
+        | jq -r 'map(select(.class == "modern.taskmanager")) | .[0].address // empty' 2>/dev/null || true
+}
+
+addr="$(open_window)"
+if [ -n "$addr" ]; then
+    if [ "${MODERN_TASKMANAGER_DRY:-}" = "1" ]; then
+        printf 'focus %s\n' "$addr"
+        exit 0
+    fi
+    hyprctl dispatch "hl.dsp.focus({ window = \"address:${addr}\" })" >/dev/null 2>&1 && exit 0
+    note "window $addr did not take focus; opening another"
+fi
+
+if [ "${MODERN_TASKMANAGER_DRY:-}" = "1" ]; then
+    printf 'start %s\n' "$config"
+    exit 0
+fi
+if [ ! -f "$config" ]; then
+    note "missing $config"
+    exit 1
+fi
+
+out=/dev/null
+app_log_open "$log" && out="$log"
+setsid -f qs -p "$config" >>"$out" 2>&1 </dev/null

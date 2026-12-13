@@ -1,0 +1,93 @@
+import Quickshell
+import QtQuick
+import QtQuick.Layouts
+import "../../Commons"
+import "../../Widgets"
+import "../../Services"
+
+// The Taskmanager window: the two pages on the left, the page on the
+// right, and the confirm step before an app is ended.
+FloatingWindow {
+    id: win
+
+    title: I18n.t("taskManager.title")
+    color: "transparent"
+    implicitWidth: Tokens.window.taskManagerWidth
+    implicitHeight: Tokens.window.taskManagerHeight
+    minimumSize: Qt.size(Tokens.spacing.xxl * 20, Tokens.spacing.xxl * 14)
+
+    onClosed: Qt.quit()
+
+    MWindowShell {
+        id: shell
+        anchors.fill: parent
+        titleKey: "taskManager.title"
+        iconName: "modern-taskmanager-symbolic"
+        titleColumnWidth: shell.sideWidth
+        chromeOpacity: 1
+        busy: !TaskManagerStats.ready
+        onClosed: Qt.quit()
+
+        RowLayout {
+            spacing: Tokens.spacing.lg
+
+            MPane {
+                Layout.preferredWidth: shell.sideWidth
+                Layout.fillHeight: true
+
+                Nav {
+                    anchors.fill: parent
+                }
+            }
+
+            StackLayout {
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                currentIndex: TaskManager.page === "apps" ? 1 : 0
+
+                PerfPage {}
+                AppsPage {}
+            }
+        }
+    }
+
+    MDialog {
+        id: ask
+        parent: win.contentItem
+        anchors.fill: parent
+        // Kept while the card fades out after pending is cleared.
+        property string heldName: ""
+        open: TaskManager.pending !== null
+        onOpenChanged: {
+            if (ask.open)
+                ask.heldName = String(TaskManager.pending.title || "");
+        }
+        titleKey: "taskManager.apps.confirmTitle"
+        titleParams: ({ name: ask.heldName })
+        bodyKey: "taskManager.apps.confirmBody"
+        bodyParams: ({ name: ask.heldName })
+        confirmKey: "taskManager.apps.end"
+        destructive: true
+        onConfirmed: TaskManager.confirm()
+        onCancelled: TaskManager.cancel()
+    }
+
+    Shortcut {
+        sequence: "Escape"
+        onActivated: {
+            if (TaskManager.pending !== null) {
+                TaskManager.cancel();
+                return;
+            }
+            Qt.quit();
+        }
+    }
+    Shortcut {
+        sequence: "Ctrl+1"
+        onActivated: TaskManager.page = "performance"
+    }
+    Shortcut {
+        sequence: "Ctrl+2"
+        onActivated: TaskManager.page = "apps"
+    }
+}

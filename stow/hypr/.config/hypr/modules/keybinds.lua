@@ -146,6 +146,27 @@ local function scroll_columns(dir)
     end
 end
 
+-- The Taskmanager is its own process, so it opens even when the shell
+-- does not answer. A fullscreen window (a hung game) would cover it:
+-- leave fullscreen first, the way SUPER + F does, so auto-fullscreen
+-- does not put the game straight back over it.
+local function fullscreen_mode(w)
+    local m = w and w.fullscreen
+    if m == nil or m == false or m == 0 or m == "0" or m == "none" then
+        return false
+    end
+    return true
+end
+local function task_manager()
+    pcall(function()
+        local w = hl.get_active_window and hl.get_active_window()
+        if fullscreen_mode(w) and type(games) == "table" and games.toggle_fullscreen then
+            games.toggle_fullscreen()
+        end
+    end)
+    dispatch_exec(paths.scripts .. "/modern-taskmanager")
+end
+
 local bindings = {
     launcher = hl.dsp.exec_cmd("qs -c modern ipc call launcher toggle"),
     aiChat = hl.dsp.exec_cmd("qs -c modern ipc call ai toggle"),
@@ -155,7 +176,9 @@ local bindings = {
     cheatsheet = hl.dsp.exec_cmd("qs -c modern ipc call cheatsheet toggle"),
     settings = hl.dsp.exec_cmd("qs -c modern ipc call settings toggle"),
     wallpaperPicker = hl.dsp.exec_cmd("qs -c modern ipc call wallpaper toggle"),
-    taskbar = hl.dsp.exec_cmd("qs -c modern ipc call taskbar toggle"),
+    -- The keybind kept its old name (taskbar) so saved configs carry over;
+    -- it opens the Taskmanager now (task_manager above).
+    taskbar = task_manager,
     -- Auto-hide for the bar and the dock together (Services/HideUi).
     hideUi = hl.dsp.exec_cmd("qs -c modern ipc call ui toggleHidden"),
     overview = hl.dsp.exec_cmd("qs -c modern ipc call overview toggle"),

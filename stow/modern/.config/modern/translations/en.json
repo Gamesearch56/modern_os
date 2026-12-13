@@ -321,7 +321,7 @@
       "cheatsheet": "Keyboard shortcuts",
       "settings": "Open settings",
       "wallpaperPicker": "Wallpaper picker",
-      "taskbar": "Applications",
+      "taskbar": "Task manager",
       "hideUi": "Hide bar and dock",
       "overview": "Overview",
       "terminal": "Terminal",
@@ -1222,7 +1222,6 @@
       }
     },
     "overview": {
-      "stats": "Live stats",
       "os": "OS",
       "osName": "ModernOS (Arch Linux)",
       "kernel": "Kernel",
@@ -1265,26 +1264,6 @@
       "systemDisk": "system drive, {used} used",
       "display": "Displays",
       "scale": "scale {n}",
-      "rate": "{n} {unit}/s",
-      "live": {
-        "cpu": "Processor",
-        "gpu": "Graphics",
-        "ram": "Memory",
-        "disk": "Storage",
-        "net": "Network",
-        "clock": "Clock",
-        "temp": "Temperature",
-        "load": "Load",
-        "vram": "Video memory",
-        "power": "Power",
-        "watts": "{n} W",
-        "used": "In use",
-        "swap": "Swap",
-        "read": "Read",
-        "write": "Write",
-        "down": "Download",
-        "up": "Upload"
-      },
       "diskLink": "{bus}, max. {speed} read/write"
     },
     "bar": {
@@ -2945,6 +2924,60 @@
       "pagesAll": "All",
       "pagesSome": "Choose",
       "pagesPlaceholder": "1-3, 5"
+    }
+  },
+  "taskManager": {
+    "title": "Taskmanager",
+    "launcherName": "Taskmanager",
+    "open": "Open the Taskmanager",
+    "nav": {
+      "performance": "Performance",
+      "apps": "Apps"
+    },
+    "perf": {
+      "cpu": "Processor",
+      "ram": "Memory",
+      "gpu": "Graphics",
+      "disk": "Storage",
+      "net": "Network",
+      "minute": "Last 60 seconds"
+    },
+    "stat": {
+      "usage": "Usage",
+      "clock": "Clock",
+      "temp": "Temperature",
+      "load": "System load",
+      "cores": "Cores / threads",
+      "processes": "Processes",
+      "used": "In use",
+      "free": "Available",
+      "total": "Total",
+      "swap": "Swap",
+      "slots": "Slots used",
+      "vram": "Video memory",
+      "power": "Power",
+      "driver": "Driver",
+      "read": "Read",
+      "write": "Write",
+      "link": "Connection",
+      "down": "Download",
+      "up": "Upload"
+    },
+    "apps": {
+      "name": "Name",
+      "cpu": "CPU",
+      "mem": "Memory",
+      "disk": "Disk",
+      "end": "End",
+      "background": "Running in the background",
+      "shared": "Part of the ModernOS desktop",
+      "system": "System",
+      "desktop": "ModernOS desktop",
+      "services": "Background services",
+      "empty": "No apps are running",
+      "summary": "{count} apps · CPU {cpu} · Memory {mem}",
+      "confirmTitle": "End {name}?",
+      "confirmBody": "{name} and everything it started stop right away. Work you have not saved in it is lost."
     }
   }
 }

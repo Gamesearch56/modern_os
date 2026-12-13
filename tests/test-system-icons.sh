@@ -21,10 +21,10 @@ icons="$XDG_DATA_HOME/icons/hicolor/scalable/apps"
 mkdir -p "$icons" "$XDG_CONFIG_HOME/modern"
 
 mapfile -t names < <(cd "$TEMPLATES" && printf '%s\n' modern-*.svg)
-if [ "${#names[@]}" -eq 11 ]; then
-    ok "ten app icon templates"
+if [ "${#names[@]}" -eq 12 ]; then
+    ok "twelve app icon templates"
 else
-    err "expected 11 templates in install/icons/apps, found ${#names[@]}"
+    err "expected 12 templates in install/icons/apps, found ${#names[@]}"
 fi
 for n in "${names[@]}"; do
     [ ! -e "$STOWED/$n" ] || err "$n is still stowed, so a theme change would write the repo"

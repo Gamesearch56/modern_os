@@ -167,7 +167,7 @@ From top to bottom, it contains:
 - **Sliders:**
   - Volume (Lautstärke)
   - Brightness (Helligkeit), only shown if your screen lets the computer change its brightness
-- **Performance (Leistung):** CPU, GPU, RAM, disk and temperature at a glance.
+- **Performance (Leistung):** CPU, GPU, RAM, disk and temperature at a glance. The small button beside the heading opens the Taskmanager with graphs and what each app uses.
 - **Notifications (Benachrichtigungen):** your recent notifications. Click one to open the app it came from. Click its close button to remove it, or Clear all (Alle löschen) to remove all of them.
 
 ## Notifications and Do Not Disturb

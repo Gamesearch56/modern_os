@@ -1,4 +1,4 @@
-"""Live hardware values for Settings → Overview (Services/SystemLive).
+"""Live hardware values for the Taskmanager (scripts/lib/taskmgr.py).
 
     hw_live.py [SECONDS]    one JSON line every SECONDS (default 2) until
                             stdin closes or the shell stops it

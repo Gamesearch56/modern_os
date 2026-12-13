@@ -1,0 +1,245 @@
+#!/usr/bin/env bash
+# The Taskmanager: what it measures, how it splits the machine into apps,
+# and that ending an app is always confirmed, never hits the desktop or
+# system services, and never kills the shell for one of its windows.
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+QS="$ROOT/stow/shell/.config/quickshell/modern"
+FAIL=0
+err() { printf 'test-taskmanager: FAIL %s\n' "$*" >&2; FAIL=1; }
+ok() { printf 'test-taskmanager: ok %s\n' "$*"; }
+
+# --- the model (Services/taskmgrModel.js) under node -------------------
+if command -v node >/dev/null 2>&1; then
+    if node - "$QS/Services/taskmgrModel.js" <<'JS'; then ok "model: ownership, sorting, figures, Leistung cards"; else FAIL=1; fi
+const fs = require("fs");
+const src = fs.readFileSync(process.argv[2], "utf8").replace(/^\.pragma library\s*/m, "");
+const M = new Function(src + "; return { rows, sorted, push, percent, bytes, rate, rateScale, categories, HISTORY };")();
+let fail = 0;
+const bad = (m) => { console.error("test-taskmanager: FAIL " + m); fail = 1; };
+const eq = (a, b, m) => JSON.stringify(a) === JSON.stringify(b) || bad(m + ": " + JSON.stringify(a) + " != " + JSON.stringify(b));
+
+// pid, ppid, cpu, rss, io, name
+const procs = [
+    [100, 1, 0.5, 100, 0, "Hyprland"],
+    [200, 100, 10, 500, 7, "vivaldi-bin"], [201, 200, 5, 300, 3, "vivaldi-bin"], [202, 201, 1, 50, 0, "vivaldi-bin"],
+    [300, 100, 1, 50, 0, "kitty"], [301, 300, 0, 1, 0, "bash"], [302, 301, 20, 200, 0, "steam"], [303, 302, 4, 40, 0, "steamwebhelper"],
+    [304, 301, 2, 9, 0, "htop"],
+    [400, 1, 2, 400, 0, "qs"], [401, 400, 0.5, 10, 0, "python3"],
+    [500, 1, 0.1, 20, 0, "pipewire"],
+    [600, 1, 0.3, 60, 0, "qs"], [601, 600, 0.2, 5, 0, "python3"],
+];
+const entries = [
+    { kind: "window", cls: "kitty", title: "kitty", pid: 300, pids: [300], address: "a1" },
+    { kind: "window", cls: "vivaldi-stable", title: "Vivaldi", pid: 200, pids: [200], address: "a2", background: false },
+    { kind: "window", cls: "steam", title: "Steam", pid: 302, pids: [302], address: "a3" },
+    { kind: "window", cls: "org.quickshell", title: "Einstellungen", pid: 400, pids: [400], address: "a4" },
+    { kind: "window", cls: "modern.taskmanager", title: "Taskmanager", pid: 600, pids: [600], address: "a5" },
+    { kind: "process", cls: "gone", title: "Gone", pids: [999], desktopId: "gone.desktop" },
+    { kind: "window", cls: "zombie", title: "Zombie", pids: [998], address: "a6" },
+];
+const r = M.rows(entries, procs, "modern.taskmanager");
+const by = Object.fromEntries(r.apps.map(a => [a.title, a]));
+eq(r.apps.map(a => a.title), ["kitty", "Vivaldi", "Steam", "Einstellungen", "Zombie"], "rows: own window and dead process rows left out");
+eq([by.Vivaldi.cpu, by.Vivaldi.mem, by.Vivaldi.io, by.Vivaldi.count], [16, 850, 10, 3], "an app counts every process below it");
+eq([by.Steam.cpu, by.Steam.count], [24, 2], "a program started from a terminal stays its own app");
+eq([by.kitty.cpu, by.kitty.count], [3, 3], "the terminal keeps its shell and other children");
+eq([by.Einstellungen.shared, by.Einstellungen.cpu, by.Einstellungen.closable], [true, 0, true], "a shell window shows no figures of its own");
+eq([by.Zombie.count, by.Zombie.closable], [0, true], "a window whose processes are gone can still be closed");
+const [desk, svc] = r.system;
+eq([desk.id, desk.count, desk.cpu, desk.closable], ["system:desktop", 4, 3, false], "the desktop row holds the shell and this window");
+eq([svc.id, svc.count, svc.closable], ["system:services", 2, false], "everything else is background services");
+const total = r.apps.reduce((n, a) => n + a.count, 0) + desk.count + svc.count;
+eq(total, procs.length, "every process is counted exactly once");
+eq(M.rows([entries[0], entries[0]], procs, "").apps.map(a => a.count), [5, 0], "the same pids in two rows count once");
+eq(M.rows(null, null, "").apps, [], "no data is no rows");
+
+eq(M.sorted(r.apps, "cpu", true).map(a => a.title), ["Steam", "Vivaldi", "kitty", "Einstellungen", "Zombie"], "sort by CPU, highest first, ties keep order");
+eq(M.sorted(r.apps, "name", false).map(a => a.title), ["Einstellungen", "kitty", "Steam", "Vivaldi", "Zombie"], "sort by name A–Z");
+eq(M.sorted(r.apps, "mem", false)[0].title, "Einstellungen", "sort by memory, lowest first");
+eq(M.sorted(r.apps, "nonsense", true)[0].title, "Steam", "an unknown column sorts by CPU");
+
+let h = [];
+for (let i = 0; i < 70; i++) h = M.push(h, i);
+eq([h.length, h[0], h[59]], [M.HISTORY, 10, 69], "history keeps the last minute");
+eq(M.push([], -5), [0], "a negative sample is zero");
+eq([M.percent(0), M.percent(0.43), M.percent(12.6), M.percent(undefined)], ["0 %", "0.4 %", "13 %", "0 %"], "percentages");
+eq([M.bytes(512), M.bytes(5 * 1048576), M.bytes(500 * 1048576), M.bytes(3 * 1073741824)], ["1 KB", "5.0 MB", "500 MB", "3.0 GB"], "sizes");
+eq(M.rate(2048), "2 KB/s", "rates");
+eq([M.rateScale([0], [0]), M.rateScale([3e6], [])], [1048576, 4194304], "rate graphs scale to a round step, at least 1 MB/s");
+
+const now = { cpu: 12.5, cpuMHz: 4350, cpuTemp: 61.4, load: 1.234, cores: 16, gpu: -1, gpuTemp: 0, vramTotal: 0,
+    ramUsed: 8 * 1073741824, ramTotal: 32 * 1073741824, swapUsed: 0, swapTotal: 0, diskRead: 1048576, diskWrite: 0,
+    netDown: 2048, netUp: 1024, diskUsed: 100 * 1073741824, diskTotal: 1000 * 1073741824, procs: procs };
+const d = { cpu: "AMD Ryzen 7", gpu: "", details: { cpu: { cores: 8, threads: 16 }, memory: { type: "DDR5", configuredMTs: 6000, slots: 4, slotsUsed: 2 },
+    disks: [{ name: "nvme0n1", model: "Samsung 990", system: true, bus: "PCIe 4.0 ×4" }] } };
+let cats = M.categories(now, {}, d);
+eq(cats.map(c => c.id), ["cpu", "ram", "disk", "net"], "no GPU card when the machine reports no GPU");
+const stat = (c, k) => (c.stats.find(s => s.key === "taskManager.stat." + k) || {}).value;
+eq([cats[0].value, stat(cats[0], "clock"), stat(cats[0], "temp"), stat(cats[0], "cores"), stat(cats[0], "processes")],
+   ["13 %", "4.35 GHz", "61 °C", "8 / 16", "14"], "processor figures");
+eq([cats[1].value, cats[1].name, stat(cats[1], "swap"), stat(cats[1], "slots")], ["8.0 / 32.0 GB", "DDR5 · 6000 MT/s", "–", "2 / 4"], "memory figures");
+eq([cats[2].name, stat(cats[2], "read"), stat(cats[2], "link")], ["Samsung 990", "1.0 MB/s", "PCIe 4.0 ×4"], "storage figures");
+cats = M.categories(Object.assign({}, now, { gpu: 40, gpuTemp: 55, vramUsed: 1073741824, vramTotal: 16 * 1073741824, gpuPower: 90 }), {}, d);
+const gpu = cats.find(c => c.id === "gpu");
+eq([gpu.value, stat(gpu, "vram"), stat(gpu, "power")], ["40 %", "1.0 / 16.0 GB", "90 W"], "graphics figures");
+eq(M.categories({}, {}, null).map(c => c.value), ["0 %", "–", "0 KB/s", "0 KB/s"], "before the first sample: placeholders, no errors");
+process.exit(fail);
+JS
+else
+    printf 'test-taskmanager: skipped model (no node)\n'
+fi
+
+# --- the sampler (scripts/lib/taskmgr.py) on a made-up /proc ------------
+if python3 - "$ROOT/scripts/lib" <<'PY'; then ok "sampler: names, owners, CPU and disk per process"; else FAIL=1; fi
+import importlib, json, os, sys, tempfile
+lib = sys.argv[1]
+fails = []
+def check(name, cond, got=None):
+    if not cond:
+        fails.append(name + ("" if got is None else ": %r" % (got,)))
+def put(base, rel, text):
+    p = os.path.join(base, rel)
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    open(p, "w").write(text)
+def stat(pid, name, ppid, ticks, rss):
+    rest = ["S", str(ppid)] + ["0"] * 9 + [str(ticks), "0"] + ["0"] * 8 + [str(rss)] + ["0"] * 20
+    return "%d (%s) %s\n" % (pid, name, " ".join(rest))
+uid = os.getuid()
+with tempfile.TemporaryDirectory() as t:
+    proc, sysd = os.path.join(t, "proc"), os.path.join(t, "sys")
+    put(proc, "stat", "cpu  100 0 100 800 0 0 0 0\ncpu0 1 0 0 0\ncpu1 1 0 0 0\n")
+    put(proc, "meminfo", "MemTotal: 1000 kB\nMemAvailable: 500 kB\n")
+    for pid, name, ppid, ticks, owner in [(10, "Web Content", 1, 100, uid), (11, "odd) name (x", 10, 50, uid),
+                                          (12, "rootd", 1, 999, uid + 1)]:
+        put(proc, "%d/status" % pid, "Name:\t%s\nUid:\t%d\t%d\t%d\t%d\n" % (name, owner, owner, owner, owner))
+        put(proc, "%d/stat" % pid, stat(pid, name, ppid, ticks, 3))
+    put(proc, "10/io", "rchar: 5\nread_bytes: 1000\nwrite_bytes: 1000\n")
+    put(sysd, "class/drm/card1/device/gpu_busy_percent", "37\n")
+    os.environ["MODERN_HW_PROC"], os.environ["MODERN_HW_SYS"] = proc, sysd
+    sys.path.insert(0, lib)
+    import hw_live, taskmgr
+    importlib.reload(hw_live); importlib.reload(taskmgr)
+    st = taskmgr.parse_stat(stat(11, "odd) name (x", 10, 50, 3))
+    check("a name with brackets and spaces", st and st[0] == "odd) name (x" and st[1] == 10, st)
+    check("broken stat lines are skipped", taskmgr.parse_stat("garbage") is None and taskmgr.parse_stat("1 (x) S") is None)
+    s = taskmgr.Sampler(uid)
+    first = s.sample()
+    pids = sorted(p[0] for p in first["procs"])
+    check("only this user's processes", pids == [10, 11], pids)
+    check("first sample has no rates", all(p[2] == 0 and p[4] == 0 for p in first["procs"]), first["procs"])
+    check("GPU use from the driver", first["gpu"] == 37, first["gpu"])
+    check("logical CPUs", first["cores"] == 2, first["cores"])
+    put(proc, "stat", "cpu  200 0 200 900 0 0 0 0\ncpu0 1 0 0 0\ncpu1 1 0 0 0\n")
+    put(proc, "10/stat", stat(10, "Web Content", 1, 100 + taskmgr.HZ, 3))
+    put(proc, "10/io", "read_bytes: 3000\nwrite_bytes: 1000\n")
+    # pid 11 died and came back with another parent: no jump.
+    put(proc, "11/stat", stat(11, "new", 1, 5000, 3))
+    s.last -= 1.0
+    second = s.sample()
+    by = {p[0]: p for p in second["procs"]}
+    check("machine CPU from /proc/stat", abs(second["cpu"] - 66.7) < 0.2, second["cpu"])
+    check("process CPU as a share of all cores", 45 <= by[10][2] <= 55, by[10])
+    check("process disk rate", 1500 <= by[10][4] <= 2100, by[10])
+    check("a reused pid starts over", by[11][2] == 0, by[11])
+    check("memory from rss", by[10][3] == 3 * taskmgr.PAGE, by[10])
+    for k in ("cpu", "cores", "gpu", "diskUsed", "diskTotal", "ramUsed", "netDown", "procs"):
+        check("sample has " + k, k in second)
+    json.dumps(second)
+for f in fails:
+    print("test-taskmanager: FAIL " + f, file=sys.stderr)
+sys.exit(1 if fails else 0)
+PY
+
+out=$(timeout 20 python3 "$ROOT/scripts/lib/taskmgr.py" --once 2>&1 || true)
+if printf '%s' "$out" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d["procs"] and d["ramTotal"] > 0' 2>/dev/null; then
+    ok "sampler runs on this machine"
+else
+    err "taskmgr.py --once: ${out:0:300}"
+fi
+
+# --- safety -------------------------------------------------------------
+if grep -Eq 'os\.kill|signal\.|killpg|SIGKILL|SIGTERM|"kill"' "$ROOT/scripts/lib/taskmgr.py" "$ROOT/scripts/lib/hw_live.py"; then
+    err "the sampler must only read, never signal a process"
+else
+    ok "the sampler only reads"
+fi
+TM="$QS/Services/TaskManager.qml"
+if grep -Fq 'row.closable !== true || !row.entry' "$TM" && [ "$(grep -c 'Taskbar.close(' "$TM")" = 1 ] \
+    && ! grep -Eq 'execDetached\(\[.*kill|Hypr\.(kill|forceKill)' "$TM" "$QS/Modules/TaskManager/"*.qml; then
+    ok "ending an app goes only through Taskbar.close after the confirm"
+else
+    err "TaskManager must end apps only via confirm() → Taskbar.close"
+fi
+if grep -Fq 'onConfirmed: TaskManager.confirm()' "$QS/Modules/TaskManager/TaskManagerWindow.qml" \
+    && grep -Fq 'onEndRequested: (id) => TaskManager.ask(' "$QS/Modules/TaskManager/AppsPage.qml"; then
+    ok "End asks first"
+else
+    err "End must open the confirm dialog"
+fi
+if awk '/function close\(entry/,/^    }$/' "$QS/Services/Taskbar.qml" | grep -Fq 'indexOf("quickshell") !== -1' \
+    && awk '/indexOf\("quickshell"\) !== -1/,/return;/' "$QS/Services/Taskbar.qml" | grep -Fq 'Hypr.closeWindow' \
+    && ! awk '/indexOf\("quickshell"\) !== -1/,/return;/' "$QS/Services/Taskbar.qml" | grep -Eq 'killWindow|killEntry'; then
+    ok "a shell window closes; the shell is never killed for it"
+else
+    err "Taskbar.close must close shell windows instead of killing their client"
+fi
+if grep -Eq '"qs", "quickshell"|"qs",' "$ROOT/scripts/kill-app.sh" && grep -Fq '"hyprland"' "$ROOT/scripts/kill-app.sh"; then
+    ok "kill-app.sh still guards the shell and Hyprland"
+else
+    err "kill-app.sh lost its protected names"
+fi
+
+# --- how it opens -------------------------------------------------------
+KB="$ROOT/stow/hypr/.config/hypr/modules/keybinds.lua"
+if grep -Fq 'taskbar = task_manager,' "$KB" && grep -Fq 'dispatch_exec(paths.scripts .. "/modern-taskmanager")' "$KB" \
+    && awk '/^local function task_manager/,/^end/' "$KB" | grep -Fq 'games.toggle_fullscreen()' \
+    && grep -Fq '"taskbar": "SUPER + DELETE"' "$ROOT/stow/modern/.config/modern/config.default.json"; then
+    ok "SUPER + DELETE opens the Taskmanager, above a fullscreen game too"
+else
+    err "SUPER + DELETE must run modern-taskmanager"
+fi
+if grep -Fq 'TaskManager.launch()' "$QS/Modules/Notifications/Stats.qml" && grep -Fq 'Notifications.hide()' "$QS/Modules/Notifications/Stats.qml"; then
+    ok "the control panel opens it beside Leistung"
+else
+    err "control panel needs the Taskmanager button"
+fi
+if grep -Rq 'LiveView\|SystemLive' "$QS/Modules/Settings" "$QS/Services/qmldir"; then
+    err "Settings → Overview must not keep the live section"
+else
+    ok "Settings → Overview has no live section any more"
+fi
+tw=$(sed -n 's/.*taskManagerWidth: root.spacing.xxl \* \([0-9]*\) + root.spacing.lg.*/\1/p' "$QS/Commons/Tokens.qml")
+th=$(sed -n 's/.*taskManagerHeight: root.spacing.xxl \* \([0-9]*\) + root.spacing.lg.*/\1/p' "$QS/Commons/Tokens.qml")
+if [ -n "$tw" ] && grep -Fq "class = \"modern.taskmanager\", size = { $((tw * 32 + 16)), $((th * 32 + 16)) }" "$ROOT/stow/hypr/.config/hypr/modules/windows.lua"; then
+    ok "the window rule matches the window size"
+else
+    err "windows.lua modern-taskmanager size must equal Tokens.window.taskManager*"
+fi
+if head -1 "$QS/taskmanager.qml" | grep -Fq '//@ pragma AppId modern.taskmanager'; then
+    ok "its own process with its own window class"
+else
+    err "taskmanager.qml must set AppId modern.taskmanager"
+fi
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+mkdir -p "$work/bin"
+cat >"$work/bin/hyprctl" <<'X'
+#!/bin/sh
+[ "$1 $2" = "clients -j" ] && printf '%s\n' "${CLIENTS:-[]}"
+exit 0
+X
+chmod +x "$work/bin/hyprctl"
+open=$(PATH="$work/bin:$PATH" CLIENTS='[{"class":"kitty","address":"0x1"},{"class":"modern.taskmanager","address":"0xabc"}]' \
+    MODERN_TASKMANAGER_DRY=1 "$ROOT/scripts/modern-taskmanager")
+fresh=$(PATH="$work/bin:$PATH" MODERN_TASKMANAGER_DRY=1 XDG_CONFIG_HOME="$work" "$ROOT/scripts/modern-taskmanager")
+if [ "$open" = "focus 0xabc" ] && [ "$fresh" = "start $work/quickshell/modern/taskmanager.qml" ]; then
+    ok "one window: a second start brings the open one forward"
+else
+    err "modern-taskmanager: open='$open' fresh='$fresh'"
+fi
+
+[ "$FAIL" -eq 0 ] && printf 'test-taskmanager: ok\n'
+exit "$FAIL"

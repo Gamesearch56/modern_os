@@ -321,7 +321,7 @@
       "cheatsheet": "Tastenkombinationen",
       "settings": "Einstellungen öffnen",
       "wallpaperPicker": "Hintergrund wählen",
-      "taskbar": "Anwendungen",
+      "taskbar": "Taskmanager",
       "hideUi": "Leiste und Dock ausblenden",
       "overview": "Übersicht",
       "terminal": "Terminal",
@@ -1222,7 +1222,6 @@
       }
     },
     "overview": {
-      "stats": "Live-Werte",
       "os": "Betriebssystem",
       "osName": "ModernOS (Arch Linux)",
       "kernel": "Kernel",
@@ -1265,26 +1264,6 @@
       "systemDisk": "Systemlaufwerk, {used} belegt",
       "display": "Bildschirme",
       "scale": "Skalierung {n}",
-      "rate": "{n} {unit}/s",
-      "live": {
-        "cpu": "Prozessor",
-        "gpu": "Grafikkarte",
-        "ram": "Arbeitsspeicher",
-        "disk": "Datenträger",
-        "net": "Netzwerk",
-        "clock": "Takt",
-        "temp": "Temperatur",
-        "load": "Systemlast",
-        "vram": "Grafikspeicher",
-        "power": "Leistung",
-        "watts": "{n} W",
-        "used": "Belegt",
-        "swap": "Auslagerung",
-        "read": "Lesen",
-        "write": "Schreiben",
-        "down": "Download",
-        "up": "Upload"
-      },
       "diskLink": "{bus}, max. {speed} Lesen/Schreiben"
     },
     "bar": {
@@ -2945,6 +2924,60 @@
       "pagesAll": "Alle",
       "pagesSome": "Auswählen",
       "pagesPlaceholder": "1-3, 5"
+    }
+  },
+  "taskManager": {
+    "title": "Taskmanager",
+    "launcherName": "Taskmanager",
+    "open": "Taskmanager öffnen",
+    "nav": {
+      "performance": "Leistung",
+      "apps": "Apps"
+    },
+    "perf": {
+      "cpu": "Prozessor",
+      "ram": "Arbeitsspeicher",
+      "gpu": "Grafikkarte",
+      "disk": "Datenträger",
+      "net": "Netzwerk",
+      "minute": "Letzte 60 Sekunden"
+    },
+    "stat": {
+      "usage": "Auslastung",
+      "clock": "Takt",
+      "temp": "Temperatur",
+      "load": "Systemlast",
+      "cores": "Kerne / Threads",
+      "processes": "Prozesse",
+      "used": "Belegt",
+      "free": "Verfügbar",
+      "total": "Gesamt",
+      "swap": "Auslagerung",
+      "slots": "Belegte Steckplätze",
+      "vram": "Grafikspeicher",
+      "power": "Leistung",
+      "driver": "Treiber",
+      "read": "Lesen",
+      "write": "Schreiben",
+      "link": "Anschluss",
+      "down": "Download",
+      "up": "Upload"
+    },
+    "apps": {
+      "name": "Name",
+      "cpu": "CPU",
+      "mem": "Arbeitsspeicher",
+      "disk": "Datenträger",
+      "end": "Beenden",
+      "background": "Läuft im Hintergrund",
+      "shared": "Teil der ModernOS-Oberfläche",
+      "system": "System",
+      "desktop": "ModernOS-Oberfläche",
+      "services": "Hintergrunddienste",
+      "empty": "Es laufen keine Apps",
+      "summary": "{count} Apps · CPU {cpu} · Arbeitsspeicher {mem}",
+      "confirmTitle": "{name} beenden?",
+      "confirmBody": "{name} und alles, was es gestartet hat, wird sofort beendet. Nicht gespeicherte Arbeit darin geht verloren."
     }
   }
 }

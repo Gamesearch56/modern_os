@@ -19,6 +19,7 @@ Singleton {
         "modern.wallpaper": { nameKey: "wallpaper.launcherName", icon: "modern-wallpaper" },
         "modern.cheatsheet": { nameKey: "cheatsheet.launcherName", icon: "modern-cheatsheet" },
         "modern.bugreport": { nameKey: "bugReport.launcherName", icon: "modern-bugreport" },
+        "modern.taskmanager": { nameKey: "taskManager.launcherName", icon: "modern-taskmanager" },
         // Windows inside the shell, titled with their id (no .desktop).
         "modern.settings": { nameKey: "settings.title", icon: "modern-settings" },
         "modern.store": { nameKey: "store.title", icon: "modern-store" }

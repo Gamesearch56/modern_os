@@ -1,0 +1,48 @@
+# Taskmanager
+
+ModernOS Taskmanager shows what the computer is doing and ends apps that
+hang. SUPER + DELETE opens it, and so does the button beside "Leistung"
+in the control panel.
+
+## Pages
+
+- **Leistung** (Performance): one card each for the processor, memory,
+  graphics card, storage and network. Each card has a small graph. Pick
+  one to see its graph for the last 60 seconds and all its figures:
+  clock, temperature, load, video memory, power draw, read and write,
+  download and upload. The graphics card is left out when the driver
+  reports nothing.
+- **Apps**: every running app with its CPU, memory and disk use. Click a
+  column to sort by it, and click again to reverse the order. "End" asks
+  first, then ends the app the same way the Applications panel does
+  (`Taskbar.close`). Below the apps are two rows that cannot be ended:
+  the ModernOS desktop (the shell, its helpers and this window) and
+  background services (PipeWire, portals, Hyprland and the rest).
+
+Ctrl+1 and Ctrl+2 switch pages. Escape closes the confirm step, or the window.
+
+## How it works
+
+- `taskmanager.qml` runs in its own `qs -p` process with the window class
+  `modern.taskmanager`. It is started by `scripts/modern-taskmanager`,
+  which brings an open window forward instead of opening a second one.
+  Because it is its own process, it still opens when the shell is busy.
+- If the focused window is fullscreen (a hung game), SUPER + DELETE
+  leaves fullscreen first so the Taskmanager is not hidden behind it
+  (`keybinds.lua` `task_manager`).
+- `scripts/lib/taskmgr.py` writes one sample a second while the window is
+  open. A sample holds `hw_live.py`'s figures, CPU and GPU use, disk usage,
+  and every process of this user (pid, parent, CPU share of the whole
+  machine, memory, disk rate). The script only reads `/proc` and `/sys`.
+- `Services/taskmgrModel.js` splits the processes into apps. Each app owns
+  its own pids and everything started below them. A program started from
+  a terminal stays its own app when it has its own window. Each process is
+  counted once. Settings, Files and the Store are windows of the shell,
+  so their rows show no figures of their own, and ending one closes the
+  window instead of the shell.
+- Ending an app is `TaskManager.confirm()` → `Taskbar.close()` →
+  `scripts/kill-app.sh`. That script never signals the shell, Hyprland,
+  PipeWire, D-Bus or the portals.
+
+Tests: `tests/test-taskmanager.sh`, which covers the model, the sampler on
+a made-up `/proc`, the safety rules and how the window opens.
