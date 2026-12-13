@@ -99,23 +99,23 @@ RowLayout {
 
     SearchScope {}
 
-    MIconButton { iconName: "list-add"; key: "files.toolbar.new"; tip: true; checked: Files.tourMenu === "new"; highlighted: checked; enabled: Files.place === "folder" && Files.path.charAt(0) === "/"; onClicked: newMenu.open = !newMenu.open; NewMenu { id: newMenu } }
+    MIconButton { iconName: "list-add"; key: "files.toolbar.new"; tip: true; checked: newMenu.open; highlighted: Files.tourMenu === "new"; enabled: Files.place === "folder" && Files.path.charAt(0) === "/"; onClicked: newMenu.open = !newMenu.open; NewMenu { id: newMenu } }
     MIconButton {
         id: sortButton
         iconName: "view-sort-ascending"
-        key: "files.toolbar.sort"; tip: true; checked: Files.tourMenu === "sort"; highlighted: checked // the tour points here
+        key: "files.toolbar.sort"; tip: true; checked: sortMenu.open; highlighted: Files.tourMenu === "sort" // open menu: active; the tour adds the ring
         onClicked: sortMenu.open = !sortMenu.open
         SortMenu { id: sortMenu }
     }
     MIconButton {
         iconName: "settings-configure"
-        key: "files.toolbar.details"; tip: true; visible: root._room >= 1; checked: Files.tourMenu === "details"; highlighted: checked
+        key: "files.toolbar.details"; tip: true; visible: root._room >= 1; checked: detailsMenu.open; highlighted: Files.tourMenu === "details"
         onClicked: detailsMenu.open = !detailsMenu.open
         DetailsMenu { id: detailsMenu }
     }
     MIconButton {
         iconName: Files.view === "grid" ? "view-list-symbolic" : "view-grid-symbolic"
-        key: Files.view === "grid" ? "files.view.list" : "files.view.grid"; tip: true; checked: Files.tourMenu === "view"; highlighted: checked
+        key: Files.view === "grid" ? "files.view.list" : "files.view.grid"; tip: true; highlighted: Files.tourMenu === "view"
         onClicked: Files.setView(Files.view === "grid" ? "list" : "grid")
     }
     MIconButton {
