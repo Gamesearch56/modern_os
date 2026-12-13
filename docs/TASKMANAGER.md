@@ -23,6 +23,17 @@ in the control panel.
 
 Ctrl+1 and Ctrl+2 switch pages. Escape closes the confirm step, or the window.
 
+## Keyboard and screen readers
+
+Everything works without a mouse. Tab moves between the pages, the
+cards, the column names and the app list. Up and Down walk the cards
+and the rows. Enter or Space picks a card or sorts by a column. Delete
+ends the app in the focused row, after the same confirm step as the ×
+button. A screen reader hears each row as one sentence ("Steam: CPU 4 %,
+GPU 17 %, memory 625 MB, disk 31 KB/s"), each graph with its part and
+current value, each figure with its label, and each column name with its
+sort order.
+
 ## How it works
 
 - `taskmanager.qml` runs in its own `qs -p` process with the window class

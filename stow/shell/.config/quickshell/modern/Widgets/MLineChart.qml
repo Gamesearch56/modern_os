@@ -19,6 +19,11 @@ Item {
     property bool fill: true
     property real lineWidth: Tokens.stroke.focus
 
+    // What a screen reader says for the graph (the caller words it).
+    property string description: ""
+
+    Accessible.role: Accessible.Chart
+    Accessible.name: root.description
     implicitHeight: Tokens.spacing.xxl * 4
     implicitWidth: Tokens.spacing.xxl * 8
 

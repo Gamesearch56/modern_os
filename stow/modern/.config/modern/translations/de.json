@@ -2985,6 +2985,16 @@
       "confirmBody": "{name} und alles, was es gestartet hat, wird sofort beendet. Nicht gespeicherte Arbeit darin geht verloren.",
       "sharedWith": "Läuft in {name}"
     },
-    "startFailed": "Der Taskmanager konnte nicht starten. Details: %s"
+    "startFailed": "Der Taskmanager konnte nicht starten. Details: %s",
+    "a11y": {
+      "pageKey": "Strg+{n}",
+      "chart": "{name} der letzten 60 Sekunden, jetzt {value}",
+      "sortedDown": "sortiert, höchste zuerst",
+      "sortedUp": "sortiert, niedrigste zuerst",
+      "sortBy": "drücken, um nach dieser Spalte zu sortieren",
+      "row": "{name}: CPU {cpu}, GPU {gpu}, Arbeitsspeicher {mem}, Datenträger {io}",
+      "none": "nicht gemessen",
+      "endHint": "Entf beendet diese App"
+    }
   }
 }

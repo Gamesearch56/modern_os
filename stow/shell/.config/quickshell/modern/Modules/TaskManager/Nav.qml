@@ -21,7 +21,11 @@ ColumnLayout {
             titleKey: modelData.key
             selected: TaskManager.page === modelData.id
             Accessible.selected: selected
+            Accessible.description: I18n.t("taskManager.a11y.pageKey", { n: index + 1 })
+            required property int index
             onClicked: TaskManager.page = modelData.id
+            Keys.onDownPressed: TaskManager.page = "apps"
+            Keys.onUpPressed: TaskManager.page = "performance"
         }
     }
 

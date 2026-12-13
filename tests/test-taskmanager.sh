@@ -247,6 +247,25 @@ else
     err "kill-app.sh lost its protected names"
 fi
 
+# --- accessibility --------------------------------------------------------
+TMM="$QS/Modules/TaskManager"
+a11y_ok=1
+grep -Fq 'Accessible.role: Accessible.ListItem' "$TMM/AppRow.qml" || a11y_ok=0
+grep -Fq 'taskManager.a11y.row' "$TMM/AppRow.qml" || a11y_ok=0
+grep -Fq 'event.key === Qt.Key_Delete) && root.closable' "$TMM/AppRow.qml" || a11y_ok=0
+grep -Fq 'activeFocusOnTab: true' "$TMM/AppRow.qml" || a11y_ok=0
+grep -Fq 'Accessible.role: Accessible.Chart' "$QS/Widgets/MLineChart.qml" || a11y_ok=0
+grep -Fq 'taskManager.a11y.chart' "$TMM/PerfDetail.qml" || a11y_ok=0
+grep -Fq 'Accessible.role: Accessible.StaticText' "$TMM/PerfDetail.qml" || a11y_ok=0
+grep -Fq 'Accessible.onPressAction: TaskManager.sortBy' "$TMM/AppsHeader.qml" || a11y_ok=0
+grep -Fq 'onMoveRequested' "$TMM/PerfPage.qml" || a11y_ok=0
+grep -Fq 'onMoveRequested' "$TMM/AppsPage.qml" || a11y_ok=0
+if [ "$a11y_ok" = 1 ]; then
+    ok "rows, cards, charts and column headers have names and keys for screen readers and the keyboard"
+else
+    err "Taskmanager lost a screen-reader name or keyboard path"
+fi
+
 # --- how it opens -------------------------------------------------------
 KB="$ROOT/stow/hypr/.config/hypr/modules/keybinds.lua"
 if grep -Fq 'taskbar = task_manager,' "$KB" && grep -Fq 'dispatch_exec("bash " .. paths.scripts .. "/modern-taskmanager --toggle")' "$KB" \

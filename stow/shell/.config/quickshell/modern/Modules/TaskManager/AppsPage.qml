@@ -136,8 +136,16 @@ ColumnLayout {
                 color: Colors.color.primary
             }
             delegate: AppRow {
+                required property int index
                 width: view.width
                 cols: root.cols
+                onMoveRequested: (delta) => {
+                    const n = Math.max(0, Math.min(view.count - 1, index + delta));
+                    view.positionViewAtIndex(n, ListView.Contain);
+                    const next = view.itemAtIndex(n);
+                    if (next)
+                        next.forceActiveFocus();
+                }
                 gpuKnown: TaskManagerStats.now.gpuProcs === true
                 onEndRequested: (id) => TaskManager.ask(root.rowById(id))
             }

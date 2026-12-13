@@ -26,6 +26,35 @@ Rectangle {
     property var cols: ({})
     property bool gpuKnown: false
     signal endRequested(string id)
+    // Up/Down walk the rows (AppsPage moves the focus).
+    signal moveRequested(int delta)
+
+    readonly property string _dash: I18n.t("taskManager.a11y.none")
+
+    // Keyboard: Tab reaches the list, arrows walk it, Delete ends the
+    // app (after the same confirm step as the × button).
+    activeFocusOnTab: true
+    border.width: root.activeFocus ? Tokens.stroke.focus : 0
+    border.color: Colors.color.primary
+    Accessible.role: Accessible.ListItem
+    Accessible.name: I18n.t("taskManager.a11y.row", {
+        name: root.title,
+        cpu: root.dashes ? root._dash : Model.percent(root.cpu),
+        gpu: root.dashes || !root.gpuKnown ? root._dash : Model.percent(root.gpu),
+        mem: root.dashes ? root._dash : Model.bytes(root.mem),
+        io: root.dashes ? root._dash : Model.rate(root.io)
+    })
+    Accessible.description: [root.subtitle, root.closable ? I18n.t("taskManager.a11y.endHint") : ""]
+        .filter(t => t.length).join(". ")
+    Keys.onPressed: (event) => {
+        if ((event.key === Qt.Key_Delete) && root.closable) {
+            root.endRequested(root.rowId);
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
+            root.moveRequested(event.key === Qt.Key_Down ? 1 : -1);
+            event.accepted = true;
+        }
+    }
 
     implicitHeight: Math.max(line.implicitHeight + Tokens.spacing.sm * 2, Tokens.spacing.xxl * 1.75)
     radius: Tokens.radius.small
@@ -103,6 +132,7 @@ Rectangle {
             implicitHeight: endBtn.implicitHeight
             MIconButton {
                 id: endBtn
+                tabFocus: false
                 anchors.centerIn: parent
                 visible: root.closable
                 close: true

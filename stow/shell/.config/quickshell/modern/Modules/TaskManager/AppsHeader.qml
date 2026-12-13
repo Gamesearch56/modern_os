@@ -25,6 +25,10 @@ RowLayout {
         activeFocusOnTab: true
         Accessible.role: Accessible.ColumnHeader
         Accessible.name: I18n.t(head.labelKey)
+        Accessible.description: head.active
+            ? I18n.t(TaskManager.sortDescending ? "taskManager.a11y.sortedDown" : "taskManager.a11y.sortedUp")
+            : I18n.t("taskManager.a11y.sortBy")
+        Accessible.onPressAction: TaskManager.sortBy(head.column)
         onClicked: TaskManager.sortBy(head.column)
         Keys.onSpacePressed: TaskManager.sortBy(head.column)
         Keys.onReturnPressed: TaskManager.sortBy(head.column)

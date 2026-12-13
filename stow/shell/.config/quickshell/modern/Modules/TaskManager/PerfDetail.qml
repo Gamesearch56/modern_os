@@ -36,6 +36,9 @@ ColumnLayout {
         values2: root.cat.hist2 || []
         maxValue: Number(root.cat.max) || 0
         gridLines: 3
+        description: I18n.t("taskManager.a11y.chart", {
+            name: I18n.t(String(root.cat.titleKey || "")), value: String(root.cat.value || "")
+        })
     }
 
     RowLayout {
@@ -83,6 +86,8 @@ ColumnLayout {
                 implicitHeight: cell.implicitHeight + Tokens.spacing.sm * 2
                 radius: Tokens.radius.small
                 color: Colors.color.surfaceContainer
+                Accessible.role: Accessible.StaticText
+                Accessible.name: I18n.t(modelData.key) + ": " + String(modelData.value)
 
                 ColumnLayout {
                     id: cell

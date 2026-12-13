@@ -2985,6 +2985,16 @@
       "confirmBody": "{name} and everything it started stop right away. Work you have not saved in it is lost.",
       "sharedWith": "Runs inside {name}"
     },
-    "startFailed": "The Taskmanager could not start. Details: %s"
+    "startFailed": "The Taskmanager could not start. Details: %s",
+    "a11y": {
+      "pageKey": "Ctrl+{n}",
+      "chart": "{name} over the last 60 seconds, now {value}",
+      "sortedDown": "sorted, highest first",
+      "sortedUp": "sorted, lowest first",
+      "sortBy": "press to sort by this column",
+      "row": "{name}: CPU {cpu}, GPU {gpu}, memory {mem}, disk {io}",
+      "none": "not measured",
+      "endHint": "Delete ends this app"
+    }
   }
 }

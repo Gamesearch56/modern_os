@@ -38,13 +38,22 @@ RowLayout {
             spacing: Tokens.spacing.sm
 
             Repeater {
+                id: cards
                 model: root.cats
                 PerfCard {
                     required property var modelData
+                    required property int index
                     Layout.fillWidth: true
                     cat: modelData
                     selected: root.current && root.current.id === modelData.id
                     onClicked: TaskManager.category = modelData.id
+                    onMoveRequested: (delta) => {
+                        const n = Math.max(0, Math.min(root.cats.length - 1, index + delta));
+                        TaskManager.category = root.cats[n].id;
+                        const next = cards.itemAt(n);
+                        if (next)
+                            next.forceActiveFocus();
+                    }
                 }
             }
         }

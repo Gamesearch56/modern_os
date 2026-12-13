@@ -10,6 +10,8 @@ Rectangle {
     property var cat: ({})
     property bool selected: false
     signal clicked()
+    // Up and Down walk the cards (PerfPage picks and focuses the next).
+    signal moveRequested(int delta)
 
     implicitHeight: col.implicitHeight + Tokens.spacing.md * 2
     radius: Tokens.radius.small
@@ -21,9 +23,14 @@ Rectangle {
     Accessible.role: Accessible.Button
     Accessible.name: I18n.t(String(root.cat.titleKey || "")) + " " + String(root.cat.value || "")
     Accessible.selected: root.selected
+    Accessible.description: String(root.cat.name || "")
+    Accessible.onPressAction: root.clicked()
     Keys.onPressed: (event) => {
         if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) {
             root.clicked();
+            event.accepted = true;
+        } else if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
+            root.moveRequested(event.key === Qt.Key_Down ? 1 : -1);
             event.accepted = true;
         }
     }
@@ -52,6 +59,7 @@ Rectangle {
             }
         }
         MLineChart {
+            Accessible.ignored: true
             Layout.fillWidth: true
             Layout.preferredHeight: Tokens.spacing.xxl * 1.25
             values: root.cat.hist || []
