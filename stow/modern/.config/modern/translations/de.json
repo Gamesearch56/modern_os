@@ -1284,7 +1284,8 @@
         "write": "Schreiben",
         "down": "Download",
         "up": "Upload"
-      }
+      },
+      "diskLink": "{bus}, max. {speed} Lesen/Schreiben"
     },
     "bar": {
       "available": "Verfügbare Widgets",

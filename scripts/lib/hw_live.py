@@ -9,7 +9,6 @@
     vramUsed    vramTotal (bytes, AMD), gpuPower (W) where the driver says
     ramUsed     ramTotal, swapUsed, swapTotal (bytes)
     diskRead    diskWrite (bytes/s) of the disk holding /
-    disks       { nvme0n1: { read, write }, … } every whole disk (bytes/s)
     netDown     netUp (bytes/s), every interface but loopback
     load        1-minute load average
 
@@ -163,23 +162,6 @@ def disk_bytes(disk):
     return 0, 0
 
 
-def all_disks():
-    """{name: (read, written)} in bytes for every whole disk (no
-    partitions, loop, zram or device-mapper), from /proc/diskstats."""
-    out = {}
-    for line in read(os.path.join(PROC, "diskstats")).splitlines():
-        p = line.split()
-        if len(p) < 10:
-            continue
-        name = p[2]
-        if name.startswith(("loop", "ram", "zram", "dm-", "md", "sr", "fd")):
-            continue
-        if re.fullmatch(r"(nvme\d+n\d+p\d+|mmcblk\d+p\d+|[shv]d[a-z]+\d+)", name):
-            continue
-        out[name] = (int(p[5]) * 512, int(p[9]) * 512)
-    return out
-
-
 def net_bytes():
     rx = tx = 0
     for line in read(os.path.join(PROC, "net/dev")).splitlines()[2:]:
@@ -196,9 +178,7 @@ def sample(prev, dt, disk):
     r, w = disk_bytes(disk)
     rx, tx = net_bytes()
     now = {"r": r, "w": w, "rx": rx, "tx": tx}
-    for name, (dr, dw) in all_disks().items():
-        now["r:" + name], now["w:" + name] = dr, dw
-    rate = (lambda k: max(0, round((now[k] - prev.get(k, now[k])) / dt))) if prev else (lambda k: 0)
+    rate = (lambda k: max(0, round((now[k] - prev[k]) / dt))) if prev else (lambda k: 0)
     ct, gt = temps()
     vu, vt, gp = gpu_mem_power()
     ru, rt, su, st = memory()
@@ -210,8 +190,6 @@ def sample(prev, dt, disk):
         "diskRead": rate("r"), "diskWrite": rate("w"),
         "netDown": rate("rx"), "netUp": rate("tx"),
         "load": float(load[0]) if load else 0.0,
-        "disks": {k[2:]: {"read": rate(k), "write": rate("w:" + k[2:])}
-                  for k in now if k.startswith("r:")},
     }
     return out, now
 

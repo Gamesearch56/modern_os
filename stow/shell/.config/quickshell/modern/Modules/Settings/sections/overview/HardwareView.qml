@@ -28,6 +28,10 @@ ColumnLayout {
             return I18n.t("units.gb", { n: Math.round(v / 1e9) });
         return I18n.t("units.mb", { n: Math.round(v / 1e6) });
     }
+    function rate(bps: real): string {
+        const v = Number(bps) || 0;
+        return v >= 1e9 ? (v / 1e9).toFixed(1) + " GB/s" : Math.round(v / 1e6) + " MB/s";
+    }
     function gib(bytes: real): string {
         return I18n.t("units.gb", { n: Math.round((Number(bytes) || 0) / 1073741824) });
     }
@@ -76,6 +80,7 @@ ColumnLayout {
             detail: disk ? root.join([
                 I18n.t("settings.overview.diskKind." + disk.kind),
                 root.size(disk.sizeBytes),
+                disk.bus ? I18n.t("settings.overview.diskLink", { bus: disk.bus, speed: root.rate(disk.maxBytes) }) : "",
                 disk.system ? I18n.t("settings.overview.systemDisk", { used: Diagnostics.disk }) : ""
             ]) : ""
         }

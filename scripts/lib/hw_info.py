@@ -10,7 +10,11 @@
                 manufacturer, part, locator } ] }
     board     { vendor, name, product, bios, biosDate }
     disks     [ { name, model, sizeBytes, kind: nvme|ssd|hdd|usb|virtual,
-                system } ]  (1 GB and up)
+                system, bus, maxBytes } ]  (1 GB and up)
+              bus: how it is connected right now ("PCIe 4.0 ×4", "SATA 6
+              Gbit/s", "USB 10 Gbit/s"); maxBytes: what that connection
+              carries at most per second, the ceiling for read and write.
+              The drive's own rating is not reported by the hardware.
     displays  [ { name, model, width, height, refresh, scale } ]
 
 RAM type and speed come from udev's DMI memory properties (systemd's
@@ -155,6 +159,57 @@ def board():
     }
 
 
+# Usable bytes per second per PCIe lane, by transfer rate (GT/s), after
+# line coding (8b/10b up to 2.0, 128b/130b from 3.0, FLIT for 6.0).
+PCIE = {2.5: ("1.0", 250e6), 5.0: ("2.0", 500e6), 8.0: ("3.0", 984.6e6),
+        16.0: ("4.0", 1969e6), 32.0: ("5.0", 3938e6), 64.0: ("6.0", 7563e6)}
+
+
+def first_num(text):
+    m = re.search(r"(\d+(?:\.\d+)?)", text or "")
+    return float(m.group(1)) if m else 0.0
+
+
+def link(name, kind):
+    """(bus, maxBytes) of the connection the disk sits on, or ("", 0)."""
+    dev = "/sys/block/%s/device" % name
+    if kind == "nvme":
+        # With NVMe multipath the namespace hangs off the subsystem; the
+        # controller (nvme0 for nvme0n1) still has the PCIe device.
+        pci = dev + "/device"
+        if not read(pci + "/current_link_speed"):
+            pci = "/sys/class/nvme/%s/device" % re.sub(r"n\d+$", "", name)
+        gts = first_num(read(pci + "/current_link_speed"))
+        lanes = int(first_num(read(pci + "/current_link_width")))
+        gen = PCIE.get(gts)
+        if gen and lanes:
+            return "PCIe %s \u00d7%d" % (gen[0], lanes), round(gen[1] * lanes)
+        return "", 0
+    real = os.path.realpath(path("/sys/block", name))
+    if kind == "usb":
+        d = os.path.realpath(path(dev))
+        while len(d) > len(ROOT.rstrip("/")) + 1:
+            if os.path.exists(os.path.join(d, "speed")) and os.path.exists(os.path.join(d, "version")):
+                try:
+                    mbps = first_num(open(os.path.join(d, "speed")).read())
+                except OSError:
+                    mbps = 0
+                if not mbps:
+                    return "", 0
+                rate = mbps * 1e6 / 8 if mbps <= 480 else mbps * 1e6 / 10 if mbps <= 5000 \
+                    else mbps * 1e6 * 128 / 132 / 8
+                label = "%g Gbit/s" % (mbps / 1000) if mbps >= 1000 else "%g Mbit/s" % mbps
+                return "USB " + label, round(rate)
+            d = os.path.dirname(d)
+        return "", 0
+    m = re.search(r"/ata(\d+)/", real)
+    if m:
+        gbps = first_num(read("/sys/class/ata_link/link%s/sata_spd" % m.group(1)))
+        if gbps:
+            return "SATA %g Gbit/s" % gbps, round(gbps * 1e9 / 10)
+    return "", 0
+
+
 def disks():
     try:
         data = json.loads(run(["lsblk", "-J", "-b", "-d", "-o", "NAME,MODEL,SIZE,ROTA,TRAN,TYPE,RM"]) or "{}")
@@ -179,7 +234,10 @@ def disks():
         # Card readers without a card, tiny virtual disks: not storage.
         if int(d.get("size") or 0) < 1e9:
             continue
+        bus, top = link(name, kind)
         out.append({
+            "bus": bus,
+            "maxBytes": top,
             "name": d.get("name", ""),
             "model": re.sub(r"\s+", " ", str(d.get("model") or "")).strip(),
             "sizeBytes": int(d.get("size") or 0),

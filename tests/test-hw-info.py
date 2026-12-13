@@ -73,6 +73,19 @@ with tempfile.TemporaryDirectory() as t:
                  "type": "disk"},
                 {"name": "zram0", "model": None, "size": 8000000000, "rota": False, "tran": None, "type": "disk"}]}))
     os.chmod(os.path.join(b, "lsblk"), 0o755)
+    # Links: NVMe on PCIe 4.0 x4, sda on SATA port ata3 at 6 Gbit/s,
+    # sdc behind a 10 Gbit/s USB port.
+    put(r, "sys/class/nvme/nvme0/device/current_link_speed", "16.0 GT/s PCIe\n")
+    put(r, "sys/class/nvme/nvme0/device/current_link_width", "4\n")
+    put(r, "sys/devices/pci0/ata3/host2/target2:0:0/2:0:0:0/block/sda/size", "1\n")
+    put(r, "sys/class/ata_link/link3/sata_spd", "6.0 Gbps\n")
+    put(r, "sys/devices/pci0/usb2/2-1/speed", "10000\n")
+    put(r, "sys/devices/pci0/usb2/2-1/version", " 3.20\n")
+    put(r, "sys/devices/pci0/usb2/2-1/2-1:1.0/host5/target5:0:0/5:0:0:0/block/sdc/size", "1\n")
+    os.makedirs(os.path.join(r, "sys/block"), exist_ok=True)
+    os.symlink("../devices/pci0/ata3/host2/target2:0:0/2:0:0:0/block/sda", os.path.join(r, "sys/block/sda"))
+    os.symlink("../devices/pci0/usb2/2-1/2-1:1.0/host5/target5:0:0/5:0:0:0/block/sdc",
+               os.path.join(r, "sys/block/sdc"))
     stub(b, "findmnt", "/dev/nvme0n1p2[/@]")
     stub(b, "hyprctl", json.dumps([{"name": "DP-1", "make": "LG", "model": "27GP850", "width": 2560,
                                     "height": 1440, "refreshRate": 164.999, "scale": 1.25}]))
@@ -91,6 +104,9 @@ with tempfile.TemporaryDirectory() as t:
     disks = d.get("disks", [])
     check("disk order and kinds", [(x["name"], x["kind"]) for x in disks]
           == [("nvme0n1", "nvme"), ("sda", "hdd"), ("sdc", "usb")], disks)
+    check("disk links", [(x["bus"], x["maxBytes"]) for x in disks] == [
+        ("PCIe 4.0 \u00d74", 7876000000), ("SATA 6 Gbit/s", 600000000), ("USB 10 Gbit/s", 1212121212)],
+        [(x["bus"], x["maxBytes"]) for x in disks])
     check("system disk", [x["name"] for x in disks if x["system"]] == ["nvme0n1"], disks)
     check("disk model spaces", disks[1]["model"] == "WDC WD40EZAZ" if len(disks) > 1 else False, disks)
     mon = (d.get("displays") or [{}])[0]
@@ -119,9 +135,7 @@ with tempfile.TemporaryDirectory() as t:
     put(s, "block/nvme0n1/nvme0n1p2/partition", "2\n")
     os.makedirs(os.path.join(s, "class/block"))
     os.symlink(os.path.join(s, "block/nvme0n1/nvme0n1p2"), os.path.join(s, "class/block/nvme0n1p2"))
-    put(p, "diskstats", " 259 0 nvme0n1 10 0 2048 0 5 0 4096 0 0 0 0\n"
-        " 259 1 nvme0n1p2 10 0 2048 0 5 0 4096 0 0 0 0\n   8 0 sda 1 0 100 0 1 0 0 0 0 0 0\n"
-        "   7 0 loop0 1 0 100 0 1 0 0 0 0 0 0\n")
+    put(p, "diskstats", " 259 0 nvme0n1 10 0 2048 0 5 0 4096 0 0 0 0\n")
     put(p, "net/dev", "h1\nh2\n    lo: 999 0 0 0 0 0 0 0 999 0\n  eth0: 1000 0 0 0 0 0 0 0 500 0\n")
     sys.path.insert(0, os.path.dirname(LIVE))
     os.environ["MODERN_HW_SYS"], os.environ["MODERN_HW_PROC"] = s, p
@@ -136,13 +150,10 @@ with tempfile.TemporaryDirectory() as t:
     check("live vram and power", (first["vramUsed"], first["gpuPower"]) == (2 << 30, 87), first)
     check("live ram", (first["ramUsed"], first["ramTotal"]) == (600 * 1024, 1000 * 1024), first)
     check("live clock and load", (first["cpuMHz"], first["load"]) == (4000, 1.5), first)
-    put(p, "diskstats", " 259 0 nvme0n1 20 0 4096 0 9 0 8192 0 0 0 0\n"
-        "   8 0 sda 1 0 300 0 1 0 0 0 0 0 0\n   7 0 loop0 1 0 900 0 1 0 0 0 0 0 0\n")
+    put(p, "diskstats", " 259 0 nvme0n1 20 0 4096 0 9 0 8192 0 0 0 0\n")
     put(p, "net/dev", "h1\nh2\n    lo: 5000 0 0 0 0 0 0 0 5000 0\n  eth0: 3000 0 0 0 0 0 0 0 1500 0\n")
     second, _ = hw_live.sample(prev, 2, disk)
     check("live disk rates", (second["diskRead"], second["diskWrite"]) == (2048 * 512 // 2, 4096 * 512 // 2), second)
-    check("live per-disk rates, whole disks only", second["disks"] == {
-        "nvme0n1": {"read": 524288, "write": 1048576}, "sda": {"read": 51200, "write": 0}}, second["disks"])
     check("live net rates skip lo", (second["netDown"], second["netUp"]) == (1000, 500), second)
 
 # The control panel's reader (Services/SystemStats.qml): a sensor that

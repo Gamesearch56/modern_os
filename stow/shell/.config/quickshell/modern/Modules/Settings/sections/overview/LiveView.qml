@@ -45,27 +45,6 @@ GridLayout {
         return I18n.t("settings.overview.rate", { n: Math.round(v / 1e3), unit: "KB" });
     }
 
-    // One heading per drive (the overview's disks: 1 GB and up) with its
-    // read and write; just the system drive's while the list is unknown.
-    function diskRows(): var {
-        const known = Diagnostics.details.disks || [];
-        const live = root.v.disks || {};
-        if (!known.length)
-            return [
-                { key: "settings.overview.live.read", value: root.rate(root.v.diskRead) },
-                { key: "settings.overview.live.write", value: root.rate(root.v.diskWrite) }
-            ];
-        let rows = [];
-        for (const d of known) {
-            const r = live[d.name] || {};
-            if (known.length > 1)
-                rows.push({ heading: true, label: d.model || d.name });
-            rows.push({ key: "settings.overview.live.read", value: root.rate(r.read) });
-            rows.push({ key: "settings.overview.live.write", value: root.rate(r.write) });
-        }
-        return rows;
-    }
-
     LiveGroup {
         titleKey: "settings.overview.live.cpu"
         valueText: root.pctText(SystemStats.cpuPercent)
@@ -100,7 +79,10 @@ GridLayout {
         titleKey: "settings.overview.live.disk"
         valueText: root.pctText(SystemStats.diskPercent)
         percent: SystemStats.diskPercent
-        rows: root.diskRows()
+        rows: [
+            { key: "settings.overview.live.read", value: root.rate(root.v.diskRead) },
+            { key: "settings.overview.live.write", value: root.rate(root.v.diskWrite) }
+        ]
     }
     // Five cards: the last takes the whole row. Without the GPU card
     // there are four and it stays beside storage.
