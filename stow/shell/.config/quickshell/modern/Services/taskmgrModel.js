@@ -90,16 +90,28 @@ function sum(pids, ix) {
 
 // nameOf(entry) gives the app's name ("Vivaldi", "kitty"); the window
 // title then becomes the row's detail. Without it the title is the name.
+// A Chromium web app window (vivaldi-mail.proton.me__-Default) shares
+// its browser's processes. The browser's own row owns them when there is
+// one, so the figures sit on "Vivaldi", not on whichever app came first.
+function isWebApp(entry) {
+    return String((entry && entry.cls) || "").indexOf("__") !== -1;
+}
+
 function rows(entries, procs, selfClass, nameOf) {
     var ix = index(procs), claimed = {}, apps = [], roots = [];
     var mine = String(selfClass || "").toLowerCase();
     var list = (entries || []).filter(function (e) {
         return !!e && !(mine.length && String(e.cls || "").toLowerCase() === mine);
     });
-    for (var i = 0; i < list.length; i++) {
-        var e = list[i];
-        roots.push(isShellWindow(e) ? [] : own((e.pids || []).concat(e.pid ? [e.pid] : []), ix, claimed, i));
+    var order = list.map(function (e, n) { return n; });
+    order.sort(function (a, b) { return (isWebApp(list[a]) ? 1 : 0) - (isWebApp(list[b]) ? 1 : 0) || a - b; });
+    for (var n = 0; n < list.length; n++)
+        roots.push([]);
+    for (n = 0; n < order.length; n++) {
+        var k = order[n], ent = list[k];
+        roots[k] = isShellWindow(ent) ? [] : own((ent.pids || []).concat(ent.pid ? [ent.pid] : []), ix, claimed, k);
     }
+    var i, e;
     for (i = 0; i < list.length; i++) {
         e = list[i];
         var name = String((nameOf && nameOf(e)) || "");
@@ -118,8 +130,8 @@ function rows(entries, procs, selfClass, nameOf) {
             // closed, a bare process row does not.
             if (!s.count && e.kind !== "window")
                 continue;
-            // A web app runs in its browser's processes, which the first
-            // of them owns: say so instead of showing zeros.
+            // A web app runs in its browser's processes, which the
+            // browser's row owns (isWebApp): say so instead of zeros.
             var pids = (e.pids || []).concat(e.pid ? [e.pid] : []);
             for (var q = 0; !s.count && q < pids.length; q++) {
                 var by = claimed[Number(pids[q])];
@@ -150,6 +162,29 @@ function rows(entries, procs, selfClass, nameOf) {
           closable: false, shared: false, background: true, cpu: bg.cpu, gpu: bg.gpu, mem: bg.mem, io: bg.io, count: bg.count }
     ];
     return { apps: apps, system: system };
+}
+
+// The list's order only changes when `resort` is true (every few seconds,
+// or the user picked a column): rows keep their place in between, new
+// ones join at the end, ended ones drop out. Figures still update.
+function keepOrder(list, previousIds, resort) {
+    if (resort || !previousIds || !previousIds.length)
+        return list.slice();
+    var byId = {}, out = [], used = {};
+    for (var i = 0; i < list.length; i++)
+        byId[list[i].id] = list[i];
+    for (i = 0; i < previousIds.length; i++) {
+        var r = byId[previousIds[i]];
+        if (r && !used[r.id]) {
+            out.push(r);
+            used[r.id] = true;
+        }
+    }
+    for (i = 0; i < list.length; i++) {
+        if (!used[list[i].id])
+            out.push(list[i]);
+    }
+    return out;
 }
 
 // Highest first for figures, A–Z for names. A shell window (no figures)

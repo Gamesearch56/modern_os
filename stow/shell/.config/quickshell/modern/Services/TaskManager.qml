@@ -28,8 +28,28 @@ Singleton {
         void Taskbar.entries;
         return Model.rows(Taskbar.entries || [], TaskManagerStats.procs, root.appClass, root._nameOf);
     }
-    readonly property var apps: Model.sorted(root._all.apps, root.sortColumn, root.sortDescending)
-    readonly property var system: root._all.system
+    // What the Apps page shows: refreshed every two seconds, and its
+    // order only every third refresh or when a column is picked, so rows
+    // do not jump around while their figures change (Model.keepOrder).
+    property var apps: []
+    property var system: []
+    property var _order: []
+    property int _ticks: 0
+
+    function refreshList(resort: bool) {
+        const sorted = Model.sorted(root._all.apps, root.sortColumn, root.sortDescending);
+        const shown = Model.keepOrder(sorted, root._order, resort || root._ticks % 3 === 0);
+        root._order = shown.map(r => r.id);
+        root.apps = shown;
+        root.system = root._all.system;
+        root._ticks++;
+    }
+
+    // The first samples arrive after the window opens: fill the list then.
+    on_AllChanged: {
+        if (root.apps.length === 0 && root._all.apps.length > 0)
+            root.refreshList(true);
+    }
 
     // The app's name for a row: ModernOS apps by their short name, others
     // by their launcher entry. A tray icon or a process row already is one.
@@ -53,10 +73,11 @@ Singleton {
     function sortBy(column: string) {
         if (root.sortColumn === column) {
             root.sortDescending = !root.sortDescending;
-            return;
+        } else {
+            root.sortColumn = column;
+            root.sortDescending = column !== "name";
         }
-        root.sortColumn = column;
-        root.sortDescending = column !== "name";
+        root.refreshList(true);
     }
 
     function ask(row: var) {
@@ -76,6 +97,13 @@ Singleton {
         if (!row || row.closable !== true || !row.entry)
             return;
         Taskbar.close(row.entry);
+    }
+
+    Timer {
+        interval: 2000
+        repeat: true
+        running: TaskManagerStats.watching
+        onTriggered: root.refreshList(false)
     }
 
     // The app list follows windows and background apps while it is shown.

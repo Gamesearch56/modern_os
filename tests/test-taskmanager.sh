@@ -15,7 +15,7 @@ if command -v node >/dev/null 2>&1; then
     if node - "$QS/Services/taskmgrModel.js" <<'JS'; then ok "model: ownership, sorting, figures, Leistung cards"; else FAIL=1; fi
 const fs = require("fs");
 const src = fs.readFileSync(process.argv[2], "utf8").replace(/^\.pragma library\s*/m, "");
-const M = new Function(src + "; return { rows, sorted, push, percent, bytes, rate, rateScale, categories, HISTORY };")();
+const M = new Function(src + "; return { rows, sorted, keepOrder, push, percent, bytes, rate, rateScale, categories, HISTORY };")();
 let fail = 0;
 const bad = (m) => { console.error("test-taskmanager: FAIL " + m); fail = 1; };
 const eq = (a, b, m) => JSON.stringify(a) === JSON.stringify(b) || bad(m + ": " + JSON.stringify(a) + " != " + JSON.stringify(b));
@@ -62,6 +62,16 @@ const web = M.rows([
 ], procs, "", e => e.cls === "vivaldi-stable" ? "Vivaldi" : "").apps;
 eq(web.map(a => [a.title, a.detail, a.count, a.sharedWith]),
    [["Vivaldi", "Postfach", 3, ""], ["WhatsApp Web", "", 0, "Vivaldi"]], "a web app says which browser it runs in");
+const first = M.rows([
+    { kind: "window", cls: "vivaldi-mail.proton.me__-Default", title: "Postfach", pid: 200, pids: [200] },
+    { kind: "window", cls: "vivaldi-stable", title: "Watch", pid: 200, pids: [200] },
+], procs, "", e => e.cls === "vivaldi-stable" ? "Vivaldi" : "Proton Mail").apps;
+eq(first.map(a => [a.title, a.count, a.sharedWith]), [["Proton Mail", 0, "Vivaldi"], ["Vivaldi", 3, ""]],
+   "the browser owns its processes even when a web app is listed first");
+const A = [{ id: "a", cpu: 5 }, { id: "b", cpu: 9 }, { id: "c", cpu: 1 }];
+eq(M.keepOrder(A, ["c", "a", "gone"], false).map(r => r.id), ["c", "a", "b"], "rows keep their place, new ones join at the end");
+eq(M.keepOrder(A, ["c", "a"], true).map(r => r.id), ["a", "b", "c"], "a resort takes the new order");
+eq(M.keepOrder(A, [], false).map(r => r.id), ["a", "b", "c"], "the first fill is sorted");
 eq(M.rows([Object.assign({}, entries[1], { title: "Watch — Vivaldi" })], procs, "", () => "Vivaldi").apps.map(a => [a.title, a.detail]),
    [["Vivaldi", "Watch — Vivaldi"]], "the app's name leads, the window title is the detail line");
 eq(M.rows([entries[1]], procs, "", () => "Vivaldi").apps[0].detail, "", "no detail when the title is the name");
@@ -127,7 +137,8 @@ with tempfile.TemporaryDirectory() as t:
     put(proc, "meminfo", "MemTotal: 1000 kB\nMemAvailable: 500 kB\n")
     for pid, name, ppid, ticks, owner in [(10, "Web Content", 1, 100, uid), (11, "odd) name (x", 10, 50, uid),
                                           (12, "rootd", 1, 999, uid + 1)]:
-        put(proc, "%d/status" % pid, "Name:\t%s\nUid:\t%d\t%d\t%d\t%d\n" % (name, owner, owner, owner, owner))
+        put(proc, "%d/status" % pid, "Name:\t%s\nUid:\t%d\t%d\t%d\t%d\n%s" % (
+            name, owner, owner, owner, owner, "RssAnon:\t    2048 kB\n" if pid == 10 else ""))
         put(proc, "%d/stat" % pid, stat(pid, name, ppid, ticks, 3))
     put(proc, "10/io", "rchar: 5\nread_bytes: 1000\nwrite_bytes: 1000\n")
     put(sysd, "class/drm/card1/device/gpu_busy_percent", "37\n")
@@ -170,7 +181,8 @@ with tempfile.TemporaryDirectory() as t:
     check("process CPU as a share of all cores", 45 <= by[10][2] <= 55, by[10])
     check("process disk rate", 1500 <= by[10][4] <= 2100, by[10])
     check("a reused pid starts over", by[11][2] == 0, by[11])
-    check("memory from rss", by[10][3] == 3 * taskmgr.PAGE, by[10])
+    check("memory is private memory (RssAnon), not shared pages", by[10][3] == 2048 * 1024, by[10])
+    check("without RssAnon, RSS", by[11][3] == 3 * taskmgr.PAGE, by[11])
     check("GPU: the busiest engine, a shared client counted once", 55 <= by[10][6] <= 61 and by[11][6] == 0, (by[10], by[11]))
     check("GPU per process is reported", second["gpuProcs"] is True)
     check("only GPU fds are read", taskmgr.drm_fds(11) == ["3"], taskmgr.drm_fds(11))

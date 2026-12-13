@@ -11,9 +11,11 @@ video memory, RAM, swap, disk and network rates, load) and:
     cores       logical CPUs
     gpu         GPU use 0–100, -1 when the driver does not say
     diskUsed    diskTotal (bytes) of the file system holding /
-    procs       [[pid, ppid, cpu, rssBytes, ioBytesPerSecond, name, gpu], …]
+    procs       [[pid, ppid, cpu, memBytes, ioBytesPerSecond, name, gpu], …]
                 every process of this user; cpu is the share of the
                 whole machine (all cores = 100), like the CPU figure;
+                mem is its private memory (RssAnon), not RSS, which
+                counts shared pages once per process;
                 gpu is its busiest GPU engine 0–100 from the DRM client
                 stats in /proc/PID/fdinfo (amdgpu, i915, xe, nouveau …)
     gpuProcs    true when the driver reports GPU use per process at all
@@ -114,10 +116,14 @@ def processes(uid):
         base = os.path.join(PROC, n)
         status = hw_live.read(os.path.join(base, "status"))
         owner = ""
+        private = None
         for line in status.splitlines():
             if line.startswith("Uid:"):
                 owner = (line.split()[1:2] or [""])[0]
-                break
+            elif line.startswith("RssAnon:"):
+                parts = line.split()
+                if len(parts) > 1 and parts[1].isdigit():
+                    private = int(parts[1]) * 1024
         if owner != str(uid):
             continue
         st = parse_stat(hw_live.read(os.path.join(base, "stat")))
@@ -128,7 +134,11 @@ def processes(uid):
             k, _, v = line.partition(":")
             if k in ("read_bytes", "write_bytes") and v.strip().isdigit():
                 io += int(v)
-        out[int(n)] = (st[1], st[2], st[3], io, st[0])
+        # Memory is what the process holds for itself (RssAnon). Plain RSS
+        # also counts libraries and shared buffers in every process that
+        # maps them, so a browser's twenty processes added up to several
+        # times what it really uses.
+        out[int(n)] = (st[1], st[2], private if private is not None else st[3], io, st[0])
     return out
 
 

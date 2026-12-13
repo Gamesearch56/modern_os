@@ -13,7 +13,9 @@ in the control panel.
   download and upload. The graphics card is left out when the driver
   reports nothing.
 - **Apps**: every running app with its CPU, GPU, memory and disk use. Click a
-  column to sort by it, and click again to reverse the order. "End" asks
+  column to sort by it, and click again to reverse the order. The figures
+  update every two seconds. Rows only move every six seconds, or when you
+  pick a column, so they do not jump around while you aim at one. "End" asks
   first, then ends the app the same way the Applications panel does
   (`Taskbar.close`). Below the apps are two rows that cannot be ended:
   the ModernOS desktop (the shell, its helpers and this window) and
@@ -33,7 +35,8 @@ Ctrl+1 and Ctrl+2 switch pages. Escape closes the confirm step, or the window.
 - `scripts/lib/taskmgr.py` writes one sample a second while the window is
   open. A sample holds `hw_live.py`'s figures, CPU and GPU use, disk usage,
   and every process of this user (pid, parent, CPU share of the whole
-  machine, memory, disk rate, GPU). GPU per process comes from the DRM
+  machine, private memory (`RssAnon`, not RSS, which counts shared pages
+  again in every process), disk rate, GPU). GPU per process comes from the DRM
   client stats in `/proc/PID/fdinfo`: the busiest engine. A client that
   several processes share is counted once. amdgpu, i915, xe and nouveau
   report these; where nothing does (the NVIDIA driver), the column shows
@@ -41,7 +44,10 @@ Ctrl+1 and Ctrl+2 switch pages. Escape closes the confirm step, or the window.
   processes. The script only reads `/proc` and `/sys`.
 - `Services/taskmgrModel.js` splits the processes into apps. Each app owns
   its own pids and everything started below them. A program started from
-  a terminal stays its own app when it has its own window. Each process is
+  a terminal stays its own app when it has its own window. A Chromium web
+  app window (class with `__`) shares its browser's processes. The
+  browser's own row owns them when it is open; the web app's row says
+  where it runs. Each process is
   counted once. Settings, Files and the Store are windows of the shell,
   so their rows show no figures of their own, and ending one closes the
   window instead of the shell.
