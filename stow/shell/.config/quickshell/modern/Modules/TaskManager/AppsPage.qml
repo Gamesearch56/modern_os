@@ -14,8 +14,13 @@ ColumnLayout {
 
     spacing: Tokens.spacing.sm
 
-    readonly property real numWidth: Tokens.spacing.xxl * 3.25
-    readonly property real endWidth: Tokens.spacing.xxl * 1.25
+    // Shared by the header and every row so the columns line up.
+    readonly property var cols: ({
+        cpu: Tokens.spacing.xxl * 2.5,
+        mem: Tokens.spacing.xxl * 4,
+        io: Tokens.spacing.xxl * 3.5,
+        end: Tokens.spacing.xxl * 1.5
+    })
     readonly property var all: TaskManager.apps.concat(TaskManager.system)
 
     ListModel { id: rows }
@@ -32,10 +37,20 @@ ColumnLayout {
         const want = root.all;
         for (let i = 0; i < want.length; i++) {
             const r = want[i];
+            const system = r.id.indexOf("system:") === 0;
+            const notes = [];
+            if (r.background)
+                notes.push(I18n.t("taskManager.apps.background"));
+            if (r.shared)
+                notes.push(I18n.t("taskManager.apps.shared"));
+            else if (r.sharedWith)
+                notes.push(I18n.t("taskManager.apps.sharedWith", { name: r.sharedWith }));
+            if (r.detail)
+                notes.push(r.detail);
             const data = {
-                rowId: r.id, title: r.titleKey ? I18n.t(r.titleKey) : r.title, icon: r.icon || "",
-                iconUrl: r.iconUrl || "", background: !!r.background, shared: !!r.shared,
-                closable: !!r.closable, system: r.id.indexOf("system:") === 0,
+                rowId: r.id, title: r.titleKey ? I18n.t(r.titleKey) : r.title, subtitle: notes.join(" \u00b7 "),
+                icon: r.icon || "", iconUrl: r.iconUrl || "", dashes: !!r.shared || !!r.sharedWith,
+                closable: !!r.closable, group: system ? "system" : "apps",
                 cpu: Number(r.cpu) || 0, mem: Number(r.mem) || 0, io: Number(r.io) || 0
             };
             let at = -1;
@@ -62,8 +77,9 @@ ColumnLayout {
 
     AppsHeader {
         Layout.fillWidth: true
-        numWidth: root.numWidth
-        endWidth: root.endWidth
+        Layout.leftMargin: Tokens.spacing.md
+        Layout.rightMargin: Tokens.spacing.xs
+        cols: root.cols
     }
 
     Item {
@@ -77,21 +93,21 @@ ColumnLayout {
             spacing: Tokens.spacing.xs
             boundsBehavior: Flickable.StopAtBounds
             model: rows
-            section.property: "system"
+            section.property: "group"
             section.delegate: MText {
                 required property string section
-                visible: section === "true"
-                height: visible ? implicitHeight + Tokens.spacing.md : 0
                 width: view.width
-                verticalAlignment: Text.AlignBottom
-                key: "taskManager.apps.system"
-                styleName: "titleSmall"
-                color: Colors.color.onSurfaceVariant
+                height: implicitHeight + (section === "system" ? Tokens.spacing.lg : Tokens.spacing.xs)
+                verticalAlignment: Text.AlignTop
+                topPadding: section === "system" ? Tokens.spacing.lg : 0
+                leftPadding: Tokens.spacing.md
+                key: section === "system" ? "taskManager.apps.system" : "taskManager.nav.apps"
+                styleName: "labelLarge"
+                color: Colors.color.primary
             }
             delegate: AppRow {
                 width: view.width
-                numWidth: root.numWidth
-                endWidth: root.endWidth
+                cols: root.cols
                 onEndRequested: (id) => TaskManager.ask(root.rowById(id))
             }
         }

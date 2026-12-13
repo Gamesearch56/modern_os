@@ -4,84 +4,94 @@ import "../../Commons"
 import "../../Widgets"
 import "../../Services/taskmgrModel.js" as Model
 
-// One app: icon and name, CPU, memory, disk, End. The roles come from
-// AppsPage's ListModel. A shell window (Settings, Files) is part of the
-// desktop process, so it shows no figures of its own.
+// One app: icon, name and a line about it, then CPU, memory, disk and
+// End in the columns AppsHeader names. The roles come from AppsPage's
+// ListModel. `dashes` is a row without figures of its own (a shell
+// window, or a web app inside its browser's processes).
 Rectangle {
     id: root
 
     required property string rowId
     required property string title
+    required property string subtitle
     required property string icon
     required property string iconUrl
-    required property bool background
-    required property bool shared
+    required property bool dashes
     required property bool closable
     required property real cpu
     required property real mem
     required property real io
-    property real numWidth: 0
-    property real endWidth: 0
+    property var cols: ({})
     signal endRequested(string id)
 
-    readonly property string dash: "–"
-
-    implicitHeight: line.implicitHeight + Tokens.spacing.sm * 2
+    implicitHeight: Math.max(line.implicitHeight + Tokens.spacing.sm * 2, Tokens.spacing.xxl * 1.75)
     radius: Tokens.radius.small
     color: hover.hovered ? Colors.color.surfaceContainerHigh : Colors.color.surfaceContainer
 
     HoverHandler { id: hover }
 
+    component Figure: MText {
+        property bool idle: false
+        horizontalAlignment: Text.AlignRight
+        familyRole: "monospace"
+        styleName: "bodyMedium"
+        color: root.dashes || idle ? Colors.color.onSurfaceVariant : Colors.color.onSurface
+    }
+
     RowLayout {
         id: line
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
         anchors.leftMargin: Tokens.spacing.md
         anchors.rightMargin: Tokens.spacing.xs
-        spacing: Tokens.spacing.sm
+        spacing: Tokens.spacing.md
 
-        MIcon {
-            name: root.iconUrl.length ? "" : (root.icon || "application-x-executable")
-            source: root.iconUrl
-            size: Tokens.icon.md
-            tint: false
-            preferSymbolic: false
-        }
-        ColumnLayout {
+        RowLayout {
             Layout.fillWidth: true
-            spacing: 0
-            MText {
-                value: root.title
-                styleName: "bodyLarge"
-                Layout.fillWidth: true
+            spacing: Tokens.spacing.md
+
+            MIcon {
+                name: root.iconUrl.length ? "" : (root.icon || "application-x-executable")
+                source: root.iconUrl
+                size: Tokens.icon.md
+                tint: false
+                preferSymbolic: false
             }
-            MText {
-                visible: root.background || root.shared
-                key: root.shared ? "taskManager.apps.shared" : "taskManager.apps.background"
-                styleName: "bodySmall"
-                color: Colors.color.onSurfaceVariant
+            ColumnLayout {
                 Layout.fillWidth: true
+                spacing: 0
+                MText {
+                    value: root.title
+                    styleName: "bodyLarge"
+                    Layout.fillWidth: true
+                }
+                MText {
+                    visible: root.subtitle.length > 0
+                    value: root.subtitle
+                    styleName: "bodySmall"
+                    color: Colors.color.onSurfaceVariant
+                    Layout.fillWidth: true
+                }
             }
         }
-        MText {
-            Layout.preferredWidth: root.numWidth
-            horizontalAlignment: Text.AlignRight
-            value: root.shared ? root.dash : Model.percent(root.cpu)
-            familyRole: "monospace"
+        Figure {
+            Layout.preferredWidth: root.cols.cpu
+            value: root.dashes ? "–" : Model.percent(root.cpu)
+            idle: root.cpu < 0.05
         }
-        MText {
-            Layout.preferredWidth: root.numWidth
-            horizontalAlignment: Text.AlignRight
-            value: root.shared ? root.dash : Model.bytes(root.mem)
-            familyRole: "monospace"
+        Figure {
+            Layout.preferredWidth: root.cols.mem
+            value: root.dashes ? "–" : Model.bytes(root.mem)
+            idle: root.mem <= 0
         }
-        MText {
-            Layout.preferredWidth: root.numWidth
-            horizontalAlignment: Text.AlignRight
-            value: root.shared ? root.dash : Model.rate(root.io)
-            familyRole: "monospace"
+        Figure {
+            Layout.preferredWidth: root.cols.io
+            value: root.dashes ? "–" : Model.rate(root.io)
+            idle: root.io <= 0
         }
         Item {
-            Layout.preferredWidth: root.endWidth
+            Layout.preferredWidth: root.cols.end
             implicitHeight: endBtn.implicitHeight
             MIconButton {
                 id: endBtn

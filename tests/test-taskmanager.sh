@@ -54,6 +54,17 @@ const total = r.apps.reduce((n, a) => n + a.count, 0) + desk.count + svc.count;
 eq(total, procs.length, "every process is counted exactly once");
 eq(M.rows([entries[0], entries[0]], procs, "").apps.map(a => a.count), [5, 0], "the same pids in two rows count once");
 eq(M.rows(null, null, "").apps, [], "no data is no rows");
+// A web app is a window of the browser's own processes; the first row
+// to name them owns the figures, the other says where it runs.
+const web = M.rows([
+    { kind: "window", cls: "vivaldi-stable", title: "Postfach", pid: 200, pids: [200] },
+    { kind: "window", cls: "vivaldi-web.whatsapp.com__-Default", title: "WhatsApp Web", pid: 200, pids: [200] },
+], procs, "", e => e.cls === "vivaldi-stable" ? "Vivaldi" : "").apps;
+eq(web.map(a => [a.title, a.detail, a.count, a.sharedWith]),
+   [["Vivaldi", "Postfach", 3, ""], ["WhatsApp Web", "", 0, "Vivaldi"]], "a web app says which browser it runs in");
+eq(M.rows([Object.assign({}, entries[1], { title: "Watch — Vivaldi" })], procs, "", () => "Vivaldi").apps.map(a => [a.title, a.detail]),
+   [["Vivaldi", "Watch — Vivaldi"]], "the app's name leads, the window title is the detail line");
+eq(M.rows([entries[1]], procs, "", () => "Vivaldi").apps[0].detail, "", "no detail when the title is the name");
 
 eq(M.sorted(r.apps, "cpu", true).map(a => a.title), ["Steam", "Vivaldi", "kitty", "Einstellungen", "Zombie"], "sort by CPU, highest first, ties keep order");
 eq(M.sorted(r.apps, "name", false).map(a => a.title), ["Einstellungen", "kitty", "Steam", "Vivaldi", "Zombie"], "sort by name A–Z");

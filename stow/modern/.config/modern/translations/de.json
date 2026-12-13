@@ -2977,7 +2977,8 @@
       "empty": "Es laufen keine Apps",
       "summary": "{count} Apps · CPU {cpu} · Arbeitsspeicher {mem}",
       "confirmTitle": "{name} beenden?",
-      "confirmBody": "{name} und alles, was es gestartet hat, wird sofort beendet. Nicht gespeicherte Arbeit darin geht verloren."
+      "confirmBody": "{name} und alles, was es gestartet hat, wird sofort beendet. Nicht gespeicherte Arbeit darin geht verloren.",
+      "sharedWith": "Läuft in {name}"
     }
   }
 }

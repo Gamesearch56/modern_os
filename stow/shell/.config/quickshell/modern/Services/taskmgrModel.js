@@ -86,7 +86,9 @@ function sum(pids, ix) {
     return r;
 }
 
-function rows(entries, procs, selfClass) {
+// nameOf(entry) gives the app's name ("Vivaldi", "kitty"); the window
+// title then becomes the row's detail. Without it the title is the name.
+function rows(entries, procs, selfClass, nameOf) {
     var ix = index(procs), claimed = {}, apps = [], roots = [];
     var mine = String(selfClass || "").toLowerCase();
     var list = (entries || []).filter(function (e) {
@@ -98,9 +100,12 @@ function rows(entries, procs, selfClass) {
     }
     for (i = 0; i < list.length; i++) {
         e = list[i];
+        var name = String((nameOf && nameOf(e)) || "");
+        var title = String(e.title || e.cls || "");
         var row = {
             id: String(e.kind) + ":" + String(e.desktopId || e.address || e.cls || e.title || i),
-            title: String(e.title || e.cls || ""), icon: String(e.icon || ""), iconUrl: String(e.iconUrl || ""),
+            title: name || title, detail: name && name !== title ? title : "",
+            sharedWith: "", icon: String(e.icon || ""), iconUrl: String(e.iconUrl || ""),
             background: e.background === true, closable: true, shared: isShellWindow(e), entry: e,
             cpu: 0, mem: 0, io: 0, count: 0
         };
@@ -111,6 +116,16 @@ function rows(entries, procs, selfClass) {
             // closed, a bare process row does not.
             if (!s.count && e.kind !== "window")
                 continue;
+            // A web app runs in its browser's processes, which the first
+            // of them owns: say so instead of showing zeros.
+            var pids = (e.pids || []).concat(e.pid ? [e.pid] : []);
+            for (var q = 0; !s.count && q < pids.length; q++) {
+                var by = claimed[Number(pids[q])];
+                if (typeof by === "number" && by !== i) {
+                    row.sharedWith = String((nameOf && nameOf(list[by])) || list[by].title || "");
+                    break;
+                }
+            }
         }
         apps.push(row);
     }

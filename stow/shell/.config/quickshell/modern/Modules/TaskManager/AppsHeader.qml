@@ -8,10 +8,10 @@ import "../../Services"
 RowLayout {
     id: root
 
-    property real numWidth: 0
-    property real endWidth: 0
+    property var cols: ({})
 
-    spacing: Tokens.spacing.sm
+    // Same insets as AppRow, so each name sits above its column.
+    spacing: Tokens.spacing.md
 
     component Head: MouseArea {
         id: head
@@ -33,13 +33,13 @@ RowLayout {
             anchors.verticalCenter: parent.verticalCenter
             anchors.right: head.alignRight ? parent.right : undefined
             anchors.left: head.alignRight ? undefined : parent.left
-            anchors.leftMargin: Tokens.spacing.md
-            anchors.rightMargin: Tokens.spacing.sm
+            layoutDirection: head.alignRight ? Qt.RightToLeft : Qt.LeftToRight
             spacing: Tokens.spacing.xs
             MText {
                 id: label
                 key: head.labelKey
                 styleName: "labelLarge"
+                width: Math.min(implicitWidth, head.width - Tokens.icon.sm - Tokens.spacing.xs)
                 color: head.active || head.containsMouse || head.activeFocus ? Colors.color.primary : Colors.color.onSurfaceVariant
             }
             MIcon {
@@ -59,21 +59,21 @@ RowLayout {
         alignRight: false
     }
     Head {
-        Layout.preferredWidth: root.numWidth
+        Layout.preferredWidth: root.cols.cpu
         column: "cpu"
         labelKey: "taskManager.apps.cpu"
     }
     Head {
-        Layout.preferredWidth: root.numWidth
+        Layout.preferredWidth: root.cols.mem
         column: "mem"
         labelKey: "taskManager.apps.mem"
     }
     Head {
-        Layout.preferredWidth: root.numWidth
+        Layout.preferredWidth: root.cols.io
         column: "io"
         labelKey: "taskManager.apps.disk"
     }
     Item {
-        Layout.preferredWidth: root.endWidth
+        Layout.preferredWidth: root.cols.end
     }
 }

@@ -26,10 +26,25 @@ Singleton {
         if (!TaskManagerStats.watching)
             return { apps: [], system: [] };
         void Taskbar.entries;
-        return Model.rows(Taskbar.entries || [], TaskManagerStats.procs, root.appClass);
+        return Model.rows(Taskbar.entries || [], TaskManagerStats.procs, root.appClass, root._nameOf);
     }
     readonly property var apps: Model.sorted(root._all.apps, root.sortColumn, root.sortDescending)
     readonly property var system: root._all.system
+
+    // The app's name for a row: ModernOS apps by their short name, others
+    // by their launcher entry. A tray icon or a process row already is one.
+    function _nameOf(e: var): string {
+        if (!e || e.kind !== "window")
+            return "";
+        const own = ModernApps.shortName(String(e.title || ""));
+        if (own.length)
+            return own;
+        const cls = String(e.cls || "").trim();
+        const name = Apps.displayNameForHint(cls) || "";
+        // No launcher entry: the class comes back as is. A bare word
+        // (kitty) still reads as a name, a browser profile id does not.
+        return name === cls && /[._]/.test(cls) ? "" : name;
+    }
 
     function launch() {
         Quickshell.execDetached([Paths.script("modern-taskmanager")]);
