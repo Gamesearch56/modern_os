@@ -164,7 +164,8 @@ local function task_manager()
             games.toggle_fullscreen()
         end
     end)
-    dispatch_exec(paths.scripts .. "/modern-taskmanager")
+    -- --toggle: pressed again while it is in front, it closes.
+    dispatch_exec(paths.scripts .. "/modern-taskmanager --toggle")
 end
 
 local bindings = {

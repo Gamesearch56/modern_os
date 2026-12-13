@@ -28,6 +28,8 @@ Ctrl+1 and Ctrl+2 switch pages. Escape closes the confirm step, or the window.
 - `taskmanager.qml` runs in its own `qs -p` process with the window class
   `modern.taskmanager`. It is started by `scripts/modern-taskmanager`,
   which brings an open window forward instead of opening a second one.
+  The shortcut passes `--toggle`: pressed while the Taskmanager is the
+  focused window, it closes it.
   Because it is its own process, it still opens when the shell is busy.
 - If the focused window is fullscreen (a hung game), SUPER + DELETE
   leaves fullscreen first so the Taskmanager is not hidden behind it

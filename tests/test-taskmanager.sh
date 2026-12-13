@@ -235,7 +235,7 @@ fi
 
 # --- how it opens -------------------------------------------------------
 KB="$ROOT/stow/hypr/.config/hypr/modules/keybinds.lua"
-if grep -Fq 'taskbar = task_manager,' "$KB" && grep -Fq 'dispatch_exec(paths.scripts .. "/modern-taskmanager")' "$KB" \
+if grep -Fq 'taskbar = task_manager,' "$KB" && grep -Fq 'dispatch_exec(paths.scripts .. "/modern-taskmanager --toggle")' "$KB" \
     && awk '/^local function task_manager/,/^end/' "$KB" | grep -Fq 'games.toggle_fullscreen()' \
     && grep -Fq '"taskbar": "SUPER + DELETE"' "$ROOT/stow/modern/.config/modern/config.default.json"; then
     ok "SUPER + DELETE opens the Taskmanager, above a fullscreen game too"
@@ -271,6 +271,7 @@ mkdir -p "$work/bin"
 cat >"$work/bin/hyprctl" <<'X'
 #!/bin/sh
 [ "$1 $2" = "clients -j" ] && printf '%s\n' "${CLIENTS:-[]}"
+[ "$1 $2" = "activewindow -j" ] && printf '%s\n' "${ACTIVE:-{\}}"
 exit 0
 X
 chmod +x "$work/bin/hyprctl"
@@ -281,6 +282,15 @@ if [ "$open" = "focus 0xabc" ] && [ "$fresh" = "start $work/quickshell/modern/ta
     ok "one window: a second start brings the open one forward"
 else
     err "modern-taskmanager: open='$open' fresh='$fresh'"
+fi
+both='[{"class":"modern.taskmanager","address":"0xabc"}]'
+shut=$(PATH="$work/bin:$PATH" CLIENTS="$both" ACTIVE='{"address":"0xabc"}' MODERN_TASKMANAGER_DRY=1 "$ROOT/scripts/modern-taskmanager" --toggle)
+behind=$(PATH="$work/bin:$PATH" CLIENTS="$both" ACTIVE='{"address":"0x1"}' MODERN_TASKMANAGER_DRY=1 "$ROOT/scripts/modern-taskmanager" --toggle)
+button=$(PATH="$work/bin:$PATH" CLIENTS="$both" ACTIVE='{"address":"0xabc"}' MODERN_TASKMANAGER_DRY=1 "$ROOT/scripts/modern-taskmanager")
+if [ "$shut" = "close 0xabc" ] && [ "$behind" = "focus 0xabc" ] && [ "$button" = "focus 0xabc" ]; then
+    ok "SUPER + DELETE again closes it when in front, brings it forward when behind"
+else
+    err "toggle: shut='$shut' behind='$behind' button='$button'"
 fi
 
 [ "$FAIL" -eq 0 ] && printf 'test-taskmanager: ok\n'
