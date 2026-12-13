@@ -2981,6 +2981,7 @@
       "confirmTitle": "End {name}?",
       "confirmBody": "{name} and everything it started stop right away. Work you have not saved in it is lost.",
       "sharedWith": "Runs inside {name}"
-    }
+    },
+    "startFailed": "The Taskmanager could not start. Details: %s"
   }
 }

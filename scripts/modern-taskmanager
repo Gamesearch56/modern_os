@@ -15,6 +15,9 @@ config="${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/modern/taskmanager.qml"
 log="${XDG_STATE_HOME:-$HOME/.local/state}/modern/taskmanager.log"
 # shellcheck source=lib/app-log.sh
 . "$dir/lib/app-log.sh"
+REPO_ROOT="$(cd "$dir/.." && pwd)"
+# shellcheck source=../install/lib/i18n.sh
+. "$REPO_ROOT/install/lib/i18n.sh"
 
 note() {
     app_log_open "$log" || return 0
@@ -63,4 +66,16 @@ fi
 
 out=/dev/null
 app_log_open "$log" && out="$log"
-setsid -f qs -p "$config" >>"$out" 2>&1 </dev/null
+note "starting"
+setsid qs -p "$config" >>"$out" 2>&1 </dev/null &
+pid=$!
+disown "$pid" 2>/dev/null || true
+# A window that cannot load (a QML error, a missing file) exits at once.
+# Say so instead of leaving the launch spinner to time out in silence.
+sleep 3
+if ! kill -0 "$pid" 2>/dev/null; then
+    note "qs exited during start; see the lines above"
+    notify-send --app-name="ModernOS" --icon=dialog-warning "$(t taskManager.title)" \
+        "$(t taskManager.startFailed "$log")" 2>/dev/null || true
+    exit 1
+fi

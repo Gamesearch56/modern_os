@@ -2981,6 +2981,7 @@
       "confirmTitle": "{name} beenden?",
       "confirmBody": "{name} und alles, was es gestartet hat, wird sofort beendet. Nicht gespeicherte Arbeit darin geht verloren.",
       "sharedWith": "Läuft in {name}"
-    }
+    },
+    "startFailed": "Der Taskmanager konnte nicht starten. Details: %s"
   }
 }
