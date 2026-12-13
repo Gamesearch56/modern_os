@@ -58,7 +58,7 @@ Scope {
                     Settings.close();
                     return;
                 }
-                Qt.callLater(() => { nav.focusSearch(); Hypr.refreshToplevels(); });
+                Qt.callLater(() => { if (nav) nav.focusSearch(); Hypr.refreshToplevels(); });
             }
 
             MWindowShell {

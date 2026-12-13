@@ -65,6 +65,10 @@ Item {
         // from the top-left corner (input follows the transform).
         x: root.vertical ? (root.width - inner.implicitWidth * root._s) / 2 : 0
         y: root.vertical ? 0 : (root.height - inner.implicitHeight * root._s) / 2
+        // Read by popups placing themselves under a widget. A plain
+        // property: reading `transform` in a binding warned on every
+        // re-evaluation (a non-bindable list).
+        readonly property real barScale: root._s
         transform: Scale {
             xScale: root._s
             yScale: root._s

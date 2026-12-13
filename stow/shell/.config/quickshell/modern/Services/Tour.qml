@@ -82,8 +82,10 @@ Singleton {
             return;
         }
         root._leave();
-        root.index++;
+        // Part first: with the old part on the new step (part 4 of Files
+        // on Screenshots' four parts) the card asked for a missing key.
         root.part = 0;
+        root.index++;
         root._enter();
     }
 
@@ -95,6 +97,7 @@ Singleton {
         if (root.index <= 0)
             return;
         root._leave();
+        root.part = 0;
         root.index--;
         root.part = Math.max(0, root.parts.length - 1);
         root._enter();

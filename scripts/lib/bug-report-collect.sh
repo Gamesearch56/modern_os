@@ -129,6 +129,11 @@ _collect_hyprland() {
 _collect_logs() {
     local since="$1" state="${XDG_STATE_HOME:-$HOME/.local/state}/modern"
     _grab journal-user.txt journalctl --user -b --since="$since" --no-pager -o short-iso -n 5000
+    # Without a per-user journal file (volatile storage, a fresh install)
+    # --user finds nothing; the same lines sit in the system journal.
+    if grep -q 'No journal files were found' "$OUT/journal-user.txt" 2>/dev/null; then
+        _grab journal-user.txt journalctl -b "_UID=$(id -u)" --since="$since" --no-pager -o short-iso -n 5000
+    fi
     _grab journal-system.txt journalctl -b -p warning --since="$since" --no-pager -o short-iso -n 5000
     _grab journal-previous-boot.txt journalctl -b -1 -p err --no-pager -o short-iso -n 2000
     # Terminal colors in this log become noise once the file is read as text.

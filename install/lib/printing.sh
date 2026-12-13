@@ -43,9 +43,21 @@ printing_etc_readable() {
     done
 }
 
+# Avahi does mDNS; resolved answering on the same port made it warn that
+# mDNS is unreliable. Installs from before the ISO shipped this file get
+# it on their next update (best effort, like the nsswitch edit).
+printing_resolved() {
+    local src="${REPO_ROOT:-${PROVISION_ROOT:-}}/install/system/resolved/50-modern-avahi.conf"
+    local dest=/etc/systemd/resolved.conf.d/50-modern-avahi.conf
+    [ -f "$src" ] && [ ! -e "$dest" ] || return 0
+    command -v greetd_as_root >/dev/null 2>&1 || return 0
+    greetd_as_root install -D -m 0644 "$src" "$dest" || log_warn "could not install $dest"
+}
+
 printing_apply() {
     if [ "${DRY_RUN:-0}" != "1" ]; then
         printing_etc_readable
+        printing_resolved
     fi
     enable_unit cups.socket optional
     enable_unit avahi-daemon.service optional

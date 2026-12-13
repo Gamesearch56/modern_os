@@ -157,6 +157,11 @@ else
     err "locked nsswitch.conf: $out"
 fi
 rm -rf "$LOCKED_DIR"
+RES="$ROOT/install/system/resolved/50-modern-avahi.conf"
+grep -qx 'MulticastDNS=no' "$RES" && grep -qx 'LLMNR=no' "$RES" \
+    && grep -q 'install/system/resolved/50-modern-avahi.conf' "$ROOT/install/system/provision-iso.sh" \
+    && grep -q '^    printing_resolved$\|        printing_resolved$' "$ROOT/install/lib/printing.sh" \
+    && ok "resolved leaves mDNS to avahi (fresh installs and updates)" || err "resolved drop-in for avahi missing"
 grep -q "mdns_minimal \[NOTFOUND=return\]" "$ROOT/iso/airootfs/usr/lib/modern/calamares-late.sh" \
     && awk '/^restore_boot_dns\(\)/,/^}/' "$ROOT/iso/airootfs/usr/lib/modern/calamares-late.sh" | grep -q 'chattr -i' \
     && ok "the installer adds mdns after it unpins nsswitch.conf" || err "calamares-late must add mdns after unpinning"

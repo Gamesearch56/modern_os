@@ -227,6 +227,9 @@ if [ -f /etc/ufw/ufw.conf ]; then
 fi
 install -D -m 0644 "$PROVISION_ROOT/install/system/sysctl.d/99-modern-hardening.conf" \
     /etc/sysctl.d/99-modern-hardening.conf
+# Avahi does mDNS (printers); resolved's own mDNS and LLMNR only clash.
+install -D -m 0644 "$PROVISION_ROOT/install/system/resolved/50-modern-avahi.conf" \
+    /etc/systemd/resolved.conf.d/50-modern-avahi.conf
 log "firewall on with LAN-only KDE Connect and Steam ports; kernel pointers hidden"
 
 log "boot splash — theme and kernel line, initramfs rebuild follows"

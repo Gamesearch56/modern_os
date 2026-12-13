@@ -84,9 +84,9 @@ PanelWindow {
         for (let i = chain.length - 1; i >= 0; i--) {
             x += chain[i].x * k;
             y += chain[i].y * k;
-            const t = chain[i].transform;
-            if (t && t.length && t[0].xScale !== undefined)
-                k *= t[0].xScale;
+            const bs = chain[i].barScale; // BarIsland's scaled Grid
+            if (typeof bs === "number" && bs > 0)
+                k *= bs;
         }
         return { x: x, y: y, k: k };
     }

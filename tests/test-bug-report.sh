@@ -49,7 +49,8 @@ stub hyprctl 'case "$1 $2" in
   *) printf "[]" ;;
 esac'
 stub grim 'for a; do out="$a"; done; printf "JPEG" >"$out"'
-stub journalctl 'printf "Nov 03 alice@example.org joined from 192.168.0.5 on devbox\n"
+stub journalctl 'case "$*" in *--user*) echo "No journal files were found."; exit 0 ;; *_UID=*) echo "user-unit line from the system journal" ;; esac
+printf "Nov 03 alice@example.org joined from 192.168.0.5 on devbox\n"
 printf "NetworkManager: (wifi) access point '"'"'Cafe Net 5G'"'"' has security\n"
 printf "wpa_supplicant: CTRL-EVENT-SSID-TEMP-DISABLED id=0 ssid=\"Home Box\" auth_failures=1\n"'
 for s in systemctl coredumpctl lspci lsusb wpctl pactl pw-metadata bluetoothctl nmcli iw rfkill umu-run lpstat; do
@@ -117,6 +118,8 @@ fi
 rm -f "$XDG_STATE_HOME/modern/update.rc" "$XDG_STATE_HOME/modern/root-plan" \
     "$XDG_STATE_HOME/modern/release-incomplete" "$XDG_STATE_HOME/modern/update.log.1"
 [ -f "$dir/hyprland.txt" ] || err "collection wrote no hyprland.txt"
+grep -q 'user-unit line from the system journal' "$dir/journal-user.txt" \
+    && ok "without a user journal file the user's lines come from the system journal" || err "journal-user.txt: $(cat "$dir/journal-user.txt")"
 grep -q '# programs without the executable bit' "$dir/system.txt" \
     && ok "system.txt lists programs that lost their executable bit" || err "system.txt has no executable-bit check"
 grep -q 'TypeError in Playback.qml' "$dir/apps.txt" && grep -q 'Editor save failed' "$dir/apps.txt" \

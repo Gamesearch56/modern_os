@@ -96,8 +96,8 @@ Item {
         const stop = win ? win.contentItem : null;
         while (it && it !== stop) {
             const slid = it.objectName === "barSlide"; // where it sits when shown
-            const t = it.transform; // BarIsland draws its widgets scaled
-            if (t && t.length && t[0].xScale !== undefined) { x *= t[0].xScale; y *= t[0].yScale; }
+            const bs = it.barScale; // BarIsland draws its widgets scaled
+            if (typeof bs === "number" && bs > 0) { x *= bs; y *= bs; }
             x += slid ? 0 : it.x; y += slid ? 0 : it.y;
             it = it.parent;
         }
