@@ -16,10 +16,11 @@ ColumnLayout {
 
     // Shared by the header and every row so the columns line up.
     readonly property var cols: ({
-        cpu: Tokens.spacing.xxl * 2.5,
-        mem: Tokens.spacing.xxl * 4,
+        cpu: Tokens.spacing.xxl * 2.25,
+        gpu: Tokens.spacing.xxl * 2.25,
+        mem: Tokens.spacing.xxl * 3.75,
         io: Tokens.spacing.xxl * 3.5,
-        end: Tokens.spacing.xxl * 1.5
+        end: Tokens.spacing.xxl * 1.25
     })
     readonly property var all: TaskManager.apps.concat(TaskManager.system)
 
@@ -51,7 +52,7 @@ ColumnLayout {
                 rowId: r.id, title: r.titleKey ? I18n.t(r.titleKey) : r.title, subtitle: notes.join(" \u00b7 "),
                 icon: r.icon || "", iconUrl: r.iconUrl || "", dashes: !!r.shared || !!r.sharedWith,
                 closable: !!r.closable, group: system ? "system" : "apps",
-                cpu: Number(r.cpu) || 0, mem: Number(r.mem) || 0, io: Number(r.io) || 0
+                cpu: Number(r.cpu) || 0, gpu: Number(r.gpu) || 0, mem: Number(r.mem) || 0, io: Number(r.io) || 0
             };
             let at = -1;
             for (let j = i; j < rows.count; j++) {
@@ -108,6 +109,7 @@ ColumnLayout {
             delegate: AppRow {
                 width: view.width
                 cols: root.cols
+                gpuKnown: TaskManagerStats.now.gpuProcs === true
                 onEndRequested: (id) => TaskManager.ask(root.rowById(id))
             }
         }

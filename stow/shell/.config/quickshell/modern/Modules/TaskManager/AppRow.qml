@@ -4,10 +4,11 @@ import "../../Commons"
 import "../../Widgets"
 import "../../Services/taskmgrModel.js" as Model
 
-// One app: icon, name and a line about it, then CPU, memory, disk and
-// End in the columns AppsHeader names. The roles come from AppsPage's
-// ListModel. `dashes` is a row without figures of its own (a shell
-// window, or a web app inside its browser's processes).
+// One app: icon, name and a line about it, then CPU, GPU, memory, disk
+// and End in the columns AppsHeader names. The roles come from
+// AppsPage's ListModel. `dashes` is a row without figures of its own (a
+// shell window, or a web app inside its browser's processes). GPU shows
+// "–" where the driver does not report use per process (gpuKnown false).
 Rectangle {
     id: root
 
@@ -19,9 +20,11 @@ Rectangle {
     required property bool dashes
     required property bool closable
     required property real cpu
+    required property real gpu
     required property real mem
     required property real io
     property var cols: ({})
+    property bool gpuKnown: false
     signal endRequested(string id)
 
     implicitHeight: Math.max(line.implicitHeight + Tokens.spacing.sm * 2, Tokens.spacing.xxl * 1.75)
@@ -79,6 +82,11 @@ Rectangle {
             Layout.preferredWidth: root.cols.cpu
             value: root.dashes ? "–" : Model.percent(root.cpu)
             idle: root.cpu < 0.05
+        }
+        Figure {
+            Layout.preferredWidth: root.cols.gpu
+            value: root.dashes || !root.gpuKnown ? "\u2013" : Model.percent(root.gpu)
+            idle: !root.gpuKnown || root.gpu < 0.05
         }
         Figure {
             Layout.preferredWidth: root.cols.mem

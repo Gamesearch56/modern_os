@@ -8,8 +8,8 @@
 // A shell window (Settings, Files) is part of the desktop process, so its
 // row shows no figures of its own and closes like its × button.
 //
-// procs: [[pid, ppid, cpu, rssBytes, ioBytesPerSecond, name], …] from
-// scripts/lib/taskmgr.py.
+// procs: [[pid, ppid, cpu, rssBytes, ioBytesPerSecond, name, gpu], …]
+// from scripts/lib/taskmgr.py (gpu may be missing: older samples).
 .pragma library
 
 var SHELL_NAMES = { "qs": true, "quickshell": true, ".quickshell-wra": true };
@@ -28,7 +28,7 @@ function index(procs) {
             continue;
         var pid = Number(p[0]);
         byPid[pid] = { pid: pid, ppid: Number(p[1]), cpu: Number(p[2]) || 0, mem: Number(p[3]) || 0,
-                       io: Number(p[4]) || 0, name: String(p[5] || "") };
+                       io: Number(p[4]) || 0, name: String(p[5] || ""), gpu: Number(p[6]) || 0 };
         (kids[Number(p[1])] = kids[Number(p[1])] || []).push(pid);
     }
     return { byPid: byPid, kids: kids };
@@ -75,14 +75,16 @@ function own(roots, ix, claimed, owner) {
 }
 
 function sum(pids, ix) {
-    var r = { cpu: 0, mem: 0, io: 0, count: pids.length };
+    var r = { cpu: 0, gpu: 0, mem: 0, io: 0, count: pids.length };
     for (var i = 0; i < pids.length; i++) {
         var p = ix.byPid[pids[i]];
         r.cpu += p.cpu;
+        r.gpu += p.gpu;
         r.mem += p.mem;
         r.io += p.io;
     }
     r.cpu = Math.round(r.cpu * 10) / 10;
+    r.gpu = Math.min(100, Math.round(r.gpu * 10) / 10);
     return r;
 }
 
@@ -107,11 +109,11 @@ function rows(entries, procs, selfClass, nameOf) {
             title: name || title, detail: name && name !== title ? title : "",
             sharedWith: "", icon: String(e.icon || ""), iconUrl: String(e.iconUrl || ""),
             background: e.background === true, closable: true, shared: isShellWindow(e), entry: e,
-            cpu: 0, mem: 0, io: 0, count: 0
+            cpu: 0, gpu: 0, mem: 0, io: 0, count: 0
         };
         if (!row.shared) {
             var s = sum(claim(roots[i], ix, claimed, i), ix);
-            row.cpu = s.cpu; row.mem = s.mem; row.io = s.io; row.count = s.count;
+            row.cpu = s.cpu; row.gpu = s.gpu; row.mem = s.mem; row.io = s.io; row.count = s.count;
             // Its processes are gone: a window still lists so it can be
             // closed, a bare process row does not.
             if (!s.count && e.kind !== "window")
@@ -143,9 +145,9 @@ function rows(entries, procs, selfClass, nameOf) {
     var bg = sum(own(rest, ix, claimed, "services"), ix);
     var system = [
         { id: "system:desktop", titleKey: "taskManager.apps.desktop", icon: "modern-settings",
-          closable: false, shared: false, background: false, cpu: desk.cpu, mem: desk.mem, io: desk.io, count: desk.count },
+          closable: false, shared: false, background: false, cpu: desk.cpu, gpu: desk.gpu, mem: desk.mem, io: desk.io, count: desk.count },
         { id: "system:services", titleKey: "taskManager.apps.services", icon: "preferences-system",
-          closable: false, shared: false, background: true, cpu: bg.cpu, mem: bg.mem, io: bg.io, count: bg.count }
+          closable: false, shared: false, background: true, cpu: bg.cpu, gpu: bg.gpu, mem: bg.mem, io: bg.io, count: bg.count }
     ];
     return { apps: apps, system: system };
 }
@@ -153,7 +155,7 @@ function rows(entries, procs, selfClass, nameOf) {
 // Highest first for figures, A–Z for names. A shell window (no figures)
 // sorts as zero. Ties keep the taskbar's order.
 function sorted(list, column, descending) {
-    var col = ["name", "cpu", "mem", "io"].indexOf(column) >= 0 ? column : "cpu";
+    var col = ["name", "cpu", "gpu", "mem", "io"].indexOf(column) >= 0 ? column : "cpu";
     var out = (list || []).map(function (r, i) { return { r: r, i: i }; });
     out.sort(function (a, b) {
         var d;

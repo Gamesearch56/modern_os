@@ -70,6 +70,9 @@ eq(M.sorted(r.apps, "cpu", true).map(a => a.title), ["Steam", "Vivaldi", "kitty"
 eq(M.sorted(r.apps, "name", false).map(a => a.title), ["Einstellungen", "kitty", "Steam", "Vivaldi", "Zombie"], "sort by name A–Z");
 eq(M.sorted(r.apps, "mem", false)[0].title, "Einstellungen", "sort by memory, lowest first");
 eq(M.sorted(r.apps, "nonsense", true)[0].title, "Steam", "an unknown column sorts by CPU");
+const g = M.rows([entries[1], entries[2]], procs.map(p => p[0] === 201 ? p.concat([30]) : p[0] === 303 ? p.concat([80]) : p[0] === 302 ? p.concat([40]) : p), "").apps;
+eq(g.map(a => [a.title, a.gpu]), [["Vivaldi", 30], ["Steam", 100]], "GPU per app adds its processes, at most 100 %");
+eq(M.sorted(g, "gpu", true)[0].title, "Steam", "sort by GPU");
 
 let h = [];
 for (let i = 0; i < 70; i++) h = M.push(h, i);
@@ -128,6 +131,17 @@ with tempfile.TemporaryDirectory() as t:
         put(proc, "%d/stat" % pid, stat(pid, name, ppid, ticks, 3))
     put(proc, "10/io", "rchar: 5\nread_bytes: 1000\nwrite_bytes: 1000\n")
     put(sysd, "class/drm/card1/device/gpu_busy_percent", "37\n")
+    # GPU clients: pid 10 holds one on two fds, pid 11 shares the same
+    # client (inherited) and an fd that is no GPU.
+    def drm(pid, fd, cid, gfx, comp):
+        put(proc, "%d/fdinfo/%d" % (pid, fd), "pos: 0\ndrm-driver: amdgpu\ndrm-pdev: 0000:03:00.0\n"
+            "drm-client-id: %d\ndrm-engine-gfx: %d ns\ndrm-engine-compute: %d ns\n" % (cid, gfx, comp))
+        os.makedirs(os.path.join(proc, "%d/fd" % pid), exist_ok=True)
+        link = os.path.join(proc, "%d/fd/%d" % (pid, fd))
+        if not os.path.lexists(link):
+            os.symlink("/dev/dri/renderD128", link)
+    drm(10, 5, 7, 1000, 0); drm(10, 6, 7, 1000, 0); drm(11, 3, 7, 1000, 0)
+    os.symlink("/tmp/not-a-gpu", os.path.join(proc, "11/fd/4"))
     os.environ["MODERN_HW_PROC"], os.environ["MODERN_HW_SYS"] = proc, sysd
     sys.path.insert(0, lib)
     import hw_live, taskmgr
@@ -145,6 +159,8 @@ with tempfile.TemporaryDirectory() as t:
     put(proc, "stat", "cpu  200 0 200 900 0 0 0 0\ncpu0 1 0 0 0\ncpu1 1 0 0 0\n")
     put(proc, "10/stat", stat(10, "Web Content", 1, 100 + taskmgr.HZ, 3))
     put(proc, "10/io", "read_bytes: 3000\nwrite_bytes: 1000\n")
+    drm(10, 5, 7, 1000 + 250_000_000, 600_000_000); drm(10, 6, 7, 1000 + 250_000_000, 600_000_000)
+    drm(11, 3, 7, 1000 + 250_000_000, 600_000_000)
     # pid 11 died and came back with another parent: no jump.
     put(proc, "11/stat", stat(11, "new", 1, 5000, 3))
     s.last -= 1.0
@@ -155,6 +171,9 @@ with tempfile.TemporaryDirectory() as t:
     check("process disk rate", 1500 <= by[10][4] <= 2100, by[10])
     check("a reused pid starts over", by[11][2] == 0, by[11])
     check("memory from rss", by[10][3] == 3 * taskmgr.PAGE, by[10])
+    check("GPU: the busiest engine, a shared client counted once", 55 <= by[10][6] <= 61 and by[11][6] == 0, (by[10], by[11]))
+    check("GPU per process is reported", second["gpuProcs"] is True)
+    check("only GPU fds are read", taskmgr.drm_fds(11) == ["3"], taskmgr.drm_fds(11))
     for k in ("cpu", "cores", "gpu", "diskUsed", "diskTotal", "ramUsed", "netDown", "procs"):
         check("sample has " + k, k in second)
     json.dumps(second)

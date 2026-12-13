@@ -11,9 +11,12 @@ video memory, RAM, swap, disk and network rates, load) and:
     cores       logical CPUs
     gpu         GPU use 0–100, -1 when the driver does not say
     diskUsed    diskTotal (bytes) of the file system holding /
-    procs       [[pid, ppid, cpu, rssBytes, ioBytesPerSecond, name], …]
+    procs       [[pid, ppid, cpu, rssBytes, ioBytesPerSecond, name, gpu], …]
                 every process of this user; cpu is the share of the
-                whole machine (all cores = 100), like the CPU figure
+                whole machine (all cores = 100), like the CPU figure;
+                gpu is its busiest GPU engine 0–100 from the DRM client
+                stats in /proc/PID/fdinfo (amdgpu, i915, xe, nouveau …)
+    gpuProcs    true when the driver reports GPU use per process at all
 
 Only reads /proc and /sys. Never signals or changes a process: ending
 an app is Taskbar.close / kill-app.sh, which keep their own guards.
@@ -129,6 +132,49 @@ def processes(uid):
     return out
 
 
+def drm_fds(pid):
+    """fd numbers of a process that are open on a GPU (/dev/dri/…)."""
+    out = []
+    base = os.path.join(PROC, str(pid), "fd")
+    try:
+        names = os.listdir(base)
+    except OSError:
+        return out
+    for n in names:
+        try:
+            if os.readlink(os.path.join(base, n)).startswith("/dev/dri/"):
+                out.append(n)
+        except OSError:
+            continue
+    return out
+
+
+def drm_clients(pid, fds):
+    """{(device, client id): busy ns of its busiest engine} for a process.
+    A client opened once and shared by fds or children is one key, so it
+    is counted once (the first process that holds it)."""
+    out = {}
+    for fd in fds:
+        text = hw_live.read(os.path.join(PROC, str(pid), "fdinfo", fd))
+        dev = cid = ""
+        engines = {}
+        for line in text.splitlines():
+            k, _, v = line.partition(":")
+            v = v.strip()
+            if k == "drm-pdev":
+                dev = v
+            elif k == "drm-client-id":
+                cid = v
+            elif k.startswith("drm-engine-") and v.endswith("ns"):
+                try:
+                    engines[k[11:]] = int(v.split()[0])
+                except ValueError:
+                    pass
+        if cid and engines:
+            out[(dev, cid)] = engines
+    return out
+
+
 class Sampler:
     def __init__(self, uid=None):
         self.uid = os.getuid() if uid is None else uid
@@ -137,6 +183,37 @@ class Sampler:
         self.prev_cpu = None
         self.prev_procs = {}
         self.last = None
+        self.fd_cache = {}
+        self.gpu_prev = {}
+        self.round = 0
+
+    def gpu_use(self, procs, dt):
+        """({pid: busy %}, any client seen). Which fds are GPU fds is
+        looked up again every few rounds and for new processes only, so a
+        browser with hundreds of fds is not walked every second."""
+        self.round += 1
+        fresh = self.round % 5 == 1
+        cache = {}
+        for pid in procs:
+            cache[pid] = drm_fds(pid) if (fresh or pid not in self.fd_cache) else self.fd_cache[pid]
+        self.fd_cache = cache
+        now, owner, use = {}, {}, {}
+        for pid in sorted(procs):
+            for key, engines in drm_clients(pid, cache[pid]).items():
+                if key in now:
+                    continue
+                now[key] = engines
+                owner[key] = pid
+        for key, engines in now.items():
+            old = self.gpu_prev.get(key)
+            if not old:
+                continue
+            busiest = max((max(0, ns - old.get(e, ns)) for e, ns in engines.items()), default=0)
+            pct = min(100.0, 100.0 * busiest / (dt * 1e9))
+            pid = owner[key]
+            use[pid] = round(min(100.0, use.get(pid, 0.0) + pct), 1)
+        self.gpu_prev = now
+        return use, bool(now)
 
     def sample(self):
         now = time.monotonic()
@@ -148,6 +225,7 @@ class Sampler:
             cpu = 100.0 * (busy - self.prev_cpu[0]) / (total - self.prev_cpu[1])
         self.prev_cpu = (busy, total)
         procs = processes(self.uid)
+        gpu, any_gpu = self.gpu_use(procs, dt)
         rows = []
         for pid, (ppid, ticks, rss, io, name) in sorted(procs.items()):
             old = self.prev_procs.get(pid) if self.last is not None else None
@@ -157,11 +235,12 @@ class Sampler:
                 pio = max(0, round((io - old[3]) / dt))
             else:
                 pcpu, pio = 0.0, 0
-            rows.append([pid, ppid, round(min(100.0, pcpu), 1), rss, pio, name])
+            rows.append([pid, ppid, round(min(100.0, pcpu), 1), rss, pio, name, gpu.get(pid, 0.0)])
         self.prev_procs = procs
         self.last = now
         used, size = disk_usage()
         hw.update({"cpu": round(max(0.0, min(100.0, cpu)), 1), "cores": cores, "gpu": gpu_busy(),
+                   "gpuProcs": any_gpu,
                    "diskUsed": used, "diskTotal": size, "procs": rows})
         return hw
 

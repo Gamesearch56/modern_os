@@ -2966,6 +2966,7 @@
     "apps": {
       "name": "Name",
       "cpu": "CPU",
+      "gpu": "GPU",
       "mem": "Memory",
       "disk": "Disk",
       "end": "End",

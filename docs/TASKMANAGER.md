@@ -12,7 +12,7 @@ in the control panel.
   clock, temperature, load, video memory, power draw, read and write,
   download and upload. The graphics card is left out when the driver
   reports nothing.
-- **Apps**: every running app with its CPU, memory and disk use. Click a
+- **Apps**: every running app with its CPU, GPU, memory and disk use. Click a
   column to sort by it, and click again to reverse the order. "End" asks
   first, then ends the app the same way the Applications panel does
   (`Taskbar.close`). Below the apps are two rows that cannot be ended:
@@ -33,7 +33,12 @@ Ctrl+1 and Ctrl+2 switch pages. Escape closes the confirm step, or the window.
 - `scripts/lib/taskmgr.py` writes one sample a second while the window is
   open. A sample holds `hw_live.py`'s figures, CPU and GPU use, disk usage,
   and every process of this user (pid, parent, CPU share of the whole
-  machine, memory, disk rate). The script only reads `/proc` and `/sys`.
+  machine, memory, disk rate, GPU). GPU per process comes from the DRM
+  client stats in `/proc/PID/fdinfo`: the busiest engine. A client that
+  several processes share is counted once. amdgpu, i915, xe and nouveau
+  report these; where nothing does (the NVIDIA driver), the column shows
+  "–". Which fds are GPU fds is rechecked every five seconds, and for new
+  processes. The script only reads `/proc` and `/sys`.
 - `Services/taskmgrModel.js` splits the processes into apps. Each app owns
   its own pids and everything started below them. A program started from
   a terminal stays its own app when it has its own window. Each process is

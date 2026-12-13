@@ -14,7 +14,7 @@ local list = {
     { name = "modern-files", title = "modern.files", size = { 1172, 704 }, opaque = false, dim = false },
     -- Its own process (taskmanager.qml); a normal window like Files.
     -- Width/height match Tokens.window.taskManagerWidth / taskManagerHeight.
-    { name = "modern-taskmanager", class = "modern.taskmanager", size = { 1040, 720 }, opaque = false, dim = false },
+    { name = "modern-taskmanager", class = "modern.taskmanager", size = { 1136, 720 }, opaque = false, dim = false },
     { name = "modern-store", title = "modern.store", size = { 1040, 720 }, opaque = false },
     -- Width/height match Tokens.window.reportWidth / reportHeight.
     -- A shorter rule clips the last chip row on the first page.

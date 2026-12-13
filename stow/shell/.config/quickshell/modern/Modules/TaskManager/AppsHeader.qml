@@ -64,6 +64,11 @@ RowLayout {
         labelKey: "taskManager.apps.cpu"
     }
     Head {
+        Layout.preferredWidth: root.cols.gpu
+        column: "gpu"
+        labelKey: "taskManager.apps.gpu"
+    }
+    Head {
         Layout.preferredWidth: root.cols.mem
         column: "mem"
         labelKey: "taskManager.apps.mem"

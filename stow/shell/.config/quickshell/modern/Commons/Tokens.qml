@@ -162,7 +162,7 @@ Singleton {
         readonly property real storeWidth: root.spacing.xxl * 32 + root.spacing.lg
         readonly property real storeHeight: root.spacing.xxl * 22 + root.spacing.lg
         // Keep windows.lua modern-taskmanager size in sync.
-        readonly property real taskManagerWidth: root.spacing.xxl * 32 + root.spacing.lg
+        readonly property real taskManagerWidth: root.spacing.xxl * 35 + root.spacing.lg
         readonly property real taskManagerHeight: root.spacing.xxl * 22 + root.spacing.lg
         // Keep windows.lua modern-bugreport size in sync.
         readonly property real reportWidth: root.spacing.xxl * 24 + root.spacing.lg
