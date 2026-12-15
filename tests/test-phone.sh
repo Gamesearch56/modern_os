@@ -109,4 +109,19 @@ if ! "$PH" ring 'bad id;rm' 2>/dev/null; then ok "refuses odd device ids"; else 
 "$PH" ring abc_123
 if grep -q 'kdeconnect-cli -d abc_123 --ring' "$tmp/calls"; then ok "rings the phone"; else err "ring"; fi
 
+# A locked phone does not answer the mount: say so, not a raw error.
+cat >"$tmp/bin/busctl" <<'STUB'
+#!/usr/bin/env bash
+case "$*" in
+    *"mountAndWait"*) echo "b false" ;;
+    *"getMountError"*) echo "s \"${MOUNT_ERR:-}\"" ;;
+esac
+STUB
+printf '#!/bin/sh\n' >"$tmp/bin/sshfs"
+chmod +x "$tmp/bin/"*
+out="$(MOUNT_ERR="Failed to mount filesystem: device not responding" "$PH" browse abc_123 || true)"
+case "$out" in *'"locked": true'*) ok "a phone that does not answer reads as locked" ;; *) err "locked: $out" ;; esac
+out="$(MOUNT_ERR="sshfs finished with exit code 1" "$PH" browse abc_123 || true)"
+case "$out" in *'"locked": false'*) ok "other mount errors stay errors" ;; *) err "error: $out" ;; esac
+
 [ "$FAIL" -eq 0 ] || exit 1

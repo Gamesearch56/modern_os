@@ -69,6 +69,7 @@ Singleton {
     function browse(id: string) {
         if (browser.running)
             return;
+        browser.device = id;
         browser.command = [Paths.script("phone.sh"), "browse", id];
         browser.running = true;
     }
@@ -179,6 +180,7 @@ Singleton {
 
     Process {
         id: browser
+        property string device: ""
         stdout: StdioCollector {
             id: browseOut
         }
@@ -202,6 +204,11 @@ Singleton {
                 } else {
                     Notifications.toast(title, I18n.t("phone.browseAskAdmin"), "");
                 }
+                return;
+            }
+            if (r.locked) {
+                const phone = root.devices.find(d => d.id === browser.device);
+                Notifications.toast(I18n.t("phone.browseLockedTitle"), I18n.t("phone.browseLocked", { name: phone ? phone.name : "" }), "");
                 return;
             }
             Notifications.toast(title, String(r.error || "").length

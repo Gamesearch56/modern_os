@@ -96,12 +96,11 @@ Flickable {
                     variant: "nav"
                     iconName: modelData.phone ? "phone" : removable ? "drive-removable-media" : "drive-harddisk"
                     titleValue: String(modelData.title || modelData.name || "")
-                    selected: Files.place === "folder" && mount.length > 0 && mount === Files.path
+                    selected: Files.place === "folder" && (modelData.phone ? root._onPhone(modelData.phone) : mount.length > 0 && mount === Files.path)
                     onClicked: { root.forceActiveFocus(); if (modelData.phone) PhoneConnect.browse(modelData.phone); else Files.go(mount, true); }
                     onRightClicked: (x, y) => {
-                        if (modelData.phone) return;
                         const p = root._at(diskRow, x, y);
-                        Files.openMenu("disk", mount, String(modelData.name || ""), p.x, p.y);
+                        Files.openMenu(modelData.phone ? "phone" : "disk", mount, String(modelData.phone || modelData.name || ""), p.x, p.y);
                     }
                     MIconButton {
                         visible: diskWrap.removable
@@ -232,6 +231,9 @@ Flickable {
         return rows;
     }
 
+    // Inside the phone's mount: /run/user/<uid>/<device id>/…
+    function _onPhone(id: string): bool { return Files.path.indexOf("/" + id + "/") >= 0 || Files.path.endsWith("/" + id); }
+
     function _current(row: var): bool {
         if (["favorites", "recent", "trash", "network"].indexOf(row.kind) >= 0)
             return Files.place === row.kind;
@@ -248,8 +250,7 @@ Flickable {
             else if (kind === "network") { FilesNet.server = ""; FilesPlaces.reload(); }
             return;
         }
-        if (row.path)
-            Files.go(String(row.path), true);
+        if (row.path) Files.go(String(row.path), true);
     }
 
     function cycle(step: int) {

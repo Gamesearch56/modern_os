@@ -108,10 +108,7 @@ MPopup {
             add("trash", "files.menu.trash", Files.place !== "network", true);
             return rows;
         }
-        if (kind === "tabs") {
-            add("closeOthers", "files.tabs.closeOthers", FilesTabs.paths.length > 1, false);
-            return rows;
-        }
+        if (kind === "tabs") { add("closeOthers", "files.tabs.closeOthers", FilesTabs.paths.length > 1, false); return rows; }
         if (kind === "blank") {
             add("reload", "files.menu.reload", true, false);
             sep();
@@ -123,14 +120,8 @@ MPopup {
             }
             return rows;
         }
-        if (kind === "recent") {
-            add("clearRecent", "files.places.clearRecent", true, false);
-            return rows;
-        }
-        if (kind === "trashPlace") {
-            add("empty", "files.menu.empty", true, true);
-            return rows;
-        }
+        if (kind === "recent") { add("clearRecent", "files.places.clearRecent", true, false); return rows; }
+        if (kind === "trashPlace") { add("empty", "files.menu.empty", true, true); return rows; }
         if (kind === "network") {
             add("rescan", "files.network.rescan", true, false);
             add("connect", "files.network.connect", true, false);
@@ -139,6 +130,11 @@ MPopup {
         if (kind === "trash") {
             add("restore", "files.menu.restore", true, false);
             add("delete", "files.menu.delete", true, true);
+            return rows;
+        }
+        if (kind === "phone") {
+            add("openPhone", "files.menu.open", true, false);
+            add("phoneSettings", "files.menu.phoneSettings", true, false);
             return rows;
         }
         if (kind === "disk") {
@@ -263,6 +259,10 @@ MPopup {
             FilesTrash.restore(String(Files.menuPath || Files.menuName || ""));
         else if (id === "openDisk")
             Files.go(path, true);
+        else if (id === "openPhone")
+            PhoneConnect.browse(String(Files.menuName || ""));
+        else if (id === "phoneSettings")
+            Settings.openAt("phone", "");
         else if (id === "storage")
             Settings.openAt("storage", String(Files.menuName || ""));
         else if (id === "closeOthers") {
