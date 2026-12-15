@@ -54,7 +54,10 @@ QtObject {
                 return node.screen;
             node = node.parent;
         }
-        return null;
+        // A full-screen layer (the launcher) names its output only on the
+        // window: without this its drag was placed on the first monitor.
+        const win = item && item.Window ? item.Window.window : null;
+        return win && win.screen ? root._screenByName(win.screen.name) : null;
     }
 
     function pointerToScreen(item: var, edge: string, gx: real, gy: real): point {
