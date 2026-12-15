@@ -299,6 +299,9 @@ for op in move copy; do
         err "$op of test/test over test: $(find "$TMP/nest-$op" | tr '\n' ' ')"
     fi
 done
+mkdir -p "$TMP/fav/a/b" && head -c 5000 /dev/zero >"$TMP/fav/a/b/f"
+fav="$("$OPS" sizes-of "$TMP/fav/a" "$TMP/fav/none" "$TMP/fav/a/b/f")"
+if [ "$fav" = "{\"path\": \"$TMP/fav/a\", \"size\": 5000}" ]; then ok "favourite folders get their totals"; else err "sizes-of: $fav"; fi
 printf 'same\n' >"$TMP/box/same.txt"
 if ! "$OPS" copy "$TMP/box" "$TMP/box/same.txt" >/dev/null 2>"$TMP/same.err"; then
     err "copy into the same folder failed"

@@ -49,6 +49,10 @@ Item {
     }
 
     function _measure() {
+        if (Files.open && Files.showSize && Files.place === "favorites") {
+            FilesSizes.startPaths("place:favorites", FilesPlaces.favoriteRows(Config.files.favorites).filter(e => e.dir).map(e => e.path));
+            return;
+        }
         if (!Files.open || Files.place !== "folder" || !Files.showSize || !Files.path.length) {
             FilesSizes.stop();
             return;
@@ -57,6 +61,10 @@ Item {
     }
 
     function _applySizes(folder: string, sizes: var) {
+        if (folder === "place:favorites") {
+            FilesSizes.favorites = Object.assign({}, FilesSizes.favorites, sizes || {});
+            return;
+        }
         if (Files.place !== "folder" || Files.path !== folder || !sizes)
             return;
         const rows = (Files.entries || []).slice();
@@ -154,6 +162,7 @@ Item {
     Connections {
         target: FilesPlaces
         function onMounted(path) { Files.go(path, true); }
+        function onFavoritesKnown() { if (Files.place === "favorites") root._measure(); }
     }
 
     Connections {

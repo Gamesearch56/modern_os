@@ -112,6 +112,27 @@ def cmd_list(args):
     emit(rows)
 
 
+def _emit_total(path, st):
+    if not os.access(path, os.R_OK | os.X_OK):
+        total = -1
+    else:
+        total = size_cache.total(path, st)
+    emit({"path": path, "size": total})
+    sys.stdout.flush()
+
+
+def cmd_sizes_of(args):
+    # Folders from different places (the favourites), each on its own.
+    for raw in args:
+        try:
+            path = safe.clean(raw)
+            st = os.lstat(path)
+        except (OSError, safe.Refuse):
+            continue
+        if stat.S_ISDIR(st.st_mode):
+            _emit_total(path, st)
+
+
 def cmd_sizes(args):
     path = safe.clean(args[0])
     hidden = args[1] == "1" if len(args) > 1 else False
@@ -129,12 +150,7 @@ def cmd_sizes(args):
                 continue
             if stat.S_ISLNK(st.st_mode) or not stat.S_ISDIR(st.st_mode):
                 continue
-            if not os.access(item.path, os.R_OK | os.X_OK):
-                total = -1
-            else:
-                total = size_cache.total(item.path, st)
-            emit({"path": item.path, "size": total})
-            sys.stdout.flush()
+            _emit_total(item.path, st)
 
 
 def cmd_stat(args):
@@ -523,6 +539,7 @@ def cmd_delete(args):
 COMMANDS = {
     "list": cmd_list,
     "sizes": cmd_sizes,
+    "sizes-of": cmd_sizes_of,
     "stat": cmd_stat,
     "chmod": cmd_chmod,
     "chgrp": cmd_chgrp,
