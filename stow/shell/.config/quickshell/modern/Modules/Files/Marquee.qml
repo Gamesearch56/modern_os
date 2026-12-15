@@ -11,6 +11,11 @@ MouseArea {
     id: root
 
     property Flickable flick: null
+    // The view that scrolls under the box. Inside it (flick set) the
+    // pointer moves through the rows on a wheel turn; outside it (the
+    // margin) the start point travels with the rows.
+    property Flickable view: root.flick
+    property real _seenY: 0
     property bool live: true
     property Repeater repeater: null
     signal menu(real x, real y)
@@ -40,6 +45,7 @@ MouseArea {
         root._dragged = false;
         root._extra = (mouse.modifiers & Qt.ControlModifier) !== 0;
         root._base = root._extra ? (Files.selected || []).slice() : [];
+        root._seenY = root.view ? root.view.contentY : 0;
         root._x0 = mouse.x;
         root._y0 = mouse.y;
         root._x1 = mouse.x;
@@ -88,6 +94,23 @@ MouseArea {
         opacity: Tokens.interaction.band
         border.width: Tokens.stroke.focus
         border.color: Colors.color.primary
+    }
+
+    // Scrolling while the button is held keeps what the box covered.
+    Connections {
+        target: root.view
+        function onContentYChanged() {
+            const dy = root.view.contentY - root._seenY;
+            root._seenY = root.view.contentY;
+            if (!root.pressed)
+                return;
+            if (root.flick)
+                root._y1 += dy;
+            else
+                root._y0 -= dy;
+            if (root._dragged)
+                root._apply();
+        }
     }
 
     // Clicked follows released. Drop the gesture after that click.

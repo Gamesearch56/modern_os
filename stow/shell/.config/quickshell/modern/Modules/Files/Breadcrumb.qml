@@ -221,9 +221,15 @@ Item {
             return rows;
         }
         const path = Files.path || "/";
-        const parts = path.split("/").filter(part => part.length > 0);
-        const rows = [{ key: "files.path.root", label: "", path: "/", root: true }];
-        let acc = "";
+        // A phone (KDE Connect mount): its name, not /run/user/1000/<id>/storage/emulated/0
+        // (0 is Android's first user).
+        const at = path.match(/^\/run\/user\/\d+\/([^/]+)(?:\/storage\/emulated\/\d+)?/);
+        const phone = at ? PhoneConnect.devices.find(d => d.id === at[1]) : null;
+        const base = phone ? at[0] : "";
+        const parts = path.slice(base.length).split("/").filter(part => part.length > 0);
+        const rows = [phone ? { key: "", label: String(phone.name || ""), path: base, root: false }
+                            : { key: "files.path.root", label: "", path: "/", root: true }];
+        let acc = base;
         for (let i = 0; i < parts.length; i++) {
             acc += "/" + parts[i];
             rows.push({ key: "", label: parts[i], path: acc, root: false });

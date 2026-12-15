@@ -1,6 +1,6 @@
 // Name search keeps the best matches and replaces the list as the walk
-// finds better ones. Content search still uses grep. The process is
-// killed when the query changes.
+// finds better ones; content search reads text files in the same order.
+// The process is killed when the query changes.
 pragma Singleton
 
 import Quickshell
@@ -30,15 +30,19 @@ Singleton {
     signal dismiss()
     signal cleared()
     signal released()
+    signal resumed()
 
     property var _batch: []
     property bool _fresh: false
+    // The walk ran to its end: these results can stand in for a rerun.
+    property bool _done: false
 
     function start(folder: string, text: string, hidden: bool, showPage: bool) {
         root.query = String(text || "");
         root.results = [];
         root._batch = [];
         root._fresh = false;
+        root._done = false;
         paint.stop();
         if (!root.query.length) {
             root.stop();
@@ -60,6 +64,12 @@ Singleton {
             "--hidden", hidden ? "1" : "0"
         ];
         proc.running = true;
+    }
+
+    // Names, or what is written inside text files.
+    function setMode(next: string) {
+        root.mode = next === "contents" ? "contents" : "names";
+        if (root.query.length) root.start(Files.path, root.query, Files.showHidden, root.page);
     }
 
     function choose(scope: string, path: string, folder: string, hidden: bool) {
@@ -137,9 +147,7 @@ Singleton {
                     best = mount;
             }
         }
-        if (!best.length)
-            return null;
-        return { scope: "folder", path: best };
+        return best.length ? { scope: "folder", path: best } : null;
     }
 
     Connections {
@@ -155,8 +163,7 @@ Singleton {
     }
 
     function _where(folder: string): string {
-        if (root.scope === "computer")
-            return "/";
+        if (root.scope === "computer") return "/";
         if (root.scope === "folder") {
             const picked = String(root.rootPath || "");
             if (picked.charAt(0) === "/")
@@ -167,11 +174,33 @@ Singleton {
         return Paths.home;
     }
 
-    function openPage() {
-        if (!root.query.length)
+    // The search page as a back step: what was asked, and where.
+    function saved(): var {
+        if (!root.page || !root.query.length) return null;
+        return { query: root.query, mode: root.mode, scope: root.scope, rootPath: root.rootPath, hidden: Files.showHidden,
+                 results: root._done ? (root.results || []).slice() : null };
+    }
+
+    function resume(spot: var) {
+        if (!spot || !String(spot.query || "").length)
             return;
-        root.page = true;
-        root.active = true;
+        root.mode = String(spot.mode || root.mode);
+        root.scope = String(spot.scope || "home");
+        root.rootPath = String(spot.rootPath || "");
+        root._pinned = true;
+        root._anchor = root._storageId(Files.path);
+        if (Array.isArray(spot.results) && spot.hidden === Files.showHidden) {
+            // A finished search comes back as it was, without walking again.
+            root.stop();
+            root.query = String(spot.query); root.results = spot.results;
+            root._done = true; root.page = true; root.active = true;
+        } else
+            root.start(Files.path, String(spot.query), Files.showHidden, true);
+        root.resumed();
+    }
+
+    function openPage() {
+        if (root.query.length) { root.page = true; root.active = true; }
     }
 
     function stop() {
@@ -185,18 +214,9 @@ Singleton {
         root._fresh = false;
     }
 
-    function requestDismiss() {
-        root.dismiss();
-    }
-
-    function requestClear() {
-        root.stop();
-        root.cleared();
-    }
-
-    function requestRelease() {
-        root.released();
-    }
+    function requestDismiss() { root.dismiss(); }
+    function requestClear() { root.stop(); root.cleared(); }
+    function requestRelease() { root.released(); }
 
     function _push(line: string) {
         const text = String(line || "").trim();
@@ -254,10 +274,13 @@ Singleton {
             id: errBuf
             onStreamFinished: {
                 const text = String(this.text || "").trim();
-                if (text.length)
+                // A /pattern/ that is no valid regular expression.
+                if (text === "regex")
+                    Notifications.toast(I18n.t("files.search.badRegex"), I18n.t("files.search.badRegexHint"), "");
+                else if (text.length)
                     Logger.warn("Files", text.split("\n")[0]);
             }
         }
-        onExited: root._flush()
+        onExited: (code) => { root._flush(); root._done = code === 0 && root.query.length > 0; }
     }
 }

@@ -1,0 +1,88 @@
+# Tag a release from a branch push, for sessions that may push branches
+# but not tags (a Claude Code session). Push `release/vX.Y.Z` with ONE
+# commit on top of the merged release commit on main; that commit's
+# message is the tag message (first line "ModernOS vX.Y.Z", then the
+# Highlights), its tree is unchanged. This workflow then
+#   1. checks the parent is a "Release vX.Y.Z" merge commit on main,
+#   2. creates and pushes the annotated tag on that parent,
+#   3. publishes the release notes (Release workflow, called here: a tag
+#      pushed with GITHUB_TOKEN starts no other workflow),
+#   4. deletes the release/ branch.
+# The ISO stays a local step (scripts/iso-release.sh). docs/GIT.md "Release".
+name: Tag release
+
+on:
+  push:
+    branches:
+      - "release/v[0-9]*.[0-9]*.[0-9]*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: tag-release-${{ github.ref }}
+
+jobs:
+  tag:
+    if: github.repository == 'Gamesearch56/modern_os' && !github.event.repository.fork
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check and tag
+        id: tag
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          tag="${BRANCH#release/}"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::$BRANCH is not release/vX.Y.Z"; exit 1; }
+          git fetch --force --tags origin
+          git fetch origin main
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "::error::$tag exists already"; exit 1
+          fi
+          head="$(git rev-parse HEAD)"
+          target="$(git rev-parse HEAD^1)"
+          # One commit, no file changes: it only carries the message.
+          if [ "$(git rev-parse "$head^{tree}")" != "$(git rev-parse "$target^{tree}")" ]; then
+            echo "::error::the release/ commit must not change files"; exit 1
+          fi
+          if ! git merge-base --is-ancestor "$target" origin/main; then
+            echo "::error::$target is not on main"; exit 1
+          fi
+          case "$(git log -1 --format=%s "$target")" in
+            "Release $tag"*) ;;
+            *) echo "::error::$target is not the 'Release $tag' merge commit"; exit 1 ;;
+          esac
+          msg="$(mktemp)"
+          git log -1 --format=%B "$head" >"$msg"
+          if [ "$(head -n 1 "$msg")" != "ModernOS $tag" ]; then
+            echo "::error::the commit message must start with 'ModernOS $tag'"; exit 1
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" -F "$msg" "$target"
+          git push origin "refs/tags/$tag"
+          echo "tag=$tag" >>"$GITHUB_OUTPUT"
+
+  notes:
+    needs: tag
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.tag.outputs.tag }}
+
+  cleanup:
+    needs: [tag, notes]
+    if: always() && needs.tag.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Delete the release/ branch
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: git push origin --delete "$BRANCH"

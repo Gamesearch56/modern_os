@@ -48,6 +48,8 @@ Singleton {
     property bool typing: false
     property bool busy: false
     readonly property bool working: ops.mutating
+    // The trash, or a folder inside it: what is shown there is on its way out.
+    readonly property bool inTrash: root.place === "trash" || (root.place === "folder" && /\/(\.local\/share\/Trash|\.Trash-\d+|\.Trash\/\d+)\/files\//.test(root.path + "/"))
     property string error: ""
     property string kept: ""
     property bool _holdOpen: false
@@ -99,7 +101,7 @@ Singleton {
         root.view = String(files.view || "grid");
     }
     function _spot(): var {
-        return { path: root.path, place: root.place, pick: (root.selected || []).slice() };
+        return { path: root.path, place: root.place, pick: (root.selected || []).slice(), search: FilesSearch.saved() };
     }
     function _arrive(kind: string, folder: string, pick: var) {
         const place = String(kind || "folder");

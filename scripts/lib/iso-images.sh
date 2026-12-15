@@ -1,5 +1,6 @@
 # shellcheck shell=bash
-# Newest ModernOS image already on this computer.
+# Newest ModernOS image already on this computer: the repo, its iso/out,
+# the iso/out of each of its git worktrees, and the cache folders below.
 # $1 repo root, $2 optional extra directory (iso-qemu's MODERN_ISO_OUT).
 # A release copy is iso/out/release/vX.Y.Z/modernos-x86_64.iso: the version
 # is the folder, because the file name is the GitHub asset name.
@@ -46,6 +47,14 @@ iso_newest_release() {
     if [ -n "$extra" ]; then
         globs+=("$extra"/modernos-v*-x86_64.iso)
     fi
+    # The release image is built in a worktree of the tag (docs/GIT.md
+    # "Release ISO": git worktree add ~/build-tmp/modernos-vX.Y.Z vX.Y.Z),
+    # so its iso/out counts too.
+    local wt
+    while IFS= read -r wt; do
+        [ -n "$wt" ] && [ "$wt" != "$root" ] || continue
+        globs+=("$wt"/iso/out/modernos-v*-x86_64.iso "$wt"/iso/out/release/v*/modernos-x86_64.iso)
+    done < <(git -C "$root" worktree list --porcelain 2>/dev/null | sed -n 's/^worktree //p')
     candidates=("${globs[@]}")
     shopt -u nullglob
     [ "${#candidates[@]}" -gt 0 ] || return 1

@@ -13,7 +13,9 @@ QtObject {
         const ipc = mon && mon.lastIpcObject ? mon.lastIpcObject : null;
         if (ipc && ipc.x !== undefined && ipc.y !== undefined)
             return Qt.point(Number(ipc.x), Number(ipc.y));
-        return Qt.point(screen ? (screen.virtualX || 0) : 0, screen ? (screen.virtualY || 0) : 0);
+        // Before Hyprland has listed its monitors: the output's own place
+        // (ShellScreen x/y). There is no virtualX, so every screen sat at 0,0.
+        return Qt.point(screen ? Number(screen.x) || 0 : 0, screen ? Number(screen.y) || 0 : 0);
     }
 
     // A layer-shell window does not learn its place on the screen, so
@@ -44,6 +46,11 @@ QtObject {
 
     // Items live under the backing window, which has no screen. The dock
     // row carries the output name. Without it a bottom strip is drawn at y=0.
+    function panelScreenName(item: var): string {
+        const s = root._panelScreen(item);
+        return s ? String(s.name || "") : "";
+    }
+
     function _panelScreen(item: var): var {
         let node = item;
         while (node) {
@@ -54,7 +61,10 @@ QtObject {
                 return node.screen;
             node = node.parent;
         }
-        return null;
+        // Otherwise the window, where it names its output (the launcher's
+        // does not: its Overlay carries screenName instead).
+        const win = item && item.Window ? item.Window.window : null;
+        return win && win.screen ? root._screenByName(win.screen.name) : null;
     }
 
     function pointerToScreen(item: var, edge: string, gx: real, gy: real): point {
@@ -64,7 +74,9 @@ QtObject {
         const zero = win.contentItem.mapToGlobal(0, 0);
         const m = win.margins;
         const strip = DockLayout.cross;
-        return root.layerToScreen(root._panelScreen(item), edge,
+        // Last resort: the window's own place, where mapToGlobal knows it.
+        const screen = root._panelScreen(item) || (zero.x || zero.y ? root.screenAt(zero.x, zero.y) : null);
+        return root.layerToScreen(screen, edge,
             m ? Number(m.left) || 0 : 0, m ? Number(m.top) || 0 : 0,
             m ? Number(m.right) || 0 : 0, m ? Number(m.bottom) || 0 : 0,
             Number(win.width) || strip, Number(win.height) || strip,

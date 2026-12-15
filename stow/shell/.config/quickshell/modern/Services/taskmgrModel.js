@@ -101,7 +101,29 @@ function isWebApp(entry) {
     return String((entry && entry.cls) || "").indexOf("__") !== -1;
 }
 
-function rows(entries, procs, selfClass, nameOf) {
+// Make the rows add up to the machine's figures (totals: cpu and gpu in %,
+// mem in bytes, from the same sample). Per process the kernel reports a
+// little less than the machine (its own threads, root processes it does not
+// let us read, memory no process owns: caches in use, GPU buffers, shared
+// memory) and, for the GPU, a little more where graphics and compute overlap.
+// Too much: every row is scaled down by the same factor. Too little: the
+// rest is the "kernel and other" row. The list then sums to the total line.
+function reconcile(list, total, key, step) {
+    if (!(total >= 0))
+        return 0;
+    var sum = 0, i;
+    for (i = 0; i < list.length; i++)
+        sum += Number(list[i][key]) || 0;
+    if (sum > total && sum > 0) {
+        var f = total / sum;
+        for (i = 0; i < list.length; i++)
+            list[i][key] = Math.round((Number(list[i][key]) || 0) * f / step) * step;
+        return 0;
+    }
+    return Math.max(0, Math.round((total - sum) / step) * step);
+}
+
+function rows(entries, procs, selfClass, nameOf, totals) {
     var ix = index(procs), claimed = {}, apps = [], roots = [];
     var mine = String(selfClass || "").toLowerCase();
     var list = (entries || []).filter(function (e) {
@@ -168,7 +190,15 @@ function rows(entries, procs, selfClass, nameOf) {
         { id: "system:root", titleKey: "taskManager.apps.root", icon: "system-run",
           closable: false, shared: false, background: true, cpu: sys.cpu, gpu: sys.gpu, mem: sys.mem, io: sys.io, count: sys.count }
     ];
-    return { apps: apps, system: system };
+    var t = totals || {};
+    var counted = apps.filter(function (a) { return !a.shared; }).concat(system);
+    var other = { id: "system:kernel", titleKey: "taskManager.apps.kernel", icon: "cpu",
+                  closable: false, shared: false, background: true, io: 0, count: 0,
+                  cpu: reconcile(counted, t.cpu, "cpu", 0.1), gpu: reconcile(counted, t.gpu, "gpu", 0.1),
+                  mem: reconcile(counted, t.mem, "mem", 1) };
+    if (other.cpu > 0 || other.gpu > 0 || other.mem > 0)
+        system.push(other);
+    return { apps: apps, system: system, totals: { cpu: Number(t.cpu), gpu: t.gpu === undefined ? -1 : Number(t.gpu), mem: Number(t.mem) } };
 }
 
 // The list's order only changes when `resort` is true (every few seconds,

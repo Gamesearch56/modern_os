@@ -128,7 +128,7 @@ Flickable {
                 readonly property bool _cut: Files.clipboardMode === "cut" && (Files.clipboard || []).indexOf(modelData.path) >= 0
                 readonly property bool _held: FilesDrag.active && (FilesDrag.paths || []).indexOf(modelData.path) >= 0
                 readonly property bool _land: FilesDrag.active && modelData.dir && FilesDrag.drop === modelData.path && !_held
-                opacity: _cut ? Tokens.interaction.cut : (Files.showHidden && String(modelData.name || "").charAt(0) === "." ? Tokens.interaction.hidden : 1)
+                opacity: _cut ? Tokens.interaction.cut : Files.inTrash ? Tokens.interaction.trashed : (Files.showHidden && String(modelData.name || "").charAt(0) === "." ? Tokens.interaction.hidden : 1)
                 width: column.width
                 height: Tokens.spacing.xxl + Tokens.spacing.sm
                 Accessible.role: Accessible.ListItem
@@ -250,6 +250,7 @@ Flickable {
         height: root.height + Tokens.spacing.md + (FilesSearch.active ? 0 : Tokens.spacing.lg)
         z: -1
         repeater: cells
+        view: root
         onMenu: (x, y) => root._blankMenu(x, y)
     }
 
@@ -271,8 +272,7 @@ Flickable {
             if (path.charAt(0) === "/") Files.go(path, true);
             else if (entry.shares) FilesNet.server = String(entry.uri || "");
             else FilesNet.connect(String(entry.uri || ""));
-        } else if (Files.place === "trash") FilesTrash.restore(String(entry.path || entry.name || ""));
-        else if (entry.dir) Files.go(entry.path, true);
+        } else if (entry.dir) Files.go(entry.path, true);
         else if (!FilesZip.openZip(entry)) Files.show(entry.path);
     }
     function _kind(entry) {

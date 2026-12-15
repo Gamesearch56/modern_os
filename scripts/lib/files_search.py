@@ -4,7 +4,6 @@ import json
 import os
 import re
 import stat
-import subprocess
 import sys
 import time
 from collections import deque
@@ -186,23 +185,69 @@ def search_roots(scope, folder):
     return [root_for("folder", folder)]
 
 
+def regex_of(query):
+    """/pattern/ or re:pattern is a regular expression (case ignored);
+    anything else is words. A bad pattern is refused, not searched."""
+    text = query.strip()
+    if len(text) > 2 and text.startswith("/") and text.endswith("/"):
+        body = text[1:-1]
+    elif text.casefold().startswith("re:") and len(text) > 3:
+        body = text[3:]
+    else:
+        return None
+    try:
+        return re.compile(body, re.IGNORECASE)
+    except (re.error, OverflowError, RecursionError):
+        fail("regex")
+
+
+def matcher(query):
+    rx = regex_of(query)
+    if rx is None:
+        return lambda name: score_name(name, query)
+
+    def by_regex(name):
+        hit = rx.search(name)
+        if hit is None:
+            return 0
+        if hit.group(0) == name:
+            return 1000
+        return 400 if hit.start() == 0 else 200
+    return by_regex
+
+
+def inside(path, root):
+    return root == "/" or path == root or path.startswith(root.rstrip("/") + "/")
+
+
+# Where a hit sits says how close it is to what the user is looking at:
+# the open folder first, then what lies under it, then the rest.
+HERE_BONUS = 600
+UNDER_BONUS = 300
+# Folders walked under the open one before the wider search begins.
+NEAR_CAP = 20000
+
+
 def cmd_names(scope, folder, query, hidden, near=""):
-    # The best folders and files are kept for the whole walk. A hidden
-    # parent such as .local is entered so a Steam install can be found,
-    # and a matching install directory is listed before unrelated trees.
+    # Three rounds, each painted as soon as it is done: the open folder
+    # (instant), the folders under it, then the whole search area. The
+    # best folders and files are kept for the whole walk. A hidden parent
+    # such as .local is entered so a Steam install can be found, and a
+    # matching install directory is listed before unrelated trees.
     show_hidden = hidden == "1"
+    score_of = matcher(query)
     folders = {}
     files = {}
-    queue = deque()
     seen = set()
     dir_visits = 0
     last = 0.0
+    roots = search_roots(scope, folder)
     try:
         near_path = safe.clean(near) if near else ""
     except safe.Refuse:
         near_path = ""
-    for root in search_roots(scope, folder):
-        queue.append((root, 0))
+    if near_path and not (os.path.isdir(near_path) and any(inside(near_path, r) for r in roots)):
+        near_path = ""
 
     def publish(force=False):
         nonlocal last
@@ -215,68 +260,88 @@ def cmd_names(scope, folder, query, hidden, near=""):
         rows.sort(key=lambda row: (-row["score"], row["name"].casefold()))
         emit_line({"q": query, "replace": rows})
 
-    def enqueue(path, depth):
-        name = os.path.basename(path).casefold()
-        if name in PREFER or score_name(os.path.basename(path), query) > 0:
-            queue.appendleft((path, depth))
-        else:
-            queue.append((path, depth))
-
-    def consider(pool, limit, score, path, name, is_dir, st, depth):
+    def consider(pool, limit, score, path, name, is_dir, depth):
         score -= min(depth, 40)
         if is_dir:
             score += 25
         if buried(path):
             score -= 450
-        if near_path and (path == near_path or path.startswith(near_path + os.sep)):
-            score += 30
+        if near_path:
+            if os.path.dirname(path) == near_path:
+                score += HERE_BONUS
+            elif inside(path, near_path):
+                score += UNDER_BONUS
         if score <= 0:
             return
         prev = pool.get(path)
         if prev is not None and prev[0] >= score:
             return
-        pool[path] = (score, hit_row(path, name, is_dir, st, score))
-        if len(pool) <= limit:
-            publish()
+        if len(pool) >= limit and min(v[0] for v in pool.values()) >= score:
             return
-        worst = min(pool, key=lambda key: pool[key][0])
-        del pool[worst]
+        if not os.access(path, os.R_OK):
+            return
+        try:
+            st = os.lstat(path)
+        except OSError:
+            return
+        pool[path] = (score, hit_row(path, name, is_dir, st, score))
+        if len(pool) > limit:
+            del pool[min(pool, key=lambda key: pool[key][0])]
         publish()
 
-    while queue and dir_visits < DIR_CAP:
-        current, depth = queue.popleft()
-        if current in seen or skipped(scope, current):
-            continue
-        seen.add(current)
-        dir_visits += 1
+    def scan(current, depth, queue):
+        # The type comes from the directory listing itself: only a hit
+        # costs a stat, so a large tree walks quickly.
         try:
-            scan = os.scandir(current)
+            listing = os.scandir(current)
         except OSError:
-            continue
-        with scan:
-            for item in scan:
+            return
+        with listing:
+            for item in listing:
                 path = item.path
                 if skipped(scope, path):
                     continue
                 try:
-                    st = item.stat(follow_symlinks=False)
+                    is_dir = item.is_dir(follow_symlinks=False)
                 except OSError:
                     continue
-                mode = st.st_mode
-                is_link = stat.S_ISLNK(mode)
-                is_dir = stat.S_ISDIR(mode) and not is_link
-                hidden_name = item.name.startswith(".")
-                if hidden_name and not show_hidden:
-                    if is_dir and item.name not in SKIP_DOWN:
-                        enqueue(path, depth + 1)
+                down = is_dir and item.name not in SKIP_DOWN
+                if item.name.startswith(".") and not show_hidden:
+                    if down:
+                        queue.append((path, depth + 1))
                     continue
-                got = score_name(item.name, query)
-                if got > 0 and os.access(path, os.R_OK):
+                got = score_of(item.name)
+                if got > 0:
                     pool = folders if is_dir else files
-                    limit = FOLDER_KEEP if is_dir else FILE_KEEP
-                    consider(pool, limit, got, path, item.name, is_dir, st, depth)
-                if is_dir and item.name not in SKIP_DOWN:
-                    enqueue(path, depth + 1)
+                    consider(pool, FOLDER_KEEP if is_dir else FILE_KEEP, got, path, item.name, is_dir, depth)
+                if down:
+                    low = item.name.casefold()
+                    if low in PREFER or got > 0:
+                        queue.appendleft((path, depth + 1))
+                    else:
+                        queue.append((path, depth + 1))
+
+    def walk(queue, cap):
+        nonlocal dir_visits
+        while queue and dir_visits < cap:
+            current, depth = queue.popleft()
+            if current in seen or skipped(scope, current):
+                continue
+            seen.add(current)
+            dir_visits += 1
+            scan(current, depth, queue)
+
+    queue = deque()
+    if near_path:
+        seen.add(near_path)
+        dir_visits += 1
+        scan(near_path, 0, queue)
+        publish(True)
+        walk(queue, NEAR_CAP)
+        publish(True)
+    for root in roots:
+        queue.append((root, 0))
+    walk(queue, DIR_CAP)
     # The last paint can afford the folder totals. Earlier replaces stay
     # light so hits appear while the tree is still walking.
     for path, (score, row) in list(folders.items()):
@@ -292,47 +357,103 @@ def cmd_names(scope, folder, query, hidden, near=""):
     publish(True)
 
 
-def cmd_contents(scope, folder, query, hidden):
-    root = root_for(scope, folder)
-    cmd = ["grep", "-R", "-n", "-I", "--binary-files=without-match"]
-    if hidden != "1":
-        cmd.append("--exclude-dir=.*")
-    if scope == "computer":
-        for path in SKIP:
-            cmd.append("--exclude-dir=" + os.path.basename(path))
-    cmd.extend(["-e", query, "--", root])
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
-    found = 0
+# Content search reads text files itself, so it walks in the same order as
+# the name search and stops at once; big and binary files are skipped.
+TEXT_CAP = 16 * 1024 * 1024
+BINARY_PEEK = 8192
+
+
+def text_hit(path, rx):
     try:
-        for line in proc.stdout:
-            path, sep, rest = line.rstrip("\n").partition(":")
-            if sep != ":" or not path.startswith("/"):
-                continue
-            if skipped(scope, path):
-                continue
-            number, sep2, text = rest.partition(":")
-            if not os.access(path, os.R_OK):
+        with open(path, "rb") as fh:
+            head = fh.read(BINARY_PEEK)
+            if b"\0" in head:
+                return None
+            data = head + fh.read(TEXT_CAP)
+    except OSError:
+        return None
+    text = data.decode("utf-8", "replace")
+    found = rx.search(text)
+    if found is None:
+        return None
+    begin = text.rfind("\n", 0, found.start()) + 1
+    stop = text.find("\n", found.end())
+    line = text[begin:stop if stop >= 0 else len(text)].strip()
+    return text.count("\n", 0, found.start()) + 1, line[:200]
+
+
+def cmd_contents(scope, folder, query, hidden, near=""):
+    rx = regex_of(query) or re.compile(re.escape(query.strip()), re.IGNORECASE)
+    show_hidden = hidden == "1"
+    roots = search_roots(scope, folder)
+    try:
+        near_path = safe.clean(near) if near else ""
+    except safe.Refuse:
+        near_path = ""
+    if near_path and not (os.path.isdir(near_path) and any(inside(near_path, r) for r in roots)):
+        near_path = ""
+    seen = set()
+    found = 0
+    visits = 0
+
+    def scan(current, depth, queue):
+        nonlocal found
+        try:
+            listing = os.scandir(current)
+        except OSError:
+            return
+        with listing:
+            items = sorted(listing, key=lambda item: item.name.casefold())
+        for item in items:
+            if found >= CAP:
+                return
+            if skipped(scope, item.path) or (item.name.startswith(".") and not show_hidden):
                 continue
             try:
-                st = os.lstat(path)
+                if item.is_dir(follow_symlinks=False):
+                    if item.name not in SKIP_DOWN:
+                        queue.append((item.path, depth + 1))
+                    continue
+                if not item.is_file(follow_symlinks=False):
+                    continue
+                st = item.stat(follow_symlinks=False)
             except OSError:
                 continue
-            row = hit_row(
-                path,
-                os.path.basename(path) or path,
-                False,
-                st,
-                0,
-                number if sep2 == ":" else "",
-            )
-            row["text"] = text if sep2 == ":" else rest
+            if st.st_size > TEXT_CAP or not os.access(item.path, os.R_OK):
+                continue
+            hit = text_hit(item.path, rx)
+            if hit is None:
+                continue
+            score = 100 - min(depth, 40)
+            if near_path and os.path.dirname(item.path) == near_path:
+                score += HERE_BONUS
+            elif near_path and inside(item.path, near_path):
+                score += UNDER_BONUS
+            row = hit_row(item.path, item.name, False, st, score, str(hit[0]))
+            row["text"] = hit[1]
+            row["q"] = query
             emit_line(row)
             found += 1
-            if found >= CAP:
-                proc.kill()
-                break
-    finally:
-        proc.wait()
+
+    def walk(queue, cap):
+        nonlocal visits
+        while queue and visits < cap and found < CAP:
+            current, depth = queue.popleft()
+            if current in seen or skipped(scope, current):
+                continue
+            seen.add(current)
+            visits += 1
+            scan(current, depth, queue)
+
+    queue = deque()
+    if near_path:
+        seen.add(near_path)
+        visits += 1
+        scan(near_path, 0, queue)
+        walk(queue, NEAR_CAP)
+    for root in roots:
+        queue.append((root, 0))
+    walk(queue, DIR_CAP)
 
 
 def main(argv):
@@ -349,7 +470,7 @@ def main(argv):
         if argv[1] == "names":
             cmd_names(scope, folder, query, hidden, near)
         else:
-            cmd_contents(scope, folder, query, hidden)
+            cmd_contents(scope, folder, query, hidden, near)
     except safe.Refuse as exc:
         fail(exc.reason)
 

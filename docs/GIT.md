@@ -305,6 +305,26 @@ git tag -a v0.8.0 -F /tmp/tag.txt
 git push origin v0.8.0
 ```
 
+#### Tagging without tag-push rights (Claude Code sessions)
+
+A Claude Code session may push branches but not tags. It tags through
+`.github/workflows/tag-release.yml` instead: push a branch
+`release/vX.Y.Z` with one commit on top of the merged `Release vX.Y.Z`
+commit on `main`. That commit changes no files; its message is the tag
+message:
+
+```bash
+git switch --detach origin/main
+git commit --allow-empty -F /tmp/tag.txt     # "ModernOS v0.8.0", blank line, Highlights
+git push origin HEAD:refs/heads/release/v0.8.0
+```
+
+The workflow checks the parent is that merge commit on `main` and the
+message starts with `ModernOS vX.Y.Z`, pushes the annotated tag on the
+parent, publishes the release notes (step 5, called directly: a tag
+pushed by a workflow starts no other workflow) and deletes the
+`release/` branch. The ISO is still built locally (Release ISO).
+
 ### 5. GitHub Release
 
 Title: `ModernOS vX.Y.Z`. Body: `scripts/release-notes.sh vX.Y.Z`,

@@ -26,13 +26,17 @@ Singleton {
         if (!TaskManagerStats.watching)
             return { apps: [], system: [] };
         void Taskbar.entries;
-        return Model.rows(Taskbar.entries || [], TaskManagerStats.procs, root.appClass, root._nameOf);
+        const now = TaskManagerStats.now || {};
+        return Model.rows(Taskbar.entries || [], TaskManagerStats.procs, root.appClass, root._nameOf,
+                          { cpu: now.cpu, gpu: now.gpu, mem: now.ramUsed });
     }
     // What the Apps page shows: refreshed every two seconds, and its
     // order only every third refresh or when a column is picked, so rows
     // do not jump around while their figures change (Model.keepOrder).
     property var apps: []
     property var system: []
+    // The machine's figures of the same sample as the list (its total line).
+    property var totals: ({ cpu: 0, gpu: -1, mem: 0 })
     property var _order: []
     property int _ticks: 0
 
@@ -42,6 +46,7 @@ Singleton {
         root._order = shown.map(r => r.id);
         root.apps = shown;
         root.system = root._all.system;
+        root.totals = root._all.totals || root.totals;
         root._ticks++;
     }
 

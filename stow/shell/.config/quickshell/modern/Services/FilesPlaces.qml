@@ -20,6 +20,7 @@ Singleton {
     property var _job: null
 
     signal mounted(string path)
+    signal favoritesKnown()
 
     function reload() {
         root._enqueue(["dirs"], "dirs");
@@ -64,8 +65,7 @@ Singleton {
 
     function prune() {
         const cur = Config.files.favorites || [];
-        if (cur.length)
-            root._enqueue(["present"].concat(cur), "present");
+        if (cur.length) root._enqueue(["present"].concat(cur), "present");
     }
 
     function retarget(args: var, raw: string) {
@@ -209,14 +209,13 @@ Singleton {
     }
 
     function favoriteRows(paths: var): var {
-        const list = paths || [];
-        const known = root._known || {};
+        const list = paths || [], known = root._known || {};
         const out = [];
         for (let i = 0; i < list.length; i++) {
             const path = String(list[i] || "");
-            if (path.charAt(0) !== "/")
-                continue;
-            if (known[path]) { out.push(known[path]); continue; }
+            if (path.charAt(0) !== "/") continue;
+            // A folder's total comes later (FilesSizes.favorites).
+            if (known[path]) { out.push(FilesSizes.favorites[path] === undefined ? known[path] : Object.assign({}, known[path], { size: FilesSizes.favorites[path] })); continue; }
             const name = path.slice(path.lastIndexOf("/") + 1) || I18n.t("files.path.root");
             out.push({ name: name, path: path, dir: false, size: -1, mtime: 0, created: 0, kind: "file", readable: true });
         }
@@ -253,6 +252,7 @@ Singleton {
         }
         root._known = known;
         root._save((Config.files.favorites || []).slice(), paths);
+        root.favoritesKnown();
     }
 
     function _apply() {

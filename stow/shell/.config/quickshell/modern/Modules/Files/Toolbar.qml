@@ -143,6 +143,7 @@ RowLayout {
         function onDismiss() { root._closeQuick(); }
         function onCleared() { root._leaveSearch(); }
         function onReleased() { root._dropField(); }
+        function onResumed() { root._hold = true; search.text = FilesSearch.query; root._hold = false; root._quiet = true; }
     }
 
     Component.onCompleted: root.showLocation()
@@ -172,8 +173,7 @@ RowLayout {
         const place = Files.place;
         if (place === "network" && String(FilesNet.server || "").length)
             return String(FilesNet.server);
-        if (place === "recent" || place === "favorites" || place === "network" || place === "trash")
-            return I18n.t("files.places." + place);
+        if (["recent", "favorites", "network", "trash"].indexOf(place) >= 0) return I18n.t("files.places." + place);
         return Files.path || "";
     }
 

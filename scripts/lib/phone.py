@@ -280,7 +280,11 @@ def browse(ident):
     if not ok:
         err = busctl("call", BUS, path, iface, "getMountError")
         m = re.match(r'^s\s+"(.*)"$', err)
-        print(json.dumps({"error": m.group(1) if m else ""}, ensure_ascii=False))
+        why = m.group(1) if m else ""
+        # A locked phone does not answer: Android stops the app's file
+        # server in the background ("device not responding").
+        quiet = not why or re.search(r"respond|timed? ?out", why, re.I)
+        print(json.dumps({"error": why, "locked": bool(quiet)}, ensure_ascii=False))
         return 1
     where = busctl("call", BUS, path, iface, "mountPoint")
     m = re.match(r'^s\s+"(.*)"$', where)

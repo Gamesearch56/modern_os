@@ -290,6 +290,18 @@ elif [ -d "$TMP/two/folder" ] && [ ! -e "$TMP/two/folder/inside" ]; then
 else
     err "overwrite did not replace the folder"
 fi
+for op in move copy; do
+    mkdir -p "$TMP/nest-$op/test/test" && printf 'kid\n' >"$TMP/nest-$op/test/test/kid.txt" && printf 'old\n' >"$TMP/nest-$op/test/old.txt"
+    "$OPS" place "$(python3 -c 'import json,sys; print(json.dumps({"op":sys.argv[3],"dest":sys.argv[1],"items":[{"src":sys.argv[2],"mode":"replace"}]}))' "$TMP/nest-$op" "$TMP/nest-$op/test/test" "$op")" >/dev/null
+    if [ "$(cat "$TMP/nest-$op/test/kid.txt" 2>/dev/null)" = kid ] && [ ! -e "$TMP/nest-$op/test/old.txt" ] && [ "$(find "$TMP/nest-$op" -mindepth 1 -maxdepth 1 -printf '%f\n')" = test ]; then
+        ok "$op of a folder over the folder it sits in keeps it"
+    else
+        err "$op of test/test over test: $(find "$TMP/nest-$op" | tr '\n' ' ')"
+    fi
+done
+mkdir -p "$TMP/fav/a/b" && head -c 5000 /dev/zero >"$TMP/fav/a/b/f"
+fav="$("$OPS" sizes-of "$TMP/fav/a" "$TMP/fav/none" "$TMP/fav/a/b/f")"
+if [ "$fav" = "{\"path\": \"$TMP/fav/a\", \"size\": 5000}" ]; then ok "favourite folders get their totals"; else err "sizes-of: $fav"; fi
 printf 'same\n' >"$TMP/box/same.txt"
 if ! "$OPS" copy "$TMP/box" "$TMP/box/same.txt" >/dev/null 2>"$TMP/same.err"; then
     err "copy into the same folder failed"
@@ -595,6 +607,49 @@ if python3 -c 'import importlib.util,sys; p=sys.argv[1]; s=importlib.util.spec_f
 else
     err "file-manager bus path check failed"
 fi
+
+# Search: the open folder first (painted on its own, at once), then what
+# lies under it, then the rest; /…/ is a regular expression.
+mkdir -p "$HOME/far/deep" "$HOME/proj/sub"
+for f in far/deep proj proj/sub; do printf 'x\n' >"$HOME/$f/report.txt"; done
+printf 'x\n' >"$HOME/proj/IMG_2024.jpg"; printf 'x\n' >"$HOME/proj/IMG_old.jpg"
+"$SEARCH" names --root "$HOME" --scope home --near "$HOME/proj" --query report >"$TMP/tier.json"
+if python3 - "$TMP/tier.json" "$HOME" <<'PY'
+import json, sys
+lines = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
+home = sys.argv[2]
+first = [r["path"] for r in lines[0]["replace"]]
+assert first == [home + "/proj/report.txt"], first
+last = [r["path"] for r in lines[-1]["replace"] if r["name"] == "report.txt"]
+assert last == [home + "/proj/report.txt", home + "/proj/sub/report.txt", home + "/far/deep/report.txt"], last
+PY
+then ok "search finds the open folder first, then under it, then the rest"; else err "search tiers: $(cat "$TMP/tier.json")"; fi
+"$SEARCH" names --root "$HOME" --scope home --near "$HOME/proj" --query '/^img_\d{4}\.jpg$/' >"$TMP/rx.json"
+if python3 -c 'import json,sys; rows=[json.loads(l) for l in open(sys.argv[1]) if l.strip()][-1]["replace"]; assert [r["name"] for r in rows]==["IMG_2024.jpg"], rows' "$TMP/rx.json"; then
+    ok "regex search (/…/) matches names, case ignored"
+else
+    err "regex: $(cat "$TMP/rx.json")"
+fi
+if ! "$SEARCH" names --root "$HOME" --scope home --query '/([a/' >/dev/null 2>"$TMP/rx.err" && grep -qx regex "$TMP/rx.err"; then
+    ok "a broken regex is refused, not searched"
+else
+    err "bad regex: $(cat "$TMP/rx.err")"
+fi
+printf 'nothing\nThe Budget (2026) is final\n' >"$HOME/proj/notes.txt"
+printf 'budget (2026) too\n' >"$HOME/far/deep/old.md"
+printf 'budget (2026)\0bin' >"$HOME/proj/blob.bin"
+"$SEARCH" contents --root "$HOME" --scope home --near "$HOME/proj" --query 'budget (2026)' >"$TMP/con.json"
+if python3 - "$TMP/con.json" "$HOME" <<'PY'
+import json, sys
+rows = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
+got = [(r["path"][len(sys.argv[2]) + 1:], r["line"], r["text"]) for r in rows]
+assert got == [("proj/notes.txt", "2", "The Budget (2026) is final"), ("far/deep/old.md", "1", "budget (2026) too")], got
+assert rows[0]["score"] > rows[1]["score"], rows
+PY
+then ok "content search: open folder first, words as typed, binary files skipped"; else err "contents: $(cat "$TMP/con.json")"; fi
+"$SEARCH" contents --root "$HOME" --scope home --near "$HOME/proj" --query '/budget \(\d+\) is/' >"$TMP/conrx.json"
+if [ "$(grep -c . "$TMP/conrx.json")" = 1 ] && grep -q 'notes.txt' "$TMP/conrx.json"; then ok "content search takes a regex"; else err "contents regex: $(cat "$TMP/conrx.json")"; fi
+rm -rf "$HOME/far" "$HOME/proj"
 
 mkdir -p "$TMP/vol"
 printf 'x\n' >"$TMP/vol/portable.txt"

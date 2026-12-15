@@ -90,3 +90,28 @@ require("modules.autostart")
 -- After window rules. A reload reapplies special:background onto the
 -- open web apps and shows that workspace; this closes it again.
 require("modules.workspaces").pin_background()
+
+-- waystone:begin
+-- ~/.config/hypr/waystone.lua: the user's own additions, loaded last so
+-- they can override any module. Only when the file is there and readable
+-- (ModernOS never creates it), and inside pcall: a mistake in it is
+-- logged and the rest of the session config still stands.
+do
+    local home = os.getenv("HOME")
+    if home and home ~= "" then
+        local path = home .. "/.config/hypr/waystone.lua"
+        local probe = io.open(path, "r")
+        -- read(0) is nil for a directory (and an empty file: nothing to run).
+        local readable = probe ~= nil and probe:read(0) ~= nil
+        if probe then
+            probe:close()
+        end
+        if readable then
+            local ok, err = pcall(dofile, path)
+            if not ok then
+                io.stderr:write("modern: waystone.lua failed: " .. tostring(err) .. "\n")
+            end
+        end
+    end
+end
+-- waystone:end

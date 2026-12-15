@@ -91,6 +91,9 @@ Rectangle {
                 Layout.preferredWidth: Tokens.spacing.xxl * 3
                 from: 0
                 to: 1
+                // MSlider rounds to `decimals` (0 by default): 0..1 then
+                // only knew off and full.
+                decimals: 2
                 value: !root.playback || root.playback.quiet ? 0 : root.playback.level
                 wheel: true
                 wheelStep: PlayerPrefs.volumeStep

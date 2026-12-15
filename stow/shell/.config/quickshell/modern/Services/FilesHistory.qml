@@ -131,6 +131,9 @@ Singleton {
             return;
         const place = String(entry.place || "folder");
         Files._arrive(place, String(entry.path || ""), place === "folder" ? entry.pick : []);
+        // Back from a result's folder lands on the search again.
+        if (entry.search)
+            FilesSearch.resume(entry.search);
         FilesUndo.noteRoute(from, Files._spot());
     }
 

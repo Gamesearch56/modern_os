@@ -169,13 +169,14 @@ ColumnLayout {
     MText {
         Layout.fillWidth: true
         visible: TaskManagerStats.ready
-        // GPU is the whole card's use; left out when the driver says none.
-        key: (TaskManagerStats.now.gpu ?? -1) >= 0 ? "taskManager.apps.summaryGpu" : "taskManager.apps.summary"
+        // The sample the list shows, so the rows add up to it. GPU is the
+        // whole card's use; left out when the driver says none.
+        key: (TaskManager.totals.gpu ?? -1) >= 0 ? "taskManager.apps.summaryGpu" : "taskManager.apps.summary"
         params: ({
             count: TaskManager.apps.length,
-            cpu: Model.percent(TaskManagerStats.now.cpu),
-            gpu: Model.percent(TaskManagerStats.now.gpu),
-            mem: Model.bytes(TaskManagerStats.now.ramUsed)
+            cpu: Model.percent(TaskManager.totals.cpu),
+            gpu: Model.percent(TaskManager.totals.gpu),
+            mem: Model.bytes(TaskManager.totals.mem)
         })
         styleName: "bodySmall"
         color: Colors.color.onSurfaceVariant

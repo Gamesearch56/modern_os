@@ -71,7 +71,7 @@ Item {
         onTapped: root.clicked()
         onDragBegan: (x, y) => {
             const p = Dock.pointerToScreen(root, "top", x, y);
-            const screen = root.Window.window && root.Window.window.screen ? root.Window.window.screen.name : "";
+            const screen = Dock.panelScreenName(root);
             Dock.beginGridDrag(root.appId, p.x, p.y, screen);
         }
         onDragMoved: (x, y) => {

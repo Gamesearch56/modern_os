@@ -154,6 +154,12 @@ Scope {
         Launcher.launch(item);
     }
 
+    property var _openScreen: null
+    Connections {
+        target: Launcher
+        function onOpenChanged() { root._openScreen = Launcher.open ? root._focusedScreen() : null; }
+    }
+
     function _focusedScreen(): var {
         const n = Hypr.focusedMonitorName();
         const screens = Quickshell.screens;
@@ -172,7 +178,9 @@ Scope {
             property real _grabAt: 0
             property int _rearm: 0
             visible: Launcher.open
-            screen: root._focusedScreen()
+            // The monitor it opened on: a live binding moved the open
+            // launcher (and a drag out of it) when focus went elsewhere.
+            screen: root._openScreen || root._focusedScreen()
             color: "transparent"
             anchors.top: true
             anchors.left: true
@@ -191,6 +199,7 @@ Scope {
             Overlay {
                 id: overlay
                 anchors.fill: parent
+                screenName: win.screen ? String(win.screen.name || "") : ""
                 query: root.query
                 help: providers.help
                 results: root.results

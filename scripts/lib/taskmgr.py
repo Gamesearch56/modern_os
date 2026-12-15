@@ -9,7 +9,8 @@ video memory, RAM, swap, disk and network rates, load) and:
 
     cpu         CPU use of the whole machine, 0–100
     cores       logical CPUs
-    gpu         GPU use 0–100, -1 when the driver does not say
+    gpu         GPU use 0–100 (averaged since the last sample), -1 when
+                the driver does not say
     diskUsed    diskTotal (bytes) of the file system holding /
     procs       [[pid, ppid, cpu, memBytes, ioBytesPerSecond, name, gpu, mine], …]
                 every process but kernel threads; mine is 1 for this
@@ -18,7 +19,8 @@ video memory, RAM, swap, disk and network rates, load) and:
                 whole machine (all cores = 100), like the CPU figure;
                 mem is its private memory (RssAnon), not RSS, which
                 counts shared pages once per process;
-                gpu is its busiest GPU engine 0–100 from the DRM client
+                gpu is its graphics + compute engine time 0–100 (or a
+                busier video/copy engine) from the DRM client
                 stats in /proc/PID/fdinfo (amdgpu, i915, xe, nouveau …)
     gpuProcs    true when the driver reports GPU use per process at all
 
@@ -60,7 +62,7 @@ def cpu_times():
     return busy, total, max(1, cores)
 
 
-def gpu_busy():
+def gpu_busy(sysfs_only=False):
     drm = os.path.join(SYS, "class/drm")
     try:
         cards = sorted(n for n in os.listdir(drm) if n.startswith("card") and n[4:].isdigit())
@@ -71,6 +73,8 @@ def gpu_busy():
             v = hw_live.num(os.path.join(drm, card, rel))
             if v is not None:
                 return max(0, min(100, v))
+    if sysfs_only:
+        return None
     if SYS == "/sys" and shutil.which("nvidia-smi"):
         try:
             out = subprocess.run(["nvidia-smi", "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits"],
@@ -192,6 +196,25 @@ def drm_clients(pid, fds):
     return out
 
 
+# Engines that run on the shader array: what the driver's "GPU busy" counts.
+# A game's async compute (DXVK, vkd3d) runs beside its graphics queue, so
+# only the busiest engine left most of a game's GPU use out.
+SHADER = ("gfx", "compute", "render", "ccs", "rcs")
+
+
+def client_busy(engines, old):
+    """Busy ns of one client in the interval: its shader engines added up,
+    or its busiest other engine (video, copy) if that is more."""
+    shader = other = 0
+    for e, ns in engines.items():
+        d = max(0, ns - old.get(e, ns))
+        if e.split("-")[0].rstrip("0123456789") in SHADER:
+            shader += d
+        else:
+            other = max(other, d)
+    return max(shader, other)
+
+
 class Sampler:
     def __init__(self, uid=None):
         self.uid = os.getuid() if uid is None else uid
@@ -203,6 +226,17 @@ class Sampler:
         self.fd_cache = {}
         self.gpu_prev = {}
         self.round = 0
+        # The driver's busy figure is a snapshot; readings taken between
+        # samples (watch) are averaged so it matches the per-app rates.
+        self.busy_seen = []
+
+    def watch(self, seconds):
+        """Wait until the next sample, reading the GPU busy figure meanwhile."""
+        steps = max(1, int(seconds / 0.25))
+        for _ in range(steps):
+            time.sleep(seconds / steps)
+            # A file read; nvidia-smi is a program, so it is asked once a sample.
+            self.busy_seen.append(gpu_busy(sysfs_only=True))
 
     def gpu_use(self, procs, dt):
         """({pid: busy %}, any client seen). Which fds are GPU fds is
@@ -228,8 +262,7 @@ class Sampler:
             old = self.gpu_prev.get(key)
             if not old:
                 continue
-            busiest = max((max(0, ns - old.get(e, ns)) for e, ns in engines.items()), default=0)
-            pct = min(100.0, 100.0 * busiest / (dt * 1e9))
+            pct = min(100.0, 100.0 * client_busy(engines, old) / (dt * 1e9))
             pid = owner[key]
             use[pid] = round(min(100.0, use.get(pid, 0.0) + pct), 1)
         self.gpu_prev = now
@@ -259,7 +292,11 @@ class Sampler:
         self.prev_procs = procs
         self.last = now
         used, size = disk_usage()
-        hw.update({"cpu": round(max(0.0, min(100.0, cpu)), 1), "cores": cores, "gpu": gpu_busy(),
+        now_busy = gpu_busy()
+        seen = [v for v in self.busy_seen + [now_busy] if v is not None and v >= 0]
+        self.busy_seen = []
+        busy_avg = round(sum(seen) / len(seen)) if seen else now_busy
+        hw.update({"cpu": round(max(0.0, min(100.0, cpu)), 1), "cores": cores, "gpu": busy_avg,
                    "gpuProcs": any_gpu,
                    "diskUsed": used, "diskTotal": size, "procs": rows})
         return hw
@@ -281,7 +318,7 @@ def main(argv):
             print(json.dumps(s.sample(), separators=(",", ":")), flush=True)
         except BrokenPipeError:
             return 0
-        time.sleep(every)
+        s.watch(every)
 
 
 if __name__ == "__main__":

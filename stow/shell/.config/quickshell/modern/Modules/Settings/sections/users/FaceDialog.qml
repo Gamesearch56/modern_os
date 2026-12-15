@@ -205,6 +205,7 @@ MDialog {
             Layout.fillWidth: true
             from: 1
             to: 3
+            decimals: 2
             value: crop.zoom
             onMoved: (next) => { crop.zoom = next; }
         }

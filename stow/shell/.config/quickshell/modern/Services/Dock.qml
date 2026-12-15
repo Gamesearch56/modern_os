@@ -167,6 +167,7 @@ Singleton {
         return root._place.pointerToScreen(item, edge, gx, gy);
     }
     function screenAt(x: real, y: real): var { return root._place.screenAt(x, y); }
+    function panelScreenName(item: var): string { return root._place.panelScreenName(item); }
 
     readonly property bool _shown: DockLayout.enabled
     on_ShownChanged: {

@@ -92,6 +92,18 @@ const g = M.rows([entries[1], entries[2]], procs.map(p => p[0] === 201 ? p.conca
 eq(g.map(a => [a.title, a.gpu]), [["Vivaldi", 30], ["Steam", 100]], "GPU per app adds its processes, at most 100 %");
 eq(M.sorted(g, "gpu", true)[0].title, "Steam", "sort by GPU");
 
+// The rows add up to the machine's figures: the rest is "kernel and other",
+// an overshoot (graphics and compute overlapping) is scaled down evenly.
+const tot = (r2) => ["cpu", "gpu", "mem"].map(k => Math.round(r2.apps.concat(r2.system).reduce((a, x) => a + x[k], 0) * 10) / 10);
+let rc = M.rows([entries[1], entries[2]], procs, "", null, { cpu: 90, gpu: 50, mem: 10 * 1073741824 });
+eq(tot(rc), [90, 50, 10 * 1073741824], "apps and system rows add up to the total line");
+eq(rc.system[rc.system.length - 1].id, "system:kernel", "the rest is its own row");
+const over = procs.map(p => p[0] === 201 ? p.concat([60]) : p[0] === 303 ? p.concat([70]) : p);
+rc = M.rows([entries[1], entries[2]], over, "", null, { cpu: 90, gpu: 65, mem: 10 * 1073741824 });
+eq(tot(rc)[1], 65, "too much GPU per app is scaled down to the machine's figure");
+eq(rc.apps.map(a => a.gpu), [30, 35], "evenly");
+eq(M.rows([entries[1]], procs, "", null, {}).system.map(x => x.id).indexOf("system:kernel"), -1, "no totals, no extra row");
+
 let h = [];
 for (let i = 0; i < 70; i++) h = M.push(h, i);
 eq([h.length, h[0], h[59]], [M.HISTORY, 10, 69], "history keeps the last minute");
@@ -197,7 +209,12 @@ with tempfile.TemporaryDirectory() as t:
     check("a reused pid starts over", by[11][2] == 0, by[11])
     check("memory is private memory (RssAnon), not shared pages", by[10][3] == 2048 * 1024, by[10])
     check("without RssAnon, RSS", by[11][3] == 3 * taskmgr.PAGE, by[11])
-    check("GPU: the busiest engine, a shared client counted once", 55 <= by[10][6] <= 61 and by[11][6] == 0, (by[10], by[11]))
+    check("GPU: graphics and compute added up, a shared client counted once", 82 <= by[10][6] <= 88 and by[11][6] == 0, (by[10], by[11]))
+    check("GPU: a video engine counts on its own", taskmgr.client_busy({"gfx": 10, "dec": 900}, {"gfx": 0, "dec": 0}) == 900)
+    s.busy_seen = [20, 40, None]
+    put(sysd, "class/drm/card1/device/gpu_busy_percent", "90\n")
+    s.last -= 1.0
+    check("the machine GPU figure is averaged between samples", s.sample()["gpu"] == 50)
     check("GPU per process is reported", second["gpuProcs"] is True)
     check("only GPU fds are read", taskmgr.drm_fds(11) == ["3"], taskmgr.drm_fds(11))
     for k in ("cpu", "cores", "gpu", "diskUsed", "diskTotal", "ramUsed", "netDown", "procs"):

@@ -55,7 +55,7 @@ Flickable {
                     iconName: modelData.icon
                     titleKey: modelData.key || ""
                     titleValue: modelData.value || ""
-                    selected: root._current(modelData)
+                    selected: !FilesSearch.active && root._current(modelData) // the search page is no place
                     onClicked: root._open(modelData)
                     onRightClicked: (x, y) => {
                         const p = root._at(placeRow, x, y);
@@ -94,13 +94,13 @@ Flickable {
                     id: diskRow
                     anchors.fill: parent
                     variant: "nav"
-                    iconName: removable ? "drive-removable-media" : "drive-harddisk"
+                    iconName: modelData.phone ? "phone" : removable ? "drive-removable-media" : "drive-harddisk"
                     titleValue: String(modelData.title || modelData.name || "")
-                    selected: Files.place === "folder" && mount.length > 0 && mount === Files.path
-                    onClicked: { root.forceActiveFocus(); Files.go(mount, true); }
+                    selected: !FilesSearch.active && Files.place === "folder" && (modelData.phone ? root._onPhone(modelData.phone) : mount.length > 0 && mount === Files.path)
+                    onClicked: { root._leaveSearch(); if (modelData.phone) PhoneConnect.browse(modelData.phone); else Files.go(mount, true); }
                     onRightClicked: (x, y) => {
                         const p = root._at(diskRow, x, y);
-                        Files.openMenu("disk", mount, String(modelData.name || ""), p.x, p.y);
+                        Files.openMenu(modelData.phone ? "phone" : "disk", mount, String(modelData.phone || modelData.name || ""), p.x, p.y);
                     }
                     MIconButton {
                         visible: diskWrap.removable
@@ -224,23 +224,24 @@ Flickable {
             if (String(removable[k].mount || "").charAt(0) === "/")
                 rows.push(removable[k]);
         }
+        // A connected phone with file sharing on, like a USB drive (a click mounts it).
+        const phones = PhoneConnect.enabled ? PhoneConnect.paired : [];
+        for (const ph of phones.filter(d => d.reachable && (d.plugins || {}).kdeconnect_sftp && PhoneConnect.supports(d, "kdeconnect_sftp")))
+            rows.push({ phone: String(ph.id), title: String(ph.name || ""), mount: "" });
         return rows;
     }
 
+    // A place click leaves the search page, also for the folder it was started in.
+    function _leaveSearch() { root.forceActiveFocus(); if (FilesSearch.active) FilesSearch.requestClear(); }
+    // Inside the phone's mount: /run/user/<uid>/<device id>/…
+    function _onPhone(id: string): bool { return Files.path.indexOf("/" + id + "/") >= 0 || Files.path.endsWith("/" + id); }
+
     function _current(row: var): bool {
-        if (row.kind === "favorites")
-            return Files.place === "favorites";
-        if (row.kind === "recent")
-            return Files.place === "recent";
-        if (row.kind === "trash")
-            return Files.place === "trash";
-        if (row.kind === "network")
-            return Files.place === "network";
-        return Files.place === "folder" && row.path === Files.path;
+        return ["favorites", "recent", "trash", "network"].indexOf(row.kind) >= 0 ? Files.place === row.kind : Files.place === "folder" && row.path === Files.path;
     }
 
     function _open(row) {
-        root.forceActiveFocus();
+        root._leaveSearch();
         const kind = String(row.kind || "");
         if (kind === "recent" || kind === "trash" || kind === "network" || kind === "favorites") {
             Files.showPlace(kind);
@@ -249,14 +250,11 @@ Flickable {
             else if (kind === "network") { FilesNet.server = ""; FilesPlaces.reload(); }
             return;
         }
-        if (row.path)
-            Files.go(String(row.path), true);
+        if (row.path) Files.go(String(row.path), true);
     }
 
     function cycle(step: int) {
-        const rows = (root._rows || []).slice();
-        const disks = root._disks || [];
-        for (let i = 0; i < disks.length; i++) rows.push({ kind: "disk", path: String(disks[i].mount || "") });
+        const rows = (root._rows || []).concat((root._disks || []).filter(d => !d.phone).map(d => ({ kind: "disk", path: String(d.mount || "") })));
         const n = rows.length;
         if (!n) return;
         let at = -1;
@@ -285,6 +283,8 @@ Flickable {
 
     Component.onCompleted: {
         Storage.watching = true;
+        PhoneConnect.watchBar();
         FilesPlaces.reload();
     }
+    Component.onDestruction: PhoneConnect.unwatchBar()
 }

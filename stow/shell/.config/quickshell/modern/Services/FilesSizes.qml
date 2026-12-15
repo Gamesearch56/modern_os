@@ -14,6 +14,8 @@ Singleton {
     property string folder: ""
     readonly property bool running: proc.running
 
+    // Totals for favourite folders, by path (FilesPlaces.favoriteRows).
+    property var favorites: ({})
     property var _bag: ({})
     property bool _dirty: false
 
@@ -32,6 +34,17 @@ Singleton {
         proc.command = [
             Paths.script("files-ops.sh"), "sizes", path, hidden ? "1" : "0"
         ];
+        proc.running = true;
+    }
+
+    // Folders from anywhere (the favourites), reported under `key`.
+    function startPaths(key: string, paths: var) {
+        root.stop();
+        const list = (paths || []).map(p => String(p || "")).filter(p => p.charAt(0) === "/");
+        if (!list.length)
+            return;
+        root.folder = key;
+        proc.command = [Paths.script("files-ops.sh"), "sizes-of"].concat(list);
         proc.running = true;
     }
 

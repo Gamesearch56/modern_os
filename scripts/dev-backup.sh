@@ -38,13 +38,15 @@ _TMP=""
 _cleanup() { [ -z "$_TMP" ] || rm -rf "$_TMP"; }
 say() { printf 'dev-backup: %s\n' "$*"; }
 
+# --no-symkey-cache: gpg-agent would otherwise remember the passphrase,
+# and the next open of the archive (even with a wrong one) just worked.
 # gpg asks for the passphrase on this terminal (loopback), or reads it
 # from MODERN_BACKUP_PASSPHRASE when nothing is there to type into.
 run_gpg() {
     if [ -n "${MODERN_BACKUP_PASSPHRASE:-}" ]; then
-        gpg --batch --yes --pinentry-mode loopback --passphrase-fd 3 "$@" 3<<<"$MODERN_BACKUP_PASSPHRASE"
+        gpg --batch --yes --no-symkey-cache --pinentry-mode loopback --passphrase-fd 3 "$@" 3<<<"$MODERN_BACKUP_PASSPHRASE"
     else
-        gpg --yes --pinentry-mode loopback "$@" </dev/tty
+        gpg --yes --no-symkey-cache --pinentry-mode loopback "$@" </dev/tty
     fi
 }
 die() { printf 'dev-backup: %s\n' "$*" >&2; exit 1; }
