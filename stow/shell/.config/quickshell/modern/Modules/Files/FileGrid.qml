@@ -220,6 +220,7 @@ Item {
         height: root.height + Tokens.spacing.md + (FilesSearch.active ? 0 : Tokens.spacing.lg)
         z: -1
         repeater: cells
+        view: scroller
         onMenu: (x, y) => root._blankMenu(x, y)
     }
 
