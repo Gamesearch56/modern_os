@@ -290,6 +290,15 @@ elif [ -d "$TMP/two/folder" ] && [ ! -e "$TMP/two/folder/inside" ]; then
 else
     err "overwrite did not replace the folder"
 fi
+for op in move copy; do
+    mkdir -p "$TMP/nest-$op/test/test" && printf 'kid\n' >"$TMP/nest-$op/test/test/kid.txt" && printf 'old\n' >"$TMP/nest-$op/test/old.txt"
+    "$OPS" place "$(python3 -c 'import json,sys; print(json.dumps({"op":sys.argv[3],"dest":sys.argv[1],"items":[{"src":sys.argv[2],"mode":"replace"}]}))' "$TMP/nest-$op" "$TMP/nest-$op/test/test" "$op")" >/dev/null
+    if [ "$(cat "$TMP/nest-$op/test/kid.txt" 2>/dev/null)" = kid ] && [ ! -e "$TMP/nest-$op/test/old.txt" ] && [ "$(find "$TMP/nest-$op" -mindepth 1 -maxdepth 1 -printf '%f\n')" = test ]; then
+        ok "$op of a folder over the folder it sits in keeps it"
+    else
+        err "$op of test/test over test: $(find "$TMP/nest-$op" | tr '\n' ' ')"
+    fi
+done
 printf 'same\n' >"$TMP/box/same.txt"
 if ! "$OPS" copy "$TMP/box" "$TMP/box/same.txt" >/dev/null 2>"$TMP/same.err"; then
     err "copy into the same folder failed"

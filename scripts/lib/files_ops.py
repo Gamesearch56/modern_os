@@ -419,11 +419,22 @@ def _suggest(dest, name, reserved):
     fail("exists")
 
 
+def _inside_target(src, target):
+    try:
+        return os.path.realpath(src).startswith(os.path.realpath(target).rstrip(os.sep) + os.sep)
+    except OSError:
+        return False
+
+
 def _replace_name(src, dest):
     name = _leaf(src)
     target = os.path.join(dest, name)
     if not os.path.lexists(target) or _same_file(src, target):
         return ""
+    return _trash_target(target)
+
+
+def _trash_target(target):
     import files_trash
     # Replacing a name must not reset the copy this job is already reporting.
     progress.suspend()
@@ -433,6 +444,14 @@ def _replace_name(src, dest):
         progress.resume()
     places.shift_drop([target])
     return {"path": target, "name": stored}
+
+
+def _free_hold(dest, name):
+    for n in range(100):
+        cand = f".{name}.replacing{n or ''}"[:255]
+        if not os.path.lexists(os.path.join(dest, cand)):
+            return cand
+    fail("exists")
 
 
 def cmd_place(args):
@@ -469,11 +488,19 @@ def cmd_place(args):
             if os.path.lexists(target) and _same_file(src, target):
                 made.append(target)
                 continue
-            gone = _replace_name(src, dest)
+            if os.path.lexists(target) and _inside_target(src, target):
+                # What replaces the folder lies inside it ("test/test" over
+                # "test"): take it out first, or it goes to the trash too.
+                hold = _free_hold(dest, _leaf(src))
+                held = safe.move_exact(src, os.path.join(dest, hold)) if moving else safe.copy_named(src, dest, hold)
+                gone = _trash_target(target)
+                landed = safe.move_exact(held, target)
+            else:
+                gone = _replace_name(src, dest)
+                landed = safe.move_exact(src, target) if moving else safe.copy_named(src, dest, _leaf(src))
             if isinstance(gone, dict):
                 replaced.append(gone["path"])
                 covered.append(gone)
-            landed = safe.move_exact(src, target) if moving else safe.copy_named(src, dest, _leaf(src))
         elif item["mode"] == "name":
             leaf = item.get("name")
             if not isinstance(leaf, str) or not leaf:

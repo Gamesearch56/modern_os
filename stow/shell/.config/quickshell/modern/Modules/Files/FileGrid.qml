@@ -91,7 +91,7 @@ Item {
                     readonly property bool _cut: Files.clipboardMode === "cut" && (Files.clipboard || []).indexOf(modelData.path) >= 0
                     readonly property bool _held: FilesDrag.active && (FilesDrag.paths || []).indexOf(modelData.path) >= 0
                     readonly property bool _land: FilesDrag.active && modelData.dir && FilesDrag.drop === modelData.path && !_held
-                    opacity: _cut ? Tokens.interaction.cut : (Files.showHidden && String(modelData.name || "").charAt(0) === "." ? Tokens.interaction.hidden : 1)
+                    opacity: _cut ? Tokens.interaction.cut : Files.inTrash ? Tokens.interaction.trashed : (Files.showHidden && String(modelData.name || "").charAt(0) === "." ? Tokens.interaction.hidden : 1)
                     width: Tokens.window.filesCell
                     height: Tokens.spacing.sm * 2 + Tokens.spacing.xxl * 3 + Tokens.spacing.xs + Tokens.spacing.xl
                             + (factLines > 0 ? Tokens.spacing.xs + factLines * Tokens.spacing.lg : 0)
@@ -273,10 +273,6 @@ Item {
                 FilesNet.server = String(entry.uri || "");
             else
                 FilesNet.connect(String(entry.uri || ""));
-            return;
-        }
-        if (Files.place === "trash") {
-            FilesTrash.restore(String(entry.path || entry.name || ""));
             return;
         }
         if (entry.dir)

@@ -120,6 +120,8 @@ Singleton {
         readonly property real band: 0.32
         // A cut file stays visible, but clearly waiting to move.
         readonly property real cut: 0.45
+        // Items in the trash read as on their way out.
+        readonly property real trashed: 0.6
         // A normally hidden name stays listed, but reads as faded.
         readonly property real hidden: 0.5
     }
