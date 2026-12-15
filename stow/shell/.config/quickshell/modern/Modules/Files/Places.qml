@@ -94,11 +94,12 @@ Flickable {
                     id: diskRow
                     anchors.fill: parent
                     variant: "nav"
-                    iconName: removable ? "drive-removable-media" : "drive-harddisk"
+                    iconName: modelData.phone ? "phone" : removable ? "drive-removable-media" : "drive-harddisk"
                     titleValue: String(modelData.title || modelData.name || "")
                     selected: Files.place === "folder" && mount.length > 0 && mount === Files.path
-                    onClicked: { root.forceActiveFocus(); Files.go(mount, true); }
+                    onClicked: { root.forceActiveFocus(); if (modelData.phone) PhoneConnect.browse(modelData.phone); else Files.go(mount, true); }
                     onRightClicked: (x, y) => {
+                        if (modelData.phone) return;
                         const p = root._at(diskRow, x, y);
                         Files.openMenu("disk", mount, String(modelData.name || ""), p.x, p.y);
                     }
@@ -224,18 +225,16 @@ Flickable {
             if (String(removable[k].mount || "").charAt(0) === "/")
                 rows.push(removable[k]);
         }
+        // A connected phone with file sharing on, like a USB drive (a click mounts it).
+        const phones = PhoneConnect.enabled ? PhoneConnect.paired : [];
+        for (const ph of phones.filter(d => d.reachable && (d.plugins || {}).kdeconnect_sftp && PhoneConnect.supports(d, "kdeconnect_sftp")))
+            rows.push({ phone: String(ph.id), title: String(ph.name || ""), mount: "" });
         return rows;
     }
 
     function _current(row: var): bool {
-        if (row.kind === "favorites")
-            return Files.place === "favorites";
-        if (row.kind === "recent")
-            return Files.place === "recent";
-        if (row.kind === "trash")
-            return Files.place === "trash";
-        if (row.kind === "network")
-            return Files.place === "network";
+        if (["favorites", "recent", "trash", "network"].indexOf(row.kind) >= 0)
+            return Files.place === row.kind;
         return Files.place === "folder" && row.path === Files.path;
     }
 
@@ -254,9 +253,7 @@ Flickable {
     }
 
     function cycle(step: int) {
-        const rows = (root._rows || []).slice();
-        const disks = root._disks || [];
-        for (let i = 0; i < disks.length; i++) rows.push({ kind: "disk", path: String(disks[i].mount || "") });
+        const rows = (root._rows || []).concat((root._disks || []).filter(d => !d.phone).map(d => ({ kind: "disk", path: String(d.mount || "") })));
         const n = rows.length;
         if (!n) return;
         let at = -1;
@@ -285,6 +282,8 @@ Flickable {
 
     Component.onCompleted: {
         Storage.watching = true;
+        PhoneConnect.watchBar();
         FilesPlaces.reload();
     }
+    Component.onDestruction: PhoneConnect.unwatchBar()
 }
