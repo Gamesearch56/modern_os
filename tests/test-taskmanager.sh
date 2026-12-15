@@ -197,7 +197,12 @@ with tempfile.TemporaryDirectory() as t:
     check("a reused pid starts over", by[11][2] == 0, by[11])
     check("memory is private memory (RssAnon), not shared pages", by[10][3] == 2048 * 1024, by[10])
     check("without RssAnon, RSS", by[11][3] == 3 * taskmgr.PAGE, by[11])
-    check("GPU: the busiest engine, a shared client counted once", 55 <= by[10][6] <= 61 and by[11][6] == 0, (by[10], by[11]))
+    check("GPU: graphics and compute added up, a shared client counted once", 82 <= by[10][6] <= 88 and by[11][6] == 0, (by[10], by[11]))
+    check("GPU: a video engine counts on its own", taskmgr.client_busy({"gfx": 10, "dec": 900}, {"gfx": 0, "dec": 0}) == 900)
+    s.busy_seen = [20, 40, None]
+    put(sysd, "class/drm/card1/device/gpu_busy_percent", "90\n")
+    s.last -= 1.0
+    check("the machine GPU figure is averaged between samples", s.sample()["gpu"] == 50)
     check("GPU per process is reported", second["gpuProcs"] is True)
     check("only GPU fds are read", taskmgr.drm_fds(11) == ["3"], taskmgr.drm_fds(11))
     for k in ("cpu", "cores", "gpu", "diskUsed", "diskTotal", "ramUsed", "netDown", "procs"):
