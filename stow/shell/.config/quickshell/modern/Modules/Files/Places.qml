@@ -55,7 +55,7 @@ Flickable {
                     iconName: modelData.icon
                     titleKey: modelData.key || ""
                     titleValue: modelData.value || ""
-                    selected: root._current(modelData)
+                    selected: !FilesSearch.active && root._current(modelData) // the search page is no place
                     onClicked: root._open(modelData)
                     onRightClicked: (x, y) => {
                         const p = root._at(placeRow, x, y);
@@ -96,7 +96,7 @@ Flickable {
                     variant: "nav"
                     iconName: modelData.phone ? "phone" : removable ? "drive-removable-media" : "drive-harddisk"
                     titleValue: String(modelData.title || modelData.name || "")
-                    selected: Files.place === "folder" && (modelData.phone ? root._onPhone(modelData.phone) : mount.length > 0 && mount === Files.path)
+                    selected: !FilesSearch.active && Files.place === "folder" && (modelData.phone ? root._onPhone(modelData.phone) : mount.length > 0 && mount === Files.path)
                     onClicked: { root.forceActiveFocus(); if (modelData.phone) PhoneConnect.browse(modelData.phone); else Files.go(mount, true); }
                     onRightClicked: (x, y) => {
                         const p = root._at(diskRow, x, y);
