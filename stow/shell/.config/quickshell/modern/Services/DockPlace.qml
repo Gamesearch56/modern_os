@@ -13,7 +13,9 @@ QtObject {
         const ipc = mon && mon.lastIpcObject ? mon.lastIpcObject : null;
         if (ipc && ipc.x !== undefined && ipc.y !== undefined)
             return Qt.point(Number(ipc.x), Number(ipc.y));
-        return Qt.point(screen ? (screen.virtualX || 0) : 0, screen ? (screen.virtualY || 0) : 0);
+        // Before Hyprland has listed its monitors: the output's own place
+        // (ShellScreen x/y). There is no virtualX, so every screen sat at 0,0.
+        return Qt.point(screen ? Number(screen.x) || 0 : 0, screen ? Number(screen.y) || 0 : 0);
     }
 
     // A layer-shell window does not learn its place on the screen, so
