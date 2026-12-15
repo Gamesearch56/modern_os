@@ -108,6 +108,7 @@ MOverlay {
                 MSlider {
                     from: 1
                     to: 5
+                    decimals: 0
                     value: Config.widgets?.audio?.scrollStepFinePercent ?? 1
                     showValue: true
                     onCommitted: (v) => ConfigWrite.set("widgets.audio.scrollStepFinePercent", Math.round(v))
