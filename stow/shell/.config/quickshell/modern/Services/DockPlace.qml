@@ -62,18 +62,33 @@ QtObject {
         return win && win.screen ? root._screenByName(win.screen.name) : null;
     }
 
+    // How the last pointer was placed, for the drag log (Dock.trace).
+    property string lastTrace: ""
+
     function pointerToScreen(item: var, edge: string, gx: real, gy: real): point {
         const win = item && item.Window ? item.Window.window : null;
-        if (!win || !win.contentItem)
+        if (!win || !win.contentItem) {
+            root.lastTrace = "no window, raw " + Math.round(gx) + "," + Math.round(gy);
             return Qt.point(gx, gy);
+        }
         const zero = win.contentItem.mapToGlobal(0, 0);
         const m = win.margins;
         const strip = DockLayout.cross;
-        return root.layerToScreen(root._panelScreen(item), edge,
+        const screen = root._panelScreen(item);
+        const p = root.layerToScreen(screen, edge,
             m ? Number(m.left) || 0 : 0, m ? Number(m.top) || 0 : 0,
             m ? Number(m.right) || 0 : 0, m ? Number(m.bottom) || 0 : 0,
             Number(win.width) || strip, Number(win.height) || strip,
             gx - zero.x, gy - zero.y);
+        const o = root.screenOrigin(screen);
+        const mon = screen ? Hypr.monitorForScreen(screen) : null;
+        root.lastTrace = "window " + (win.screen ? win.screen.name : "?") + " panel " + (screen ? screen.name : "none")
+            + " origin " + o.x + "," + o.y + " (ipc " + !!(mon && mon.lastIpcObject && mon.lastIpcObject.x !== undefined)
+            + ", screen " + (screen ? screen.x + "," + screen.y : "-") + ") pointer " + Math.round(gx) + "," + Math.round(gy)
+            + " zero " + Math.round(zero.x) + "," + Math.round(zero.y) + " size " + win.width + "x" + win.height
+            + " -> " + Math.round(p.x) + "," + Math.round(p.y) + " on " + (root.screenAt(p.x, p.y) || {}).name
+            + " focused " + Hypr.focusedMonitorName();
+        return p;
     }
 
     function screenAt(x: real, y: real): var {
