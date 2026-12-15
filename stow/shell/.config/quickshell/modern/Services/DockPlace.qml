@@ -61,40 +61,26 @@ QtObject {
                 return node.screen;
             node = node.parent;
         }
-        // A full-screen layer (the launcher) names its output only on the
-        // window: without this its drag was placed on the first monitor.
+        // Otherwise the window, where it names its output (the launcher's
+        // does not: its Overlay carries screenName instead).
         const win = item && item.Window ? item.Window.window : null;
         return win && win.screen ? root._screenByName(win.screen.name) : null;
     }
 
-    // How the last pointer was placed, for the drag log (Dock.trace).
-    property string lastTrace: ""
-
     function pointerToScreen(item: var, edge: string, gx: real, gy: real): point {
         const win = item && item.Window ? item.Window.window : null;
-        if (!win || !win.contentItem) {
-            root.lastTrace = "no window, raw " + Math.round(gx) + "," + Math.round(gy);
+        if (!win || !win.contentItem)
             return Qt.point(gx, gy);
-        }
         const zero = win.contentItem.mapToGlobal(0, 0);
         const m = win.margins;
         const strip = DockLayout.cross;
         // Last resort: the window's own place, where mapToGlobal knows it.
         const screen = root._panelScreen(item) || (zero.x || zero.y ? root.screenAt(zero.x, zero.y) : null);
-        const p = root.layerToScreen(screen, edge,
+        return root.layerToScreen(screen, edge,
             m ? Number(m.left) || 0 : 0, m ? Number(m.top) || 0 : 0,
             m ? Number(m.right) || 0 : 0, m ? Number(m.bottom) || 0 : 0,
             Number(win.width) || strip, Number(win.height) || strip,
             gx - zero.x, gy - zero.y);
-        const o = root.screenOrigin(screen);
-        const mon = screen ? Hypr.monitorForScreen(screen) : null;
-        root.lastTrace = "window " + (win.screen ? win.screen.name : "?") + " panel " + (screen ? screen.name : "none")
-            + " origin " + o.x + "," + o.y + " (ipc " + !!(mon && mon.lastIpcObject && mon.lastIpcObject.x !== undefined)
-            + ", screen " + (screen ? screen.x + "," + screen.y : "-") + ") pointer " + Math.round(gx) + "," + Math.round(gy)
-            + " zero " + Math.round(zero.x) + "," + Math.round(zero.y) + " size " + win.width + "x" + win.height
-            + " -> " + Math.round(p.x) + "," + Math.round(p.y) + " on " + (root.screenAt(p.x, p.y) || {}).name
-            + " focused " + Hypr.focusedMonitorName();
-        return p;
     }
 
     function screenAt(x: real, y: real): var {

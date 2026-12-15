@@ -196,23 +196,10 @@ Singleton {
         root.dragActive = root.dragId.length > 0;
     }
 
-    // Drag log: where the pointer was placed, at the start, whenever it
-    // lands on another monitor, and at the drop.
-    property string _tracedOn: ""
-    function trace(stage: string) {
-        const on = String((root.screenAt(root.dragX, root.dragY) || {}).name || "");
-        if (stage === "move" && on === root._tracedOn)
-            return;
-        root._tracedOn = on;
-        Logger.info("DockDrag", stage + " " + root.dragId + ": " + root._place.lastTrace);
-    }
-
     function beginGridDrag(id: string, x: real, y: real, screenName: string) {
         root.beginDrag(id, false, -1, x, y, screenName);
         if (!root.dragActive)
             return;
-        root._tracedOn = "";
-        root.trace("start");
         root.dragFromGrid = true;
         AppUninstall.check(root.dragId);
     }
@@ -220,7 +207,6 @@ Singleton {
     function moveDrag(x: real, y: real) {
         root.dragX = x;
         root.dragY = y;
-        if (root.dragFromGrid) root.trace("move");
     }
 
     function claim(screen: string, kind: string, index: int) {
@@ -246,7 +232,6 @@ Singleton {
     }
 
     function finish() {
-        if (root.dragFromGrid) root.trace("drop (" + root.hoverKind + " " + root.hoverScreen + ")");
         const id = root.dragId;
         const fromDock = root.dragFromDock;
         const fromGrid = root.dragFromGrid;
