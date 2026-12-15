@@ -89,7 +89,28 @@ function sum(pids, ix) {
     }
     r.cpu = Math.round(r.cpu * 10) / 10;
     r.gpu = Math.min(100, Math.round(r.gpu * 10) / 10);
+    r.top = busiest(pids, ix);
     return r;
+}
+
+// The processes doing the most in a group, by name (a program with many
+// processes counts once): the system rows name them, so a busy
+// "background services" row says which program it is.
+function busiest(pids, ix) {
+    var by = {};
+    for (var i = 0; i < pids.length; i++) {
+        var p = ix.byPid[pids[i]];
+        var b = by[p.name] = by[p.name] || { name: p.name, cpu: 0, gpu: 0 };
+        b.cpu += p.cpu;
+        b.gpu += p.gpu;
+    }
+    var list = [];
+    for (var n in by) {
+        if (n.length && (by[n].gpu >= 1 || by[n].cpu >= 1))
+            list.push({ name: n, cpu: Math.round(by[n].cpu * 10) / 10, gpu: Math.min(100, Math.round(by[n].gpu * 10) / 10) });
+    }
+    list.sort(function (a, b) { return Math.max(b.gpu, b.cpu) - Math.max(a.gpu, a.cpu) || (a.name < b.name ? -1 : 1); });
+    return list.slice(0, 3);
 }
 
 // nameOf(entry) gives the app's name ("Vivaldi", "kitty"); the window
@@ -184,11 +205,11 @@ function rows(entries, procs, selfClass, nameOf, totals) {
     var sys = sum(own(root, ix, claimed, "system"), ix);
     var system = [
         { id: "system:desktop", titleKey: "taskManager.apps.desktop", icon: "modern-settings",
-          closable: false, shared: false, background: false, cpu: desk.cpu, gpu: desk.gpu, mem: desk.mem, io: desk.io, count: desk.count },
+          closable: false, shared: false, background: false, cpu: desk.cpu, gpu: desk.gpu, mem: desk.mem, io: desk.io, count: desk.count, top: desk.top },
         { id: "system:services", titleKey: "taskManager.apps.services", icon: "preferences-system",
-          closable: false, shared: false, background: true, cpu: bg.cpu, gpu: bg.gpu, mem: bg.mem, io: bg.io, count: bg.count },
+          closable: false, shared: false, background: true, cpu: bg.cpu, gpu: bg.gpu, mem: bg.mem, io: bg.io, count: bg.count, top: bg.top },
         { id: "system:root", titleKey: "taskManager.apps.root", icon: "system-run",
-          closable: false, shared: false, background: true, cpu: sys.cpu, gpu: sys.gpu, mem: sys.mem, io: sys.io, count: sys.count }
+          closable: false, shared: false, background: true, cpu: sys.cpu, gpu: sys.gpu, mem: sys.mem, io: sys.io, count: sys.count, top: sys.top }
     ];
     var t = totals || {};
     var counted = apps.filter(function (a) { return !a.shared; }).concat(system);

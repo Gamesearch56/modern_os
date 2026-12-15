@@ -60,6 +60,10 @@ ColumnLayout {
                 notes.push(I18n.t("taskManager.apps.sharedWith", { name: r.sharedWith }));
             if (r.detail)
                 notes.push(r.detail);
+            // A system row names its busiest programs (taskmgrModel.busiest).
+            for (const t of (r.top || []))
+                notes.push(t.gpu >= t.cpu ? I18n.t("taskManager.apps.topGpu", { name: t.name, value: Model.percent(t.gpu) })
+                                          : I18n.t("taskManager.apps.topCpu", { name: t.name, value: Model.percent(t.cpu) }));
             const data = {
                 rowId: r.id, title: r.titleKey ? I18n.t(r.titleKey) : r.title, subtitle: notes.join(" \u00b7 "),
                 icon: r.icon || "", iconUrl: r.iconUrl || "", dashes: !!r.shared || !!r.sharedWith,

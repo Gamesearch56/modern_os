@@ -2984,6 +2984,8 @@
       "services": "Background services",
       "root": "System processes",
       "empty": "No apps are running",
+      "topGpu": "{name} GPU {value}",
+      "topCpu": "{name} CPU {value}",
       "kernel": "Kernel and other",
       "summary": "{count} apps · CPU {cpu} · Memory {mem}",
       "summaryGpu": "{count} apps · CPU {cpu} · GPU {gpu} · Memory {mem}",

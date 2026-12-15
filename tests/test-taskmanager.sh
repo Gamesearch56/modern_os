@@ -15,7 +15,7 @@ if command -v node >/dev/null 2>&1; then
     if node - "$QS/Services/taskmgrModel.js" <<'JS'; then ok "model: ownership, sorting, figures, Leistung cards"; else FAIL=1; fi
 const fs = require("fs");
 const src = fs.readFileSync(process.argv[2], "utf8").replace(/^\.pragma library\s*/m, "");
-const M = new Function(src + "; return { rows, sorted, keepOrder, push, percent, bytes, rate, rateScale, categories, HISTORY };")();
+const M = new Function(src + "; return { rows, busiest, sorted, keepOrder, push, percent, bytes, rate, rateScale, categories, HISTORY };")();
 let fail = 0;
 const bad = (m) => { console.error("test-taskmanager: FAIL " + m); fail = 1; };
 const eq = (a, b, m) => JSON.stringify(a) === JSON.stringify(b) || bad(m + ": " + JSON.stringify(a) + " != " + JSON.stringify(b));
@@ -103,6 +103,11 @@ rc = M.rows([entries[1], entries[2]], over, "", null, { cpu: 90, gpu: 65, mem: 1
 eq(tot(rc)[1], 65, "too much GPU per app is scaled down to the machine's figure");
 eq(rc.apps.map(a => a.gpu), [30, 35], "evenly");
 eq(M.rows([entries[1]], procs, "", null, {}).system.map(x => x.id).indexOf("system:kernel"), -1, "no totals, no extra row");
+
+// A system row names its busiest programs, one entry per program name.
+const busy = M.busiest([1, 2, 3, 4], { byPid: { 1: { name: "Hyprland", cpu: 2, gpu: 30 }, 2: { name: "Hyprland", cpu: 1, gpu: 10 },
+    3: { name: "pipewire", cpu: 3, gpu: 0 }, 4: { name: "idle", cpu: 0.2, gpu: 0 } } });
+eq(busy, [{ name: "Hyprland", cpu: 3, gpu: 40 }, { name: "pipewire", cpu: 3, gpu: 0 }], "busiest programs of a group, idle ones left out");
 
 let h = [];
 for (let i = 0; i < 70; i++) h = M.push(h, i);
