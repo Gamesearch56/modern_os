@@ -199,6 +199,7 @@ Scope {
             Overlay {
                 id: overlay
                 anchors.fill: parent
+                screenName: win.screen ? String(win.screen.name || "") : ""
                 query: root.query
                 help: providers.help
                 results: root.results

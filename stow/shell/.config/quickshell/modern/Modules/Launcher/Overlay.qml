@@ -11,6 +11,9 @@ Item {
     property var help: []
     property var catalog: []
     property int currentIndex: 0
+    // The output this overlay is on: a drag out of it is placed from here
+    // (DockPlace), since the window under it does not name its screen.
+    property string screenName: ""
 
     signal queryEdited(string text)
     signal picked(int index)

@@ -46,6 +46,11 @@ QtObject {
 
     // Items live under the backing window, which has no screen. The dock
     // row carries the output name. Without it a bottom strip is drawn at y=0.
+    function panelScreenName(item: var): string {
+        const s = root._panelScreen(item);
+        return s ? String(s.name || "") : "";
+    }
+
     function _panelScreen(item: var): var {
         let node = item;
         while (node) {
@@ -74,7 +79,8 @@ QtObject {
         const zero = win.contentItem.mapToGlobal(0, 0);
         const m = win.margins;
         const strip = DockLayout.cross;
-        const screen = root._panelScreen(item);
+        // Last resort: the window's own place, where mapToGlobal knows it.
+        const screen = root._panelScreen(item) || (zero.x || zero.y ? root.screenAt(zero.x, zero.y) : null);
         const p = root.layerToScreen(screen, edge,
             m ? Number(m.left) || 0 : 0, m ? Number(m.top) || 0 : 0,
             m ? Number(m.right) || 0 : 0, m ? Number(m.bottom) || 0 : 0,
