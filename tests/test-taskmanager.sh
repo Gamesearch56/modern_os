@@ -92,6 +92,18 @@ const g = M.rows([entries[1], entries[2]], procs.map(p => p[0] === 201 ? p.conca
 eq(g.map(a => [a.title, a.gpu]), [["Vivaldi", 30], ["Steam", 100]], "GPU per app adds its processes, at most 100 %");
 eq(M.sorted(g, "gpu", true)[0].title, "Steam", "sort by GPU");
 
+// The rows add up to the machine's figures: the rest is "kernel and other",
+// an overshoot (graphics and compute overlapping) is scaled down evenly.
+const tot = (r2) => ["cpu", "gpu", "mem"].map(k => Math.round(r2.apps.concat(r2.system).reduce((a, x) => a + x[k], 0) * 10) / 10);
+let rc = M.rows([entries[1], entries[2]], procs, "", null, { cpu: 90, gpu: 50, mem: 10 * 1073741824 });
+eq(tot(rc), [90, 50, 10 * 1073741824], "apps and system rows add up to the total line");
+eq(rc.system[rc.system.length - 1].id, "system:kernel", "the rest is its own row");
+const over = procs.map(p => p[0] === 201 ? p.concat([60]) : p[0] === 303 ? p.concat([70]) : p);
+rc = M.rows([entries[1], entries[2]], over, "", null, { cpu: 90, gpu: 65, mem: 10 * 1073741824 });
+eq(tot(rc)[1], 65, "too much GPU per app is scaled down to the machine's figure");
+eq(rc.apps.map(a => a.gpu), [30, 35], "evenly");
+eq(M.rows([entries[1]], procs, "", null, {}).system.map(x => x.id).indexOf("system:kernel"), -1, "no totals, no extra row");
+
 let h = [];
 for (let i = 0; i < 70; i++) h = M.push(h, i);
 eq([h.length, h[0], h[59]], [M.HISTORY, 10, 69], "history keeps the last minute");
