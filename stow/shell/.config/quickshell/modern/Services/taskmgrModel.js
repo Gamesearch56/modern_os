@@ -15,7 +15,7 @@
 // it; one no app started goes to the "system processes" row.
 .pragma library
 
-var SHELL_NAMES = { "qs": true, "quickshell": true, ".quickshell-wra": true };
+var SHELL_NAMES = { "qs": true, "quickshell": true, ".quickshell-wra": true, ".quickshell-wrapped": true };
 var HISTORY = 60;
 
 function isShellWindow(entry) {
@@ -60,6 +60,34 @@ function claim(roots, ix, claimed, owner) {
                 claimed[k[j]] = owner;
                 stack.push(k[j]);
             }
+        }
+    }
+    return out;
+}
+
+// A launcher above an app's process belongs to it when it carries the
+// same name: Steam's window is steamwebhelper, under "steam", which also
+// runs fossilize_replay (shader caching) and the game reaper. Without
+// this they all landed in "background services".
+function family(name) {
+    return String(name || "").toLowerCase().replace(/\.(sh|bin)$/, "").replace(/[-_](bin|wrapper|launcher)$/, "");
+}
+
+function sameFamily(child, parent) {
+    var a = family(child), b = family(parent);
+    return a.length >= 4 && b.length >= 4 && (a.indexOf(b) === 0 || b.indexOf(a) === 0);
+}
+
+function climb(roots, ix, claimed, owner) {
+    var out = [];
+    for (var i = 0; i < roots.length; i++) {
+        var p = ix.byPid[roots[i]];
+        var up = p ? ix.byPid[p.ppid] : null;
+        while (up && up.pid > 1 && up.mine && claimed[up.pid] === undefined && sameFamily(p.name, up.name)) {
+            claimed[up.pid] = owner;
+            out.push(up.pid);
+            p = up;
+            up = ix.byPid[p.ppid];
         }
     }
     return out;
@@ -166,6 +194,9 @@ function rows(entries, procs, selfClass, nameOf, totals) {
         var k = order[n], ent = list[k];
         roots[k] = isShellWindow(ent) ? [] : own((ent.pids || []).concat(ent.pid ? [ent.pid] : []), ix, claimed, k);
     }
+    // After every app has its own pids, so no app climbs into another's.
+    for (n = 0; n < order.length; n++)
+        roots[order[n]] = roots[order[n]].concat(climb(roots[order[n]], ix, claimed, order[n]));
     var i, e;
     for (i = 0; i < list.length; i++) {
         e = list[i];
