@@ -101,7 +101,7 @@ Singleton {
         root.view = String(files.view || "grid");
     }
     function _spot(): var {
-        return { path: root.path, place: root.place, pick: (root.selected || []).slice() };
+        return { path: root.path, place: root.place, pick: (root.selected || []).slice(), search: FilesSearch.saved() };
     }
     function _arrive(kind: string, folder: string, pick: var) {
         const place = String(kind || "folder");

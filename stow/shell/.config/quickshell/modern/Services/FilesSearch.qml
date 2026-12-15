@@ -30,6 +30,7 @@ Singleton {
     signal dismiss()
     signal cleared()
     signal released()
+    signal resumed()
 
     property var _batch: []
     property bool _fresh: false
@@ -165,6 +166,23 @@ Singleton {
                 return folder;
         }
         return Paths.home;
+    }
+
+    // The search page as a back step: what was asked, and where.
+    function saved(): var {
+        return root.page && root.query.length ? { query: root.query, mode: root.mode, scope: root.scope, rootPath: root.rootPath } : null;
+    }
+
+    function resume(spot: var) {
+        if (!spot || !String(spot.query || "").length)
+            return;
+        root.mode = String(spot.mode || root.mode);
+        root.scope = String(spot.scope || "home");
+        root.rootPath = String(spot.rootPath || "");
+        root._pinned = true;
+        root._anchor = root._storageId(Files.path);
+        root.start(Files.path, String(spot.query), Files.showHidden, true);
+        root.resumed();
     }
 
     function openPage() {
