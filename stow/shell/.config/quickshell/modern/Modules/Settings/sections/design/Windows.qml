@@ -17,15 +17,7 @@ ColumnLayout {
     MField {
         labelKey: "settings.layouts.title"
         helpKey: "settings.layouts.hint"
-        MSegmented {
-            value: WorkspaceLayout.defaultLayout
-            model: [
-                { value: "dwindle", titleKey: "settings.layouts.dwindle" },
-                { value: "master", titleKey: "settings.layouts.master" },
-                { value: "scrolling", titleKey: "settings.layouts.scrolling" }
-            ]
-            onSelected: (v) => ConfigWrite.set("windows.layout", v)
-        }
+        LayoutCards {}
     }
     RowLayout {
         Layout.fillWidth: true
