@@ -89,28 +89,36 @@ function sum(pids, ix) {
     }
     r.cpu = Math.round(r.cpu * 10) / 10;
     r.gpu = Math.min(100, Math.round(r.gpu * 10) / 10);
-    r.top = busiest(pids, ix);
+    r.members = members(pids, ix);
     return r;
 }
 
-// The processes doing the most in a group, by name (a program with many
-// processes counts once): the system rows name them, so a busy
-// "background services" row says which program it is.
-function busiest(pids, ix) {
+// The processes of a row, one entry per program (a program with many
+// processes counts once, with how many), busiest first: what the row's
+// accordion lists, so a busy row shows which program it is.
+function members(pids, ix) {
     var by = {};
     for (var i = 0; i < pids.length; i++) {
         var p = ix.byPid[pids[i]];
-        var b = by[p.name] = by[p.name] || { name: p.name, cpu: 0, gpu: 0 };
+        var key = p.name || ("pid " + p.pid);
+        var b = by[key] = by[key] || { name: key, count: 0, cpu: 0, gpu: 0, mem: 0, io: 0 };
+        b.count += 1;
         b.cpu += p.cpu;
         b.gpu += p.gpu;
+        b.mem += p.mem;
+        b.io += p.io;
     }
     var list = [];
     for (var n in by) {
-        if (n.length && (by[n].gpu >= 1 || by[n].cpu >= 1))
-            list.push({ name: n, cpu: Math.round(by[n].cpu * 10) / 10, gpu: Math.min(100, Math.round(by[n].gpu * 10) / 10) });
+        var m = by[n];
+        m.cpu = Math.round(m.cpu * 10) / 10;
+        m.gpu = Math.min(100, Math.round(m.gpu * 10) / 10);
+        list.push(m);
     }
-    list.sort(function (a, b) { return Math.max(b.gpu, b.cpu) - Math.max(a.gpu, a.cpu) || (a.name < b.name ? -1 : 1); });
-    return list.slice(0, 3);
+    list.sort(function (a, b) {
+        return Math.max(b.gpu, b.cpu) - Math.max(a.gpu, a.cpu) || b.mem - a.mem || (a.name < b.name ? -1 : 1);
+    });
+    return list;
 }
 
 // nameOf(entry) gives the app's name ("Vivaldi", "kitty"); the window
@@ -173,6 +181,7 @@ function rows(entries, procs, selfClass, nameOf, totals) {
         if (!row.shared) {
             var s = sum(claim(roots[i], ix, claimed, i), ix);
             row.cpu = s.cpu; row.gpu = s.gpu; row.mem = s.mem; row.io = s.io; row.count = s.count;
+            row.members = s.members;
             // Its processes are gone: a window still lists so it can be
             // closed, a bare process row does not.
             if (!s.count && e.kind !== "window")
@@ -205,11 +214,11 @@ function rows(entries, procs, selfClass, nameOf, totals) {
     var sys = sum(own(root, ix, claimed, "system"), ix);
     var system = [
         { id: "system:desktop", titleKey: "taskManager.apps.desktop", icon: "modern-settings",
-          closable: false, shared: false, background: false, cpu: desk.cpu, gpu: desk.gpu, mem: desk.mem, io: desk.io, count: desk.count, top: desk.top },
+          closable: false, shared: false, background: false, cpu: desk.cpu, gpu: desk.gpu, mem: desk.mem, io: desk.io, count: desk.count, members: desk.members },
         { id: "system:services", titleKey: "taskManager.apps.services", icon: "preferences-system",
-          closable: false, shared: false, background: true, cpu: bg.cpu, gpu: bg.gpu, mem: bg.mem, io: bg.io, count: bg.count, top: bg.top },
+          closable: false, shared: false, background: true, cpu: bg.cpu, gpu: bg.gpu, mem: bg.mem, io: bg.io, count: bg.count, members: bg.members },
         { id: "system:root", titleKey: "taskManager.apps.root", icon: "system-run",
-          closable: false, shared: false, background: true, cpu: sys.cpu, gpu: sys.gpu, mem: sys.mem, io: sys.io, count: sys.count, top: sys.top }
+          closable: false, shared: false, background: true, cpu: sys.cpu, gpu: sys.gpu, mem: sys.mem, io: sys.io, count: sys.count, members: sys.members }
     ];
     var t = totals || {};
     var counted = apps.filter(function (a) { return !a.shared; }).concat(system);

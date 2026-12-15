@@ -15,7 +15,7 @@ if command -v node >/dev/null 2>&1; then
     if node - "$QS/Services/taskmgrModel.js" <<'JS'; then ok "model: ownership, sorting, figures, Leistung cards"; else FAIL=1; fi
 const fs = require("fs");
 const src = fs.readFileSync(process.argv[2], "utf8").replace(/^\.pragma library\s*/m, "");
-const M = new Function(src + "; return { rows, busiest, sorted, keepOrder, push, percent, bytes, rate, rateScale, categories, HISTORY };")();
+const M = new Function(src + "; return { rows, members, sorted, keepOrder, push, percent, bytes, rate, rateScale, categories, HISTORY };")();
 let fail = 0;
 const bad = (m) => { console.error("test-taskmanager: FAIL " + m); fail = 1; };
 const eq = (a, b, m) => JSON.stringify(a) === JSON.stringify(b) || bad(m + ": " + JSON.stringify(a) + " != " + JSON.stringify(b));
@@ -104,10 +104,13 @@ eq(tot(rc)[1], 65, "too much GPU per app is scaled down to the machine's figure"
 eq(rc.apps.map(a => a.gpu), [30, 35], "evenly");
 eq(M.rows([entries[1]], procs, "", null, {}).system.map(x => x.id).indexOf("system:kernel"), -1, "no totals, no extra row");
 
-// A system row names its busiest programs, one entry per program name.
-const busy = M.busiest([1, 2, 3, 4], { byPid: { 1: { name: "Hyprland", cpu: 2, gpu: 30 }, 2: { name: "Hyprland", cpu: 1, gpu: 10 },
-    3: { name: "pipewire", cpu: 3, gpu: 0 }, 4: { name: "idle", cpu: 0.2, gpu: 0 } } });
-eq(busy, [{ name: "Hyprland", cpu: 3, gpu: 40 }, { name: "pipewire", cpu: 3, gpu: 0 }], "busiest programs of a group, idle ones left out");
+// A row's accordion: one line per program, with how many processes, busiest first.
+const mem = M.members([1, 2, 3, 4], { byPid: { 1: { pid: 1, name: "Hyprland", cpu: 2, gpu: 30, mem: 100, io: 0 },
+    2: { pid: 2, name: "Hyprland", cpu: 1, gpu: 10, mem: 50, io: 5 }, 3: { pid: 3, name: "pipewire", cpu: 3, gpu: 0, mem: 20, io: 0 },
+    4: { pid: 4, name: "idle", cpu: 0, gpu: 0, mem: 900, io: 0 } } });
+eq(mem.map(m => [m.name, m.count, m.cpu, m.gpu, m.mem, m.io]),
+   [["Hyprland", 2, 3, 40, 150, 5], ["pipewire", 1, 3, 0, 20, 0], ["idle", 1, 0, 0, 900, 0]], "a row lists its programs, busiest first");
+eq(M.rows([entries[1]], procs, "", null, {}).system[1].members.length > 0, true, "system rows carry their programs");
 
 let h = [];
 for (let i = 0; i < 70; i++) h = M.push(h, i);

@@ -25,6 +25,16 @@ ColumnLayout {
     readonly property var all: TaskManager.apps.concat(TaskManager.system)
 
     ListModel { id: rows }
+    // Each row's processes (taskmgrModel.members) and which rows are open:
+    // kept here, by row id, so an open row stays open across samples.
+    property var members: ({})
+    property var open: ({})
+
+    function toggle(id: string) {
+        const next = Object.assign({}, root.open);
+        next[id] = !next[id];
+        root.open = next;
+    }
 
     signal navRequested()
 
@@ -48,6 +58,10 @@ ColumnLayout {
 
     function sync() {
         const want = root.all;
+        const lists = {};
+        for (const r of want)
+            lists[r.id] = r.members || [];
+        root.members = lists;
         for (let i = 0; i < want.length; i++) {
             const r = want[i];
             const system = r.id.indexOf("system:") === 0;
@@ -60,10 +74,6 @@ ColumnLayout {
                 notes.push(I18n.t("taskManager.apps.sharedWith", { name: r.sharedWith }));
             if (r.detail)
                 notes.push(r.detail);
-            // A system row names its busiest programs (taskmgrModel.busiest).
-            for (const t of (r.top || []))
-                notes.push(t.gpu >= t.cpu ? I18n.t("taskManager.apps.topGpu", { name: t.name, value: Model.percent(t.gpu) })
-                                          : I18n.t("taskManager.apps.topCpu", { name: t.name, value: Model.percent(t.cpu) }));
             const data = {
                 rowId: r.id, title: r.titleKey ? I18n.t(r.titleKey) : r.title, subtitle: notes.join(" \u00b7 "),
                 icon: r.icon || "", iconUrl: r.iconUrl || "", dashes: !!r.shared || !!r.sharedWith,
@@ -164,6 +174,9 @@ ColumnLayout {
                         next.forceActiveFocus();
                 }
                 gpuKnown: TaskManagerStats.now.gpuProcs === true
+                processes: root.members[rowId] || []
+                expanded: !!root.open[rowId]
+                onToggleRequested: root.toggle(rowId)
                 onEndRequested: (id) => TaskManager.ask(root.rowById(id))
             }
         }
