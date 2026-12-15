@@ -1876,7 +1876,7 @@
       "badRegex": "This is not a valid regular expression",
       "badRegexHint": "Check the pattern between the slashes, for example /^IMG_\\d+/",
       "names": "Names",
-      "contents": "Contents",
+      "contents": "Search file contents",
       "where": "Search in",
       "folder": "This folder",
       "home": "Home",

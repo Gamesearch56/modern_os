@@ -63,6 +63,12 @@ Singleton {
         proc.running = true;
     }
 
+    // Names, or what is written inside text files.
+    function setMode(next: string) {
+        root.mode = next === "contents" ? "contents" : "names";
+        if (root.query.length) root.start(Files.path, root.query, Files.showHidden, root.page);
+    }
+
     function choose(scope: string, path: string, folder: string, hidden: bool) {
         root._apply(scope, path, folder, hidden);
         const id = root._storageId(folder);

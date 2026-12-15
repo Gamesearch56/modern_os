@@ -85,6 +85,25 @@ MIconButton {
                     }
                 }
             }
+
+            MDivider {
+                width: column.width
+                height: Tokens.stroke.hairline
+            }
+
+            // Look inside text files instead of at their names.
+            MListItem {
+                width: column.width
+                height: implicitHeight
+                compact: true
+                iconName: "text-x-generic"
+                titleKey: "files.search.contents"
+                selected: FilesSearch.mode === "contents"
+                onClicked: {
+                    FilesSearch.setMode(FilesSearch.mode === "contents" ? "names" : "contents");
+                    menu.open = false;
+                }
+            }
         }
     }
 }

@@ -1876,7 +1876,7 @@
       "badRegex": "Das ist kein gültiger regulärer Ausdruck",
       "badRegexHint": "Prüfe das Muster zwischen den Schrägstrichen, zum Beispiel /^IMG_\\d+/",
       "names": "Namen",
-      "contents": "Inhalt",
+      "contents": "Dateiinhalte durchsuchen",
       "where": "Suchen in",
       "folder": "Dieser Ordner",
       "home": "Persönlicher Ordner",

@@ -4,7 +4,6 @@ import json
 import os
 import re
 import stat
-import subprocess
 import sys
 import time
 from collections import deque
@@ -358,51 +357,103 @@ def cmd_names(scope, folder, query, hidden, near=""):
     publish(True)
 
 
-def cmd_contents(scope, folder, query, hidden):
-    root = root_for(scope, folder)
-    cmd = ["grep", "-R", "-n", "-I", "--binary-files=without-match"]
-    if hidden != "1":
-        cmd.append("--exclude-dir=.*")
-    if scope == "computer":
-        for path in SKIP:
-            cmd.append("--exclude-dir=" + os.path.basename(path))
-    rx = regex_of(query)
-    if rx is None:
-        cmd.extend(["-F", "-i", "-e", query, "--", root])
-    else:
-        cmd.extend(["-P", "-i", "-e", rx.pattern, "--", root])
-    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
-    found = 0
+# Content search reads text files itself, so it walks in the same order as
+# the name search and stops at once; big and binary files are skipped.
+TEXT_CAP = 16 * 1024 * 1024
+BINARY_PEEK = 8192
+
+
+def text_hit(path, rx):
     try:
-        for line in proc.stdout:
-            path, sep, rest = line.rstrip("\n").partition(":")
-            if sep != ":" or not path.startswith("/"):
-                continue
-            if skipped(scope, path):
-                continue
-            number, sep2, text = rest.partition(":")
-            if not os.access(path, os.R_OK):
+        with open(path, "rb") as fh:
+            head = fh.read(BINARY_PEEK)
+            if b"\0" in head:
+                return None
+            data = head + fh.read(TEXT_CAP)
+    except OSError:
+        return None
+    text = data.decode("utf-8", "replace")
+    found = rx.search(text)
+    if found is None:
+        return None
+    begin = text.rfind("\n", 0, found.start()) + 1
+    stop = text.find("\n", found.end())
+    line = text[begin:stop if stop >= 0 else len(text)].strip()
+    return text.count("\n", 0, found.start()) + 1, line[:200]
+
+
+def cmd_contents(scope, folder, query, hidden, near=""):
+    rx = regex_of(query) or re.compile(re.escape(query.strip()), re.IGNORECASE)
+    show_hidden = hidden == "1"
+    roots = search_roots(scope, folder)
+    try:
+        near_path = safe.clean(near) if near else ""
+    except safe.Refuse:
+        near_path = ""
+    if near_path and not (os.path.isdir(near_path) and any(inside(near_path, r) for r in roots)):
+        near_path = ""
+    seen = set()
+    found = 0
+    visits = 0
+
+    def scan(current, depth, queue):
+        nonlocal found
+        try:
+            listing = os.scandir(current)
+        except OSError:
+            return
+        with listing:
+            items = sorted(listing, key=lambda item: item.name.casefold())
+        for item in items:
+            if found >= CAP:
+                return
+            if skipped(scope, item.path) or (item.name.startswith(".") and not show_hidden):
                 continue
             try:
-                st = os.lstat(path)
+                if item.is_dir(follow_symlinks=False):
+                    if item.name not in SKIP_DOWN:
+                        queue.append((item.path, depth + 1))
+                    continue
+                if not item.is_file(follow_symlinks=False):
+                    continue
+                st = item.stat(follow_symlinks=False)
             except OSError:
                 continue
-            row = hit_row(
-                path,
-                os.path.basename(path) or path,
-                False,
-                st,
-                0,
-                number if sep2 == ":" else "",
-            )
-            row["text"] = text if sep2 == ":" else rest
+            if st.st_size > TEXT_CAP or not os.access(item.path, os.R_OK):
+                continue
+            hit = text_hit(item.path, rx)
+            if hit is None:
+                continue
+            score = 100 - min(depth, 40)
+            if near_path and os.path.dirname(item.path) == near_path:
+                score += HERE_BONUS
+            elif near_path and inside(item.path, near_path):
+                score += UNDER_BONUS
+            row = hit_row(item.path, item.name, False, st, score, str(hit[0]))
+            row["text"] = hit[1]
+            row["q"] = query
             emit_line(row)
             found += 1
-            if found >= CAP:
-                proc.kill()
-                break
-    finally:
-        proc.wait()
+
+    def walk(queue, cap):
+        nonlocal visits
+        while queue and visits < cap and found < CAP:
+            current, depth = queue.popleft()
+            if current in seen or skipped(scope, current):
+                continue
+            seen.add(current)
+            visits += 1
+            scan(current, depth, queue)
+
+    queue = deque()
+    if near_path:
+        seen.add(near_path)
+        visits += 1
+        scan(near_path, 0, queue)
+        walk(queue, NEAR_CAP)
+    for root in roots:
+        queue.append((root, 0))
+    walk(queue, DIR_CAP)
 
 
 def main(argv):
@@ -419,7 +470,7 @@ def main(argv):
         if argv[1] == "names":
             cmd_names(scope, folder, query, hidden, near)
         else:
-            cmd_contents(scope, folder, query, hidden)
+            cmd_contents(scope, folder, query, hidden, near)
     except safe.Refuse as exc:
         fail(exc.reason)
 

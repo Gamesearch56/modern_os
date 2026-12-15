@@ -635,6 +635,20 @@ if ! "$SEARCH" names --root "$HOME" --scope home --query '/([a/' >/dev/null 2>"$
 else
     err "bad regex: $(cat "$TMP/rx.err")"
 fi
+printf 'nothing\nThe Budget (2026) is final\n' >"$HOME/proj/notes.txt"
+printf 'budget (2026) too\n' >"$HOME/far/deep/old.md"
+printf 'budget (2026)\0bin' >"$HOME/proj/blob.bin"
+"$SEARCH" contents --root "$HOME" --scope home --near "$HOME/proj" --query 'budget (2026)' >"$TMP/con.json"
+if python3 - "$TMP/con.json" "$HOME" <<'PY'
+import json, sys
+rows = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
+got = [(r["path"][len(sys.argv[2]) + 1:], r["line"], r["text"]) for r in rows]
+assert got == [("proj/notes.txt", "2", "The Budget (2026) is final"), ("far/deep/old.md", "1", "budget (2026) too")], got
+assert rows[0]["score"] > rows[1]["score"], rows
+PY
+then ok "content search: open folder first, words as typed, binary files skipped"; else err "contents: $(cat "$TMP/con.json")"; fi
+"$SEARCH" contents --root "$HOME" --scope home --near "$HOME/proj" --query '/budget \(\d+\) is/' >"$TMP/conrx.json"
+if [ "$(grep -c . "$TMP/conrx.json")" = 1 ] && grep -q 'notes.txt' "$TMP/conrx.json"; then ok "content search takes a regex"; else err "contents regex: $(cat "$TMP/conrx.json")"; fi
 rm -rf "$HOME/far" "$HOME/proj"
 
 mkdir -p "$TMP/vol"
