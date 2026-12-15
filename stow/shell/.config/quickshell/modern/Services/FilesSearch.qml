@@ -272,7 +272,10 @@ Singleton {
             id: errBuf
             onStreamFinished: {
                 const text = String(this.text || "").trim();
-                if (text.length)
+                // A /pattern/ that is no valid regular expression.
+                if (text === "regex")
+                    Notifications.toast(I18n.t("files.search.badRegex"), I18n.t("files.search.badRegexHint"), "");
+                else if (text.length)
                     Logger.warn("Files", text.split("\n")[0]);
             }
         }

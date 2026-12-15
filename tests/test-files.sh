@@ -608,6 +608,35 @@ else
     err "file-manager bus path check failed"
 fi
 
+# Search: the open folder first (painted on its own, at once), then what
+# lies under it, then the rest; /…/ is a regular expression.
+mkdir -p "$HOME/far/deep" "$HOME/proj/sub"
+for f in far/deep proj proj/sub; do printf 'x\n' >"$HOME/$f/report.txt"; done
+printf 'x\n' >"$HOME/proj/IMG_2024.jpg"; printf 'x\n' >"$HOME/proj/IMG_old.jpg"
+"$SEARCH" names --root "$HOME" --scope home --near "$HOME/proj" --query report >"$TMP/tier.json"
+if python3 - "$TMP/tier.json" "$HOME" <<'PY'
+import json, sys
+lines = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
+home = sys.argv[2]
+first = [r["path"] for r in lines[0]["replace"]]
+assert first == [home + "/proj/report.txt"], first
+last = [r["path"] for r in lines[-1]["replace"] if r["name"] == "report.txt"]
+assert last == [home + "/proj/report.txt", home + "/proj/sub/report.txt", home + "/far/deep/report.txt"], last
+PY
+then ok "search finds the open folder first, then under it, then the rest"; else err "search tiers: $(cat "$TMP/tier.json")"; fi
+"$SEARCH" names --root "$HOME" --scope home --near "$HOME/proj" --query '/^img_\d{4}\.jpg$/' >"$TMP/rx.json"
+if python3 -c 'import json,sys; rows=[json.loads(l) for l in open(sys.argv[1]) if l.strip()][-1]["replace"]; assert [r["name"] for r in rows]==["IMG_2024.jpg"], rows' "$TMP/rx.json"; then
+    ok "regex search (/…/) matches names, case ignored"
+else
+    err "regex: $(cat "$TMP/rx.json")"
+fi
+if ! "$SEARCH" names --root "$HOME" --scope home --query '/([a/' >/dev/null 2>"$TMP/rx.err" && grep -qx regex "$TMP/rx.err"; then
+    ok "a broken regex is refused, not searched"
+else
+    err "bad regex: $(cat "$TMP/rx.err")"
+fi
+rm -rf "$HOME/far" "$HOME/proj"
+
 mkdir -p "$TMP/vol"
 printf 'x\n' >"$TMP/vol/portable.txt"
 "$SEARCH" names --root "$TMP/vol" --scope folder --query portable >"$TMP/vol.json"

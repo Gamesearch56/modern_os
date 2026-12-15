@@ -1873,6 +1873,8 @@
       "tb": "TB"
     },
     "search": {
+      "badRegex": "This is not a valid regular expression",
+      "badRegexHint": "Check the pattern between the slashes, for example /^IMG_\\d+/",
       "names": "Names",
       "contents": "Contents",
       "where": "Search in",
