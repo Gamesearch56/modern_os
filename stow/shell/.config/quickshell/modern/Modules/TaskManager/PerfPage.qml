@@ -31,6 +31,15 @@ RowLayout {
         diskRead: TaskManagerStats.diskRead, diskWrite: TaskManagerStats.diskWrite,
         netDown: TaskManagerStats.netDown, netUp: TaskManagerStats.netUp
     }, { cpu: Diagnostics.cpu, gpu: Diagnostics.gpu, details: Diagnostics.details })
+    // The cards come from the ids, which change only when a part appears
+    // or goes: built from `cats` itself, every sample (each second) made
+    // new cards and the one under the pointer lost its hover.
+    readonly property string _idKey: root.cats.map(c => c.id).join(",")
+    readonly property var _ids: root._idKey.split(",")
+    function catOf(id: string): var {
+        return root.cats.find(c => c.id === id) || ({});
+    }
+
     readonly property var current: {
         for (let i = 0; i < root.cats.length; i++) {
             if (root.cats[i].id === TaskManager.category)
@@ -53,14 +62,14 @@ RowLayout {
 
             Repeater {
                 id: cards
-                model: root.cats
+                model: root._ids
                 PerfCard {
                     required property var modelData
                     required property int index
                     Layout.fillWidth: true
-                    cat: modelData
-                    selected: root.current && root.current.id === modelData.id
-                    onClicked: TaskManager.category = modelData.id
+                    cat: root.catOf(modelData)
+                    selected: root.current && root.current.id === modelData
+                    onClicked: TaskManager.category = modelData
                     Keys.onLeftPressed: root.navRequested()
                     onMoveRequested: (delta) => {
                         const n = Math.max(0, Math.min(root.cats.length - 1, index + delta));
