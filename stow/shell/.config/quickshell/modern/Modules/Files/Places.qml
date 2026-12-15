@@ -97,7 +97,7 @@ Flickable {
                     iconName: modelData.phone ? "phone" : removable ? "drive-removable-media" : "drive-harddisk"
                     titleValue: String(modelData.title || modelData.name || "")
                     selected: !FilesSearch.active && Files.place === "folder" && (modelData.phone ? root._onPhone(modelData.phone) : mount.length > 0 && mount === Files.path)
-                    onClicked: { root.forceActiveFocus(); if (modelData.phone) PhoneConnect.browse(modelData.phone); else Files.go(mount, true); }
+                    onClicked: { root._leaveSearch(); if (modelData.phone) PhoneConnect.browse(modelData.phone); else Files.go(mount, true); }
                     onRightClicked: (x, y) => {
                         const p = root._at(diskRow, x, y);
                         Files.openMenu(modelData.phone ? "phone" : "disk", mount, String(modelData.phone || modelData.name || ""), p.x, p.y);
@@ -231,17 +231,17 @@ Flickable {
         return rows;
     }
 
+    // A place click leaves the search page, also for the folder it was started in.
+    function _leaveSearch() { root.forceActiveFocus(); if (FilesSearch.active) FilesSearch.requestClear(); }
     // Inside the phone's mount: /run/user/<uid>/<device id>/…
     function _onPhone(id: string): bool { return Files.path.indexOf("/" + id + "/") >= 0 || Files.path.endsWith("/" + id); }
 
     function _current(row: var): bool {
-        if (["favorites", "recent", "trash", "network"].indexOf(row.kind) >= 0)
-            return Files.place === row.kind;
-        return Files.place === "folder" && row.path === Files.path;
+        return ["favorites", "recent", "trash", "network"].indexOf(row.kind) >= 0 ? Files.place === row.kind : Files.place === "folder" && row.path === Files.path;
     }
 
     function _open(row) {
-        root.forceActiveFocus();
+        root._leaveSearch();
         const kind = String(row.kind || "");
         if (kind === "recent" || kind === "trash" || kind === "network" || kind === "favorites") {
             Files.showPlace(kind);

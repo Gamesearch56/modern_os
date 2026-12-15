@@ -93,7 +93,7 @@ Scope {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.top: searchHead.bottom
-                                anchors.topMargin: FilesSearch.active ? Tokens.spacing.md : 0
+                                anchors.topMargin: FilesSearch.active ? Tokens.spacing.md / 2 : 0
                                 anchors.bottom: parent.bottom
                                 anchors.bottomMargin: choose.reserve
                                 visible: Files.view === "grid"
@@ -103,7 +103,7 @@ Scope {
                                 anchors.left: parent.left
                                 anchors.right: parent.right
                                 anchors.top: searchHead.bottom
-                                anchors.topMargin: FilesSearch.active ? Tokens.spacing.md : 0
+                                anchors.topMargin: FilesSearch.active ? Tokens.spacing.md / 2 : 0
                                 anchors.bottom: parent.bottom
                                 anchors.bottomMargin: choose.reserve
                                 visible: Files.view === "list"
