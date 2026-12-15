@@ -1,6 +1,6 @@
 // Name search keeps the best matches and replaces the list as the walk
-// finds better ones. Content search still uses grep. The process is
-// killed when the query changes.
+// finds better ones; content search reads text files in the same order.
+// The process is killed when the query changes.
 pragma Singleton
 
 import Quickshell
@@ -34,12 +34,15 @@ Singleton {
 
     property var _batch: []
     property bool _fresh: false
+    // The walk ran to its end: these results can stand in for a rerun.
+    property bool _done: false
 
     function start(folder: string, text: string, hidden: bool, showPage: bool) {
         root.query = String(text || "");
         root.results = [];
         root._batch = [];
         root._fresh = false;
+        root._done = false;
         paint.stop();
         if (!root.query.length) {
             root.stop();
@@ -144,9 +147,7 @@ Singleton {
                     best = mount;
             }
         }
-        if (!best.length)
-            return null;
-        return { scope: "folder", path: best };
+        return best.length ? { scope: "folder", path: best } : null;
     }
 
     Connections {
@@ -162,8 +163,7 @@ Singleton {
     }
 
     function _where(folder: string): string {
-        if (root.scope === "computer")
-            return "/";
+        if (root.scope === "computer") return "/";
         if (root.scope === "folder") {
             const picked = String(root.rootPath || "");
             if (picked.charAt(0) === "/")
@@ -176,7 +176,9 @@ Singleton {
 
     // The search page as a back step: what was asked, and where.
     function saved(): var {
-        return root.page && root.query.length ? { query: root.query, mode: root.mode, scope: root.scope, rootPath: root.rootPath } : null;
+        if (!root.page || !root.query.length) return null;
+        return { query: root.query, mode: root.mode, scope: root.scope, rootPath: root.rootPath, hidden: Files.showHidden,
+                 results: root._done ? (root.results || []).slice() : null };
     }
 
     function resume(spot: var) {
@@ -187,15 +189,18 @@ Singleton {
         root.rootPath = String(spot.rootPath || "");
         root._pinned = true;
         root._anchor = root._storageId(Files.path);
-        root.start(Files.path, String(spot.query), Files.showHidden, true);
+        if (Array.isArray(spot.results) && spot.hidden === Files.showHidden) {
+            // A finished search comes back as it was, without walking again.
+            root.stop();
+            root.query = String(spot.query); root.results = spot.results;
+            root._done = true; root.page = true; root.active = true;
+        } else
+            root.start(Files.path, String(spot.query), Files.showHidden, true);
         root.resumed();
     }
 
     function openPage() {
-        if (!root.query.length)
-            return;
-        root.page = true;
-        root.active = true;
+        if (root.query.length) { root.page = true; root.active = true; }
     }
 
     function stop() {
@@ -209,18 +214,9 @@ Singleton {
         root._fresh = false;
     }
 
-    function requestDismiss() {
-        root.dismiss();
-    }
-
-    function requestClear() {
-        root.stop();
-        root.cleared();
-    }
-
-    function requestRelease() {
-        root.released();
-    }
+    function requestDismiss() { root.dismiss(); }
+    function requestClear() { root.stop(); root.cleared(); }
+    function requestRelease() { root.released(); }
 
     function _push(line: string) {
         const text = String(line || "").trim();
@@ -285,6 +281,6 @@ Singleton {
                     Logger.warn("Files", text.split("\n")[0]);
             }
         }
-        onExited: root._flush()
+        onExited: (code) => { root._flush(); root._done = code === 0 && root.query.length > 0; }
     }
 }
