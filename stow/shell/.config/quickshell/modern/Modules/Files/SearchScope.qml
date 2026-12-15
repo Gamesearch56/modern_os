@@ -98,10 +98,11 @@ MIconButton {
                 compact: true
                 iconName: "text-x-generic"
                 titleKey: "files.search.contents"
-                selected: FilesSearch.mode === "contents"
-                onClicked: {
-                    FilesSearch.setMode(FilesSearch.mode === "contents" ? "names" : "contents");
-                    menu.open = false;
+                onClicked: FilesSearch.setMode(FilesSearch.mode === "contents" ? "names" : "contents")
+                MSwitch {
+                    compact: true
+                    checked: FilesSearch.mode === "contents"
+                    onToggled: (on) => FilesSearch.setMode(on ? "contents" : "names")
                 }
             }
         }
