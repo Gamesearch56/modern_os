@@ -34,9 +34,9 @@ else
 fi
 # An app of its own opens on the hidden workspace from the start (exec
 # rule); a Vivaldi web app does not (its class rule does that).
-if printf '%s\n' "$out" | grep -q 'modern-launch some-tool \[special:background silent\]$' \
+if printf '%s\n' "$out" | grep -q 'env MODERN_LAUNCH_QUIET=1 .*modern-launch some-tool \[special:background silent\]$' \
     && ! printf '%s\n' "$out" | grep -q 'vivaldi --app=.*\[special'; then
-    echo "test-session-autostart: ok other apps open hidden from the start, web apps by their class"
+    echo "test-session-autostart: ok other apps open hidden and quiet (no dock bounce), web apps by their class"
 else
     echo "test-session-autostart: FAIL exec rules: $out" >&2
     FAIL=1

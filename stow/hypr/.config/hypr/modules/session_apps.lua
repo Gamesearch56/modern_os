@@ -228,7 +228,10 @@ local function mark_spawn(name)
 end
 
 local function launch_name(name)
-    local cmd = direct_app[name] or (paths.modern_launch .. " " .. name)
+    -- MODERN_LAUNCH_QUIET: a start out of sight is no launch the user
+    -- waits for, so the dock icon does not bounce and the pointer does
+    -- not turn busy (modern-launch arm_busy).
+    local cmd = direct_app[name] or ("env MODERN_LAUNCH_QUIET=1 " .. paths.modern_launch .. " " .. name)
     pin_background()
     mark_spawn(name)
     -- Vivaldi: no process rule. The decryption warning has no app class;
