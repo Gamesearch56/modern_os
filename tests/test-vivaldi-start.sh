@@ -73,7 +73,8 @@ else
     err "later start: $(cat "$TMP/log")"
 fi
 
-if grep -q 'pgrep -u "$(id -u)" -x vivaldi-bin' "$ROOT/scripts/lib/vivaldi-prefs.sh"; then
+# shellcheck disable=SC2016 # the literal text in the file
+if grep -Fq 'pgrep -u "$(id -u)" -x vivaldi-bin' "$ROOT/scripts/lib/vivaldi-prefs.sh"; then
     ok "the browser is vivaldi-bin, not a script named vivaldi"
 else
     err "vivaldi_is_running must look for vivaldi-bin only"

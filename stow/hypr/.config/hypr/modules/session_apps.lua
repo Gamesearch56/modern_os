@@ -191,8 +191,20 @@ local function mark_spawn(name)
     end
 end
 
+-- What login autostart did and when (~/.local/state/modern/autostart.log).
+local function note(text)
+    local home = os.getenv("HOME") or ""
+    local dir = (os.getenv("XDG_STATE_HOME") or (home .. "/.local/state")) .. "/modern"
+    local f = io.open(dir .. "/autostart.log", "a")
+    if f then
+        f:write(os.date("%Y-%m-%dT%H:%M:%S") .. " " .. text .. "\n")
+        f:close()
+    end
+end
+
 local function launch_name(name)
     local cmd = direct_app[name] or (paths.modern_launch .. " " .. name)
+    note("start " .. name .. ": " .. cmd)
     pin_background()
     mark_spawn(name)
     -- Do not pin every window of this process. The decryption warning has
@@ -270,6 +282,9 @@ local function start_apps()
     local delay = 0
     for _, id in ipairs(list) do
         local name = match.stem(id)
+        if name ~= "" and not desktop_present(name) then
+            note("skip " .. name .. ": no " .. name .. ".desktop")
+        end
         if name ~= "" and desktop_present(name) then
             local wait = delay
             if wait <= 0 then
@@ -317,7 +332,9 @@ local bus_tries = 0
 local function start_when_ready()
     bus_tries = bus_tries + 1
     -- 10 s at most: an offline login still gets its apps.
-    if (notifier_ready() and network_ready()) or bus_tries >= 40 then
+    local notes, net = notifier_ready(), network_ready()
+    if (notes and net) or bus_tries >= 40 then
+        note("login: notifications " .. tostring(notes) .. ", network " .. tostring(net) .. " after " .. bus_tries .. " tries")
         start_apps()
         return
     end
