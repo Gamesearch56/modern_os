@@ -74,5 +74,16 @@ hl.on("hyprland.start", function()
     -- then restores it — other apps stay on the default policy.
     hl.exec_cmd("sh -lc 'command -v gamemoded >/dev/null 2>&1 || exit 0; pgrep -u \"$USER\" -x gamemoded >/dev/null || gamemoded -d'")
 
-    require("modules.session_apps").on_start()
+    -- A failing load would otherwise drop login autostart without a word.
+    local ok, err = pcall(function()
+        require("modules.session_apps").on_start()
+    end)
+    if not ok then
+        local home = os.getenv("HOME") or ""
+        local f = io.open((os.getenv("XDG_STATE_HOME") or (home .. "/.local/state")) .. "/modern/autostart.log", "a")
+        if f then
+            f:write(os.date("%Y-%m-%dT%H:%M:%S") .. " session_apps failed: " .. tostring(err) .. "\n")
+            f:close()
+        end
+    end
 end)

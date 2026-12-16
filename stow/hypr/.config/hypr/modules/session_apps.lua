@@ -16,6 +16,44 @@ end
 local M = {}
 local shutting_down = false
 
+-- What login autostart did and when (~/.local/state/modern/autostart.log).
+local function note(text)
+    local home = os.getenv("HOME") or ""
+    local dir = (os.getenv("XDG_STATE_HOME") or (home .. "/.local/state")) .. "/modern"
+    local f = io.open(dir .. "/autostart.log", "a")
+    if f then
+        f:write(os.date("%Y-%m-%dT%H:%M:%S") .. " " .. text .. "\n")
+        f:close()
+    end
+end
+
+note("session_apps loaded")
+
+-- A timer handle that nothing holds on to can be collected before it
+-- fires, and its callback then never runs: at login only the first app
+-- (started without a timer) opened, and the network wait, which re-arms
+-- itself, started nothing at all. Every timer here is kept until it ran.
+local function after(ms, fn, what)
+    if not hl.timer then
+        fn()
+        return
+    end
+    local keep = _G.__modern_as_timers
+    if type(keep) ~= "table" then
+        keep = {}
+        _G.__modern_as_timers = keep
+    end
+    local slot = {}
+    keep[slot] = true
+    slot.handle = hl.timer(function()
+        keep[slot] = nil
+        if what then
+            note("timer " .. what .. " fired")
+        end
+        fn()
+    end, { timeout = ms, type = "oneshot" })
+end
+
 local function pin_background()
     if workspaces.pin_background then
         workspaces.pin_background()
@@ -182,24 +220,11 @@ local function mark_spawn(name)
         _G.__modern_as_spawn = t
     end
     t[name] = true
-    if hl.timer then
-        hl.timer(function()
-            if type(_G.__modern_as_spawn) == "table" then
-                _G.__modern_as_spawn[name] = nil
-            end
-        end, { timeout = 20000, type = "oneshot" })
-    end
-end
-
--- What login autostart did and when (~/.local/state/modern/autostart.log).
-local function note(text)
-    local home = os.getenv("HOME") or ""
-    local dir = (os.getenv("XDG_STATE_HOME") or (home .. "/.local/state")) .. "/modern"
-    local f = io.open(dir .. "/autostart.log", "a")
-    if f then
-        f:write(os.date("%Y-%m-%dT%H:%M:%S") .. " " .. text .. "\n")
-        f:close()
-    end
+    after(20000, function()
+        if type(_G.__modern_as_spawn) == "table" then
+            _G.__modern_as_spawn[name] = nil
+        end
+    end)
 end
 
 local function launch_name(name)
@@ -248,12 +273,8 @@ local function retry_background()
 end
 
 local function arm_background_retries()
-    if not hl.timer then
-        retry_background()
-        return
-    end
     for _, wait in ipairs({ 600, 1800, 4500 }) do
-        hl.timer(retry_background, { timeout = wait, type = "oneshot" })
+        after(wait, retry_background)
     end
 end
 
@@ -286,15 +307,12 @@ local function start_apps()
             note("skip " .. name .. ": no " .. name .. ".desktop")
         end
         if name ~= "" and desktop_present(name) then
-            local wait = delay
-            if wait <= 0 then
+            if delay <= 0 then
                 launch_name(name)
-            elseif hl.timer then
-                hl.timer(function()
-                    launch_name(name)
-                end, { timeout = wait, type = "oneshot" })
             else
-                launch_name(name)
+                after(delay, function()
+                    launch_name(name)
+                end, "start " .. name)
             end
             delay = delay + 200
         end
@@ -329,29 +347,43 @@ end
 
 local bus_tries = 0
 
-local function start_when_ready()
+-- An error inside a timer callback is dropped without a word, and the
+-- apps then never start: every step runs guarded, and an error is noted
+-- and the apps start anyway.
+local function guarded(what, fn)
+    local ok, err = xpcall(fn, debug and debug.traceback or tostring)
+    if not ok then
+        note(what .. " failed: " .. tostring(err))
+    end
+    return ok
+end
+
+local function start_apps_guarded()
+    note("starting apps: " .. table.concat(autostart_ids(), ", "))
+    guarded("start_apps", start_apps)
+end
+
+local start_when_ready
+start_when_ready = function()
     bus_tries = bus_tries + 1
+    local notes, net = false, true
+    guarded("notifier check", function() notes = notifier_ready() end)
+    guarded("network check", function() net = network_ready() end)
+    if bus_tries == 1 or bus_tries % 8 == 0 then
+        note("try " .. bus_tries .. ": notifications " .. tostring(notes) .. ", network " .. tostring(net))
+    end
     -- 10 s at most: an offline login still gets its apps.
-    local notes, net = notifier_ready(), network_ready()
     if (notes and net) or bus_tries >= 40 then
-        note("login: notifications " .. tostring(notes) .. ", network " .. tostring(net) .. " after " .. bus_tries .. " tries")
-        start_apps()
+        start_apps_guarded()
         return
     end
-    if hl.timer then
-        hl.timer(start_when_ready, { timeout = 250, type = "oneshot" })
-    else
-        start_apps()
-    end
+    after(250, start_when_ready)
 end
 
 function M.on_start()
-    pin_background()
-    if hl.timer then
-        hl.timer(start_when_ready, { timeout = 250, type = "oneshot" })
-    else
-        start_apps()
-    end
+    note("on_start (timer " .. tostring(hl.timer ~= nil) .. ")")
+    guarded("pin_background", pin_background)
+    after(250, start_when_ready, "first readiness check")
 end
 
 if hl.on and not _G.__modern_session_hooked then
