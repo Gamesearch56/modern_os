@@ -299,11 +299,25 @@ local function notifier_ready()
     return s:match("^0$") ~= nil
 end
 
+-- Mail, calendar and WhatsApp are web pages: opened before the network
+-- is up, Proton shows "Es ist ein Problem aufgetreten" and stays there.
+-- A default route is the sign that a connection is up.
+local function network_ready()
+    local ok_f, f = pcall(io.popen, "ip route show default 2>/dev/null", "r")
+    if not ok_f or not f then
+        return true
+    end
+    local s = f:read("*a") or ""
+    f:close()
+    return s:match("%S") ~= nil
+end
+
 local bus_tries = 0
 
 local function start_when_ready()
     bus_tries = bus_tries + 1
-    if notifier_ready() or bus_tries >= 40 then
+    -- 10 s at most: an offline login still gets its apps.
+    if (notifier_ready() and network_ready()) or bus_tries >= 40 then
         start_apps()
         return
     end
