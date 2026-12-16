@@ -7,7 +7,8 @@ import "../../"
 
 // Privacy dot (Services/PrivacyWatch): shown by the bar itself, first in
 // the right island, only while the microphone, a camera or the screen is
-// in use. One small icon per kind with a dot; a click lists which apps.
+// in use. One small icon per kind with a dot; a click lists which apps,
+// and a click on an app brings up its window (PrivacyWatch.reveal).
 Item {
     id: root
     property var barScreen: null
@@ -19,6 +20,17 @@ Item {
         { on: PrivacyWatch.camera, icon: "camera-web-symbolic", key: "camera", apps: PrivacyWatch.cameraApps },
         { on: PrivacyWatch.screen, icon: "video-display-symbolic", key: "screen", apps: PrivacyWatch.screenApps }
     ].filter(k => k.on)
+
+    // One row per app of each kind ("unknown" when a stream names none).
+    readonly property var rows: {
+        const out = [];
+        for (const k of root.kinds) {
+            const apps = k.apps.length ? k.apps : [""];
+            for (const a of apps)
+                out.push({ icon: k.icon, key: k.key, app: a, canReveal: a.length > 0 && PrivacyWatch.pidsOf(a).length > 0 });
+        }
+        return out;
+    }
 
     Accessible.role: Accessible.Button
     Accessible.name: root.kinds.map(k => I18n.t("privacy." + k.key + "On")).join(", ")
@@ -76,13 +88,26 @@ Item {
             titleKey: "privacy.title"
 
             Repeater {
-                model: root.kinds
+                model: root.rows
                 MListItem {
                     required property var modelData
                     Layout.fillWidth: true
                     iconName: modelData.icon
                     titleKey: "privacy." + modelData.key + "On"
-                    subtitleValue: modelData.apps.length ? modelData.apps.join(", ") : I18n.t("privacy.unknownApp")
+                    subtitleValue: modelData.app.length ? modelData.app : I18n.t("privacy.unknownApp")
+                    hoverHighlight: modelData.canReveal
+                    pointerHover: modelData.canReveal
+                    Accessible.description: modelData.canReveal ? I18n.t("privacy.showApp", { name: modelData.app }) : ""
+                    onClicked: {
+                        if (modelData.canReveal && PrivacyWatch.reveal(modelData.app))
+                            popup.open = false;
+                    }
+                    MIcon {
+                        visible: modelData.canReveal
+                        name: "go-next-symbolic"
+                        size: Tokens.icon.sm
+                        color: Colors.color.onSurfaceVariant
+                    }
                 }
             }
             MText {

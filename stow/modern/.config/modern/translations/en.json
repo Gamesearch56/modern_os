@@ -2846,6 +2846,7 @@
     "micOn": "Microphone in use",
     "cameraOn": "Camera in use",
     "screenOn": "Screen being shared",
+    "showApp": "Show {name}",
     "unknownApp": "By an app",
     "hint": "The dot goes away as soon as nothing uses them any more."
   },

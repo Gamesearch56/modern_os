@@ -3,7 +3,8 @@
 // sharing (Audio already tracks every node), plus a look at open
 // /dev/video* for apps that read a camera directly. The bar shows a dot
 // while anything is in use (Modules/Bar/widgets/privacy). Off with
-// privacyIndicators.enabled (Settings → Privacy).
+// privacyIndicators.enabled (Settings → Privacy). reveal() brings up the
+// window of the app behind a stream (a click in the panel).
 pragma Singleton
 
 import Quickshell
@@ -18,6 +19,8 @@ Singleton {
 
     readonly property bool enabled: Config.privacyIndicators.enabled !== false
     property var directCamera: []
+    // name → process ids, for the camera check's programs.
+    property var _cameraPids: ({})
 
     readonly property var _scan: {
         void Pipewire.nodes.values;
@@ -53,6 +56,45 @@ Singleton {
     readonly property bool screen: root.enabled && (root._scan.sharing || root.screenApps.length > 0)
     readonly property bool active: root.mic || root.camera || root.screen
 
+    // The processes behind an app name in the panel.
+    function pidsOf(name: string): var {
+        const a = (root._scan.pids || {})[name] || [];
+        const b = root._cameraPids[name] || [];
+        return a.concat(b.filter(p => a.indexOf(p) < 0));
+    }
+
+    // Brings up the window of the app behind `name` (on its workspace; a
+    // hidden background app comes to the current one). Its stream often
+    // runs in a helper under the app's main process, so the owner is
+    // looked up along each process' parents (privacy-owner.sh).
+    function reveal(name: string): bool {
+        const pids = root.pidsOf(name);
+        if (!pids.length)
+            return false;
+        owner.command = [Paths.script("privacy-owner.sh")].concat(pids.map(String));
+        owner.running = true;
+        return true;
+    }
+
+    Process {
+        id: owner
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let chains = [];
+                try {
+                    chains = JSON.parse(this.text || "[]");
+                } catch (e) {
+                    chains = [];
+                }
+                const entry = Streams.ownerOf(chains, Taskbar.entries || []);
+                if (entry)
+                    Taskbar.activate(entry);
+                else
+                    Logger.info("Privacy", "no window for processes " + JSON.stringify(chains));
+            }
+        }
+    }
+
     // Every node, so the properties above are filled in.
     PwObjectTracker {
         objects: root.enabled ? (Pipewire.nodes.values || []) : []
@@ -65,7 +107,15 @@ Singleton {
             onStreamFinished: {
                 try {
                     const d = JSON.parse(this.text || "[]");
-                    root.directCamera = Array.isArray(d) ? d : [];
+                    const list = Array.isArray(d) ? d : [];
+                    const pids = {};
+                    root.directCamera = list.map(x => {
+                        const name = String(typeof x === "string" ? x : (x && x.name) || "");
+                        if (x && Array.isArray(x.pids))
+                            pids[name] = x.pids;
+                        return name;
+                    }).filter(n => n.length);
+                    root._cameraPids = pids;
                 } catch (e) {
                     root.directCamera = [];
                 }

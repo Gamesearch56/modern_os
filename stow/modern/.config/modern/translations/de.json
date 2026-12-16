@@ -2846,6 +2846,7 @@
     "micOn": "Mikrofon in Verwendung",
     "cameraOn": "Kamera in Verwendung",
     "screenOn": "Bildschirm wird geteilt",
+    "showApp": "{name} anzeigen",
     "unknownApp": "Von einer App",
     "hint": "Der Punkt verschwindet, sobald nichts mehr darauf zugreift."
   },

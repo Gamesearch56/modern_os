@@ -24,18 +24,36 @@ if grep -v '^\.pragma' "$JS" | node -e '
         check(r.sharing && r.screen.join() === "Firefox" && r.camera.length === 0, "with a portal source it is screen sharing");
         r = scan([{ props: { "media.class": "Video/Source", "node.name": "v4l2_input.pci-0000" } }]);
         check(!r.sharing && r.camera.length === 0, "an idle camera device is not in use");
+        // A click on an app finds its window: the stream pids, then the
+        // nearest parent with a window (Discord voice runs in a helper).
+        r = scan([mic("WEBRTC VoiceEngine", { "application.process.id": "4242" }), mic("WEBRTC VoiceEngine", { "application.process.id": "4243" })]);
+        check(JSON.stringify(r.pids) === JSON.stringify({ "WEBRTC VoiceEngine": [4242, 4243] }), "the processes of each app are kept");
+        const entries = [{ kind: "tray", pid: 4000, pids: [4000] }, { kind: "window", pid: 4000, pids: [4000], address: "0xd1" },
+            { kind: "window", pid: 9, pids: [9], address: "0xother" }];
+        check(ownerOf([[4242, 4100, 4000, 1]], entries).address === "0xd1", "the parent with a window wins over its tray icon");
+        check(ownerOf([[4242, 4100, 1]], entries) === null, "no window: nothing to show");
+        check(ownerOf([[77, 4000]], [{ kind: "tray", pid: 4000, pids: [] }]).kind === "tray", "a tray icon when there is no window");
     });
 '; then
-    echo "test-privacy-dot: ok microphone, camera and screen sharing"
+    echo "test-privacy-dot: ok microphone, camera and screen sharing; a click finds the app's window"
 else
     echo "test-privacy-dot: FAIL streams" >&2
     exit 1
 fi
 
 out="$("$ROOT/scripts/privacy-camera.sh")"
-if python3 -c 'import json,sys; assert isinstance(json.loads(sys.argv[1]), list)' "$out"; then
-    echo "test-privacy-dot: ok camera check answers a list"
+if python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert isinstance(d, list) and all(isinstance(x, dict) and "name" in x and "pids" in x for x in d)' "$out"; then
+    echo "test-privacy-dot: ok camera check answers a list of names with their processes"
 else
     echo "test-privacy-dot: FAIL camera: $out" >&2
+    exit 1
+fi
+
+# privacy-owner.sh: each pid followed by its parents.
+out="$("$ROOT/scripts/privacy-owner.sh" "$$" nonsense)"
+if python3 -c 'import json,sys; d=json.loads(sys.argv[1]); assert len(d) == 1 and d[0][0] == int(sys.argv[2]) and d[0][1] == int(sys.argv[3])' "$out" "$$" "$PPID"; then
+    echo "test-privacy-dot: ok a process leads to its parents"
+else
+    echo "test-privacy-dot: FAIL owner chain: $out" >&2
     exit 1
 fi
