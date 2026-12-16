@@ -297,25 +297,95 @@ local function desktop_present(name)
     return false
 end
 
-local function start_apps()
-    pin_background()
-    local list = autostart_ids()
-    local delay = 0
-    for _, id in ipairs(list) do
+-- Login sets the theme, and that reloads Hyprland's config a second or
+-- so after the start. A reload drops every pending timer, and the start
+-- event does not come again: whatever autostart had not opened yet was
+-- never opened. So the apps still to open are kept in a file for this
+-- session; a reload reads it and carries on (resume, at the end).
+local PENDING_MAX_AGE = 300
+
+local function pending_path()
+    return (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/modern-autostart-pending"
+end
+
+local function write_pending(names, since)
+    if #names == 0 then
+        os.remove(pending_path())
+        return
+    end
+    local f = io.open(pending_path(), "w")
+    if f then
+        f:write(tostring(since or os.time()) .. "\n" .. table.concat(names, "\n") .. "\n")
+        f:close()
+    end
+end
+
+-- names, and when login started them; nil when nothing is left or the
+-- file is from long ago (a reload late in the session starts nothing).
+local function read_pending()
+    local f = io.open(pending_path(), "r")
+    if not f then
+        return nil
+    end
+    local since = tonumber(f:read("*l") or "")
+    local names = {}
+    for line in f:lines() do
+        if line:match("%S") then
+            names[#names + 1] = line
+        end
+    end
+    f:close()
+    if not since or os.time() - since > PENDING_MAX_AGE or #names == 0 then
+        os.remove(pending_path())
+        return nil
+    end
+    return names, since
+end
+
+-- Takes a name off the list before it starts, so a reload in between
+-- cannot start it twice.
+local function take_pending(name)
+    local names, since = read_pending()
+    if not names then
+        return
+    end
+    local left = {}
+    for _, n in ipairs(names) do
+        if n ~= name then
+            left[#left + 1] = n
+        end
+    end
+    write_pending(left, since)
+end
+
+local function login_names()
+    local names = {}
+    for _, id in ipairs(autostart_ids()) do
         local name = match.stem(id)
         if name ~= "" and not desktop_present(name) then
             note("skip " .. name .. ": no " .. name .. ".desktop")
+        elseif name ~= "" then
+            names[#names + 1] = name
         end
-        if name ~= "" and desktop_present(name) then
-            if delay <= 0 then
+    end
+    return names
+end
+
+local function start_apps()
+    pin_background()
+    local names = read_pending() or {}
+    local delay = 0
+    for _, name in ipairs(names) do
+        if delay <= 0 then
+            take_pending(name)
+            launch_name(name)
+        else
+            after(delay, function()
+                take_pending(name)
                 launch_name(name)
-            else
-                after(delay, function()
-                    launch_name(name)
-                end, "start " .. name)
-            end
-            delay = delay + 200
+            end, "start " .. name)
         end
+        delay = delay + 200
     end
     arm_background_retries()
 end
@@ -359,7 +429,7 @@ local function guarded(what, fn)
 end
 
 local function start_apps_guarded()
-    note("starting apps: " .. table.concat(autostart_ids(), ", "))
+    note("starting apps: " .. table.concat(read_pending() or {}, ", "))
     guarded("start_apps", start_apps)
 end
 
@@ -383,7 +453,20 @@ end
 function M.on_start()
     note("on_start (timer " .. tostring(hl.timer ~= nil) .. ")")
     guarded("pin_background", pin_background)
+    guarded("pending list", function()
+        write_pending(login_names())
+    end)
     after(250, start_when_ready, "first readiness check")
+end
+
+-- A config reload during login: carry on with the apps not opened yet.
+local function resume()
+    local names = read_pending()
+    if not names then
+        return
+    end
+    note("config reloaded during login; still to open: " .. table.concat(names, ", "))
+    after(250, start_when_ready, "readiness check after reload")
 end
 
 if hl.on and not _G.__modern_session_hooked then
@@ -473,5 +556,7 @@ if not _G.__modern_bg_startup_park then
         park_open_apps()
     end
 end
+
+guarded("resume", resume)
 
 return M
