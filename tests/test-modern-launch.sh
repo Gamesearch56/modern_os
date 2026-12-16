@@ -173,7 +173,7 @@ if grep -Fq 'move_to_background' "$SESSION" \
     && grep -Fq 'delay = delay + 200' "$SESSION" \
     && ! grep -Fq '{ timeout = 2000,' "$SESSION" \
     && ! grep -Fq 'delay = delay + 1500' "$SESSION" \
-    && ! grep -Fq 'special:background silent' "$SESSION" \
+    && grep -Fq 'if not direct_app[name] then' "$SESSION" \
     && grep -Fq 'special:background silent' "$ROOT/stow/hypr/.config/hypr/modules/windowrules.lua" \
     && grep -Fq 'modern-bg-' "$ROOT/stow/hypr/.config/hypr/modules/windowrules.lua" \
     && grep -Fq '"__-.*$"' "$ROOT/stow/hypr/.config/hypr/modules/windowrules.lua" \
