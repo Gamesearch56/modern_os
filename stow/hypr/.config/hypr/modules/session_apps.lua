@@ -471,9 +471,25 @@ end
 
 if hl.on and not _G.__modern_session_hooked then
     _G.__modern_session_hooked = true
-    hl.on("window.open_early", on_window)
-    hl.on("window.open", on_window)
-    hl.on("window.class", on_window)
+    -- While login autostart is placing windows, every window event is
+    -- logged with what the window says about itself at that moment, so
+    -- a window that shows on workspace 1 first can be traced.
+    local function field(w, key)
+        local ok, v = pcall(function() return w[key] end)
+        return ok and tostring(v or "") or "?"
+    end
+    local function traced(event)
+        return function(w)
+            if read_pending() or next(_G.__modern_as_spawn or {}) ~= nil then
+                note(event .. " class=" .. field(w, "class") .. " initial=" .. field(w, "initial_class") .. "|" .. field(w, "initialClass")
+                    .. " title=" .. field(w, "title") .. " ws=" .. workspace_name(w))
+            end
+            on_window(w)
+        end
+    end
+    hl.on("window.open_early", traced("open_early"))
+    hl.on("window.open", traced("open"))
+    hl.on("window.class", traced("class"))
     hl.on("window.title", on_window)
     hl.on("hyprland.shutdown", function()
         shutting_down = true
