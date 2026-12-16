@@ -229,18 +229,33 @@ end
 
 local function launch_name(name)
     local cmd = direct_app[name] or (paths.modern_launch .. " " .. name)
-    note("start " .. name .. ": " .. cmd)
     pin_background()
     mark_spawn(name)
-    -- Do not pin every window of this process. The decryption warning has
-    -- no app class; a process rule parked it on the hidden workspace, so
-    -- the browser looked like it never opened. on_window parks the app.
+    -- Vivaldi: no process rule. The decryption warning has no app class;
+    -- a process rule parked it on the hidden workspace, so the browser
+    -- looked like it never opened. Its app windows land hidden by their
+    -- class (windowrules.lua), and on_window parks a late one.
+    -- Any other app opens its first window on the hidden workspace
+    -- straight away (Hyprland follows the started process). Moved only
+    -- after it opened, it showed on workspace 1 for a moment first.
+    -- An app that hands its window to a forked process still gets moved
+    -- by on_window.
+    local rules = nil
+    if not direct_app[name] then
+        rules = { workspace = "special:background silent" }
+    end
+    note("start " .. name .. (rules and " (opens hidden)" or "") .. ": " .. cmd)
     if hl.dispatch and hl.dsp and hl.dsp.exec_cmd then
-        pcall(function()
-            hl.dispatch(hl.dsp.exec_cmd(cmd))
+        local ok = pcall(function()
+            hl.dispatch(hl.dsp.exec_cmd(cmd, rules))
         end)
-    else
-        hl.exec_cmd(cmd)
+        if not ok then
+            pcall(function()
+                hl.dispatch(hl.dsp.exec_cmd(cmd))
+            end)
+        end
+    elseif hl.exec_cmd then
+        hl.exec_cmd(cmd, rules)
     end
 end
 

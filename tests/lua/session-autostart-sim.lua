@@ -3,7 +3,7 @@ local q, execs = {}, {}
 hl = {
   timer = function(fn, o) q[#q+1] = {fn=fn, t=o.timeout} return {} end,
   on = function() end, dispatch = function() end,
-  dsp = { exec_cmd = function(c) execs[#execs+1] = c return c end, window = { move = function() end } },
+  dsp = { exec_cmd = function(c, r) execs[#execs+1] = c .. (r and r.workspace and (" [" .. r.workspace .. "]") or "") return c end, window = { move = function() end } },
   get_windows = function() return {} end, exec_cmd = function() end, env = function() end,
 }
 local function run(n) for _ = 1, n do if #q == 0 then return end local t = table.remove(q, 1); local ok, e = pcall(t.fn); if not ok then print("TIMER ERR", e) end end end

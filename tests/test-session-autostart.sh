@@ -18,18 +18,27 @@ fi
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/modern-autostart-XXXXXX")"
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$TMP/home/.config/modern" "$TMP/home/.local/share/applications" "$TMP/home/.local/state/modern" "$TMP/run"
-printf '%s\n' '{"general":{"autostart":["proton-mail.desktop","proton-calendar.desktop","whatsapp.desktop","missing-app"]}}' \
+printf '%s\n' '{"general":{"autostart":["proton-mail.desktop","proton-calendar.desktop","whatsapp.desktop","missing-app","some-tool"]}}' \
     >"$TMP/home/.config/modern/config.json"
-for d in proton-mail proton-calendar whatsapp; do : >"$TMP/home/.local/share/applications/$d.desktop"; done
+for d in proton-mail proton-calendar whatsapp some-tool; do : >"$TMP/home/.local/share/applications/$d.desktop"; done
 
 out="$(cd "$ROOT/stow/hypr/.config/hypr" && HOME="$TMP/home" XDG_RUNTIME_DIR="$TMP/run" XDG_DATA_DIRS="$TMP/none" \
     PATH="$TMP/run:$PATH" "$LUA" "$ROOT/tests/lua/session-autostart-sim.lua" 2>&1)"
 FAIL=0
-if printf '%s\n' "$out" | grep -q 'after reload, started:[[:space:]]*3$' \
-    && printf '%s\n' "$out" | grep -q 'after a late reload:[[:space:]]*3$'; then
+if printf '%s\n' "$out" | grep -q 'after reload, started:[[:space:]]*4$' \
+    && printf '%s\n' "$out" | grep -q 'after a late reload:[[:space:]]*4$'; then
     echo "test-session-autostart: ok a reload during login still opens every app, once"
 else
     echo "test-session-autostart: FAIL $out" >&2
+    FAIL=1
+fi
+# An app of its own opens on the hidden workspace from the start (exec
+# rule); a Vivaldi web app does not (its class rule does that).
+if printf '%s\n' "$out" | grep -q 'modern-launch some-tool \[special:background silent\]$' \
+    && ! printf '%s\n' "$out" | grep -q 'vivaldi --app=.*\[special'; then
+    echo "test-session-autostart: ok other apps open hidden from the start, web apps by their class"
+else
+    echo "test-session-autostart: FAIL exec rules: $out" >&2
     FAIL=1
 fi
 if grep -q 'skip missing-app' "$TMP/home/.local/state/modern/autostart.log"; then
