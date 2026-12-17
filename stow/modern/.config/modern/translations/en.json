@@ -2747,7 +2747,7 @@
     },
     "bar": {
       "title": "The top bar",
-      "left": "On the left: the grid button opens the launcher, the robot opens the assistant, the numbers are your workspaces (click one to switch, + adds one), and whatever is playing has its own controls.",
+      "left": "On the left: the grid button opens the launcher, the flask opens the assistant, the numbers are your workspaces (click one to switch, + adds one), and next to them the media player controls what is playing: title, previous, play/pause, next.",
       "clock": "In the middle: the date and time. Click it for the calendar; connect your calendar there to see your events.",
       "right": "On the right: weather, Wi-Fi and Bluetooth, the volume, your open apps, the battery, the control panel and the power button. Click any of them for more. Settings → Bar decides what sits where."
     },
@@ -2830,7 +2830,7 @@
     "phoneAi": {
       "title": "Your phone and the assistant",
       "phone": "Settings → Smartphone pairs your phone through KDE Connect: a shared clipboard, its notifications here, and commands it can run on this computer.",
-      "ai": "Settings → AI chooses who answers: an AI on this computer, or Gemini or ChatGPT with your own account. Open the assistant with SUPER + A or the robot in the bar."
+      "ai": "Settings → AI chooses who answers: an AI on this computer, or Gemini or ChatGPT with your own account. Open the assistant with SUPER + A or the flask in the bar."
     },
     "shortcuts": {
       "title": "Keyboard shortcuts",

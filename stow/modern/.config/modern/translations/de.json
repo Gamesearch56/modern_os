@@ -2747,7 +2747,7 @@
     },
     "bar": {
       "title": "Die obere Leiste",
-      "left": "Links: Der Raster-Knopf öffnet den Launcher, der Roboter den Assistenten, die Zahlen sind deine Arbeitsflächen (klicken wechselt, + fügt eine hinzu), und was gerade spielt, hat eigene Tasten.",
+      "left": "Links: Der Raster-Knopf öffnet den Launcher, der Kolben den Assistenten, die Zahlen sind deine Arbeitsflächen (klicken wechselt, + fügt eine hinzu), und daneben steuert der Medien-Player, was gerade läuft: Titel, Zurück, Abspielen/Pause, Weiter.",
       "clock": "In der Mitte: Datum und Uhrzeit. Ein Klick öffnet den Kalender; verbinde dort deinen Kalender, um deine Termine zu sehen.",
       "right": "Rechts: Wetter, WLAN und Bluetooth, die Lautstärke, deine offenen Apps, der Akku, das Kontrollzentrum und der Ein/Aus-Knopf. Ein Klick zeigt jeweils mehr. Einstellungen → Leiste legt fest, was wo sitzt."
     },
@@ -2830,7 +2830,7 @@
     "phoneAi": {
       "title": "Dein Smartphone und der Assistent",
       "phone": "Einstellungen → Smartphone koppelt dein Handy über KDE Connect: eine gemeinsame Zwischenablage, seine Benachrichtigungen hier und Befehle, die es auf diesem Computer ausführen kann.",
-      "ai": "Einstellungen → KI wählt, wer antwortet: eine KI auf diesem Computer oder Gemini bzw. ChatGPT mit deinem eigenen Konto. Öffne den Assistenten mit SUPER + A oder dem Roboter in der Leiste."
+      "ai": "Einstellungen → KI wählt, wer antwortet: eine KI auf diesem Computer oder Gemini bzw. ChatGPT mit deinem eigenen Konto. Öffne den Assistenten mit SUPER + A oder dem Kolben in der Leiste."
     },
     "shortcuts": {
       "title": "Tastenkürzel",
