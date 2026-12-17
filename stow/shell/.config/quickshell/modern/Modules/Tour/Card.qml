@@ -13,6 +13,10 @@ MPanelSurface {
     readonly property var step: Tour.step
     readonly property bool last: Tour.index >= Tour.count - 1 && Tour.part >= Tour.parts.length - 1
     // keybinds.* combos as the user set them; fileManager has its own key.
+    function _styled(t) {
+        const esc = String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+        return esc.replace(/\uF17A/g, '<font face="' + Typography.family.monospace + '">\uF17A</font>');
+    }
     readonly property var combos: (root.step.caps || []).concat((root.step.keys || []).map(k => String((Config.keybinds || {})[k] || "")))
         .filter(c => c.length > 0)
 
@@ -69,9 +73,11 @@ MPanelSurface {
             }
         }
 
+        // Styled so the Windows logo (Nerd Font, U+F17A) gets a font
+        // that has it; Inter has no such glyph and shows an empty box.
         MText {
-            key: Tour.bodyKey
-            params: ({ minutes: Tour.minutes })
+            text: root._styled(I18n.t(Tour.bodyKey, { minutes: Tour.minutes }))
+            textFormat: Text.StyledText
             styleName: "bodyMedium"
             color: Colors.color.onSurfaceVariant
             wrapMode: Text.WordWrap

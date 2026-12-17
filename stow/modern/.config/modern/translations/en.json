@@ -2746,7 +2746,7 @@
     "startAgain": "Start tour",
     "welcome": {
       "title": "Welcome to ModernOS",
-      "body": "A guided look around, about {minutes} minutes. Every step opens the real thing it talks about, so you can try it right away. Where there are keyboard shortcuts, the step shows them below. They use the SUPER key ⊞: the Windows key ⊞ on your keyboard (⌘ on a Mac keyboard).\nStart begins the tour."
+      "body": "A guided look around, about {minutes} minutes. Every step opens the real thing it talks about, so you can try it right away. Where there are keyboard shortcuts, the step shows them below. They use the SUPER key : the Windows key  on your keyboard (⌘ on a Mac keyboard).\nStart begins the tour."
     },
     "bar": {
       "title": "The top bar",

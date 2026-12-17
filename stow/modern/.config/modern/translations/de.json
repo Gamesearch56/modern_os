@@ -2746,7 +2746,7 @@
     "startAgain": "Tour starten",
     "welcome": {
       "title": "Willkommen bei ModernOS",
-      "body": "Ein geführter Rundgang, etwa {minutes} Minuten. Jeder Schritt öffnet, worum es geht, damit du es gleich ausprobieren kannst. Wo es Tastenkürzel gibt, zeigt der Schritt sie dir unten an. Sie nutzen die SUPER-Taste ⊞: die Windows-Taste ⊞ auf deiner Tastatur (⌘ auf einer Mac-Tastatur).\nMit „Los geht's“ startest du die Tour."
+      "body": "Ein geführter Rundgang, etwa {minutes} Minuten. Jeder Schritt öffnet, worum es geht, damit du es gleich ausprobieren kannst. Wo es Tastenkürzel gibt, zeigt der Schritt sie dir unten an. Sie nutzen die SUPER-Taste : die Windows-Taste  auf deiner Tastatur (⌘ auf einer Mac-Tastatur).\nMit „Los geht's“ startest du die Tour."
     },
     "bar": {
       "title": "Die obere Leiste",
