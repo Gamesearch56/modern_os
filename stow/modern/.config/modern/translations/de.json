@@ -2660,7 +2660,7 @@
     "feature": {
       "clipboard": "Zwischenablage teilen",
       "clipboardHint": "Auf dem einen kopieren, auf dem anderen einfügen.",
-      "notifications": "Telefon-Benachrichtigungen hier",
+      "notifications": "Telefon-Benachrichtigungen",
       "notificationsHint": "Nachrichten und Anrufe vom Telefon erscheinen auf diesem Computer.",
       "media": "Musik gegenseitig steuern",
       "mediaHint": "Das Telefon kann pausieren oder überspringen, was hier läuft, und umgekehrt.",

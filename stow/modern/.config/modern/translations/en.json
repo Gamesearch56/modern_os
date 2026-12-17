@@ -2660,7 +2660,7 @@
     "feature": {
       "clipboard": "Share the clipboard",
       "clipboardHint": "Copy on one, paste on the other.",
-      "notifications": "Phone notifications here",
+      "notifications": "Phone notifications",
       "notificationsHint": "Messages and calls from the phone show up on this computer.",
       "media": "Control music on either side",
       "mediaHint": "The phone can pause or skip what plays here, and the other way round.",
