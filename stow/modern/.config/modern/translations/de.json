@@ -2783,7 +2783,7 @@
     },
     "files": {
       "title": "Dateien",
-      "places": "Der Dateimanager. Links: dein persönlicher Ordner, Favoriten, Downloads, Bilder, Videos, deine Laufwerke und der Papierkorb. Das Feld oben zeigt, wo du bist: Tippe einen Ordnerpfad, um dorthin zu gehen, oder einen Namen, um zu suchen. Die Leertaste zeigt eine schnelle Vorschau.",
+      "places": "Der Dateimanager. Links: dein persönlicher Ordner, Favoriten, Downloads, Bilder, Videos, deine Laufwerke und der Papierkorb. Das Feld oben zeigt, wo du bist: Tippe einen Ordnerpfad, um dorthin zu gehen, oder einen Namen, um zu suchen. Klick eine Datei an und drück die Leertaste: Ein Vorschaufenster zeigt dir Bild, Text, Video oder den Inhalt eines Ordners, ohne sie zu öffnen. Noch einmal die Leertaste schließt es wieder.",
       "new": "+ legt hier einen neuen Ordner oder eine leere Datei an. Kopieren, Ausschneiden und Einfügen gehen mit den üblichen Tasten, und Strg + Z macht deinen letzten Schritt rückgängig.",
       "sort": "Sortiere nach Name, Erstellt, Geändert oder Größe, auf- oder absteigend. Hier wählst du auch Ordner zuerst und ob versteckte Dateien angezeigt werden.",
       "details": "Optionen: welche Angaben unter jeder Datei stehen (Größe, Erstellt, Geändert, Typ) und ob Zuletzt verwendet und Netzwerk links erscheinen.",

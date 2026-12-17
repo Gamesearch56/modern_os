@@ -2783,7 +2783,7 @@
     },
     "files": {
       "title": "Files",
-      "places": "The file manager. On the left: your home folder, favourites, Downloads, pictures, videos, your drives and the trash. The field at the top shows where you are: type a folder path to go there, or a name to search. Space shows a quick preview of a file.",
+      "places": "The file manager. On the left: your home folder, favourites, Downloads, pictures, videos, your drives and the trash. The field at the top shows where you are: type a folder path to go there, or a name to search. Click a file and press Space: a preview window shows its picture, text, video or a folder's contents without opening it. Press Space again to close it.",
       "new": "+ creates a new folder or an empty file here. Copy, cut and paste work with the usual keys, and Ctrl + Z undoes your last step.",
       "sort": "Sort by name, date created, date changed or size, upwards or downwards. Here you also choose folders first and whether hidden files are shown.",
       "details": "Options: which details are shown under each file (size, created, changed, type), and whether Recent and Network appear on the left.",
