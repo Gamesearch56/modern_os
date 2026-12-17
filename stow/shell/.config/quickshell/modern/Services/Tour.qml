@@ -37,8 +37,10 @@ Singleton {
     property int part: 0
     readonly property var parts: root.step.parts || []
     readonly property string partId: String(root.parts[root.part] || "")
+    // The bar's right part names the battery only where there is one.
     readonly property string bodyKey: root.partId.length
-        ? "tour." + root.step.id + "." + root.partId : "tour." + root.step.id + ".body"
+        ? "tour." + root.step.id + "." + root.partId + (root.partId === "right" && !Battery.hasBattery ? "NoBattery" : "")
+        : "tour." + root.step.id + ".body"
     // What the backdrop leaves clear: "bar" | "dock" | "window" | "".
     readonly property string mark: String(root.step.mark || "")
     // Steps whose panel holds the keyboard: the card leaves it there.
