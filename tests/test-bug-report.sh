@@ -267,7 +267,9 @@ part="$tmp/part"
 ( set -euo pipefail
   # shellcheck source=../scripts/lib/bug-report-collect.sh
   source "$ROOT/scripts/lib/bug-report-collect.sh"
+  # shellcheck disable=SC2329 # called by bug_report_collect
   _collect_printing() { set -e; grep x "$tmp/nope-unreadable"; echo after >>"$OUT/printing.txt"; }
+  # shellcheck disable=SC2329 # called by bug_report_collect
   _collect_games() { return 3; }
   bug_report_collect "$part" "$ROOT" "-1min" ) >/dev/null 2>&1
 rc=$?
