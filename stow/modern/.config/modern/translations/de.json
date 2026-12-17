@@ -2809,7 +2809,7 @@
       "design": "Einstellungen → Design: hell oder dunkel, der Farbstil, Nachtlicht, wie Fenster angeordnet werden, abgerundete Ecken, Transparenz, Schrift- und Mauszeiger-Größe und Animationen.",
       "bar": "Einstellungen → Leiste: wo die Leiste sitzt, was sie links, in der Mitte und rechts zeigt, und die Uhr mit dem Kalender.",
       "dock": "Einstellungen → Dock: das Dock ein- oder ausschalten, sein Hintergrund, der Alle-Apps-Knopf, Namen unter den Symbolen und ob es sich selbst ausblendet.",
-      "launcher": "Einstellungen → Launcher: welche Arten von Ergebnissen er findet und die Zeichen, die sie starten, etwa = für den Rechner."
+      "launcher": "Einstellungen → Launcher: ob Apps, die du oft und zuletzt gestartet hast, weiter oben stehen, ob Symbole und Beschreibungen angezeigt werden, wie viele Ergebnisse er zeigt und wie viele Apps unter „Häufig verwendet“ stehen."
     },
     "store": {
       "title": "App Store",

@@ -2809,7 +2809,7 @@
       "design": "Settings → Design: light or dark, the colour style, night light, how windows are arranged, rounded corners, transparency, font and pointer size, and animations.",
       "bar": "Settings → Bar: where the bar sits, what it shows on the left, in the middle and on the right, and the clock and calendar.",
       "dock": "Settings → Dock: turn the dock on or off, its background, the all-apps button, names under the icons, and whether it hides by itself.",
-      "launcher": "Settings → Launcher: which kinds of results it finds and the signs that start them, like = for the calculator."
+      "launcher": "Settings → Launcher: whether apps you start often and recently rank higher, whether icons and descriptions are shown, how many results it lists and how many apps sit under “Most used”."
     },
     "store": {
       "title": "App Store",
