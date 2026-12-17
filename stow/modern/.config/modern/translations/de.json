@@ -2754,7 +2754,9 @@
     },
     "controlCenter": {
       "title": "Kontrollzentrum",
-      "tiles": "Kacheln für WLAN, Bluetooth, Nicht stören, einen Wecker, den Energiemodus und ein Bildschirmfoto. Ein Klick schaltet die Kachel ein oder aus.",
+      "tilesNoPower": "Kacheln für WLAN, Bluetooth, Nicht stören, einen Wecker und Bildschirmfoto aufnehmen. Ein Klick schaltet die Kachel ein oder aus.",
+      "tiles": "Kacheln für WLAN, Bluetooth, Nicht stören, einen Wecker, den Energiemodus und Bildschirmfoto aufnehmen. Ein Klick schaltet die Kachel ein oder aus.",
+      "levelsNoBrightness": "Unter den Kacheln: die Lautstärke und wie ausgelastet dein Computer ist. Die Knöpfe oben öffnen die Tastenkürzel, den App Store und die Einstellungen.",
       "levels": "Unter den Kacheln: Lautstärke und Bildschirmhelligkeit und wie ausgelastet dein Computer ist. Die Knöpfe oben öffnen die Tastenkürzel, den App Store und die Einstellungen.",
       "inbox": "Deine Benachrichtigungen sammeln sich unten. Ein Klick öffnet die App, von der sie kommt, oder lösche alle auf einmal."
     },

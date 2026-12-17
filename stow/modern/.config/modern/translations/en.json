@@ -2754,7 +2754,9 @@
     },
     "controlCenter": {
       "title": "Control panel",
-      "tiles": "Tiles for Wi-Fi, Bluetooth, Do not disturb, an alarm, the power mode and a screenshot. Click a tile to switch it on or off.",
+      "tilesNoPower": "Tiles for Wi-Fi, Bluetooth, Do not disturb, an alarm and taking a screenshot. Click a tile to switch it on or off.",
+      "tiles": "Tiles for Wi-Fi, Bluetooth, Do not disturb, an alarm, the power mode and taking a screenshot. Click a tile to switch it on or off.",
+      "levelsNoBrightness": "Below the tiles: the volume, and how busy your computer is. The buttons at the top open the keyboard shortcuts, the App Store and Settings.",
       "levels": "Below the tiles: volume and screen brightness, and how busy your computer is. The buttons at the top open the keyboard shortcuts, the App Store and Settings.",
       "inbox": "Your notifications collect at the bottom. Click one to open the app it came from, or clear them all."
     },

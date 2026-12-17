@@ -37,9 +37,29 @@ Singleton {
     property int part: 0
     readonly property var parts: root.step.parts || []
     readonly property string partId: String(root.parts[root.part] || "")
-    // The bar's right part names the battery only where there is one.
+    // A part names only what this computer has: the bar's battery, the
+    // control centre's power mode tile (a laptop, power-profiles-daemon).
+    readonly property string _without: {
+        if (root.partId === "right" && !Battery.hasBattery)
+            return "NoBattery";
+        if (root.partId === "tiles" && !PowerProfile.available)
+            return "NoPower";
+        if (root.partId === "levels" && !root._canBright)
+            return "NoBrightness";
+        return "";
+    }
+    // The control centre opens on the focused monitor; its brightness
+    // slider shows only where that screen can be dimmed (Sliders.qml).
+    readonly property bool _canBright: {
+        void Brightness.displays;
+        void Brightness.listReady;
+        void Hypr.focusedMonitorName();
+        const scr = (Quickshell.screens || []).find(sc => sc.name === Hypr.focusedMonitorName());
+        const desc = scr ? Hypr.monitorDescription(scr) : "";
+        return desc.length > 0 && Brightness.canAdjust(desc);
+    }
     readonly property string bodyKey: root.partId.length
-        ? "tour." + root.step.id + "." + root.partId + (root.partId === "right" && !Battery.hasBattery ? "NoBattery" : "")
+        ? "tour." + root.step.id + "." + root.partId + root._without
         : "tour." + root.step.id + ".body"
     // What the backdrop leaves clear: "bar" | "dock" | "window" | "".
     readonly property string mark: String(root.step.mark || "")
