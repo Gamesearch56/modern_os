@@ -2750,7 +2750,7 @@
     },
     "bar": {
       "title": "Die obere Leiste",
-      "left": "Links: Der Raster-Knopf öffnet den Launcher, der Kolben den Assistenten, die Zahlen sind deine Arbeitsflächen (klicken wechselt, + fügt eine hinzu), und daneben steuert der Medien-Player, was gerade läuft: Titel, Zurück, Abspielen/Pause, Weiter.",
+      "left": "Links: Der Raster-Knopf öffnet den Launcher, der Kolben den Assistenten, die Zahlen sind deine Arbeitsflächen (klicken oder SUPER + Nummer der Arbeitsfläche wechselt, + fügt eine hinzu), und daneben steuert der Medien-Player, was gerade läuft: Titel, Zurück, Abspielen/Pause, Weiter.",
       "clock": "In der Mitte: Datum und Uhrzeit. Ein Klick öffnet den Kalender; verbinde dort deinen Kalender, um deine Termine zu sehen.",
       "rightNoBattery": "Rechts: Wetter, WLAN und Bluetooth, die Lautstärke, deine offenen Apps, das Kontrollzentrum und der Ein/Aus-Knopf. Einstellungen → Leiste legt fest, was wo sitzt.",
       "right": "Rechts: Wetter, WLAN und Bluetooth, die Lautstärke, deine offenen Apps, der Akku, das Kontrollzentrum und der Ein/Aus-Knopf. Einstellungen → Leiste legt fest, was wo sitzt."

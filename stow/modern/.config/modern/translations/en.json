@@ -2750,7 +2750,7 @@
     },
     "bar": {
       "title": "The top bar",
-      "left": "On the left: the grid button opens the launcher, the flask opens the assistant, the numbers are your workspaces (click one to switch, + adds one), and next to them the media player controls what is playing: title, previous, play/pause, next.",
+      "left": "On the left: the grid button opens the launcher, the flask opens the assistant, the numbers are your workspaces (click one or press SUPER + its number to switch, + adds one), and next to them the media player controls what is playing: title, previous, play/pause, next.",
       "clock": "In the middle: the date and time. Click it for the calendar; connect your calendar there to see your events.",
       "rightNoBattery": "On the right: weather, Wi-Fi and Bluetooth, the volume, your open apps, the control panel and the power button. Settings → Bar decides what sits where.",
       "right": "On the right: weather, Wi-Fi and Bluetooth, the volume, your open apps, the battery, the control panel and the power button. Settings → Bar decides what sits where."
