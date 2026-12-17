@@ -393,7 +393,7 @@
       "mouseCloseSide": "Close window",
       "mouseFloatSide": "Toggle floating",
       "mouseFullscreenSide": "Toggle fullscreen",
-      "mouseCloseApp": "Close in Applications",
+      "mouseCloseApp": "Close an app in the Applications list",
       "mouseToggleSplit": "Toggle split",
       "bugReport": "Report a problem",
       "manual": "ModernOS manual",

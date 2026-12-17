@@ -228,7 +228,7 @@ Singleton {
     }
 
     function categoryIds(): var {
-        return ["applications", "system", "screenshots", "media", "windowManagement", "workspaces", "mouse"];
+        return ["applications", "system", "windowManagement", "workspaces", "screenshots", "media", "mouse"];
     }
 
     function categories(filter: string): var {
