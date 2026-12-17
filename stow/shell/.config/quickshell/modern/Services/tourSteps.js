@@ -18,8 +18,8 @@
 //            menu or mode (TourParts); the step title stays
 var steps = [
     // caps: keys shown as they are; \uF17A is the Windows logo of the Nerd Font
-    // (Inter and JetBrains Mono have no ⊞ sign).
-    { id: "welcome", icon: "start-here", keys: [], caps: ["\uF17A SUPER"], mark: "" },
+    // (Inter and JetBrains Mono have no ⊞ sign); \u2318 is the Mac Command key.
+    { id: "welcome", icon: "start-here", keys: [], caps: ["\uF17A SUPER", "\u2318 SUPER"], mark: "" },
     { id: "bar", icon: "cs-panel", keys: [], mark: "bar", place: "bar",
         parts: ["left", "clock", "right"] },
     { id: "controlCenter", icon: "preferences-system", keys: ["controlCenter"], mark: "", place: "controlCenter",
