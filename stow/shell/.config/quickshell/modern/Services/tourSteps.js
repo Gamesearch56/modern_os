@@ -17,7 +17,8 @@
 //            part has its own text tour.<id>.<part> and opens its own page,
 //            menu or mode (TourParts); the step title stays
 var steps = [
-    { id: "welcome", icon: "start-here", keys: [], mark: "" },
+    // caps: keys shown as they are; ⊞ is the usual sign for the Windows key.
+    { id: "welcome", icon: "start-here", keys: [], caps: ["\u229E SUPER"], mark: "" },
     { id: "bar", icon: "cs-panel", keys: [], mark: "bar", place: "bar",
         parts: ["left", "clock", "right"] },
     { id: "controlCenter", icon: "preferences-system", keys: ["controlCenter"], mark: "", place: "controlCenter",

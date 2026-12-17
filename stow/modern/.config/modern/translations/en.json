@@ -2743,7 +2743,7 @@
     "startAgain": "Start tour",
     "welcome": {
       "title": "Welcome to ModernOS",
-      "body": "A guided look around, about {minutes} minutes. Every step opens the real thing it talks about, so you can try it right away; Next shows the next part. Shortcuts use the SUPER key: the Windows key on your keyboard (⌘ on a Mac keyboard)."
+      "body": "A guided look around, about {minutes} minutes. Every step opens the real thing it talks about, so you can try it right away. Start begins the tour. Shortcuts use the SUPER key ⊞: the Windows key ⊞ on your keyboard (⌘ on a Mac keyboard)."
     },
     "bar": {
       "title": "The top bar",

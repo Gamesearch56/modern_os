@@ -13,7 +13,7 @@ MPanelSurface {
     readonly property var step: Tour.step
     readonly property bool last: Tour.index >= Tour.count - 1 && Tour.part >= Tour.parts.length - 1
     // keybinds.* combos as the user set them; fileManager has its own key.
-    readonly property var combos: (root.step.keys || []).map(k => String((Config.keybinds || {})[k] || ""))
+    readonly property var combos: (root.step.caps || []).concat((root.step.keys || []).map(k => String((Config.keybinds || {})[k] || "")))
         .filter(c => c.length > 0)
 
     implicitHeight: col.implicitHeight + Tokens.spacing.lg * 2
