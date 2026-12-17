@@ -25,6 +25,16 @@ ColumnLayout {
     readonly property var all: TaskManager.apps.concat(TaskManager.system)
 
     ListModel { id: rows }
+    // Each row's processes (taskmgrModel.members) and which rows are open:
+    // kept here, by row id, so an open row stays open across samples.
+    property var members: ({})
+    property var open: ({})
+
+    function toggle(id: string) {
+        const next = Object.assign({}, root.open);
+        next[id] = !next[id];
+        root.open = next;
+    }
 
     signal navRequested()
 
@@ -48,6 +58,10 @@ ColumnLayout {
 
     function sync() {
         const want = root.all;
+        const lists = {};
+        for (const r of want)
+            lists[r.id] = r.members || [];
+        root.members = lists;
         for (let i = 0; i < want.length; i++) {
             const r = want[i];
             const system = r.id.indexOf("system:") === 0;
@@ -160,6 +174,9 @@ ColumnLayout {
                         next.forceActiveFocus();
                 }
                 gpuKnown: TaskManagerStats.now.gpuProcs === true
+                processes: root.members[rowId] || []
+                expanded: !!root.open[rowId]
+                onToggleRequested: root.toggle(rowId)
                 onEndRequested: (id) => TaskManager.ask(root.rowById(id))
             }
         }

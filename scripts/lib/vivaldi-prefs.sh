@@ -6,8 +6,11 @@
 # fresh install is themed before the first launch. Return 2 means the
 # native theme was deferred until Vivaldi exits.
 
+# The browser itself is vivaldi-bin. "vivaldi" also names the shell
+# scripts that start it, ModernOS' own wrapper included, so it was
+# always "running" from inside that wrapper.
 vivaldi_is_running() {
-    pgrep -x vivaldi >/dev/null 2>&1 || pgrep -x vivaldi-bin >/dev/null 2>&1
+    pgrep -u "$(id -u)" -x vivaldi-bin >/dev/null 2>&1
 }
 
 # Other generators drop files here that load after 00-modern.css and pin

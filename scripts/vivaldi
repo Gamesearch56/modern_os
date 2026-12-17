@@ -52,7 +52,7 @@ profile_directory() {
 }
 
 vivaldi_running() {
-    pgrep -x vivaldi >/dev/null 2>&1 || pgrep -x vivaldi-bin >/dev/null 2>&1
+    vivaldi_is_running
 }
 
 # One-time. A later canary is sealed with the basic store and must stay,
@@ -107,4 +107,52 @@ if ! command -v vivaldi-stable >/dev/null 2>&1; then
     printf 'modern vivaldi: vivaldi-stable is not installed\n' >&2
     exit 127
 fi
+
+# Login starts mail, calendar and WhatsApp a moment apart. A start that
+# comes while the first browser is still starting finds no browser to
+# hand its window to and none it may start itself, and is lost: only
+# the first app opened. So starts take turns. The first one starts the
+# browser and waits until it takes requests (its SingletonSocket), the
+# others then hand their window to it at once.
+browser_ready() {
+    [ -S "$VIVALDI_ROOT/SingletonSocket" ] || [ -S "$(readlink "$VIVALDI_ROOT/SingletonSocket" 2>/dev/null || true)" ]
+}
+
+# Each start is logged (vivaldi.log): which one started the browser, which
+# handed over, and how long the browser took to answer.
+start_lock="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/modern-vivaldi-start.lock"
+what="$*"
+if exec 8>"$start_lock" && flock -w 30 8; then
+    if vivaldi_is_running && browser_ready; then
+        vivaldi_log "start $what: browser answers, handing over"
+        exec 8>&-
+        exec vivaldi-stable "${args[@]}" "$@"
+    fi
+    vivaldi_log "start $what: starting the browser (running: $(vivaldi_is_running && echo yes || echo no))"
+    # First start: keep the turn until the browser answers (20 s at most),
+    # then let it run on its own.
+    vivaldi-stable "${args[@]}" "$@" 8>&- &
+    child=$!
+    i=0
+    while [ "$i" -lt 200 ] && kill -0 "$child" 2>/dev/null && ! browser_ready; do
+        sleep 0.1
+        i=$((i + 1))
+    done
+    if browser_ready; then
+        vivaldi_log "start $what: browser answers after $((i / 10)).$((i % 10)) s"
+    elif kill -0 "$child" 2>/dev/null; then
+        vivaldi_log "start $what: no answer after 20 s, letting the next start try"
+    else
+        set +e
+        wait "$child"
+        rc=$?
+        vivaldi_log "start $what: vivaldi-stable ended at once with $rc"
+        exit "$rc"
+    fi
+    exec 8>&-
+    set +e
+    wait "$child"
+    exit $?
+fi
+vivaldi_log "start $what: no turn after 30 s, starting anyway"
 exec vivaldi-stable "${args[@]}" "$@"

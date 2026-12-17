@@ -162,6 +162,9 @@ Singleton {
             return playing;
         if (titled)
             return titled;
-        return vals[0];
+        // A player with nothing playing and no track (a browser that only
+        // registered itself, a closed video) is not shown: the bar and the
+        // lock screen would show a bare "Vivaldi" with no media.
+        return null;
     }
 }

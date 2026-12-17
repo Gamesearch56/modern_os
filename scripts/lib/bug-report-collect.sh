@@ -213,25 +213,43 @@ _collect_failed() {
     printf '%s stopped with exit %s\n' "$1" "$2" >>"$OUT/collect-errors.txt"
 }
 
+# _part <name> <collector> [args]: one collector, its time noted in
+# collect-times.txt (which part makes a report slow), a failure in
+# collect-errors.txt.
+_part() {
+    local name="$1" t0 rc=0
+    shift
+    t0="$(date +%s%N)"
+    "$@" || rc=$?
+    [ "$rc" -eq 0 ] || _collect_failed "$1" "$rc"
+    printf '%s %d ms\n' "$name" "$(( ($(date +%s%N) - t0) / 1000000 ))" >>"$OUT/collect-times.txt"
+}
+
 # bug_report_collect <out-dir> <repo> <journal-since>
+# The parts write files of their own, so they run side by side: the
+# report takes as long as its slowest part, not the sum of all of them
+# (journals, doctor, hardware and boot each wait on slow tools). The boot
+# part reads the Hyprland log the Hyprland part writes, so it follows it.
 bug_report_collect() {
     OUT="$1"
-    local repo="$2" since="$3" f
+    local repo="$2" since="$3" f t0
     mkdir -p "$OUT"
     rm -f "$OUT"/*
-    _collect_system "$repo" || _collect_failed _collect_system $?
-    _collect_device || _collect_failed _collect_device $?
-    _collect_hyprland || _collect_failed _collect_hyprland $?
-    _collect_logs "$since" || _collect_failed _collect_logs $?
-    _collect_update "$repo" || _collect_failed _collect_update $?
-    _collect_hardware "$repo" || _collect_failed _collect_hardware $?
-    _collect_devices "$since" || _collect_failed _collect_devices $?
-    _collect_printing "$since" || _collect_failed _collect_printing $?
-    _collect_games || _collect_failed _collect_games $?
-    _collect_apps || _collect_failed _collect_apps $?
-    _collect_session "$since" || _collect_failed _collect_session $?
-    _collect_boot "$repo" || _collect_failed _collect_boot $?
-    _collect_config || _collect_failed _collect_config $?
+    t0="$(date +%s%N)"
+    _part system _collect_system "$repo" &
+    _part device _collect_device &
+    { _part hyprland _collect_hyprland; _part boot _collect_boot "$repo"; } &
+    _part logs _collect_logs "$since" &
+    _part update _collect_update "$repo" &
+    _part hardware _collect_hardware "$repo" &
+    _part devices _collect_devices "$since" &
+    _part printing _collect_printing "$since" &
+    _part games _collect_games &
+    _part apps _collect_apps &
+    _part session _collect_session "$since" &
+    _part config _collect_config &
+    wait
+    printf 'all %d ms\n' "$(( ($(date +%s%N) - t0) / 1000000 ))" >>"$OUT/collect-times.txt"
     for f in "$OUT"/*; do
         [ -f "$f" ] && _cap "$f"
     done

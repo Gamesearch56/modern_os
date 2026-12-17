@@ -15,7 +15,7 @@ if command -v node >/dev/null 2>&1; then
     if node - "$QS/Services/taskmgrModel.js" <<'JS'; then ok "model: ownership, sorting, figures, Leistung cards"; else FAIL=1; fi
 const fs = require("fs");
 const src = fs.readFileSync(process.argv[2], "utf8").replace(/^\.pragma library\s*/m, "");
-const M = new Function(src + "; return { rows, sorted, keepOrder, push, percent, bytes, rate, rateScale, categories, HISTORY };")();
+const M = new Function(src + "; return { rows, members, sorted, keepOrder, push, percent, bytes, rate, rateScale, categories, HISTORY };")();
 let fail = 0;
 const bad = (m) => { console.error("test-taskmanager: FAIL " + m); fail = 1; };
 const eq = (a, b, m) => JSON.stringify(a) === JSON.stringify(b) || bad(m + ": " + JSON.stringify(a) + " != " + JSON.stringify(b));
@@ -45,6 +45,13 @@ eq(r.apps.map(a => a.title), ["kitty", "Vivaldi", "Steam", "Einstellungen", "Zom
 eq([by.Vivaldi.cpu, by.Vivaldi.mem, by.Vivaldi.io, by.Vivaldi.count], [16, 850, 10, 3], "an app counts every process below it");
 eq([by.Steam.cpu, by.Steam.count], [24, 2], "a program started from a terminal stays its own app");
 eq([by.kitty.cpu, by.kitty.count], [3, 3], "the terminal keeps its shell and other children");
+// Steam's window is steamwebhelper: the "steam" launcher above it and the
+// launcher's other children (shader caching) count for Steam too.
+const steamProcs = [[1, 0, 0, 0, 0, "systemd"], [700, 1, 0, 0, 0, "steam.sh"], [701, 700, 2, 10, 0, "steam"],
+    [702, 701, 1, 20, 0, "steamwebhelper"], [703, 701, 25, 500, 9, "fossilize_replay"], [704, 1, 1, 5, 0, "pipewire"]];
+const sr = M.rows([{ kind: "window", cls: "steam", title: "Steam", pid: 702, pids: [702], address: "s1" }], steamProcs, "");
+eq([sr.apps[0].count, sr.apps[0].cpu], [4, 28], "an app takes its same-named launcher and that launcher's other children");
+eq(sr.system[1].count, 1, "unrelated services stay background services");
 eq([by.Einstellungen.shared, by.Einstellungen.cpu, by.Einstellungen.closable], [true, 0, true], "a shell window shows no figures of its own");
 eq([by.Zombie.count, by.Zombie.closable], [0, true], "a window whose processes are gone can still be closed");
 const [desk, svc] = r.system;
@@ -103,6 +110,14 @@ rc = M.rows([entries[1], entries[2]], over, "", null, { cpu: 90, gpu: 65, mem: 1
 eq(tot(rc)[1], 65, "too much GPU per app is scaled down to the machine's figure");
 eq(rc.apps.map(a => a.gpu), [30, 35], "evenly");
 eq(M.rows([entries[1]], procs, "", null, {}).system.map(x => x.id).indexOf("system:kernel"), -1, "no totals, no extra row");
+
+// A row's accordion: one line per program, with how many processes, busiest first.
+const mem = M.members([1, 2, 3, 4], { byPid: { 1: { pid: 1, name: "Hyprland", cpu: 2, gpu: 30, mem: 100, io: 0 },
+    2: { pid: 2, name: "Hyprland", cpu: 1, gpu: 10, mem: 50, io: 5 }, 3: { pid: 3, name: "pipewire", cpu: 3, gpu: 0, mem: 20, io: 0 },
+    4: { pid: 4, name: "idle", cpu: 0, gpu: 0, mem: 900, io: 0 } } });
+eq(mem.map(m => [m.name, m.count, m.cpu, m.gpu, m.mem, m.io]),
+   [["Hyprland", 2, 3, 40, 150, 5], ["pipewire", 1, 3, 0, 20, 0], ["idle", 1, 0, 0, 900, 0]], "a row lists its programs, busiest first");
+eq(M.rows([entries[1]], procs, "", null, {}).system[1].members.length > 0, true, "system rows carry their programs");
 
 let h = [];
 for (let i = 0; i < 70; i++) h = M.push(h, i);
@@ -186,6 +201,13 @@ with tempfile.TemporaryDirectory() as t:
     st = taskmgr.parse_stat(stat(11, "odd) name (x", 10, 50, 3))
     check("a name with brackets and spaces", st and st[0] == "odd) name (x" and st[1] == 10, st)
     check("broken stat lines are skipped", taskmgr.parse_stat("garbage") is None and taskmgr.parse_stat("1 (x) S") is None)
+    # The kernel keeps 15 characters of a name: completed from the command line.
+    put(proc, "40/cmdline", "/home/u/.steam/ubuntu12_64/fossilize_replay\0--master-process\0")
+    put(proc, "41/cmdline", "/usr/bin/other-tool\0")
+    check("a cut name is completed from the command line",
+          taskmgr.full_name(os.path.join(proc, "40"), 40, "fossilize_repla") == "fossilize_replay"
+          and taskmgr.full_name(os.path.join(proc, "41"), 41, "something_else_") == "something_else_"
+          and taskmgr.full_name(os.path.join(proc, "41"), 41, "short") == "short")
     s = taskmgr.Sampler(uid)
     first = s.sample()
     mine = {p[0]: p[7] for p in first["procs"]}

@@ -15,13 +15,19 @@ CONF="$ROOT/iso/airootfs/etc/calamares/modules/partition.conf"
 layout="$(sed -n '/^partitionLayout:/,/^[^ ]/p' "$CONF")"
 if [ "$(grep -c '^  - ' <<<"$layout")" = 1 ] \
     && grep -q '^  - name: "modern_os"$' <<<"$layout" \
-    && grep -q '^    filesystem: "btrfs"$' <<<"$layout" \
+    && ! grep -q '^    filesystem:' <<<"$layout" \
     && grep -q '^    mountPoint: "/"$' <<<"$layout" \
-    && grep -q '^    size: 100%$' <<<"$layout" \
-    && grep -q '^defaultFileSystemType: "btrfs"$' "$CONF"; then
-    ok "the root partition of an erase install is labelled modern_os"
+    && grep -q '^    size: 100%$' <<<"$layout"; then
+    ok "the root partition of an erase install is labelled modern_os and takes the chosen file system"
 else
-    err "partition.conf must have one btrfs root layout entry named modern_os at 100%"
+    err "partition.conf must have one root layout entry named modern_os at 100%, without a fixed filesystem"
+fi
+# btrfs first and preselected (snapshots); ext4 can still be picked.
+if grep -q '^defaultFileSystemType: "btrfs"$' "$CONF" \
+    && grep -q '^availableFileSystemTypes: \["btrfs", "ext4"\]$' "$CONF"; then
+    ok "btrfs is the default, ext4 a choice"
+else
+    err "partition.conf must default to btrfs and offer btrfs and ext4"
 fi
 
 if grep -rIq 'LABEL=modern_os\|by-label/modern_os' "$ROOT/iso" "$ROOT/install"; then

@@ -393,7 +393,7 @@
       "mouseCloseSide": "Fenster schließen",
       "mouseFloatSide": "Schwebend umschalten",
       "mouseFullscreenSide": "Vollbild umschalten",
-      "mouseCloseApp": "In Anwendungen schließen",
+      "mouseCloseApp": "App in der Anwendungsliste schließen",
       "mouseToggleSplit": "Teilung umschalten",
       "bugReport": "Problem melden",
       "manual": "ModernOS-Handbuch",
@@ -891,6 +891,7 @@
       "autoSwitchBluetooth": "Verbinden sich Kopfhörer oder ein Lautsprecher per Bluetooth, wechselt der Ton dorthin. Trennen sie sich, kehrt er zum vorherigen Lautsprecher zurück.",
       "preUpdateSnapshot": "Legt vor einem Systemupdate einen Snapper-Snapshot von / an, damit du zurückrollen kannst.",
       "backupPrune": "Gibt es mehr als {n} Snapshots, werden die ältesten gelöscht.",
+      "snapperUnsupported": "Snapshots brauchen das Dateisystem btrfs. Dein System wurde mit einem anderen Dateisystem (z. B. ext4) installiert, darum gibt es hier keine Snapshots. Wähle bei einer Neuinstallation btrfs, um sie zu nutzen.",
       "snapperMissing": "Snapper ist nicht installiert. Die Einrichtung ist abgeschottet und wird nicht aus den Einstellungen gesetzt.",
       "snapperUnconfigured": "Snapper braucht eine root-Config, bevor Snapshots möglich sind. Config anlegen fragt nach dem Admin-Passwort und schreibt die Config.",
       "speedTest": "Lädt etwa 15 Sekunden lang vom Arch-Geo-Mirror über mehrere Verbindungen. Keine Speedtest-Website.",
@@ -1111,6 +1112,7 @@
       "snapshots": "Snapshots",
       "engine": "Snapper",
       "ready": "Bereit",
+      "unsupported": "Nicht möglich (kein btrfs)",
       "missing": "Nicht installiert",
       "unconfigured": "Nicht eingerichtet",
       "create": "Snapshot erstellen",
@@ -1705,6 +1707,7 @@
       "doctor": "Systemprüfung",
       "failed-units": "Fehlgeschlagene Dienste",
       "coredumps": "Abgestürzte Programme",
+      "collect-times": "Wie lange jeder Teil der Sammlung gedauert hat",
       "collect-errors": "Was nicht gesammelt werden konnte"
     },
     "send": "Bericht senden",
@@ -2660,7 +2663,7 @@
     "feature": {
       "clipboard": "Zwischenablage teilen",
       "clipboardHint": "Auf dem einen kopieren, auf dem anderen einfügen.",
-      "notifications": "Telefon-Benachrichtigungen hier",
+      "notifications": "Telefon-Benachrichtigungen",
       "notificationsHint": "Nachrichten und Anrufe vom Telefon erscheinen auf diesem Computer.",
       "media": "Musik gegenseitig steuern",
       "mediaHint": "Das Telefon kann pausieren oder überspringen, was hier läuft, und umgekehrt.",
@@ -2743,17 +2746,20 @@
     "startAgain": "Tour starten",
     "welcome": {
       "title": "Willkommen bei ModernOS",
-      "body": "Ein geführter Rundgang, etwa {minutes} Minuten. Jeder Schritt öffnet, worum es geht, damit du es gleich ausprobieren kannst; Weiter zeigt den nächsten Teil. Tastenkürzel nutzen die SUPER-Taste: die Windows-Taste auf deiner Tastatur (⌘ auf einer Mac-Tastatur)."
+      "body": "Ein geführter Rundgang, etwa {minutes} Minuten. Jeder Schritt öffnet, worum es geht, damit du es gleich ausprobieren kannst. Wo es Tastenkürzel gibt, zeigt der Schritt sie dir unten an. Die meisten nutzen die SUPER-Taste: auf deiner Tastatur die Windows-Taste, auf einer Mac-Tastatur die Befehlstaste.\nMit „Los geht's“ startest du die Tour."
     },
     "bar": {
       "title": "Die obere Leiste",
-      "left": "Links: Der Raster-Knopf öffnet den Launcher, der Roboter den Assistenten, die Zahlen sind deine Arbeitsflächen (klicken wechselt, + fügt eine hinzu), und was gerade spielt, hat eigene Tasten.",
+      "left": "Links: Der Raster-Knopf öffnet den Launcher, der Kolben den Assistenten, die Zahlen sind deine Arbeitsflächen (klicken oder SUPER + Nummer der Arbeitsfläche wechselt, + fügt eine hinzu), und daneben steuert der Medien-Player, was gerade läuft: Titel, Zurück, Abspielen/Pause, Weiter.",
       "clock": "In der Mitte: Datum und Uhrzeit. Ein Klick öffnet den Kalender; verbinde dort deinen Kalender, um deine Termine zu sehen.",
-      "right": "Rechts: Wetter, WLAN und Bluetooth, die Lautstärke, deine offenen Apps, der Akku, das Kontrollzentrum und der Ein/Aus-Knopf. Ein Klick zeigt jeweils mehr. Einstellungen → Leiste legt fest, was wo sitzt."
+      "rightNoBattery": "Rechts: Wetter, WLAN und Bluetooth, die Lautstärke, deine offenen Apps, das Kontrollzentrum und der Ein/Aus-Knopf. Einstellungen → Leiste legt fest, was wo sitzt.",
+      "right": "Rechts: Wetter, WLAN und Bluetooth, die Lautstärke, deine offenen Apps, der Akku, das Kontrollzentrum und der Ein/Aus-Knopf. Einstellungen → Leiste legt fest, was wo sitzt."
     },
     "controlCenter": {
       "title": "Kontrollzentrum",
-      "tiles": "Kacheln für WLAN, Bluetooth, Nicht stören, einen Wecker, den Energiemodus und ein Bildschirmfoto. Ein Klick schaltet die Kachel ein oder aus.",
+      "tilesNoPower": "Kacheln für WLAN, Bluetooth, Nicht stören, einen Wecker und Bildschirmfoto aufnehmen. Ein Klick schaltet die Kachel ein oder aus.",
+      "tiles": "Kacheln für WLAN, Bluetooth, Nicht stören, einen Wecker, den Energiemodus und Bildschirmfoto aufnehmen. Ein Klick schaltet die Kachel ein oder aus.",
+      "levelsNoBrightness": "Unter den Kacheln: die Lautstärke und wie ausgelastet dein Computer ist. Die Knöpfe oben öffnen die Tastenkürzel, den App Store und die Einstellungen.",
       "levels": "Unter den Kacheln: Lautstärke und Bildschirmhelligkeit und wie ausgelastet dein Computer ist. Die Knöpfe oben öffnen die Tastenkürzel, den App Store und die Einstellungen.",
       "inbox": "Deine Benachrichtigungen sammeln sich unten. Ein Klick öffnet die App, von der sie kommt, oder lösche alle auf einmal."
     },
@@ -2768,7 +2774,7 @@
     },
     "dock": {
       "title": "Das Dock",
-      "body": "Deine Lieblings-Apps unten. Ein Klick öffnet eine App oder wechselt zu ihr; ein Punkt zeigt, dass sie offen ist. Zieh eine App aus dem Launcher auf das Dock, um sie anzuheften, oder vom Dock weg, um sie zu lösen. Auf dem Papierkorb am Ende abgelegt, wird sie deinstalliert. Einstellungen → Dock ändert sein Aussehen."
+      "body": "Deine Lieblings-Apps unten. Ein Klick öffnet eine App oder wechselt zu ihr; ein Punkt zeigt, dass sie offen ist. Zieh eine App aus dem Launcher auf das Dock, um sie anzuheften, oder vom Dock weg, um sie zu lösen. Zum Deinstallieren öffne den Launcher: Dann erscheint am Ende des Docks ein Papierkorb, und eine App, die du darauf ziehst, wird deinstalliert.\nEinstellungen → Dock ändert sein Aussehen."
     },
     "overview": {
       "title": "Alle Fenster auf einen Blick",
@@ -2780,7 +2786,7 @@
     },
     "files": {
       "title": "Dateien",
-      "places": "Der Dateimanager. Links: dein persönlicher Ordner, Favoriten, Downloads, Bilder, Videos, deine Laufwerke und der Papierkorb. Das Feld oben zeigt, wo du bist: Tippe einen Ordnerpfad, um dorthin zu gehen, oder einen Namen, um zu suchen. Die Leertaste zeigt eine schnelle Vorschau.",
+      "places": "Der Dateimanager. Links: dein persönlicher Ordner, Favoriten, Downloads, Bilder, Videos, deine Laufwerke und der Papierkorb. Das Feld oben zeigt, wo du bist: Tippe einen Ordnerpfad, um dorthin zu gehen, oder einen Namen, um zu suchen. Klick eine Datei an und drück die Leertaste: Ein Vorschaufenster zeigt dir Bild, Text, Video oder den Inhalt eines Ordners, ohne sie zu öffnen. Noch einmal die Leertaste schließt es wieder.",
       "new": "+ legt hier einen neuen Ordner oder eine leere Datei an. Kopieren, Ausschneiden und Einfügen gehen mit den üblichen Tasten, und Strg + Z macht deinen letzten Schritt rückgängig.",
       "sort": "Sortiere nach Name, Erstellt, Geändert oder Größe, auf- oder absteigend. Hier wählst du auch Ordner zuerst und ob versteckte Dateien angezeigt werden.",
       "details": "Optionen: welche Angaben unter jeder Datei stehen (Größe, Erstellt, Geändert, Typ) und ob Zuletzt verwendet und Netzwerk links erscheinen.",
@@ -2799,14 +2805,14 @@
     },
     "wallpaper": {
       "title": "Hintergrundbild ändern",
-      "body": "Wähle ein Bild oder lade neue. Die Farben des ganzen Desktops, von der Leiste bis zu deinen Apps, richten sich nach dem gewählten Hintergrund."
+      "body": "Wähle ein Bild oder lade neue Hintergrundbilder herunter. Die Farben des ganzen Desktops, von der Leiste bis zu deinen Apps, richten sich nach dem gewählten Hintergrund."
     },
     "customize": {
       "title": "Mach es zu deinem",
       "design": "Einstellungen → Design: hell oder dunkel, der Farbstil, Nachtlicht, wie Fenster angeordnet werden, abgerundete Ecken, Transparenz, Schrift- und Mauszeiger-Größe und Animationen.",
       "bar": "Einstellungen → Leiste: wo die Leiste sitzt, was sie links, in der Mitte und rechts zeigt, und die Uhr mit dem Kalender.",
       "dock": "Einstellungen → Dock: das Dock ein- oder ausschalten, sein Hintergrund, der Alle-Apps-Knopf, Namen unter den Symbolen und ob es sich selbst ausblendet.",
-      "launcher": "Einstellungen → Launcher: welche Arten von Ergebnissen er findet und die Zeichen, die sie starten, etwa = für den Rechner."
+      "launcher": "Einstellungen → Launcher: ob Apps, die du oft und zuletzt gestartet hast, weiter oben stehen, ob Symbole und Beschreibungen angezeigt werden, wie viele Ergebnisse er zeigt und wie viele Apps unter „Häufig verwendet“ stehen."
     },
     "store": {
       "title": "App Store",
@@ -2829,8 +2835,8 @@
     },
     "phoneAi": {
       "title": "Dein Smartphone und der Assistent",
-      "phone": "Einstellungen → Smartphone koppelt dein Handy über KDE Connect: eine gemeinsame Zwischenablage, seine Benachrichtigungen hier und Befehle, die es auf diesem Computer ausführen kann.",
-      "ai": "Einstellungen → KI wählt, wer antwortet: eine KI auf diesem Computer oder Gemini bzw. ChatGPT mit deinem eigenen Konto. Öffne den Assistenten mit SUPER + A oder dem Roboter in der Leiste."
+      "phone": "Einstellungen → Smartphone koppelt dein Handy über KDE Connect: eine gemeinsame Zwischenablage, seine Benachrichtigungen und Befehle, die es auf diesem Computer ausführen kann.",
+      "ai": "Einstellungen → KI wählt, wer antwortet: eine KI auf diesem Computer oder Gemini bzw. ChatGPT mit deinem eigenen Konto. Öffne den Assistenten mit SUPER + A oder dem Kolben in der Leiste."
     },
     "shortcuts": {
       "title": "Tastenkürzel",
@@ -2846,6 +2852,7 @@
     "micOn": "Mikrofon in Verwendung",
     "cameraOn": "Kamera in Verwendung",
     "screenOn": "Bildschirm wird geteilt",
+    "showApp": "{name} anzeigen",
     "unknownApp": "Von einer App",
     "hint": "Der Punkt verschwindet, sobald nichts mehr darauf zugreift."
   },
@@ -2984,6 +2991,7 @@
       "services": "Hintergrunddienste",
       "root": "Systemprozesse",
       "empty": "Es laufen keine Apps",
+      "processCount": "{name} ({count} Prozesse)",
       "kernel": "Kernel und Sonstiges",
       "summary": "{count} Apps · CPU {cpu} · Arbeitsspeicher {mem}",
       "summaryGpu": "{count} Apps · CPU {cpu} · GPU {gpu} · Arbeitsspeicher {mem}",

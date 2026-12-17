@@ -15,7 +15,7 @@
 // it; one no app started goes to the "system processes" row.
 .pragma library
 
-var SHELL_NAMES = { "qs": true, "quickshell": true, ".quickshell-wra": true };
+var SHELL_NAMES = { "qs": true, "quickshell": true, ".quickshell-wra": true, ".quickshell-wrapped": true };
 var HISTORY = 60;
 
 function isShellWindow(entry) {
@@ -65,6 +65,34 @@ function claim(roots, ix, claimed, owner) {
     return out;
 }
 
+// A launcher above an app's process belongs to it when it carries the
+// same name: Steam's window is steamwebhelper, under "steam", which also
+// runs fossilize_replay (shader caching) and the game reaper. Without
+// this they all landed in "background services".
+function family(name) {
+    return String(name || "").toLowerCase().replace(/\.(sh|bin)$/, "").replace(/[-_](bin|wrapper|launcher)$/, "");
+}
+
+function sameFamily(child, parent) {
+    var a = family(child), b = family(parent);
+    return a.length >= 4 && b.length >= 4 && (a.indexOf(b) === 0 || b.indexOf(a) === 0);
+}
+
+function climb(roots, ix, claimed, owner) {
+    var out = [];
+    for (var i = 0; i < roots.length; i++) {
+        var p = ix.byPid[roots[i]];
+        var up = p ? ix.byPid[p.ppid] : null;
+        while (up && up.pid > 1 && up.mine && claimed[up.pid] === undefined && sameFamily(p.name, up.name)) {
+            claimed[up.pid] = owner;
+            out.push(up.pid);
+            p = up;
+            up = ix.byPid[p.ppid];
+        }
+    }
+    return out;
+}
+
 // Pass one: each app owns its own pids (the first app to name a pid).
 function own(roots, ix, claimed, owner) {
     var out = [];
@@ -89,7 +117,36 @@ function sum(pids, ix) {
     }
     r.cpu = Math.round(r.cpu * 10) / 10;
     r.gpu = Math.min(100, Math.round(r.gpu * 10) / 10);
+    r.members = members(pids, ix);
     return r;
+}
+
+// The processes of a row, one entry per program (a program with many
+// processes counts once, with how many), busiest first: what the row's
+// accordion lists, so a busy row shows which program it is.
+function members(pids, ix) {
+    var by = {};
+    for (var i = 0; i < pids.length; i++) {
+        var p = ix.byPid[pids[i]];
+        var key = p.name || ("pid " + p.pid);
+        var b = by[key] = by[key] || { name: key, count: 0, cpu: 0, gpu: 0, mem: 0, io: 0 };
+        b.count += 1;
+        b.cpu += p.cpu;
+        b.gpu += p.gpu;
+        b.mem += p.mem;
+        b.io += p.io;
+    }
+    var list = [];
+    for (var n in by) {
+        var m = by[n];
+        m.cpu = Math.round(m.cpu * 10) / 10;
+        m.gpu = Math.min(100, Math.round(m.gpu * 10) / 10);
+        list.push(m);
+    }
+    list.sort(function (a, b) {
+        return Math.max(b.gpu, b.cpu) - Math.max(a.gpu, a.cpu) || b.mem - a.mem || (a.name < b.name ? -1 : 1);
+    });
+    return list;
 }
 
 // nameOf(entry) gives the app's name ("Vivaldi", "kitty"); the window
@@ -137,6 +194,9 @@ function rows(entries, procs, selfClass, nameOf, totals) {
         var k = order[n], ent = list[k];
         roots[k] = isShellWindow(ent) ? [] : own((ent.pids || []).concat(ent.pid ? [ent.pid] : []), ix, claimed, k);
     }
+    // After every app has its own pids, so no app climbs into another's.
+    for (n = 0; n < order.length; n++)
+        roots[order[n]] = roots[order[n]].concat(climb(roots[order[n]], ix, claimed, order[n]));
     var i, e;
     for (i = 0; i < list.length; i++) {
         e = list[i];
@@ -152,6 +212,7 @@ function rows(entries, procs, selfClass, nameOf, totals) {
         if (!row.shared) {
             var s = sum(claim(roots[i], ix, claimed, i), ix);
             row.cpu = s.cpu; row.gpu = s.gpu; row.mem = s.mem; row.io = s.io; row.count = s.count;
+            row.members = s.members;
             // Its processes are gone: a window still lists so it can be
             // closed, a bare process row does not.
             if (!s.count && e.kind !== "window")
@@ -184,11 +245,11 @@ function rows(entries, procs, selfClass, nameOf, totals) {
     var sys = sum(own(root, ix, claimed, "system"), ix);
     var system = [
         { id: "system:desktop", titleKey: "taskManager.apps.desktop", icon: "modern-settings",
-          closable: false, shared: false, background: false, cpu: desk.cpu, gpu: desk.gpu, mem: desk.mem, io: desk.io, count: desk.count },
+          closable: false, shared: false, background: false, cpu: desk.cpu, gpu: desk.gpu, mem: desk.mem, io: desk.io, count: desk.count, members: desk.members },
         { id: "system:services", titleKey: "taskManager.apps.services", icon: "preferences-system",
-          closable: false, shared: false, background: true, cpu: bg.cpu, gpu: bg.gpu, mem: bg.mem, io: bg.io, count: bg.count },
+          closable: false, shared: false, background: true, cpu: bg.cpu, gpu: bg.gpu, mem: bg.mem, io: bg.io, count: bg.count, members: bg.members },
         { id: "system:root", titleKey: "taskManager.apps.root", icon: "system-run",
-          closable: false, shared: false, background: true, cpu: sys.cpu, gpu: sys.gpu, mem: sys.mem, io: sys.io, count: sys.count }
+          closable: false, shared: false, background: true, cpu: sys.cpu, gpu: sys.gpu, mem: sys.mem, io: sys.io, count: sys.count, members: sys.members }
     ];
     var t = totals || {};
     var counted = apps.filter(function (a) { return !a.shared; }).concat(system);

@@ -112,17 +112,25 @@ Singleton {
         return rows.length === 1 ? String(rows[0] || "") : "";
     }
 
-    function _dir(path: string): bool {
+    // The row shown for `path`: the folder's list, search results, and the
+    // Favourites and Recent places (whose rows Files.entries does not hold).
+    function _row(path: string): var {
         const want = String(path || "");
-        const lists = [Files.entries || [], FilesSearch.results || []];
+        const lists = [Files.entries || [], FilesSearch.results || [],
+                       FilesPlaces.favoriteRows(Config.files.favorites || []), FilesPlaces.recent || []];
         for (let n = 0; n < lists.length; n++) {
             const rows = lists[n];
             for (let i = 0; i < rows.length; i++) {
                 if (String(rows[i].path || "") === want)
-                    return rows[i].dir === true;
+                    return rows[i];
             }
         }
-        return false;
+        return null;
+    }
+
+    function _dir(path: string): bool {
+        const row = root._row(path);
+        return !!row && row.dir === true;
     }
 
     readonly property var _extensions: ({
@@ -176,8 +184,11 @@ Singleton {
         function onSelectedChanged() {
             if (!root.active || root.kind !== "save")
                 return;
+            // Only an existing file gives its name (to save over it); a
+            // folder, or a row not known here, leaves the name as it is.
             const one = root._selected();
-            if (one.length && !root._dir(one))
+            const row = one.length ? root._row(one) : null;
+            if (row && row.dir !== true)
                 FilesSaveAs.name = one.slice(one.lastIndexOf("/") + 1);
         }
     }

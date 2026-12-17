@@ -109,6 +109,25 @@ def parse_stat(text):
         return None
 
 
+# The kernel keeps 15 characters of a program's name ("fossilize_repla").
+# Such a name is completed from the command line, once per process.
+COMM_MAX = 15
+_full = {}
+
+
+def full_name(base, pid, comm):
+    if len(comm) < COMM_MAX:
+        return comm
+    key = (pid, comm)
+    if key not in _full:
+        argv0 = hw_live.read(os.path.join(base, "cmdline")).split("\0", 1)[0]
+        name = os.path.basename(argv0.split(" ", 1)[0]) if argv0 else ""
+        _full[key] = name if len(name) > len(comm) and name.startswith(comm) else comm
+        if len(_full) > 4096:
+            _full.clear()
+    return _full.get(key, comm)
+
+
 def processes(uid):
     """{pid: (ppid, ticks, mem, io bytes, name, mine)} for every process
     but kernel threads. mine: this user's. Another user's (a sudo build,
@@ -149,7 +168,7 @@ def processes(uid):
         # also counts libraries and shared buffers in every process that
         # maps them, so a browser's twenty processes added up to several
         # times what it really uses.
-        out[int(n)] = (st[1], st[2], private if private is not None else st[3], io, st[0], mine)
+        out[int(n)] = (st[1], st[2], private if private is not None else st[3], io, full_name(base, int(n), st[0]), mine)
     return out
 
 

@@ -24,6 +24,7 @@ export MODERN_SNAPPER_CONFIGS_DIR="$TMP/configs"
 export MODERN_SNAPPER_CONF_D="$TMP/conf.d/snapper"
 export MODERN_SNAPPER_TEMPLATE="$TMP/default"
 export MODERN_SNAPPER_SNAPSHOTS="$TMP/snapshots"
+export MODERN_SNAPPER_FSTYPE=btrfs
 
 printf '%s\n' \
     'SUBVOLUME="/"' \
@@ -66,7 +67,17 @@ else
     err "Snapshots.qml must pkexec snapper-setup.sh and probe csv list-configs"
 fi
 
-if [ "$FAIL" -ne 0 ]; then
+if # A root that is not btrfs: no config, a clear reason, exit 3.
+rm -rf "$MODERN_SNAPPER_CONFIGS_DIR"
+if MODERN_SNAPPER_FSTYPE=ext4 "$SCRIPT" >/dev/null 2>"$TMP/ext4.err"; then
+    err "ext4 root was accepted"
+elif [ "$?" -ne 3 ] || ! grep -q 'need btrfs' "$TMP/ext4.err" || [ -e "$MODERN_SNAPPER_CONFIGS_DIR/root" ]; then
+    err "ext4 root: $(cat "$TMP/ext4.err")"
+else
+    ok "an ext4 root is refused with a reason, nothing written"
+fi
+
+[ "$FAIL" -ne 0 ]; then
     exit 1
 fi
 printf 'test-snapper-setup: ok\n'

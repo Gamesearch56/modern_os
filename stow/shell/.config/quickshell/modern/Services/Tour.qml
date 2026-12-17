@@ -37,8 +37,21 @@ Singleton {
     property int part: 0
     readonly property var parts: root.step.parts || []
     readonly property string partId: String(root.parts[root.part] || "")
-    readonly property string bodyKey: root.partId.length
-        ? "tour." + root.step.id + "." + root.partId : "tour." + root.step.id + ".body"
+    // A part names only what this computer has: the bar's battery, the
+    // power mode tile, a brightness slider (the control centre opens on
+    // the focused monitor; Sliders.qml shows it where that one dims).
+    readonly property string _without: {
+        if (root.partId === "right" && !Battery.hasBattery) return "NoBattery";
+        if (root.partId === "tiles" && !PowerProfile.available) return "NoPower";
+        if (root.partId === "levels" && !root._canBright) return "NoBrightness";
+        return "";
+    }
+    readonly property bool _canBright: {
+        void Brightness.displays, Brightness.listReady;
+        const scr = (Quickshell.screens || []).find(sc => sc.name === Hypr.focusedMonitorName());
+        return !!scr && Brightness.canAdjust(Hypr.monitorDescription(scr));
+    }
+    readonly property string bodyKey: "tour." + root.step.id + "." + (root.partId.length ? root.partId + root._without : "body")
     // What the backdrop leaves clear: "bar" | "dock" | "window" | "".
     readonly property string mark: String(root.step.mark || "")
     // Steps whose panel holds the keyboard: the card leaves it there.

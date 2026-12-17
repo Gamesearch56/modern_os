@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Which programs have a camera open (/dev/video*), as one JSON array of
-# names. Browsers and many apps open the camera directly, not through
+# { "name", "pids" } (the pids lead a click in the privacy panel to the
+# program's window). Browsers and many apps open the camera directly, not through
 # PipeWire, so the privacy dot needs this too. Only this user's processes
 # are readable, which are the ones that matter. PipeWire and WirePlumber
 # hold cameras for other apps; those apps show up through PipeWire.
@@ -9,6 +10,7 @@ set -euo pipefail
 exec python3 -I - <<'PY'
 import json, os
 seen = []
+pids = {}
 for pid in os.listdir("/proc"):
     if not pid.isdigit():
         continue
@@ -32,8 +34,10 @@ for pid in os.listdir("/proc"):
             name = f.read().strip()
     except OSError:
         continue
-    if name in ("pipewire", "wireplumber") or name in seen:
+    if name in ("pipewire", "wireplumber"):
         continue
-    seen.append(name)
-print(json.dumps(seen))
+    if name not in seen:
+        seen.append(name)
+    pids.setdefault(name, []).append(int(pid))
+print(json.dumps([{"name": n, "pids": pids[n]} for n in seen]))
 PY

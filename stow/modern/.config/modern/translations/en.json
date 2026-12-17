@@ -393,7 +393,7 @@
       "mouseCloseSide": "Close window",
       "mouseFloatSide": "Toggle floating",
       "mouseFullscreenSide": "Toggle fullscreen",
-      "mouseCloseApp": "Close in Applications",
+      "mouseCloseApp": "Close an app in the Applications list",
       "mouseToggleSplit": "Toggle split",
       "bugReport": "Report a problem",
       "manual": "ModernOS manual",
@@ -891,6 +891,7 @@
       "autoSwitchBluetooth": "When headphones or a speaker connect over Bluetooth, sound switches to them. When they disconnect, it returns to the previous speaker.",
       "preUpdateSnapshot": "Creates a Snapper snapshot of / before a system update so you can roll back.",
       "backupPrune": "When more than {n} snapshots exist, the oldest are deleted.",
+      "snapperUnsupported": "Snapshots need the btrfs file system. This system was installed with another one (such as ext4), so there are no snapshots here. Choose btrfs when you reinstall to use them.",
       "snapperMissing": "Snapper is not installed. Setup is gated and is not applied from Settings.",
       "snapperUnconfigured": "Snapper needs a root config before it can take snapshots. Create config asks for an admin password and writes that config.",
       "speedTest": "Downloads from the Arch geo mirror over several connections for about 15 seconds. Not a third-party speed-test site.",
@@ -1111,6 +1112,7 @@
       "snapshots": "Snapshots",
       "engine": "Snapper",
       "ready": "Ready",
+      "unsupported": "Not possible (no btrfs)",
       "missing": "Not installed",
       "unconfigured": "Not configured",
       "create": "Create snapshot",
@@ -1705,6 +1707,7 @@
       "doctor": "Health check",
       "failed-units": "Failed services",
       "coredumps": "Crashed programs",
+      "collect-times": "How long each part of the collection took",
       "collect-errors": "What could not be collected"
     },
     "send": "Send report",
@@ -2660,7 +2663,7 @@
     "feature": {
       "clipboard": "Share the clipboard",
       "clipboardHint": "Copy on one, paste on the other.",
-      "notifications": "Phone notifications here",
+      "notifications": "Phone notifications",
       "notificationsHint": "Messages and calls from the phone show up on this computer.",
       "media": "Control music on either side",
       "mediaHint": "The phone can pause or skip what plays here, and the other way round.",
@@ -2743,17 +2746,20 @@
     "startAgain": "Start tour",
     "welcome": {
       "title": "Welcome to ModernOS",
-      "body": "A guided look around, about {minutes} minutes. Every step opens the real thing it talks about, so you can try it right away; Next shows the next part. Shortcuts use the SUPER key: the Windows key on your keyboard (⌘ on a Mac keyboard)."
+      "body": "A guided look around, about {minutes} minutes. Every step opens the real thing it talks about, so you can try it right away. Where there are keyboard shortcuts, the step shows them below. Most of them use the SUPER key: the Windows key on your keyboard, or the Command key on a Mac keyboard.\nStart begins the tour."
     },
     "bar": {
       "title": "The top bar",
-      "left": "On the left: the grid button opens the launcher, the robot opens the assistant, the numbers are your workspaces (click one to switch, + adds one), and whatever is playing has its own controls.",
+      "left": "On the left: the grid button opens the launcher, the flask opens the assistant, the numbers are your workspaces (click one or press SUPER + its number to switch, + adds one), and next to them the media player controls what is playing: title, previous, play/pause, next.",
       "clock": "In the middle: the date and time. Click it for the calendar; connect your calendar there to see your events.",
-      "right": "On the right: weather, Wi-Fi and Bluetooth, the volume, your open apps, the battery, the control panel and the power button. Click any of them for more. Settings → Bar decides what sits where."
+      "rightNoBattery": "On the right: weather, Wi-Fi and Bluetooth, the volume, your open apps, the control panel and the power button. Settings → Bar decides what sits where.",
+      "right": "On the right: weather, Wi-Fi and Bluetooth, the volume, your open apps, the battery, the control panel and the power button. Settings → Bar decides what sits where."
     },
     "controlCenter": {
       "title": "Control panel",
-      "tiles": "Tiles for Wi-Fi, Bluetooth, Do not disturb, an alarm, the power mode and a screenshot. Click a tile to switch it on or off.",
+      "tilesNoPower": "Tiles for Wi-Fi, Bluetooth, Do not disturb, an alarm and taking a screenshot. Click a tile to switch it on or off.",
+      "tiles": "Tiles for Wi-Fi, Bluetooth, Do not disturb, an alarm, the power mode and taking a screenshot. Click a tile to switch it on or off.",
+      "levelsNoBrightness": "Below the tiles: the volume, and how busy your computer is. The buttons at the top open the keyboard shortcuts, the App Store and Settings.",
       "levels": "Below the tiles: volume and screen brightness, and how busy your computer is. The buttons at the top open the keyboard shortcuts, the App Store and Settings.",
       "inbox": "Your notifications collect at the bottom. Click one to open the app it came from, or clear them all."
     },
@@ -2768,7 +2774,7 @@
     },
     "dock": {
       "title": "The dock",
-      "body": "Your favourite apps at the bottom. Click to open or switch to an app; a dot shows it is open. Drag an app from the launcher onto the dock to pin it, or drag it off the dock to unpin it. Dropping an app on the trash at the end uninstalls it. Settings → Dock changes how it looks."
+      "body": "Your favourite apps at the bottom. Click to open or switch to an app; a dot shows it is open. Drag an app from the launcher onto the dock to pin it, or drag it off the dock to unpin it. To uninstall, open the launcher: a trash appears at the end of the dock, and an app you drag onto it is uninstalled.\nSettings → Dock changes how it looks."
     },
     "overview": {
       "title": "Every window at a glance",
@@ -2780,7 +2786,7 @@
     },
     "files": {
       "title": "Files",
-      "places": "The file manager. On the left: your home folder, favourites, Downloads, pictures, videos, your drives and the trash. The field at the top shows where you are: type a folder path to go there, or a name to search. Space shows a quick preview of a file.",
+      "places": "The file manager. On the left: your home folder, favourites, Downloads, pictures, videos, your drives and the trash. The field at the top shows where you are: type a folder path to go there, or a name to search. Click a file and press Space: a preview window shows its picture, text, video or a folder's contents without opening it. Press Space again to close it.",
       "new": "+ creates a new folder or an empty file here. Copy, cut and paste work with the usual keys, and Ctrl + Z undoes your last step.",
       "sort": "Sort by name, date created, date changed or size, upwards or downwards. Here you also choose folders first and whether hidden files are shown.",
       "details": "Options: which details are shown under each file (size, created, changed, type), and whether Recent and Network appear on the left.",
@@ -2799,14 +2805,14 @@
     },
     "wallpaper": {
       "title": "Change the wallpaper",
-      "body": "Pick a picture, or fetch new ones. The colours of the whole desktop, from the bar to your apps, follow the wallpaper you choose."
+      "body": "Pick a picture, or download new wallpapers. The colours of the whole desktop, from the bar to your apps, follow the wallpaper you choose."
     },
     "customize": {
       "title": "Make it yours",
       "design": "Settings → Design: light or dark, the colour style, night light, how windows are arranged, rounded corners, transparency, font and pointer size, and animations.",
       "bar": "Settings → Bar: where the bar sits, what it shows on the left, in the middle and on the right, and the clock and calendar.",
       "dock": "Settings → Dock: turn the dock on or off, its background, the all-apps button, names under the icons, and whether it hides by itself.",
-      "launcher": "Settings → Launcher: which kinds of results it finds and the signs that start them, like = for the calculator."
+      "launcher": "Settings → Launcher: whether apps you start often and recently rank higher, whether icons and descriptions are shown, how many results it lists and how many apps sit under “Most used”."
     },
     "store": {
       "title": "App Store",
@@ -2829,8 +2835,8 @@
     },
     "phoneAi": {
       "title": "Your phone and the assistant",
-      "phone": "Settings → Smartphone pairs your phone through KDE Connect: a shared clipboard, its notifications here, and commands it can run on this computer.",
-      "ai": "Settings → AI chooses who answers: an AI on this computer, or Gemini or ChatGPT with your own account. Open the assistant with SUPER + A or the robot in the bar."
+      "phone": "Settings → Smartphone pairs your phone through KDE Connect: a shared clipboard, its notifications, and commands it can run on this computer.",
+      "ai": "Settings → AI chooses who answers: an AI on this computer, or Gemini or ChatGPT with your own account. Open the assistant with SUPER + A or the flask in the bar."
     },
     "shortcuts": {
       "title": "Keyboard shortcuts",
@@ -2846,6 +2852,7 @@
     "micOn": "Microphone in use",
     "cameraOn": "Camera in use",
     "screenOn": "Screen being shared",
+    "showApp": "Show {name}",
     "unknownApp": "By an app",
     "hint": "The dot goes away as soon as nothing uses them any more."
   },
@@ -2984,6 +2991,7 @@
       "services": "Background services",
       "root": "System processes",
       "empty": "No apps are running",
+      "processCount": "{name} ({count} processes)",
       "kernel": "Kernel and other",
       "summary": "{count} apps · CPU {cpu} · Memory {mem}",
       "summaryGpu": "{count} apps · CPU {cpu} · GPU {gpu} · Memory {mem}",

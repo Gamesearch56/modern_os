@@ -16,6 +16,44 @@ end
 local M = {}
 local shutting_down = false
 
+-- What login autostart did and when (~/.local/state/modern/autostart.log).
+local function note(text)
+    local home = os.getenv("HOME") or ""
+    local dir = (os.getenv("XDG_STATE_HOME") or (home .. "/.local/state")) .. "/modern"
+    local f = io.open(dir .. "/autostart.log", "a")
+    if f then
+        f:write(os.date("%Y-%m-%dT%H:%M:%S") .. " " .. text .. "\n")
+        f:close()
+    end
+end
+
+note("session_apps loaded")
+
+-- A timer handle that nothing holds on to can be collected before it
+-- fires, and its callback then never runs: at login only the first app
+-- (started without a timer) opened, and the network wait, which re-arms
+-- itself, started nothing at all. Every timer here is kept until it ran.
+local function after(ms, fn, what)
+    if not hl.timer then
+        fn()
+        return
+    end
+    local keep = _G.__modern_as_timers
+    if type(keep) ~= "table" then
+        keep = {}
+        _G.__modern_as_timers = keep
+    end
+    local slot = {}
+    keep[slot] = true
+    slot.handle = hl.timer(function()
+        keep[slot] = nil
+        if what then
+            note("timer " .. what .. " fired")
+        end
+        fn()
+    end, { timeout = ms, type = "oneshot" })
+end
+
 local function pin_background()
     if workspaces.pin_background then
         workspaces.pin_background()
@@ -182,28 +220,45 @@ local function mark_spawn(name)
         _G.__modern_as_spawn = t
     end
     t[name] = true
-    if hl.timer then
-        hl.timer(function()
-            if type(_G.__modern_as_spawn) == "table" then
-                _G.__modern_as_spawn[name] = nil
-            end
-        end, { timeout = 20000, type = "oneshot" })
-    end
+    after(20000, function()
+        if type(_G.__modern_as_spawn) == "table" then
+            _G.__modern_as_spawn[name] = nil
+        end
+    end)
 end
 
 local function launch_name(name)
-    local cmd = direct_app[name] or (paths.modern_launch .. " " .. name)
+    -- MODERN_LAUNCH_QUIET: a start out of sight is no launch the user
+    -- waits for, so the dock icon does not bounce and the pointer does
+    -- not turn busy (modern-launch arm_busy).
+    local cmd = direct_app[name] or ("env MODERN_LAUNCH_QUIET=1 " .. paths.modern_launch .. " " .. name)
     pin_background()
     mark_spawn(name)
-    -- Do not pin every window of this process. The decryption warning has
-    -- no app class; a process rule parked it on the hidden workspace, so
-    -- the browser looked like it never opened. on_window parks the app.
+    -- Vivaldi: no process rule. The decryption warning has no app class;
+    -- a process rule parked it on the hidden workspace, so the browser
+    -- looked like it never opened. Its app windows land hidden by their
+    -- class (windowrules.lua), and on_window parks a late one.
+    -- Any other app opens its first window on the hidden workspace
+    -- straight away (Hyprland follows the started process). Moved only
+    -- after it opened, it showed on workspace 1 for a moment first.
+    -- An app that hands its window to a forked process still gets moved
+    -- by on_window.
+    local rules = nil
+    if not direct_app[name] then
+        rules = { workspace = "special:background silent" }
+    end
+    note("start " .. name .. (rules and " (opens hidden)" or "") .. ": " .. cmd)
     if hl.dispatch and hl.dsp and hl.dsp.exec_cmd then
-        pcall(function()
-            hl.dispatch(hl.dsp.exec_cmd(cmd))
+        local ok = pcall(function()
+            hl.dispatch(hl.dsp.exec_cmd(cmd, rules))
         end)
-    else
-        hl.exec_cmd(cmd)
+        if not ok then
+            pcall(function()
+                hl.dispatch(hl.dsp.exec_cmd(cmd))
+            end)
+        end
+    elseif hl.exec_cmd then
+        hl.exec_cmd(cmd, rules)
     end
 end
 
@@ -236,12 +291,8 @@ local function retry_background()
 end
 
 local function arm_background_retries()
-    if not hl.timer then
-        retry_background()
-        return
-    end
     for _, wait in ipairs({ 600, 1800, 4500 }) do
-        hl.timer(retry_background, { timeout = wait, type = "oneshot" })
+        after(wait, retry_background)
     end
 end
 
@@ -264,25 +315,95 @@ local function desktop_present(name)
     return false
 end
 
+-- Login sets the theme, and that reloads Hyprland's config a second or
+-- so after the start. A reload drops every pending timer, and the start
+-- event does not come again: whatever autostart had not opened yet was
+-- never opened. So the apps still to open are kept in a file for this
+-- session; a reload reads it and carries on (resume, at the end).
+local PENDING_MAX_AGE = 300
+
+local function pending_path()
+    return (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/modern-autostart-pending"
+end
+
+local function write_pending(names, since)
+    if #names == 0 then
+        os.remove(pending_path())
+        return
+    end
+    local f = io.open(pending_path(), "w")
+    if f then
+        f:write(tostring(since or os.time()) .. "\n" .. table.concat(names, "\n") .. "\n")
+        f:close()
+    end
+end
+
+-- names, and when login started them; nil when nothing is left or the
+-- file is from long ago (a reload late in the session starts nothing).
+local function read_pending()
+    local f = io.open(pending_path(), "r")
+    if not f then
+        return nil
+    end
+    local since = tonumber(f:read("*l") or "")
+    local names = {}
+    for line in f:lines() do
+        if line:match("%S") then
+            names[#names + 1] = line
+        end
+    end
+    f:close()
+    if not since or os.time() - since > PENDING_MAX_AGE or #names == 0 then
+        os.remove(pending_path())
+        return nil
+    end
+    return names, since
+end
+
+-- Takes a name off the list before it starts, so a reload in between
+-- cannot start it twice.
+local function take_pending(name)
+    local names, since = read_pending()
+    if not names then
+        return
+    end
+    local left = {}
+    for _, n in ipairs(names) do
+        if n ~= name then
+            left[#left + 1] = n
+        end
+    end
+    write_pending(left, since)
+end
+
+local function login_names()
+    local names = {}
+    for _, id in ipairs(autostart_ids()) do
+        local name = match.stem(id)
+        if name ~= "" and not desktop_present(name) then
+            note("skip " .. name .. ": no " .. name .. ".desktop")
+        elseif name ~= "" then
+            names[#names + 1] = name
+        end
+    end
+    return names
+end
+
 local function start_apps()
     pin_background()
-    local list = autostart_ids()
+    local names = read_pending() or {}
     local delay = 0
-    for _, id in ipairs(list) do
-        local name = match.stem(id)
-        if name ~= "" and desktop_present(name) then
-            local wait = delay
-            if wait <= 0 then
+    for _, name in ipairs(names) do
+        if delay <= 0 then
+            take_pending(name)
+            launch_name(name)
+        else
+            after(delay, function()
+                take_pending(name)
                 launch_name(name)
-            elseif hl.timer then
-                hl.timer(function()
-                    launch_name(name)
-                end, { timeout = wait, type = "oneshot" })
-            else
-                launch_name(name)
-            end
-            delay = delay + 200
+            end, "start " .. name)
         end
+        delay = delay + 200
     end
     arm_background_retries()
 end
@@ -299,35 +420,94 @@ local function notifier_ready()
     return s:match("^0$") ~= nil
 end
 
+-- Mail, calendar and WhatsApp are web pages: opened before the network
+-- is up, Proton shows "Es ist ein Problem aufgetreten" and stays there.
+-- A default route is the sign that a connection is up.
+local function network_ready()
+    local ok_f, f = pcall(io.popen, "ip route show default 2>/dev/null", "r")
+    if not ok_f or not f then
+        return true
+    end
+    local s = f:read("*a") or ""
+    f:close()
+    return s:match("%S") ~= nil
+end
+
 local bus_tries = 0
 
-local function start_when_ready()
+-- An error inside a timer callback is dropped without a word, and the
+-- apps then never start: every step runs guarded, and an error is noted
+-- and the apps start anyway.
+local function guarded(what, fn)
+    local ok, err = xpcall(fn, debug and debug.traceback or tostring)
+    if not ok then
+        note(what .. " failed: " .. tostring(err))
+    end
+    return ok
+end
+
+local function start_apps_guarded()
+    note("starting apps: " .. table.concat(read_pending() or {}, ", "))
+    guarded("start_apps", start_apps)
+end
+
+local start_when_ready
+start_when_ready = function()
     bus_tries = bus_tries + 1
-    if notifier_ready() or bus_tries >= 40 then
-        start_apps()
+    local notes, net = false, true
+    guarded("notifier check", function() notes = notifier_ready() end)
+    guarded("network check", function() net = network_ready() end)
+    if bus_tries == 1 or bus_tries % 8 == 0 then
+        note("try " .. bus_tries .. ": notifications " .. tostring(notes) .. ", network " .. tostring(net))
+    end
+    -- 10 s at most: an offline login still gets its apps.
+    if (notes and net) or bus_tries >= 40 then
+        start_apps_guarded()
         return
     end
-    if hl.timer then
-        hl.timer(start_when_ready, { timeout = 250, type = "oneshot" })
-    else
-        start_apps()
-    end
+    after(250, start_when_ready)
 end
 
 function M.on_start()
-    pin_background()
-    if hl.timer then
-        hl.timer(start_when_ready, { timeout = 250, type = "oneshot" })
-    else
-        start_apps()
+    note("on_start (timer " .. tostring(hl.timer ~= nil) .. ")")
+    guarded("pin_background", pin_background)
+    guarded("pending list", function()
+        write_pending(login_names())
+    end)
+    after(250, start_when_ready, "first readiness check")
+end
+
+-- A config reload during login: carry on with the apps not opened yet.
+local function resume()
+    local names = read_pending()
+    if not names then
+        return
     end
+    note("config reloaded during login; still to open: " .. table.concat(names, ", "))
+    after(250, start_when_ready, "readiness check after reload")
 end
 
 if hl.on and not _G.__modern_session_hooked then
     _G.__modern_session_hooked = true
-    hl.on("window.open_early", on_window)
-    hl.on("window.open", on_window)
-    hl.on("window.class", on_window)
+    -- While login autostart is placing windows, every window event is
+    -- logged with what the window says about itself at that moment, so
+    -- a window that shows on workspace 1 first can be traced.
+    local function field(w, key)
+        local ok, v = pcall(function() return w[key] end)
+        return ok and tostring(v or "") or "?"
+    end
+    local function traced(event)
+        return function(w)
+            if read_pending() or next(_G.__modern_as_spawn or {}) ~= nil then
+                note(event .. " class=" .. field(w, "class") .. " initial=" .. field(w, "initial_class") .. "|" .. field(w, "initialClass")
+                    .. " title=" .. field(w, "title") .. " ws=" .. workspace_name(w))
+            end
+            on_window(w)
+        end
+    end
+    hl.on("window.open_early", traced("open_early"))
+    hl.on("window.open", traced("open"))
+    hl.on("window.class", traced("class"))
     hl.on("window.title", on_window)
     hl.on("hyprland.shutdown", function()
         shutting_down = true
@@ -410,5 +590,7 @@ if not _G.__modern_bg_startup_park then
         park_open_apps()
     end
 end
+
+guarded("resume", resume)
 
 return M
