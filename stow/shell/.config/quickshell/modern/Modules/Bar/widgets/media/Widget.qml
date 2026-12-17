@@ -185,6 +185,9 @@ Item {
                     iconSize: Tokens.icon.sm
                     enabled: modelData.ok
                     pointer: root._appActive
+                    // Nothing playing: the "Medien" button has nothing to
+                    // play or pause, so it does not light up on hover.
+                    layerColor: root._appActive ? Colors.color.primary : "transparent"
                     acceptWheel: true
                     onClicked: root._transport(modelData.go)
                     onWheel: (steps, fine) => root._nudge(steps, fine)
@@ -193,7 +196,7 @@ Item {
                 MouseArea {
                     anchors.fill: parent
                     z: -1
-                    enabled: modelData.ok
+                    enabled: modelData.ok && root._appActive
                     hoverEnabled: true
                     cursorShape: root._appActive ? Qt.PointingHandCursor : Qt.ArrowCursor
                     onClicked: root._transport(modelData.go)
