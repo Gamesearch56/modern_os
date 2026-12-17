@@ -44,7 +44,7 @@ Item {
         id: row
         anchors.centerIn: parent
         z: 1
-        spacing: Tokens.spacing.xs
+        spacing: Tokens.spacing.sm + Tokens.spacing.xxs // each icon carries its dot on its corner
 
         Repeater {
             model: root.kinds
