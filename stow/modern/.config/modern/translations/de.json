@@ -2832,7 +2832,7 @@
     },
     "phoneAi": {
       "title": "Dein Smartphone und der Assistent",
-      "phone": "Einstellungen → Smartphone koppelt dein Handy über KDE Connect: eine gemeinsame Zwischenablage, seine Benachrichtigungen hier und Befehle, die es auf diesem Computer ausführen kann.",
+      "phone": "Einstellungen → Smartphone koppelt dein Handy über KDE Connect: eine gemeinsame Zwischenablage, seine Benachrichtigungen und Befehle, die es auf diesem Computer ausführen kann.",
       "ai": "Einstellungen → KI wählt, wer antwortet: eine KI auf diesem Computer oder Gemini bzw. ChatGPT mit deinem eigenen Konto. Öffne den Assistenten mit SUPER + A oder dem Kolben in der Leiste."
     },
     "shortcuts": {

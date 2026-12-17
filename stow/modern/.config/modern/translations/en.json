@@ -2832,7 +2832,7 @@
     },
     "phoneAi": {
       "title": "Your phone and the assistant",
-      "phone": "Settings → Smartphone pairs your phone through KDE Connect: a shared clipboard, its notifications here, and commands it can run on this computer.",
+      "phone": "Settings → Smartphone pairs your phone through KDE Connect: a shared clipboard, its notifications, and commands it can run on this computer.",
       "ai": "Settings → AI chooses who answers: an AI on this computer, or Gemini or ChatGPT with your own account. Open the assistant with SUPER + A or the flask in the bar."
     },
     "shortcuts": {
