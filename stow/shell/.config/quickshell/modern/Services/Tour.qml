@@ -38,29 +38,20 @@ Singleton {
     readonly property var parts: root.step.parts || []
     readonly property string partId: String(root.parts[root.part] || "")
     // A part names only what this computer has: the bar's battery, the
-    // control centre's power mode tile (a laptop, power-profiles-daemon).
+    // power mode tile, a brightness slider (the control centre opens on
+    // the focused monitor; Sliders.qml shows it where that one dims).
     readonly property string _without: {
-        if (root.partId === "right" && !Battery.hasBattery)
-            return "NoBattery";
-        if (root.partId === "tiles" && !PowerProfile.available)
-            return "NoPower";
-        if (root.partId === "levels" && !root._canBright)
-            return "NoBrightness";
+        if (root.partId === "right" && !Battery.hasBattery) return "NoBattery";
+        if (root.partId === "tiles" && !PowerProfile.available) return "NoPower";
+        if (root.partId === "levels" && !root._canBright) return "NoBrightness";
         return "";
     }
-    // The control centre opens on the focused monitor; its brightness
-    // slider shows only where that screen can be dimmed (Sliders.qml).
     readonly property bool _canBright: {
-        void Brightness.displays;
-        void Brightness.listReady;
-        void Hypr.focusedMonitorName();
+        void Brightness.displays, Brightness.listReady;
         const scr = (Quickshell.screens || []).find(sc => sc.name === Hypr.focusedMonitorName());
-        const desc = scr ? Hypr.monitorDescription(scr) : "";
-        return desc.length > 0 && Brightness.canAdjust(desc);
+        return !!scr && Brightness.canAdjust(Hypr.monitorDescription(scr));
     }
-    readonly property string bodyKey: root.partId.length
-        ? "tour." + root.step.id + "." + root.partId + root._without
-        : "tour." + root.step.id + ".body"
+    readonly property string bodyKey: "tour." + root.step.id + "." + (root.partId.length ? root.partId + root._without : "body")
     // What the backdrop leaves clear: "bar" | "dock" | "window" | "".
     readonly property string mark: String(root.step.mark || "")
     // Steps whose panel holds the keyboard: the card leaves it there.
