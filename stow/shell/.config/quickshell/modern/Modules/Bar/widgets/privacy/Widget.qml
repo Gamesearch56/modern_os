@@ -96,7 +96,6 @@ Item {
                     titleKey: "privacy." + modelData.key + "On"
                     subtitleValue: modelData.app.length ? modelData.app : I18n.t("privacy.unknownApp")
                     hoverHighlight: modelData.canReveal
-                    pointerHover: modelData.canReveal
                     Accessible.description: modelData.canReveal ? I18n.t("privacy.showApp", { name: modelData.app }) : ""
                     onClicked: {
                         if (modelData.canReveal && PrivacyWatch.reveal(modelData.app))
