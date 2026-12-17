@@ -15,12 +15,12 @@ CONF="$ROOT/iso/airootfs/etc/calamares/modules/partition.conf"
 layout="$(sed -n '/^partitionLayout:/,/^[^ ]/p' "$CONF")"
 if [ "$(grep -c '^  - ' <<<"$layout")" = 1 ] \
     && grep -q '^  - name: "modern_os"$' <<<"$layout" \
-    && ! grep -q '^    filesystem:' <<<"$layout" \
+    && grep -q '^    filesystem: "unknown"$' <<<"$layout" \
     && grep -q '^    mountPoint: "/"$' <<<"$layout" \
     && grep -q '^    size: 100%$' <<<"$layout"; then
     ok "the root partition of an erase install is labelled modern_os and takes the chosen file system"
 else
-    err "partition.conf must have one root layout entry named modern_os at 100%, without a fixed filesystem"
+    err "partition.conf must have one root layout entry named modern_os at 100% with filesystem \"unknown\" (a missing key leaves / unformatted)"
 fi
 # btrfs first and preselected (snapshots); ext4 can still be picked.
 if grep -q '^defaultFileSystemType: "btrfs"$' "$CONF" \
