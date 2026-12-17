@@ -40,14 +40,34 @@ merged() {
     fi
 }
 
-CFG="$(merged)"
-DIR="$(xdg_resolve_stills "$(jq -r '.screenshots.directory // "~/Pictures/Screenshots"' <<<"$CFG")")"
-TEMPLATE="$(jq -r '.screenshots.filenameTemplate // "screenshot-%Y%m%d-%H%M%S"' <<<"$CFG")"
-COPY="$(jq -r 'if .screenshots.copyToClipboard == false then "false" else "true" end' <<<"$CFG")"
-EDIT="$(jq -r '.screenshots.openEditorAfterCapture // false' <<<"$CFG")"
-CURSOR="$(jq -r '.screenshots.includeCursor // false' <<<"$CFG")"
-FORMAT="$(jq -r '.screenshots.format // "png"' <<<"$CFG" | tr '[:upper:]' '[:lower:]')"
-QUALITY="$(jq -r '.screenshots.quality // 90' <<<"$CFG")"
+# How long each step took, for "why is the screenshot slow"
+# (~/.local/state/modern/screenshot.log, last 200 lines kept).
+T0="$(date +%s%N)"
+STEPS=""
+step() { STEPS="$STEPS $1=$(( ($(date +%s%N) - T0) / 1000000 ))ms"; }
+log_steps() {
+    local dir="${XDG_STATE_HOME:-$HOME/.local/state}/modern" log
+    log="$dir/screenshot.log"
+    mkdir -p "$dir" 2>/dev/null || return 0
+    printf '%s %s%s\n' "$(date -Iseconds)" "$MODE" "$STEPS" >>"$log" 2>/dev/null || return 0
+    if [ "$(wc -l <"$log" 2>/dev/null || echo 0)" -gt 400 ]; then
+        tail -n 200 "$log" >"$log.tmp" 2>/dev/null && mv -f "$log.tmp" "$log" 2>/dev/null || true
+    fi
+}
+
+# One jq for every setting: each extra jq is a few tens of ms before the
+# picture is taken.
+IFS=$'\t' read -r DIR_RAW TEMPLATE COPY EDIT CURSOR FORMAT QUALITY < <(merged | jq -r '[
+    (.screenshots.directory // "~/Pictures/Screenshots"),
+    (.screenshots.filenameTemplate // "screenshot-%Y%m%d-%H%M%S"),
+    (if .screenshots.copyToClipboard == false then "false" else "true" end),
+    (.screenshots.openEditorAfterCapture // false | tostring),
+    (.screenshots.includeCursor // false | tostring),
+    (.screenshots.format // "png" | ascii_downcase),
+    (.screenshots.quality // 90 | tostring)
+] | @tsv')
+DIR="$(xdg_resolve_stills "$DIR_RAW")"
+step config
 
 case "$FORMAT" in
     jpg|jpeg) FORMAT="jpeg" ;;
@@ -70,8 +90,11 @@ mkdir -p "$DIR"
 # picked JPEG/WebP. grim on this stack cannot write WebP.
 FILE="$DIR/$(date +"$TEMPLATE").png"
 
-# Strongest lossless PNG compression: smaller files, the same pixels.
-GRIM=(grim -l 9)
+# Fast PNG compression first: the strongest one (-l 9) took a second or
+# more on a large HDR screen, and the clipboard waited for it. The file
+# gets the strong compression afterwards, in the background (shrink_png):
+# the same pixels, the smaller file, nothing to wait for.
+GRIM=(grim -l 1)
 if [ "$CURSOR" = "true" ]; then
     GRIM+=(-c)
 fi
@@ -124,6 +147,8 @@ case "$MODE" in
         ;;
 esac
 
+step capture
+
 if [ "$EDIT" = "true" ] && command -v swappy >/dev/null 2>&1; then
     swappy -f "$FILE" || true
 fi
@@ -145,6 +170,29 @@ copy_clip() {
 if [ "$COPY" != "false" ]; then
     copy_clip "$FILE"
 fi
+step copied
+
+# Strongest lossless compression, after the copy and detached: the file is
+# replaced only once the smaller one is complete.
+shrink_png() {
+    local f="$1" tool=""
+    if command -v magick >/dev/null 2>&1; then
+        tool=magick
+    elif command -v convert >/dev/null 2>&1; then
+        tool=convert
+    else
+        return 0
+    fi
+    # shellcheck disable=SC2016 # expanded by the inner sh
+    setsid nice -n 19 sh -c '
+        f="$1"; tool="$2"; tmp="$f.shrink.png"
+        if "$tool" "$f" -define png:compression-level=9 -define png:compression-filter=5 "$tmp" 2>/dev/null \
+            && [ -s "$tmp" ] && [ "$(stat -c %s "$tmp")" -lt "$(stat -c %s "$f")" ]; then
+            mv -f "$tmp" "$f"
+        else
+            rm -f "$tmp"
+        fi' sh "$f" "$tool" </dev/null >/dev/null 2>&1 &
+}
 
 SAVED="$FILE"
 case "$FORMAT" in
@@ -165,6 +213,10 @@ if [ "$SAVED" != "$FILE" ]; then
         exit 1
     fi
     rm -f "$FILE"
+    step converted
+else
+    shrink_png "$FILE"
 fi
 
+log_steps
 printf '%s\n' "$SAVED"
