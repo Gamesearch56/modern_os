@@ -2743,7 +2743,7 @@
     "startAgain": "Start tour",
     "welcome": {
       "title": "Welcome to ModernOS",
-      "body": "A guided look around, about {minutes} minutes. Every step opens the real thing it talks about, so you can try it right away. Start begins the tour. Shortcuts use the SUPER key ⊞: the Windows key ⊞ on your keyboard (⌘ on a Mac keyboard)."
+      "body": "A guided look around, about {minutes} minutes. Every step opens the real thing it talks about, so you can try it right away. Where there are keyboard shortcuts, the step shows them below. They use the SUPER key ⊞: the Windows key ⊞ on your keyboard (⌘ on a Mac keyboard).\nStart begins the tour."
     },
     "bar": {
       "title": "The top bar",
@@ -2771,7 +2771,7 @@
     },
     "dock": {
       "title": "The dock",
-      "body": "Your favourite apps at the bottom. Click to open or switch to an app; a dot shows it is open. Drag an app from the launcher onto the dock to pin it, or drag it off the dock to unpin it. Dropping an app on the trash at the end uninstalls it. Settings → Dock changes how it looks."
+      "body": "Your favourite apps at the bottom. Click to open or switch to an app; a dot shows it is open. Drag an app from the launcher onto the dock to pin it, or drag it off the dock to unpin it. To uninstall, open the launcher: a trash appears at the end of the dock, and an app you drag onto it is uninstalled.\nSettings → Dock changes how it looks."
     },
     "overview": {
       "title": "Every window at a glance",

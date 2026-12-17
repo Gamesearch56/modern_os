@@ -2743,7 +2743,7 @@
     "startAgain": "Tour starten",
     "welcome": {
       "title": "Willkommen bei ModernOS",
-      "body": "Ein geführter Rundgang, etwa {minutes} Minuten. Jeder Schritt öffnet, worum es geht, damit du es gleich ausprobieren kannst. Mit „Los geht's“ startest du die Tour. Tastenkürzel nutzen die SUPER-Taste ⊞: die Windows-Taste ⊞ auf deiner Tastatur (⌘ auf einer Mac-Tastatur)."
+      "body": "Ein geführter Rundgang, etwa {minutes} Minuten. Jeder Schritt öffnet, worum es geht, damit du es gleich ausprobieren kannst. Wo es Tastenkürzel gibt, zeigt der Schritt sie dir unten an. Sie nutzen die SUPER-Taste ⊞: die Windows-Taste ⊞ auf deiner Tastatur (⌘ auf einer Mac-Tastatur).\nMit „Los geht's“ startest du die Tour."
     },
     "bar": {
       "title": "Die obere Leiste",
@@ -2771,7 +2771,7 @@
     },
     "dock": {
       "title": "Das Dock",
-      "body": "Deine Lieblings-Apps unten. Ein Klick öffnet eine App oder wechselt zu ihr; ein Punkt zeigt, dass sie offen ist. Zieh eine App aus dem Launcher auf das Dock, um sie anzuheften, oder vom Dock weg, um sie zu lösen. Auf dem Papierkorb am Ende abgelegt, wird sie deinstalliert. Einstellungen → Dock ändert sein Aussehen."
+      "body": "Deine Lieblings-Apps unten. Ein Klick öffnet eine App oder wechselt zu ihr; ein Punkt zeigt, dass sie offen ist. Zieh eine App aus dem Launcher auf das Dock, um sie anzuheften, oder vom Dock weg, um sie zu lösen. Zum Deinstallieren öffne den Launcher: Dann erscheint am Ende des Docks ein Papierkorb, und eine App, die du darauf ziehst, wird deinstalliert.\nEinstellungen → Dock ändert sein Aussehen."
     },
     "overview": {
       "title": "Alle Fenster auf einen Blick",
