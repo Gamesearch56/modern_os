@@ -156,11 +156,22 @@ FocusScope {
         }
     }
 
+    // The chosen category stays in sight: a page opened from elsewhere
+    // (the tour's "Installiert", a link) may sit below the fold.
+    function _revealActive() {
+        const idx = root._indexOfActive();
+        if (idx >= 0)
+            list.reveal(list.itemAt(idx));
+    }
+    Component.onCompleted: Qt.callLater(root._revealActive)
+    onHeightChanged: Qt.callLater(root._revealActive)
+
     Connections {
         target: Store
         function onQueryChanged() {
             if (search.text !== Store.query)
                 search.text = Store.query;
         }
+        function onCategoryIdChanged() { Qt.callLater(root._revealActive); }
     }
 }
