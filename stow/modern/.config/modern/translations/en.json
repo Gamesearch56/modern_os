@@ -1707,6 +1707,7 @@
       "doctor": "Health check",
       "failed-units": "Failed services",
       "coredumps": "Crashed programs",
+      "collect-times": "How long each part of the collection took",
       "collect-errors": "What could not be collected"
     },
     "send": "Send report",

@@ -1707,6 +1707,7 @@
       "doctor": "Systemprüfung",
       "failed-units": "Fehlgeschlagene Dienste",
       "coredumps": "Abgestürzte Programme",
+      "collect-times": "Wie lange jeder Teil der Sammlung gedauert hat",
       "collect-errors": "Was nicht gesammelt werden konnte"
     },
     "send": "Bericht senden",
