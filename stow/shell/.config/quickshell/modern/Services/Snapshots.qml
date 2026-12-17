@@ -30,12 +30,15 @@ Singleton {
 
     Process {
         id: probeProc
-        command: ["sh", "-c", "command -v snapper >/dev/null || { echo missing; exit 0; }; snapper --no-dbus --csvout list-configs 2>/dev/null | awk -F, 'NR>1 {gsub(/\\r/,\"\"); print $1}' | grep -qx root && echo ready || echo unconfigured"]
+        // "unsupported": the root file system is not btrfs (snapper cannot
+        // take snapshots there; an ext4 install). The configs are read
+        // without and then with snapperd.
+        command: ["sh", "-c", "fs=$(findmnt -no FSTYPE / 2>/dev/null); [ -n \"$fs\" ] && [ \"$fs\" != btrfs ] && { echo unsupported; exit 0; }; command -v snapper >/dev/null || { echo missing; exit 0; }; { snapper --no-dbus --csvout list-configs 2>/dev/null || snapper --csvout list-configs 2>/dev/null; } | awk -F, 'NR>1 {gsub(/\\r/,\"\"); print $1}' | grep -qx root && echo ready || echo unconfigured"]
         running: false
         stdout: StdioCollector {
             onStreamFinished: {
                 const s = String(this.text || "").trim();
-                root.status = (s === "ready" || s === "unconfigured" || s === "missing") ? s : "missing";
+                root.status = ["ready", "unconfigured", "missing", "unsupported"].indexOf(s) >= 0 ? s : "missing";
                 if (root.status === "ready" && root.watching)
                     listProc.running = true;
                 else if (root.status !== "ready")

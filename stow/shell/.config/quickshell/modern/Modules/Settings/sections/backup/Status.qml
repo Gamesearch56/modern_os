@@ -20,6 +20,8 @@ MStatusCard {
             return "settings.backup.unconfigured";
         if (Snapshots.status === "missing")
             return "settings.backup.missing";
+        if (Snapshots.status === "unsupported")
+            return "settings.backup.unsupported";
         return "";
     }
 
@@ -42,9 +44,9 @@ MStatusCard {
     }
 
     MHint {
-        visible: Snapshots.status === "unconfigured" || Snapshots.status === "missing"
-        key: Snapshots.status === "unconfigured"
-            ? "settings.hints.snapperUnconfigured"
+        visible: ["unconfigured", "missing", "unsupported"].indexOf(Snapshots.status) >= 0
+        key: Snapshots.status === "unconfigured" ? "settings.hints.snapperUnconfigured"
+            : Snapshots.status === "unsupported" ? "settings.hints.snapperUnsupported"
             : "settings.hints.snapperMissing"
         Layout.fillWidth: true
     }

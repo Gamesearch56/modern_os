@@ -43,6 +43,8 @@ Item {
             return "settings.backup.unconfigured";
         if (Snapshots.status === "missing")
             return "settings.backup.missing";
+        if (Snapshots.status === "unsupported")
+            return "settings.backup.unsupported";
         return "settings.snapshotEmpty";
     }
 

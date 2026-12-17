@@ -72,6 +72,14 @@ write_root_config() {
     add_name "$CONF_D"
 }
 
+# Snapper takes snapshots of btrfs only. On ext4 a config can be written
+# but never used: say so instead of reporting success.
+FSTYPE="${MODERN_SNAPPER_FSTYPE:-$(findmnt -no FSTYPE / 2>/dev/null || true)}"
+if [ -n "$FSTYPE" ] && [ "$FSTYPE" != btrfs ]; then
+    printf 'snapshots need btrfs; / is %s\n' "$FSTYPE" >&2
+    exit 3
+fi
+
 if [ -f "$CONFIGS_DIR/$NAME" ]; then
     sed -i 's/^TIMELINE_CREATE=.*/TIMELINE_CREATE="no"/' "$CONFIGS_DIR/$NAME"
     add_name "$CONF_D"
