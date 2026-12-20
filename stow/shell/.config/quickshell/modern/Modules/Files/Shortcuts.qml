@@ -12,9 +12,20 @@ Item {
     readonly property bool nav: Files.open && Files.renaming.length === 0 && !root.modal
     readonly property bool armed: root.nav && !Files.typing
 
+    // Ctrl+V into the one selected folder, like the menu's Paste on it;
+    // otherwise (a file, several items, nothing, the trash) the open folder.
+    function pasteInto(): string {
+        const pick = Files.selected || [];
+        if (pick.length !== 1 || Files.inTrash)
+            return "";
+        const rows = (Files.entries || []).concat(FilesSearch.active ? (FilesSearch.results || []) : []);
+        const row = rows.find(r => r.path === pick[0]);
+        return row && row.dir ? String(row.path) : "";
+    }
+
     Shortcut { sequence: "Ctrl+C"; enabled: root.armed; context: Qt.WindowShortcut; onActivated: Files.copy() }
     Shortcut { sequence: "Ctrl+X"; enabled: root.armed; context: Qt.WindowShortcut; onActivated: Files.cut() }
-    Shortcut { sequence: "Ctrl+V"; enabled: root.armed; context: Qt.WindowShortcut; onActivated: Files.paste("") }
+    Shortcut { sequence: "Ctrl+V"; enabled: root.armed; context: Qt.WindowShortcut; onActivated: Files.paste(root.pasteInto()) }
     Shortcut { sequence: "Ctrl+Z"; enabled: root.armed; context: Qt.WindowShortcut; onActivated: FilesUndo.undo() }
     Shortcut { sequence: "Ctrl+Y"; enabled: root.armed; context: Qt.WindowShortcut; onActivated: FilesUndo.redo() }
     Shortcut { sequence: "Ctrl+Shift+Z"; enabled: root.armed; context: Qt.WindowShortcut; onActivated: FilesUndo.redo() }
