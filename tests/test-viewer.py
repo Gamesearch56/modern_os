@@ -94,6 +94,22 @@ def test_info(tmp):
     check(io("info", tmp)[1].get("error") == "directory", "a folder has no picture facts")
 
 
+def test_sniff(tmp):
+    # An AVIF saved under a .webp name (AI image downloads): its content wins.
+    wrong = os.path.join(tmp, "generated.webp")
+    with open(wrong, "wb") as f:
+        f.write(b"\x00\x00\x00\x1cftypavif\x00\x00\x00\x00mif1")
+    code, out = io("info", wrong)
+    check(code == 0 and out.get("mime") == "image/avif" and out.get("animated") is False
+          and out.get("rotatable") is False, "an AVIF named .webp is shown and treated as AVIF")
+    real = os.path.join(tmp, "real.webp")
+    with open(real, "wb") as f:
+        f.write(b"RIFF\x00\x00\x00\x00WEBPVP8 ")
+    check(formats.kind(real) == "webp" and formats.animated(real), "a real WebP keeps its type")
+    check(formats.supported("a.avif") and formats.supported("b.HEIC") and formats.supported("c.jxl"),
+          "AVIF, HEIC and JPEG XL open in the viewer")
+
+
 def test_rotate(tmp):
     if not HAVE_MAGICK:
         check(True, "magick not installed; rotation checks skipped")
@@ -207,6 +223,7 @@ def main():
         test_formats()
         test_list(tmp)
         test_info(tmp)
+        test_sniff(tmp)
         test_rotate(tmp)
         test_edit_spec()
         test_annotate(tmp)
