@@ -1007,19 +1007,21 @@ else
 fi
 
 INSTALL_QEMU="$ROOT/tests/test-iso-qemu-install.sh"
-# A 1.8 GB ISO is past the free Actions storage, so it is built locally
-# (iso-build.sh --mkarchiso) and never by CI.
+# A 1.8 GB ISO is past the free Actions storage. CI builds one to test it
+# (vm-install.yml) and throws it away; the published one is built locally.
+VM_CI="$ROOT/.github/workflows/vm-install.yml"
 if [ ! -e "$ROOT/.github/workflows/iso.yml" ] \
-    && [ ! -e "$ROOT/scripts/ci-iso-container.sh" ] \
+    && grep -Fq 'path: iso/out/vm-result' "$VM_CI" \
+    && ! grep -Eq 'path: .*(\.iso|iso/out)$' "$VM_CI" \
     && ! grep -Fq 'workflow run ISO' "$ROOT/.github/workflows/release.yml" \
     && [ -x "$INSTALL_QEMU" ] \
     && grep -F -- '--unattended' "$INSTALL_QEMU" >/dev/null \
     && grep -F 'late install finished' "$INSTALL_QEMU" >/dev/null \
     && grep -F -- '--first-boot-test' "$INSTALL_QEMU" >/dev/null \
     && grep -F 'systemd.extra-unit.modern-vmtest.service' "$QEMU" >/dev/null; then
-    ok "the ISO is built locally, not by a release workflow"
+    ok "CI tests an ISO but never stores or publishes one"
 else
-    err "CI must not build the ISO; release.yml must not dispatch an ISO workflow"
+    err "CI must not store the ISO; release.yml must not dispatch an ISO workflow"
 fi
 
 MODULES="$ROOT/iso/airootfs/etc/calamares/modules"

@@ -220,7 +220,7 @@ the bootloader job wrote survives, and it does not need an ISO in
 
 Installer checks are two gates. Every PR runs `scripts/ci-check.sh`
 (QSS/config/schema, AUR patch fixtures, `calamares-late.sh` clone against
-a local git tag). The ISO itself is built locally, never by CI
+a local git tag). The published ISO is built locally, not by CI
 (`sudo ./scripts/iso-build.sh --mkarchiso`); `tests/test-iso-qemu-install.sh`
 then clicks through an unattended install.
 

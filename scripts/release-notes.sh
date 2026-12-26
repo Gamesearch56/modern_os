@@ -167,7 +167,7 @@ if [ "$PR" -eq 1 ]; then
 
 - [ ] CI is green on this PR
 - [ ] \`scripts/ci-check.sh\` passes on \`dev\`
-- [ ] The ISO built from \`dev\` installs in QEMU (\`scripts/iso-qemu.sh\`)
+- [ ] The VM install test is green (it builds, installs and boots this PR's ISO)
 - [ ] Breaking changes, if any, explain what users have to do
 - [ ] Highlights for the tag message are written
 EOF

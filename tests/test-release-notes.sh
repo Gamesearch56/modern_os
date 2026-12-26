@@ -174,4 +174,45 @@ else
 fi
 rm -rf "$tr"
 
+# release-tested.sh: only a passed VM install test on the PR's last commit
+# lets a version be tagged.
+rt="$(mktemp -d)"
+cat >"$rt/gh" <<'STUB'
+#!/usr/bin/env bash
+case "$*" in
+    *commits/*/pulls*) printf '%s' "$RT_PULLS" | jq -r "${@: -1}" ;;
+    *check-runs*) [[ "$*" = *"check_name=VM install test"* ]] || exit 9
+        printf '%s' "$RT_RUNS" | jq -r "${@: -1}" ;;
+esac
+STUB
+chmod +x "$rt/gh"
+sha="$(printf 'a%.0s' {1..40})"
+tested() { PATH="$rt:$PATH" GH_REPO=o/r RT_PULLS="$1" RT_RUNS="$2" "$ROOT/scripts/release-tested.sh" "$sha" >"$rt/out" 2>&1; }
+pr='[{"number":7,"merged_at":"x","base":{"ref":"main"},"head":{"sha":"bbb"}}]'
+pass='{"check_runs":[{"status":"completed","conclusion":"failure","started_at":"1"},{"status":"completed","conclusion":"success","started_at":"2"}]}'
+fail='{"check_runs":[{"status":"completed","conclusion":"success","started_at":"1"},{"status":"completed","conclusion":"failure","started_at":"2"}]}'
+if tested "$pr" "$pass" && ! tested "$pr" "$fail" && ! tested "$pr" '{"check_runs":[]}' \
+    && ! tested "$pr" '{"check_runs":[{"status":"in_progress","conclusion":null,"started_at":"1"}]}' \
+    && ! tested "$pr" '{"check_runs":[{"status":"completed","conclusion":"skipped","started_at":"1"}]}' \
+    && ! tested '[]' "$pass"; then
+    ok "a version is tagged only after its VM install test passed"
+else
+    err "release-tested let an untested version through: $(cat "$rt/out")"
+fi
+rm -rf "${rt:?}"
+if python3 - "$ROOT/.github/workflows" <<'PY'
+import sys, yaml
+d = sys.argv[1]
+steps = [s.get("run", "") for s in yaml.safe_load(open(d + "/tag-release.yml"))["jobs"]["tag"]["steps"]]
+gate = next(i for i, s in enumerate(steps) if "release-tested.sh" in s)
+tag = next(i for i, s in enumerate(steps) if "git tag -a" in s)
+name = yaml.safe_load(open(d + "/vm-install.yml"))["jobs"]["vm-install"]["name"]
+sys.exit(not (gate < tag and name == "VM install test"))
+PY
+then
+    ok "tag-release asks for the test before it tags"
+else
+    err "tag-release.yml must run release-tested.sh before tagging, with the job name of vm-install.yml"
+fi
+
 [ "$FAIL" -eq 0 ]
