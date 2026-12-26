@@ -2,7 +2,10 @@
 # Local: a full unattended install in QEMU, then the first boot of the
 # installed disk up to the login screen and the desktop.
 # Not run from ci-check.sh (needs an ISO and KVM); iso-release.sh runs it
-# before it uploads an image. Usage: test-iso-qemu-install.sh [--iso FILE]
+# before it uploads an image.
+# Usage: test-iso-qemu-install.sh [--iso FILE] [--encrypt]
+# --encrypt installs onto an encrypted disk and types its password at the
+# boot screen. It has to pass before the installer may offer encryption.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -14,7 +17,11 @@ SHOTS="$OUT/vm-test"
 INSTALL_SEC="${MODERN_ISO_INSTALL_TIMEOUT:-5400}"
 BOOT_SEC="${MODERN_ISO_BOOT_TIMEOUT:-1200}"
 SETTLE_SEC="${MODERN_ISO_SETTLE:-30}"
+UNLOCK_SEC="${MODERN_ISO_UNLOCK:-20}"
 iso_args=()
+crypt_args=()
+# Not the login password: a late keystroke must not log anybody in.
+CRYPT_PASS="disk-secret-7"
 qpid=""
 
 die() {
@@ -27,6 +34,7 @@ log() { printf 'test-iso-qemu-install: %s\n' "$*"; }
 while [ $# -gt 0 ]; do
     case "$1" in
         --iso) [ -f "${2:-}" ] || die "no image at ${2:-}"; iso_args=(--iso "$2"); shift ;;
+        --encrypt) crypt_args=(--encrypt "$CRYPT_PASS") ;;
         *) die "unknown argument: $1" ;;
     esac
     shift
@@ -37,7 +45,7 @@ command -v qemu-system-x86_64 >/dev/null 2>&1 || die "qemu-system-x86_64 not on 
 [ -c /dev/kvm ] || log "WARNING: no /dev/kvm, this will take hours"
 mkdir -p "$SHOTS"
 # Pictures of an earlier run would look like this one's.
-for old in login.png desktop.png failed-serial.log; do
+for old in unlock.png login.png desktop.png failed-serial.log; do
     rm -f "${SHOTS:?}/${old:?}"
 done
 
@@ -48,16 +56,32 @@ cleanup() {
 }
 trap cleanup EXIT
 
+# monitor COMMAND...: one connection, a short pause after each command.
 monitor() {
-    python3 - "$MONITOR" "$1" <<'PY' >/dev/null 2>&1 || true
+    python3 - "$MONITOR" "$@" <<'PY' >/dev/null 2>&1 || true
 import socket, sys, time
 s = socket.socket(socket.AF_UNIX)
 s.settimeout(5)
 s.connect(sys.argv[1])
 s.recv(4096)
-s.sendall((sys.argv[2] + "\n").encode())
+for command in sys.argv[2:]:
+    s.sendall((command + "\n").encode())
+    time.sleep(0.25)
 time.sleep(1)
 PY
+}
+
+# The password on a US keyboard, as the installer's default layout has it.
+# Ctrl+U first clears whatever was typed before the prompt was there.
+type_password() {
+    local i char
+    local -a keys=("sendkey ctrl-u")
+    for ((i = 0; i < ${#CRYPT_PASS}; i++)); do
+        char="${CRYPT_PASS:i:1}"
+        [ "$char" != "-" ] || char=minus
+        keys+=("sendkey $char")
+    done
+    monitor "${keys[@]}" "sendkey ret"
 }
 
 # Shut the guest down as the power button would, so its disk is unmounted.
@@ -81,6 +105,13 @@ power_off() {
 wait_serial() {
     local limit="$1" good="$2" bad="$3" what="$4" i=0 name taken=" "
     while [ "$i" -lt "$limit" ]; do
+        # Nothing tells the host that the prompt is up, so try now and then.
+        if [ "$what" = "first boot" ] && [ "${#crypt_args[@]}" -gt 0 ] \
+            && [ "$i" -ge "$UNLOCK_SEC" ] && [ $(((i - UNLOCK_SEC) % 25)) -eq 0 ] \
+            && ! grep -Fq "modern-vmtest: started" "$SERIAL" 2>/dev/null; then
+            monitor "screendump $SHOTS/unlock.png -f png"
+            type_password
+        fi
         for name in login desktop; do
             grep -Fq "modern-vmtest: shot $name" "$SERIAL" 2>/dev/null || continue
             case "$taken" in *" $name "*) continue ;; esac
@@ -104,7 +135,7 @@ wait_serial() {
 
 log "1/2 unattended install (at most ${INSTALL_SEC}s)"
 rm -f "${SERIAL:?}"
-"$QEMU" --headless --reset-disk --unattended "${iso_args[@]}" &
+"$QEMU" --headless --reset-disk --unattended "${iso_args[@]}" "${crypt_args[@]}" &
 qpid=$!
 wait_serial "$INSTALL_SEC" "late install finished" "calamares-late: ERROR" "install"
 # Calamares still unmounts the target after its last script.
@@ -113,7 +144,7 @@ power_off
 
 log "2/2 first boot of the installed disk (at most ${BOOT_SEC}s)"
 rm -f "${SERIAL:?}"
-"$QEMU" --headless --no-iso --first-boot-test &
+"$QEMU" --headless --no-iso --first-boot-test "${crypt_args[@]}" &
 qpid=$!
 wait_serial "$BOOT_SEC" "modern-vmtest: PASSED" "modern-vmtest: FAILED" "first boot"
 power_off

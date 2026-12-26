@@ -39,10 +39,19 @@ stays() {
     [ "$(proc "$1" "$2")" = "$pid" ]
 }
 shell_loaded() { grep -q 'Configuration Loaded' "$SYS/home/$USER_NAME/.local/state/modern/quickshell.log"; }
+# lsblk -s lists what the root lies on; an encrypted one has a crypt row.
+on_crypt() {
+    local dev
+    dev="$(findmnt -no SOURCE /)"
+    lsblk -nrso TYPE "${dev%%[*}" | grep -qx crypt
+}
 no_live_rests() { [ ! -e "$SYS/etc/calamares" ] && ! id liveuser; }
 
 say "started on $(uname -r), root is $(findmnt -no FSTYPE / 2>/dev/null)"
 check "kernel modules match the booted kernel" test -d "$SYS/usr/lib/modules/$(uname -r)"
+if [ -n "${MODERN_VMTEST_CRYPT:-}" ]; then
+    check "the disk is encrypted" on_crypt
+fi
 check "nothing of the live system is left" no_live_rests
 check "firewall is on" grep -q '^ENABLED=yes' "$SYS/etc/ufw/ufw.conf"
 

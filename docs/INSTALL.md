@@ -165,6 +165,24 @@ automatic login, the desktop shell. Pictures of both screens land in
 up to an hour. It is not part of `ci-check.sh`; `iso-release.sh` runs it
 before every upload.
 
+**Disk encryption is built but hidden.** `partition.conf` keeps
+`enableLuksAutomatedPartitioning: false` until
+`tests/test-iso-qemu-install.sh --encrypt` has passed on a real image: it
+installs onto a LUKS2 disk (`live-encrypt.sh` switches the checkbox on in
+that VM only), types the password at the boot screen and runs the same
+first-boot checks. To offer it, set that key to `true` and
+`ENCRYPT_OFFERED = True` in `calamares-limit-languages.py`; the partition
+test keeps the two in step. How it fits together:
+
+- `/boot` stays the plain ESP; the root partition is encrypted. BIOS
+  installs cannot be encrypted, their kernel would lie inside it.
+- Calamares writes `cryptdevice=` and the `encrypt` hook. A swap partition
+  is ruled out (it needs the AUR `openswap` hook), so an encrypted system
+  does not hibernate.
+- `plymouth_apply` adds the password prompt to the splash only when the
+  `encrypt` hook is there, and packs every keyboard driver.
+- The prompt uses the console keymap (`KEYMAP=` in `vconsole.conf`).
+
 The VM always attaches `iso/out/vm-disk.qcow2`. After a previous
 Calamares run, OVMF NVRAM (`iso/out/ovmf-vars.fd`) can boot that disk
 instead of the ISO. UEFI ignores `-boot order=d`, so an unfinished

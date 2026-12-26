@@ -67,6 +67,11 @@ export DISPLAY="$display"
             sudo -n touch /etc/calamares/unattended
         fi
         note "modern-ci: unattended"
+        if [ "$(id -u)" -eq 0 ]; then
+            note "$(/usr/lib/modern/live-encrypt.sh 2>&1 || true)"
+        else
+            note "$(sudo -n /usr/lib/modern/live-encrypt.sh 2>&1 || true)"
+        fi
     fi
     # Cancel quits the process. Start it again until Restart marks a reboot.
     finished=/run/modern-install-finished

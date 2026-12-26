@@ -232,6 +232,13 @@ install -D -m 0644 "$PROVISION_ROOT/install/system/resolved/50-modern-avahi.conf
     /etc/systemd/resolved.conf.d/50-modern-avahi.conf
 log "firewall on with LAN-only KDE Connect and Steam ports; kernel pointers hidden"
 
+# The password prompt reads vconsole.conf. The installer only wrote KEYMAP; a
+# leftover XKBLAYOUT from the image would win and ask in the wrong layout.
+if plymouth_encrypted "$(plymouth_hooks_file "")" && [ -f /etc/vconsole.conf ]; then
+    sed -i '/^XKB/d' /etc/vconsole.conf
+    log "encrypted disk — the boot prompt uses $(grep '^KEYMAP=' /etc/vconsole.conf || echo 'the us keymap')"
+fi
+
 log "boot splash — theme and kernel line, initramfs rebuild follows"
 plymouth_apply /
 

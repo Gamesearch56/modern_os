@@ -23,6 +23,7 @@ SKIP_DIRS = {"translations", "__pycache__", ".git"}
 
 # Built from data files or by tools outside this tree.
 DYNAMIC = (
+    "bootSplash.",      # read by install/system/plymouth/apply.sh
     "installer.",       # Calamares strings via iso/releng/installer-strings.json
     "settings.langs.",  # one per languages.json entry
     "settings.kbLayouts.",  # one per keyboard-layouts.json entry

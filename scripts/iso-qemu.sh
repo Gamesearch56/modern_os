@@ -15,6 +15,7 @@ NO_ISO=0
 WIFI_SIM=0
 FIRST_BOOT=0
 ISO_FILE=""
+ENCRYPT=""
 
 die() { printf 'iso-qemu: ERROR: %s\n' "$*" >&2; exit 1; }
 
@@ -22,7 +23,7 @@ usage() {
     cat <<'EOF'
 Usage: iso-qemu.sh [--disk] [--headless] [--keep-nvram] [--reset-disk]
                    [--unattended] [--no-iso] [--wifi-sim] [--iso FILE]
-                   [--first-boot-test]
+                   [--first-boot-test] [--encrypt PASSWORD]
 
 Boots the newest modernos-v*-x86_64.iso already on this computer
 (the repo, iso/out, or a release build cache). $MODERN_ISO_OUT is
@@ -51,6 +52,9 @@ Ethernet branch) and sets fw_cfg so live-setup.sh runs live-wifi-sim.sh:
 mac80211_hwsim radios plus WPA2 APs the installer can list. The guest
 has no uplink — use this to try the Wi-Fi page, not to install.
 --iso FILE boots exactly that image instead of the newest one.
+--encrypt PASSWORD: with --unattended the installer encrypts the disk
+with it (hidden from real users, see partition.conf); with
+--first-boot-test the guest check expects an encrypted root.
 --first-boot-test (with --no-iso) passes scripts/lib/iso-firstboot.sh to
 the installed system as a systemd credential. It checks the login screen
 and the desktop and reports on the serial log; the disk keeps no trace of
@@ -69,6 +73,7 @@ while [ $# -gt 0 ]; do
         --no-iso) NO_ISO=1; KEEP_NVRAM=1 ;;
         --wifi-sim) WIFI_SIM=1 ;;
         --first-boot-test) FIRST_BOOT=1 ;;
+        --encrypt) ENCRYPT="${2:-}"; [ -n "$ENCRYPT" ] || die "--encrypt needs a password"; shift ;;
         --iso) ISO_FILE="${2:-}"; [ -f "$ISO_FILE" ] || die "no image at $ISO_FILE"; shift ;;
         -h|--help)
             usage
@@ -154,6 +159,7 @@ else
 fi
 if [ "$UNATTENDED" -eq 1 ]; then
     args+=(-fw_cfg "name=opt/org.modernos/unattended,string=1")
+    [ -z "$ENCRYPT" ] || args+=(-fw_cfg "name=opt/org.modernos/encrypt,string=$ENCRYPT")
 fi
 if [ "$WIFI_SIM" -eq 1 ]; then
     args+=(-fw_cfg "name=opt/org.modernos/wifi-sim,string=1")
@@ -163,7 +169,7 @@ fi
 # read as the next option, and no %, which systemd would expand.
 if [ "$FIRST_BOOT" -eq 1 ]; then
     script="$(gzip -9nc "$ROOT/scripts/lib/iso-firstboot.sh" | base64 -w0)"
-    unit="$(printf '[Service]\nExecStart=/usr/bin/bash -c "echo %s | base64 -d | gzip -d | bash"\n' "$script" | base64 -w0)"
+    unit="$(printf '[Service]\nEnvironment=MODERN_VMTEST_CRYPT=%s\nExecStart=/usr/bin/bash -c "echo %s | base64 -d | gzip -d | bash"\n' "${ENCRYPT:+1}" "$script" | base64 -w0)"
     want="$(printf '[Unit]\nWants=modern-vmtest.service\n' | base64 -w0)"
     cred="type=11,value=io.systemd.credential.binary"
     args+=(

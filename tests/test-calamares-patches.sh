@@ -63,6 +63,10 @@ def wrap(old: str) -> str:
     + wrap(mod.FOOTER_OLD),
     encoding="utf-8",
 )
+(src / "modules/partition/gui/ChoicePage.cpp").write_text(wrap(mod.ENCRYPT_SWAP_OLD), encoding="utf-8")
+(src / "modules/partition/gui/EncryptWidget.cpp").write_text(
+    wrap(mod.ENCRYPT_INC_OLD) + wrap(mod.ENCRYPT_TEST_OLD), encoding="utf-8"
+)
 (src / "modules/finished/FinishedPage.h").write_text(
     wrap(mod.FINISHED_H_FWD_OLD) + wrap(mod.FINISHED_H_OLD), encoding="utf-8"
 )
@@ -257,6 +261,8 @@ check "$src/modules/keyboard/Config.cpp" 'readGS( *gs, QStringLiteral( "LANG" ) 
 check "$src/modules/summary/SummaryPage.cpp" "summaryContent" "summary content object name"
 check "$src/modules/partition/PartitionViewStep.cpp" "summaryPartition" "partition summary object name"
 check "$src/modules/partition/gui/PartitionLabelsView.cpp" "QPalette::WindowText" "partition legend palette text"
+check "$src/modules/partition/gui/ChoicePage.cpp" "m_eraseSwapChoiceComboBox->setEnabled( !encrypt )" "encryption rules out a swap partition"
+check "$src/modules/partition/gui/EncryptWidget.cpp" "/etc/calamares/unattended-encrypt" "unattended disk password"
 check "$src/modules/users/UsersViewStep.cpp" 'tr( "User" )' "Users step prettyName"
 check "$src/modules/users/Config.cpp" 'setLoginName( QStringLiteral( "modern" ) )' "unattended login"
 check "$WORKDIR/lang/calamares_de.ts" "<source>User</source>" "Users step German source"

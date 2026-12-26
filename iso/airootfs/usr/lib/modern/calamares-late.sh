@@ -770,6 +770,7 @@ LIVE_ONLY_PATHS=(
     usr/lib/systemd/system/modern-live-i18n.service
     usr/lib/systemd/system/modern-live-setup.service
     usr/lib/modern/live-calamares.sh
+    usr/lib/modern/live-encrypt.sh
     usr/lib/modern/live-i18n.sh
     usr/lib/modern/live-session.sh
     usr/lib/modern/live-setup.sh

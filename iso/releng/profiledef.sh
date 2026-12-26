@@ -31,6 +31,7 @@ file_permissions=(
   ["/usr/lib/modern/live-wifi-sim.sh"]="0:0:755"
   ["/usr/lib/modern/live-wifi-wl.sh"]="0:0:755"
   ["/usr/lib/modern/live-wifi-up.sh"]="0:0:755"
+  ["/usr/lib/modern/live-encrypt.sh"]="0:0:755"
   ["/root/.automated_script.sh"]="0:0:755"
   ["/etc/sudoers.d/99-liveuser"]="0:0:440"
 )

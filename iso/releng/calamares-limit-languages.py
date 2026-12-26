@@ -15,7 +15,9 @@ Partition legend Boot/root names use palette text (not Qt::black).
 Finished success copy drops the live-session offer.
 Keyboard layout changes call apply() even when there are no variants.
 live-xkb.sh writes the layout cage's helper installs; setxkbmap does not.
-Unattended QEMU: /etc/calamares/unattended auto-next + user modern/modern.
+Unattended QEMU: /etc/calamares/unattended auto-next + user modern/modern,
+/etc/calamares/unattended-encrypt fills in the disk password.
+An encrypted install cannot pick a swap partition.
 Copies calamares-modernnet/ into src/modules/modernnet (Network step).
 
 Pass TranslationsModel.cpp (AUR prepare) or the unpacked source tree.
@@ -1022,6 +1024,66 @@ def install_modernnet(src: Path) -> None:
         sys.exit(1)
 
 
+# Set to True together with enableLuksAutomatedPartitioning in
+# partition.conf. While encryption is hidden, a Calamares release that
+# moved this code must not stop the build.
+ENCRYPT_OFFERED = False
+
+# Calamares would encrypt a swap partition too, and then needs an initramfs
+# hook (openswap) that only exists in the AUR. The swap file lies inside
+# the encrypted root and needs nothing, so a partition is not on offer.
+ENCRYPT_SWAP_OLD = """ChoicePage::onEncryptWidgetStateChanged()
+{
+    EncryptWidget::Encryption state = m_encryptWidget->state();"""
+ENCRYPT_SWAP_NEW = """ChoicePage::onEncryptWidgetStateChanged()
+{
+    if ( m_eraseSwapChoiceComboBox )
+    {
+        const bool encrypt = m_encryptWidget->isEncryptionCheckboxChecked();
+        const int swap = m_eraseSwapChoiceComboBox->currentData().toInt();
+        if ( encrypt && ( swap == SwapChoice::SmallSwap || swap == SwapChoice::FullSwap ) )
+        {
+            const int file = m_eraseSwapChoiceComboBox->findData( SwapChoice::SwapFile );
+            m_eraseSwapChoiceComboBox->setCurrentIndex( file < 0 ? 0 : file );
+        }
+        m_eraseSwapChoiceComboBox->setEnabled( !encrypt );
+    }
+    EncryptWidget::Encryption state = m_encryptWidget->state();"""
+
+ENCRYPT_INC_OLD = """#include "utils/Retranslator.h"
+
+constexpr int ZFS_MIN_LENGTH = 8;"""
+ENCRYPT_INC_NEW = """#include "utils/Retranslator.h"
+
+#include <QFile>
+#include <QTimer>
+
+constexpr int ZFS_MIN_LENGTH = 8;"""
+# preCheckEncryption ticks the box while the page is being built. The
+# password follows once that is done, because it rebuilds the preview.
+ENCRYPT_TEST_OLD = """    m_ui->m_encryptCheckBox->setChecked( preCheckEncrypt );
+}"""
+ENCRYPT_TEST_NEW = """    m_ui->m_encryptCheckBox->setChecked( preCheckEncrypt );
+    QFile secret( QStringLiteral( "/etc/calamares/unattended-encrypt" ) );
+    if ( preCheckEncrypt && secret.open( QIODevice::ReadOnly ) )
+    {
+        const QString text = QString::fromUtf8( secret.readAll() ).trimmed();
+        QTimer::singleShot( 0, this, [ this, text ]() {
+            m_ui->m_passphraseLineEdit->setText( text );
+            m_ui->m_confirmLineEdit->setText( text );
+            updateState();
+        } );
+    }
+}"""
+
+
+def patch_encrypt(path: Path, old: str, new: str, label: str) -> None:
+    if not ENCRYPT_OFFERED and (not path.is_file() or old not in path.read_text(encoding="utf-8")):
+        print(f"live-calamares: WARNING {label} not found in {path}, encryption stays untestable", file=sys.stderr)
+        return
+    patch(path, old, new, label)
+
+
 def main() -> int:
     if len(sys.argv) != 2:
         print(
@@ -1046,6 +1108,8 @@ def main() -> int:
     summary_cfg = src / "modules" / "summary" / "Config.h"
     partition = src / "modules" / "partition" / "PartitionViewStep.cpp"
     labels = src / "modules" / "partition" / "gui" / "PartitionLabelsView.cpp"
+    choice = src / "modules" / "partition" / "gui" / "ChoicePage.cpp"
+    encrypt = src / "modules" / "partition" / "gui" / "EncryptWidget.cpp"
     finished = src / "modules" / "finished" / "FinishedPage.cpp"
     finished_h = src / "modules" / "finished" / "FinishedPage.h"
     users = src / "modules" / "users" / "UsersViewStep.cpp"
@@ -1110,6 +1174,9 @@ def main() -> int:
     patch(summary_cfg, SUMMARY_TITLE_OLD, SUMMARY_TITLE_NEW, "Summary title live tr()")
     patch(partition, PARTITION_SUM_OLD, PARTITION_SUM_NEW, "partition summary object name")
     patch(labels, PARTITION_LABELS_OLD, PARTITION_LABELS_NEW, "partition legend palette text")
+    patch_encrypt(choice, ENCRYPT_SWAP_OLD, ENCRYPT_SWAP_NEW, "no swap partition with encryption")
+    patch_encrypt(encrypt, ENCRYPT_INC_OLD, ENCRYPT_INC_NEW, "EncryptWidget includes")
+    patch_encrypt(encrypt, ENCRYPT_TEST_OLD, ENCRYPT_TEST_NEW, "unattended disk password")
     patch(users, USERS_NAME_OLD, USERS_NAME_NEW, "Users step prettyName")
     patch(users_cfg, USERS_CFG_OLD, USERS_CFG_NEW, "unattended user presets")
     apply_ts_strings(top / "lang", data.get("strings") or {})

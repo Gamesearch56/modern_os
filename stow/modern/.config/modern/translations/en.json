@@ -1637,6 +1637,9 @@
     "noRunner": "Battle.net needs the umu-launcher package or Steam's Proton. Install umu-launcher, then try again.",
     "crashed": "Battle.net closed right after starting. Details are in %s."
   },
+  "bootSplash": {
+    "unlock": "Enter the disk password"
+  },
   "bugReport": {
     "title": "Report a problem",
     "launcherName": "Report",
