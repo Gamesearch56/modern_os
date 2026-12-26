@@ -57,7 +57,8 @@ export DISPLAY="$display"
         done
     ) &
     note "uid=$(id -u) DISPLAY=$display sudo calamares xcb"
-    if [ -r /sys/firmware/qemu_fw_cfg/by_name/opt/org.modernos/unattended/raw ] \
+    # The kernel lets only root read these entries, and this is liveuser.
+    if sudo -n test -r /sys/firmware/qemu_fw_cfg/by_name/opt/org.modernos/unattended/raw \
         || grep -qw modern.unattended /proc/cmdline 2>/dev/null; then
         if [ "$(id -u)" -eq 0 ]; then
             mkdir -p /etc/calamares
@@ -71,6 +72,12 @@ export DISPLAY="$display"
             note "$(/usr/lib/modern/live-encrypt.sh 2>&1 || true)"
         else
             note "$(sudo -n /usr/lib/modern/live-encrypt.sh 2>&1 || true)"
+        fi
+        # The test VM shows on its serial port what the installer does.
+        if [ -w /dev/ttyS0 ]; then
+            # ttyS0 is open to liveuser; sudo is for the log.
+            # shellcheck disable=SC2024
+            sudo -n tail -n +1 -F /root/.cache/calamares/session.log >/dev/ttyS0 2>/dev/null &
         fi
     fi
     # Cancel quits the process. Start it again until Restart marks a reboot.

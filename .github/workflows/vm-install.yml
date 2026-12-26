@@ -61,7 +61,8 @@ jobs:
 
       # Compiling Calamares is the slowest part. The build checks by itself
       # whether a cached package still fits.
-      - uses: actions/cache@v6
+      - uses: actions/cache/restore@v6
+        id: aur
         with:
           path: iso/out/aur-cache
           key: iso-aur-${{ hashFiles('iso/releng/**', 'install/packages/**') }}-${{ github.run_id }}
@@ -76,6 +77,13 @@ jobs:
           docker run --rm --privileged -v /dev:/dev -v "$PWD:/src" \
             -e CI=true -e HOST_UID="$(id -u)" -e HOST_GID="$(id -g)" \
             archlinux:latest bash /src/scripts/ci-vm-install.sh "$TAG"
+
+      # Also after a failed install, so the next try does not compile again.
+      - uses: actions/cache/save@v6
+        if: always()
+        with:
+          path: iso/out/aur-cache
+          key: ${{ steps.aur.outputs.cache-primary-key }}
 
       - name: Summary
         if: always()

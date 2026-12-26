@@ -7,6 +7,9 @@ set -euo pipefail
 ALLOWED_URL="${MODERN_LATE_CLONE_URL:-https://github.com/Gamesearch56/modern_os.git}"
 TAG_RE='^v[0-9]+\.[0-9]+\.[0-9]+$'
 LATE_LOG="${MODERN_LATE_LOG:-/var/log/modern-calamares-late.log}"
+# Only a VM started by iso-qemu.sh --unattended has this entry.
+LATE_UNATTENDED="${MODERN_LATE_UNATTENDED:-/sys/firmware/qemu_fw_cfg/by_name/opt/org.modernos/unattended/raw}"
+LATE_SERIAL="${MODERN_LATE_SERIAL:-/dev/ttyS0}"
 BUNDLE="${MODERN_LATE_BUNDLE:-}"
 if [ -z "$BUNDLE" ] && [ -z "${MODERN_LATE_TEST:-}" ]; then
     BUNDLE="/usr/share/modern/dotfile"
@@ -18,6 +21,11 @@ _emit() {
     printf '%s\n' "$1"
     if mkdir -p "$(dirname "$LATE_LOG")" 2>/dev/null; then
         printf '%s\n' "$1" >>"$LATE_LOG" 2>/dev/null || true
+    fi
+    # Calamares keeps the output of a successful command to itself. The VM
+    # install test waits for these lines on the serial port.
+    if [ -e "$LATE_UNATTENDED" ] && [ -w "$LATE_SERIAL" ]; then
+        printf '%s\n' "$1" >>"$LATE_SERIAL" 2>/dev/null || true
     fi
 }
 

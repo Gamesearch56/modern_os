@@ -15,6 +15,7 @@ SERIAL="$OUT/vm-serial.log"
 MONITOR="$OUT/vm-monitor.sock"
 SHOTS="$OUT/vm-test"
 INSTALL_SEC="${MODERN_ISO_INSTALL_TIMEOUT:-5400}"
+START_SEC="${MODERN_ISO_START_TIMEOUT:-900}"
 BOOT_SEC="${MODERN_ISO_BOOT_TIMEOUT:-1200}"
 SETTLE_SEC="${MODERN_ISO_SETTLE:-30}"
 UNLOCK_SEC="${MODERN_ISO_UNLOCK:-20}"
@@ -27,6 +28,10 @@ qpid=""
 die() {
     printf 'test-iso-qemu-install: FAIL %s\n' "$*" >&2
     [ ! -f "$SERIAL" ] || cp -f "$SERIAL" "$SHOTS/failed-serial.log" 2>/dev/null || true
+    # What the screen showed when it went wrong.
+    if [ -n "$qpid" ] && kill -0 "$qpid" >/dev/null 2>&1; then
+        monitor "screendump $SHOTS/failed.png -f png"
+    fi
     exit 1
 }
 log() { printf 'test-iso-qemu-install: %s\n' "$*"; }
@@ -45,7 +50,7 @@ command -v qemu-system-x86_64 >/dev/null 2>&1 || die "qemu-system-x86_64 not on 
 [ -c /dev/kvm ] || log "WARNING: no /dev/kvm, this will take hours"
 mkdir -p "$SHOTS"
 # Pictures of an earlier run would look like this one's.
-for old in unlock.png login.png desktop.png failed-serial.log; do
+for old in unlock.png login.png desktop.png failed.png failed-serial.log; do
     rm -f "${SHOTS:?}/${old:?}"
 done
 
@@ -124,6 +129,11 @@ wait_serial() {
         fi
         if grep -Fq "$bad" "$SERIAL" 2>/dev/null; then
             die "$what failed after ${i}s"$'\n'"$(tail -n 80 "$SERIAL")"
+        fi
+        # An installer that waits for a click would sit here until the limit.
+        if [ "$what" = install ] && [ "$i" -ge "$START_SEC" ] \
+            && ! grep -Fq "modern-ci: unattended" "$SERIAL" 2>/dev/null; then
+            die "install: not running by itself after ${i}s"$'\n'"$(tail -n 80 "$SERIAL" 2>/dev/null || true)"
         fi
         kill -0 "$qpid" >/dev/null 2>&1 \
             || die "$what: qemu exited early"$'\n'"$(tail -n 80 "$SERIAL" 2>/dev/null || true)"

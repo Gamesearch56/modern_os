@@ -53,11 +53,16 @@ df -h "$OUT"
 vm_test() {
     local name="$1" rc=0
     shift
-    MODERN_ISO_OUT="$OUT" MODERN_ISO_QEMU_MEM=6G MODERN_ISO_INSTALL_TIMEOUT=7200 \
+    MODERN_ISO_OUT="$OUT" MODERN_ISO_QEMU_MEM=6G MODERN_ISO_INSTALL_TIMEOUT=5400 \
         "$ROOT/tests/test-iso-qemu-install.sh" --iso "$iso" "$@" || rc=$?
     mkdir -p "$RESULT/$name"
     cp -a "$OUT/vm-test/." "$RESULT/$name/" 2>/dev/null || true
     cp -a "$OUT/vm-serial.log" "$RESULT/$name/" 2>/dev/null || true
+    if [ "$rc" -ne 0 ]; then
+        group "Serial log of the failed VM ($name)"
+        tail -n 1500 "$OUT/vm-serial.log" 2>/dev/null | tr -d '\r\033' || true
+        printf '\n'
+    fi
     return "$rc"
 }
 

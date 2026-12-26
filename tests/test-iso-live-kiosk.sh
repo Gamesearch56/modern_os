@@ -184,6 +184,26 @@ else
     err "live-calamares.sh must exec Xwayland, sudo Calamares on xcb, serial-mark CI, and start openbox"
 fi
 
+# The test VM: only root can read QEMU's entries, and the "finished" line
+# has to reach the serial port, in that VM only.
+late_vm="$(mktemp -d)"
+touch "$late_vm/switch" "$late_vm/serial" "$late_vm/quiet"
+for port in serial quiet; do
+    switch="$late_vm/switch"
+    [ "$port" = serial ] || switch="$late_vm/none"
+    MODERN_LATE_TEST=1 MODERN_LATE_LOG="$late_vm/log" MODERN_LATE_UNATTENDED="$switch" \
+        MODERN_LATE_SERIAL="$late_vm/$port" \
+        bash "$ROOT/iso/airootfs/usr/lib/modern/calamares-late.sh" nonsense >/dev/null 2>&1 || true
+done
+if grep -Fq 'sudo -n test -r /sys/firmware/qemu_fw_cfg/by_name/opt/org.modernos/unattended/raw' "$WRAP" \
+    && ! grep -REq '^[^#]*\[ -[a-z] /sys/firmware/qemu_fw_cfg' "$WRAP" \
+    && grep -q '^calamares-late: ERROR' "$late_vm/serial" && [ ! -s "$late_vm/quiet" ]; then
+    ok "the test VM starts the install by itself and reports on the serial port"
+else
+    err "live-calamares.sh must check the QEMU entry as root; calamares-late.sh must report on ttyS0 in the test VM only"
+fi
+rm -rf "${late_vm:?}"
+
 I18N="$ROOT/iso/airootfs/usr/lib/modern/live-i18n.sh"
 I18N_UNIT="$ROOT/iso/airootfs/usr/lib/systemd/system/modern-live-i18n.service"
 I18N_WANTS="$ROOT/iso/airootfs/etc/systemd/system/greetd.service.wants/modern-live-i18n.service"
