@@ -354,7 +354,7 @@ Singleton {
         if (p === "windows.gapsIn")
             root.keyword("general:gaps_in", String(value ?? win.gapsIn ?? 6));
         else if (p === "windows.gapsOut" || p === "windows.gapsVertical")
-            root.setGapsOut(Config.windows || {});
+            root.setGapsOut(Config.windows, HideUi.pendingGaps || { [p.slice(8)]: value });
         else if (p === "windows.opacity")
             root.setWindowOpacity(value ?? win.opacity ?? 1);
         else if (p === "windows") {

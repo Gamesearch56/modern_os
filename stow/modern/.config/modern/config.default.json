@@ -427,6 +427,7 @@
     "gapsIn": 6,
     "gapsOut": 10,
     "gapsVertical": 10,
+    "gapsShown": [],
     "layout": "dwindle",
     "snap": true,
     "workspaceLayouts": {}
