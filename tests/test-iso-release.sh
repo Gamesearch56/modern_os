@@ -84,7 +84,13 @@ else
 fi
 
 repo="$TMP/repo"
-mkdir -p "$repo/scripts/lib" "$repo/docs" "$TMP/bin"
+mkdir -p "$repo/scripts/lib" "$repo/docs" "$repo/tests" "$TMP/bin"
+cat >"$repo/tests/test-iso-qemu-install.sh" <<'EOF'
+#!/usr/bin/env bash
+echo "vmtest $*" >>"$GH_LOG"
+[ -z "${VM_BROKEN:-}" ]
+EOF
+chmod +x "$repo/tests/test-iso-qemu-install.sh"
 cp "$ROOT/scripts/iso-release.sh" "$repo/scripts/"
 cp "$ROOT/scripts/lib/iso-release.sh" "$repo/scripts/lib/"
 printf 'public key\n' >"$repo/docs/release-key.asc"
@@ -101,6 +107,7 @@ case " $* " in
 esac
 EOF
 printf '#!/usr/bin/env bash\nexit 0\n' >"$TMP/bin/gpgv"
+cp "$TMP/bin/gpgv" "$TMP/bin/qemu-system-x86_64"
 printf '#!/usr/bin/env bash\necho "sudo $*" >>"$GH_LOG"\n' >"$TMP/bin/sudo"
 cat >"$TMP/bin/gh" <<'EOF'
 #!/usr/bin/env bash
@@ -143,6 +150,16 @@ if UP_ISO="$TMP/leaky.iso" "$repo/scripts/iso-release.sh" v9.9.9 --iso "$TMP/lea
 else
     err "--with-deploy-key: $(cat "$TMP/withkey.err")"
 fi
+
+: >"$GH_LOG"
+if VM_BROKEN=1 "$repo/scripts/iso-release.sh" v9.9.9 --iso "$TMP/clean.iso" --no-archive 2>"$TMP/vm.err"; then
+    err "an image that fails the VM test was released"
+elif grep -q 'failed the VM test' "$TMP/vm.err" && grep -q "^vmtest --iso $TMP/clean.iso" "$GH_LOG" \
+    && ! grep -Eq 'gh release (upload|edit)' "$GH_LOG"; then
+    ok "an image that fails the VM test is not uploaded"
+else
+    err "VM test refusal: $(cat "$TMP/vm.err")"
+fi
 rm -f "$NOTES"
 
 : >"$GH_LOG"
@@ -156,8 +173,9 @@ else
 fi
 if "$repo/scripts/iso-release.sh" v9.9.9 --iso "$TMP/clean.iso" --no-archive 2>"$TMP/rerun.err" \
     && grep -q 'GitHub already has this image' "$TMP/rerun.err" \
+    && [ "$(grep -c '^vmtest' "$GH_LOG")" = 1 ] \
     && [ "$(grep -c '### Download' "$NOTES")" = 1 ]; then
-    ok "a re-run skips the upload and keeps one Download section"
+    ok "a re-run does not repeat the VM test, skips the upload and keeps one Download section"
 else
     err "re-run: $(cat "$TMP/rerun.err")"
 fi

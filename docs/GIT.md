@@ -217,7 +217,8 @@ merge commit**, so `main` and `dev` keep sharing history.
 | `git push` | `.githooks/pre-push` | `ci-check.sh`: lint, then every unit test | The push |
 | PR opened, updated or retitled | GitHub Actions `PR title` | `check-pr-title.sh` | The merge |
 | PR into `dev` or `main`, push to them | GitHub Actions `CI` | `lint` → `unit` and `install-dry` (below) → **CI passed** | The merge |
-| Before the release PR is merged | Your machine | `iso-build.sh --mkarchiso`, install in QEMU (`scripts/iso-qemu.sh`) | The release |
+| Before the release PR is merged | Your machine | `iso-build.sh --mkarchiso`, `tests/test-iso-qemu-install.sh` | The release |
+| `iso-release.sh vX.Y.Z` | Your machine | The same VM test on the image about to be uploaded (`--skip-vm-test` leaves it out) | The ISO upload |
 | Tag `vX.Y.Z` pushed | GitHub Actions `Release` | Tag is on `main`, then release notes | The GitHub Release |
 | Mondays, or by hand | GitHub Actions `Weekly` | `check-manifests.sh`: every manifest package still exists in the Arch repos and the AUR | Opens an issue |
 
@@ -262,7 +263,8 @@ since the last tag:
 
 On an up-to-date `dev`: `scripts/ci-check.sh`, build the ISO with
 `sudo ./scripts/iso-build.sh --mkarchiso`, and install it in QEMU
-(`scripts/iso-qemu.sh`). Fix what breaks through the usual topic
+(`tests/test-iso-qemu-install.sh`, or by hand with
+`scripts/iso-qemu.sh`). Fix what breaks through the usual topic
 branches first.
 
 ### 3. Release PR

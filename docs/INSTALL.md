@@ -134,7 +134,7 @@ sudo ./scripts/iso-build.sh --mkarchiso
 ./scripts/iso-qemu.sh          # UEFI live image + 64G qcow2 (Calamares needs ≥ 16 GiB)
 ./scripts/iso-qemu.sh --headless   # no GTK; serial still goes to iso/out/vm-serial.log
 ./scripts/iso-qemu.sh --reset-disk # wipe a previous VM install, still boot the ISO
-./tests/test-iso-qemu-install.sh # unattended QEMU until late install finishes
+./tests/test-iso-qemu-install.sh # unattended install, then first boot to the desktop
 ```
 
 The **live** ISO is this clone (kiosk, branding, Calamares). After
@@ -156,8 +156,14 @@ covered by `test-calamares-late.sh`, not a VM run.
 `--unattended` sets QEMU fw_cfg `opt/org.modernos/unattended`; the live
 wrapper writes `/etc/calamares/unattended` so Calamares auto-advances
 and fills user `modern` / password `modern`. `tests/test-iso-qemu-install.sh`
-runs that until serial shows `late install finished` (about an hour;
-not part of `ci-check.sh`).
+runs that until serial shows `late install finished`, shuts the VM down
+and boots the installed disk without the CD. `--first-boot-test` hands
+`scripts/lib/iso-firstboot.sh` to that boot as a systemd credential: it
+checks the kernel modules, the firewall, the login screen and, through
+automatic login, the desktop shell. Pictures of both screens land in
+`iso/out/vm-test/`. It installs the default (btrfs) and needs KVM; allow
+up to an hour. It is not part of `ci-check.sh`; `iso-release.sh` runs it
+before every upload.
 
 The VM always attaches `iso/out/vm-disk.qcow2`. After a previous
 Calamares run, OVMF NVRAM (`iso/out/ovmf-vars.fd`) can boot that disk

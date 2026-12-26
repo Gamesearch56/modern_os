@@ -1014,7 +1014,9 @@ if [ ! -e "$ROOT/.github/workflows/iso.yml" ] \
     && ! grep -Fq 'workflow run ISO' "$ROOT/.github/workflows/release.yml" \
     && [ -x "$INSTALL_QEMU" ] \
     && grep -F -- '--unattended' "$INSTALL_QEMU" >/dev/null \
-    && grep -F 'late install finished' "$INSTALL_QEMU" >/dev/null; then
+    && grep -F 'late install finished' "$INSTALL_QEMU" >/dev/null \
+    && grep -F -- '--first-boot-test' "$INSTALL_QEMU" >/dev/null \
+    && grep -F 'systemd.extra-unit.modern-vmtest.service' "$QEMU" >/dev/null; then
     ok "the ISO is built locally, not by a release workflow"
 else
     err "CI must not build the ISO; release.yml must not dispatch an ISO workflow"
