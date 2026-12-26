@@ -74,8 +74,18 @@ if ! grep -q 'BluetoothWarmup.warm(freshSinks' "$BT" || grep -q 'setDefaultSink(
 fi
 grep -q 'durationBluetoothWarm:' "$ROOT/stow/shell/.config/quickshell/modern/Commons/Motion.qml" \
     || err "Motion has no durationBluetoothWarm"
-if ! grep -q 'BluetoothAudio.ask(device)' "$LINK"; then
+if ! sed -n '/function link(/,/^    }/p' "$LINK" | grep -q 'BluetoothAudio.ask(d)' \
+    || ! grep -q 'root.link(device)' "$LINK"; then
     err "connecting a headset with a bare link calls Connect, which BlueZ refuses"
+fi
+# A headset out of its case connects back by itself and collides with ours
+# (br-connection-create-socket): one retry, and a late link clears the error.
+RETRY="$SVC/BluetoothRetry.qml"
+grep -q 'singleton BluetoothRetry 1.0 BluetoothRetry.qml' "$SVC/qmldir" || err "BluetoothRetry is not registered"
+if ! grep -q 'BluetoothRetry.take()' "$LINK" || ! grep -q 'BluetoothRetry.late()' "$LINK" \
+    || ! grep -q 'durationBluetoothRetry:' "$ROOT/stow/shell/.config/quickshell/modern/Commons/Motion.qml" \
+    || ! grep -q 'BluetoothLink._late(addr)' "$RETRY"; then
+    err "a dropped connect fails at once, and a headset that connects back by itself keeps the error"
 fi
 if grep -q 'Logger.error("Bluetooth"' "$LINK"; then
     err "a refused headset raises a shell-error toast"

@@ -9,7 +9,7 @@ import "../Commons"
 // A bonded headset is never paired again: a second bond drops the other
 // host. Inquiry is stopped first so the page is not cancelled by a scan.
 // Quickshell reports no BlueZ error string; a return to Disconnected
-// after Connecting, or the connect timeout, is the failure.
+// after Connecting (once retried, BluetoothRetry), or the timeout, fails.
 
 Singleton {
     id: root
@@ -59,9 +59,7 @@ Singleton {
         const list = Bluetooth._list(Bluetooth.devices);
         for (let i = 0; i < list.length; i++) {
             const other = list[i];
-            if (other === device || !root.isRemembered(other))
-                continue;
-            if (Bluetooth.deviceLabel(other).toLowerCase() === name)
+            if (other !== device && root.isRemembered(other) && Bluetooth.deviceLabel(other).toLowerCase() === name)
                 return true;
         }
         return false;
@@ -116,15 +114,19 @@ Singleton {
         root._saw = false;
         root._pairing = false;
         attempt.stop();
+        BluetoothRetry.stop();
         BluetoothClassic.cancel();
     }
 
     function _ok() {
         const addr = root.pendingAddress;
         root._clear();
+        Logger.info("Bluetooth", "connected");
+        root._late(addr);
+    }
+    function _late(addr: string) {
         root.errorKey = "";
         root.errorAddress = "";
-        Logger.info("Bluetooth", "connected");
         root.settled(true, addr);
     }
 
@@ -153,7 +155,8 @@ Singleton {
     }
 
     function settle() {
-        if (!root.pendingAddress.length)
+        BluetoothRetry.late();
+        if (!root.pendingAddress.length || BluetoothRetry.waiting)
             return;
         const d = root._device(root.pendingAddress);
         if (!d)
@@ -168,12 +171,7 @@ Singleton {
             try {
                 if (!d.trusted)
                     d.trusted = true;
-                // Pairing already brought the link up. Connect on that
-                // link is what BlueZ logs as "already connected".
-                if (d.connected)
-                    BluetoothAudio.ask(d);
-                else if (d.connect)
-                    d.connect();
+                root.link(d);
                 attempt.interval = Math.max(Motion.bluetoothConnectMs, 1);
                 attempt.restart();
             } catch (e) {
@@ -202,9 +200,13 @@ Singleton {
             root._saw = true;
             return;
         }
-        if (root._saw && d.state === Bluez.BluetoothDeviceState.Disconnected)
-            root._fail();
+        if (root._saw && d.state === Bluez.BluetoothDeviceState.Disconnected) {
+            root._saw = false;
+            if (!BluetoothRetry.take())
+                root._fail();
+        }
     }
+
 
     function connect(device: var) {
         device = root._bond(device);
@@ -215,10 +217,7 @@ Singleton {
             return;
         if (BluetoothAudio.linked(device)) {
             root._clear();
-            root.errorKey = "";
-            root.errorAddress = "";
-            root.settled(true, addr);
-            return;
+            return root._late(addr);
         }
         if (root.busy && root.pendingAddress === addr)
             return;
@@ -238,11 +237,7 @@ Singleton {
             } else {
                 if (!device.trusted)
                     device.trusted = true;
-                // BlueZ refuses Connect on a link that is already up.
-                if (device.connected)
-                    BluetoothAudio.ask(device);
-                else if (device.connect)
-                    device.connect();
+                root.link(device);
             }
         } catch (e) {
             Logger.warn("Bluetooth", String(e));
@@ -251,6 +246,15 @@ Singleton {
         }
         attempt.interval = Math.max(root._pairing ? Motion.bluetoothPairMs : Motion.bluetoothConnectMs, 1);
         attempt.restart();
+    }
+    function restartTimeout() { attempt.restart(); }
+    // BlueZ refuses Connect on a link that is already up ("already
+    // connected", as after pairing): only its audio is asked for then.
+    function link(d: var) {
+        if (d.connected)
+            BluetoothAudio.ask(d);
+        else if (d.connect)
+            d.connect();
     }
 
     function disconnect(device: var) {
