@@ -376,6 +376,18 @@ else
     err "iso-calamares-qss.py needs :enabled:hover/:pressed layers and modernnet must install ModernPointer"
 fi
 rm -f "$qss_out" "$qss_out.json"
+qss_dir="$(mktemp -d)"
+printf '{"color":{}}' >"$qss_dir/tokens.json"
+if python3 "$QSS" "$qss_dir/tokens.json" "$qss_dir/stylesheet.qss" \
+    && grep -q '^QCheckBox::indicator, QListView::indicator' "$qss_dir/stylesheet.qss" \
+    && grep -Fq 'url("/etc/calamares/branding/modern/check.svg")' "$qss_dir/stylesheet.qss" \
+    && python3 -c 'import sys, xml.dom.minidom as x; x.parse(sys.argv[1])' "$qss_dir/check.svg"; then
+    ok "check boxes in the installer have a border and a tick"
+else
+    err "iso-calamares-qss.py must draw check boxes; without it they vanish on the dark page"
+fi
+rm -rf "${qss_dir:?}"
+
 if grep -F 'iso-calamares-qss.py' "$BUILD" >/dev/null \
     && grep -F 'QLabel, QCheckBox, QRadioButton, QFrame, QGroupBox' "$QSS" >/dev/null \
     && grep -F 'background-color: transparent;' "$QSS" >/dev/null \

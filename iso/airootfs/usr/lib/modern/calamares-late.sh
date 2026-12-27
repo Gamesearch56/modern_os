@@ -7,8 +7,8 @@ set -euo pipefail
 ALLOWED_URL="${MODERN_LATE_CLONE_URL:-https://github.com/Gamesearch56/modern_os.git}"
 TAG_RE='^v[0-9]+\.[0-9]+\.[0-9]+$'
 LATE_LOG="${MODERN_LATE_LOG:-/var/log/modern-calamares-late.log}"
-# Only a VM started by iso-qemu.sh --unattended has this entry.
-LATE_UNATTENDED="${MODERN_LATE_UNATTENDED:-/sys/firmware/qemu_fw_cfg/by_name/opt/org.modernos/unattended/raw}"
+# Only a VM started by iso-qemu.sh has this entry.
+LATE_UNATTENDED="${MODERN_LATE_UNATTENDED:-/sys/firmware/qemu_fw_cfg/by_name/opt/org.modernos/serial-log/raw}"
 LATE_SERIAL="${MODERN_LATE_SERIAL:-/dev/ttyS0}"
 BUNDLE="${MODERN_LATE_BUNDLE:-}"
 if [ -z "$BUNDLE" ] && [ -z "${MODERN_LATE_TEST:-}" ]; then
@@ -1066,7 +1066,25 @@ phase_desktop() {
     log "running install.sh --profile m0 --yes"
     local out
     out="$(mktemp)" || die "mktemp install.sh log failed"
-    if ! as_user bash "$REPO/install/install.sh" --profile m0 --yes >"$out" 2>&1; then
+    # A mirror that is being updated or a short outage must not cost the
+    # whole installation. install.sh can always run again.
+    local try=1 done=0
+    while :; do
+        if as_user bash "$REPO/install/install.sh" --profile m0 --yes >"$out" 2>&1; then
+            done=1
+            break
+        fi
+        [ "$try" -lt "${MODERN_LATE_TRIES:-3}" ] || break
+        log "install.sh failed (try $try), trying again:"
+        sed 's/\x1b\[[0-9;]*[mK]//g' "$out" | tail -n 8 \
+            | while IFS= read -r line || [ -n "$line" ]; do
+                _emit "$line"
+            done
+        try=$((try + 1))
+        sleep "${MODERN_LATE_RETRY_WAIT:-15}"
+        pacman --disable-sandbox -Syy --noconfirm >/dev/null 2>&1 || true
+    done
+    if [ "$done" -eq 0 ]; then
         unpin_resolver
         log "ERROR: install.sh --profile m0 --yes failed"
         if [ -s "$out" ]; then

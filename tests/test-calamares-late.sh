@@ -967,4 +967,32 @@ else
 fi
 rm -rf "${entry:?}"
 
+# A short outage while the packages come in: the step tries again, and
+# gives up with the reason after the last try.
+retry="$(mktemp -d)"
+mkdir -p "$retry/repo/install"
+cat >"$retry/run.sh" <<STUB
+log() { echo "\$*"; }; _emit() { echo "\$1"; }; die() { echo "\$1"; exit 1; }
+for f in ensure_dns ensure_nss probe_dns ensure_pacman_db ensure_pipewire_jack ensure_pts \\
+    overlay_pin_ge_proton overlay_pin_kernel_boot overlay_pin_install_native overlay_pin_aur_names \\
+    pin_resolver unpin_resolver ensure_provision_units report_portal restore_installer_edits pacman; do
+    eval "\$f() { :; }"
+done
+as_user() { echo x >>"$retry/tries"; echo "error: mirror"; [ "\$(wc -l <"$retry/tries")" -ge "\$NEED" ]; }
+REPO="$retry/repo"; USERNAME=t; MODERN_LATE_TEST=1; MODERN_LATE_RETRY_WAIT=0
+$(sed -n '/^phase_desktop() {$/,/^}$/p' "$LATE")
+phase_desktop
+STUB
+: >"$retry/tries"
+second="$(NEED=2 bash "$retry/run.sh" 2>&1)" && tries2="$(wc -l <"$retry/tries")" || tries2=failed
+: >"$retry/tries"
+if [ "$tries2" = 2 ] && grep -q 'desktop install finished' <<<"$second" && grep -q 'error: mirror' <<<"$second" \
+    && ! never="$(NEED=9 bash "$retry/run.sh" 2>&1)" && [ "$(wc -l <"$retry/tries")" -eq 3 ] \
+    && [ "$(tail -n 1 <<<"$never")" = "error: mirror" ]; then
+    ok "a short outage does not end the installation"
+else
+    err "phase_desktop must try install.sh three times and end with its output ($tries2): $second"
+fi
+rm -rf "${retry:?}"
+
 [ "$FAIL" -eq 0 ]

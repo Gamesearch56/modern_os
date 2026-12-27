@@ -170,6 +170,9 @@ else
     # framebuffer.
     args+=(-device virtio-vga -display "gtk,gl=off")
 fi
+# calamares-late.sh writes its log to the serial port too: a failed
+# install leaves nothing on the disk.
+args+=(-fw_cfg "name=opt/org.modernos/serial-log,string=1")
 if [ "$UNATTENDED" -eq 1 ]; then
     args+=(-fw_cfg "name=opt/org.modernos/unattended,string=1")
     [ -z "$ENCRYPT" ] || args+=(-fw_cfg "name=opt/org.modernos/encrypt,string=$ENCRYPT")

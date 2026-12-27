@@ -969,6 +969,15 @@ def apply_ts_strings(lang_dir: Path, strings: dict) -> None:
         ts.write_text('<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE TS>\n' + body + "\n", encoding="utf-8")
 
 
+def fix_german(ts: Path) -> None:
+    if not ts.is_file():
+        return
+    text = ts.read_text(encoding="utf-8")
+    for old, new in GERMAN_SLIPS:
+        text = text.replace(old, new)
+    ts.write_text(text, encoding="utf-8")
+
+
 def translations_new(codes: list[str]) -> str:
     inner = ", ".join(f'QStringLiteral( "{c}" )' for c in codes)
     return f"""TranslationsModel*
@@ -1096,6 +1105,17 @@ ENCRYPT_PLACE_OLD = "    m_itemsLayout->addStretch();"
 ENCRYPT_PLACE_NEW = """    m_itemsLayout->addSpacing( Calamares::defaultFontHeight() );
     m_itemsLayout->addWidget( m_encryptWidget );
     m_itemsLayout->addStretch();"""
+# Upstream fixes the height before the style sheet applies, so taller fields
+# lose their lower half.
+ENCRYPT_HEIGHT_OLD = "setFixedHeight( m_ui->m_passphraseLineEdit->height() );"
+ENCRYPT_HEIGHT_NEW = "setFixedHeight( qMax( m_ui->m_passphraseLineEdit->height(), 48 ) );"
+
+# Slips in the German texts of Calamares; they may be fixed there one day.
+GERMAN_SLIPS = (
+    ("Erstelle&lt;strong&gt;neue", "Erstelle &lt;strong&gt;neue"),
+    ("%3MiB&lt;/strong&gt;ändern", "%3MiB&lt;/strong&gt; ändern"),
+)
+
 
 # KPMcore 26.12 calls the file system "Btrfs", in the language of the
 # installer, where it said "btrfs" before. Calamares 3.4.2 looks its settings
@@ -1263,6 +1283,7 @@ def main() -> int:
     patch_encrypt(choice, ENCRYPT_SWAP_OLD, ENCRYPT_SWAP_NEW, "no swap partition with encryption")
     patch_encrypt(encrypt, ENCRYPT_INC_OLD, ENCRYPT_INC_NEW, "EncryptWidget includes")
     patch_encrypt(choice, ENCRYPT_PLACE_OLD, ENCRYPT_PLACE_NEW, "encryption box next to the disk options")
+    patch_encrypt(encrypt, ENCRYPT_HEIGHT_OLD, ENCRYPT_HEIGHT_NEW, "room for the disk password")
     patch_encrypt(encrypt, ENCRYPT_LENGTH_OLD, ENCRYPT_LENGTH_NEW, "shortest disk password")
     patch_encrypt(encrypt, ENCRYPT_SHORT_OLD, ENCRYPT_SHORT_NEW, "disk password too short")
     patch_encrypt(encrypt, ENCRYPT_HINT_OLD, ENCRYPT_HINT_NEW, "disk password length hint")
@@ -1275,6 +1296,7 @@ def main() -> int:
     patch(create, WIPE_CALL_OLD, WIPE_CALL_NEW, "no old file system next to the new one")
     patch(users, USERS_NAME_OLD, USERS_NAME_NEW, "Users step prettyName")
     patch(users_cfg, USERS_CFG_OLD, USERS_CFG_NEW, "unattended user presets")
+    fix_german(top / "lang" / "calamares_de.ts")
     apply_ts_strings(top / "lang", data.get("strings") or {})
     return 0
 
