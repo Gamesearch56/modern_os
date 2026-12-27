@@ -109,6 +109,13 @@ if [ -r /sys/firmware/qemu_fw_cfg/by_name/opt/org.modernos/wifi-sim/raw ]; then
     /usr/lib/modern/live-wifi-sim.sh || true
 fi
 
+# On BIOS the kernel would lie inside the encrypted root, where GRUB cannot
+# read it, so the installer must not offer encryption there.
+if [ ! -d /sys/firmware/efi ] && [ -f /etc/calamares/modules/partition.conf ]; then
+    sed -i 's/^enableLuksAutomatedPartitioning:.*/enableLuksAutomatedPartitioning: false/' \
+        /etc/calamares/modules/partition.conf
+fi
+
 # Calamares reads unpackfs.conf when it starts, not when the job runs.
 # archiso leaves airootfs.sfs on the stick, or under copytoram after the
 # "copy to RAM" boot entry unmounts the stick. A single hardcoded path

@@ -184,6 +184,26 @@ else
     err "live-calamares.sh must exec Xwayland, sudo Calamares on xcb, serial-mark CI, and start openbox"
 fi
 
+# The test VM: only root can read QEMU's entries, and the "finished" line
+# has to reach the serial port, in that VM only.
+late_vm="$(mktemp -d)"
+touch "$late_vm/switch" "$late_vm/serial" "$late_vm/quiet"
+for port in serial quiet; do
+    switch="$late_vm/switch"
+    [ "$port" = serial ] || switch="$late_vm/none"
+    MODERN_LATE_TEST=1 MODERN_LATE_LOG="$late_vm/log" MODERN_LATE_UNATTENDED="$switch" \
+        MODERN_LATE_SERIAL="$late_vm/$port" \
+        bash "$ROOT/iso/airootfs/usr/lib/modern/calamares-late.sh" nonsense >/dev/null 2>&1 || true
+done
+if grep -Fq 'sudo -n test -r /sys/firmware/qemu_fw_cfg/by_name/opt/org.modernos/unattended/raw' "$WRAP" \
+    && ! grep -REq '^[^#]*\[ -[a-z] /sys/firmware/qemu_fw_cfg' "$WRAP" \
+    && grep -q '^calamares-late: ERROR' "$late_vm/serial" && [ ! -s "$late_vm/quiet" ]; then
+    ok "the test VM starts the install by itself and reports on the serial port"
+else
+    err "live-calamares.sh must check the QEMU entry as root; calamares-late.sh must report on ttyS0 in the test VM only"
+fi
+rm -rf "${late_vm:?}"
+
 I18N="$ROOT/iso/airootfs/usr/lib/modern/live-i18n.sh"
 I18N_UNIT="$ROOT/iso/airootfs/usr/lib/systemd/system/modern-live-i18n.service"
 I18N_WANTS="$ROOT/iso/airootfs/etc/systemd/system/greetd.service.wants/modern-live-i18n.service"
@@ -756,8 +776,8 @@ if grep -E '^update_db:[[:space:]]+false$' "$PKGS_CONF" >/dev/null \
     && grep -Fx yay-bin "$ROOT/iso/releng/packages.aur.x86_64" >/dev/null \
     && ! grep -Fx yay "$PKGS" >/dev/null \
     && ! grep -Fx yay "$ROOT/iso/releng/packages.aur.x86_64" >/dev/null \
-    && grep -Fx matugen-bin "$PKGS" >/dev/null \
-    && grep -Fx matugen-bin "$ROOT/iso/releng/packages.aur.x86_64" >/dev/null \
+    && grep -Fx matugen "$PKGS" >/dev/null \
+    && ! grep -q matugen "$ROOT/iso/releng/packages.aur.x86_64" \
     && grep -Fx bibata-cursor-theme-bin "$PKGS" >/dev/null \
     && grep -Fx bibata-cursor-theme-bin "$ROOT/iso/releng/packages.aur.x86_64" >/dev/null \
     && grep -Fx phylax-git "$PKGS" >/dev/null \
@@ -850,12 +870,12 @@ fi
 if grep -F 'iso_aur_run() {' "$AUR_REPO" >/dev/null \
     && grep -F 'cd /tmp' "$AUR_REPO" >/dev/null \
     && grep -F 'cd "$1" && shift && exec "$@"' "$AUR_REPO" >/dev/null \
-    && grep -F 'iso_aur_run "$build" git clone --depth 1' "$AUR_REPO" >/dev/null \
+    && grep -F 'chown -R "$ISO_AUR_BUILDER:$ISO_AUR_BUILDER" "$src"' "$AUR_REPO" >/dev/null \
     && ! grep -F -- '--chdir' "$AUR_REPO" >/dev/null \
-    && ! grep -F 'sudo -u "$ISO_AUR_BUILDER" git clone' "$AUR_REPO" >/dev/null; then
+    && ! grep -F 'git clone' "$AUR_REPO" >/dev/null; then
     ok "AUR commands start in a directory the builder can read"
 else
-    err "iso-aur-repo.sh must cd before git clone and makepkg (builder cannot walk a 0700 home, sudo --chdir is refused)"
+    err "iso-aur-repo.sh must cd before makepkg and build from install/aur (builder cannot walk a 0700 home, sudo --chdir is refused)"
 fi
 
 BOOTLOADER="$ROOT/iso/airootfs/etc/calamares/modules/bootloader.conf"
@@ -1007,17 +1027,21 @@ else
 fi
 
 INSTALL_QEMU="$ROOT/tests/test-iso-qemu-install.sh"
-# A 1.8 GB ISO is past the free Actions storage, so it is built locally
-# (iso-build.sh --mkarchiso) and never by CI.
+# A 1.8 GB ISO is past the free Actions storage. CI builds one to test it
+# (vm-install.yml) and throws it away; the published one is built locally.
+VM_CI="$ROOT/.github/workflows/vm-install.yml"
 if [ ! -e "$ROOT/.github/workflows/iso.yml" ] \
-    && [ ! -e "$ROOT/scripts/ci-iso-container.sh" ] \
+    && grep -Fq 'path: iso/out/vm-result' "$VM_CI" \
+    && ! grep -Eq 'path: .*(\.iso|iso/out)$' "$VM_CI" \
     && ! grep -Fq 'workflow run ISO' "$ROOT/.github/workflows/release.yml" \
     && [ -x "$INSTALL_QEMU" ] \
     && grep -F -- '--unattended' "$INSTALL_QEMU" >/dev/null \
-    && grep -F 'late install finished' "$INSTALL_QEMU" >/dev/null; then
-    ok "the ISO is built locally, not by a release workflow"
+    && grep -F 'late install finished' "$INSTALL_QEMU" >/dev/null \
+    && grep -F -- '--first-boot-test' "$INSTALL_QEMU" >/dev/null \
+    && grep -F 'systemd.extra-unit.modern-vmtest.service' "$QEMU" >/dev/null; then
+    ok "CI tests an ISO but never stores or publishes one"
 else
-    err "CI must not build the ISO; release.yml must not dispatch an ISO workflow"
+    err "CI must not store the ISO; release.yml must not dispatch an ISO workflow"
 fi
 
 MODULES="$ROOT/iso/airootfs/etc/calamares/modules"

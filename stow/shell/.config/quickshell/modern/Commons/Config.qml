@@ -198,6 +198,8 @@ Singleton {
                 // To the screen edges: left and right, top and bottom.
                 property int gapsOut: 10
                 property int gapsVertical: 10
+                // Both gaps from before SUPER + X set them to 0 (HideUi).
+                property var gapsShown: []
                 // dwindle | master | scrolling; per workspace: { "3": "master" }.
                 property string layout: "dwindle"
                 property bool snap: true

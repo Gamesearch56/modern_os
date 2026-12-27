@@ -57,6 +57,9 @@ Singleton {
     readonly property int durationBluetoothConnect: 15000
     // Confirm-on-device pairing. Wall clock, not MD3 motion.
     readonly property int durationBluetoothPair: 30000
+    // Pause before the one retry of a connect that dropped (BluetoothRetry):
+    // time for a headset that connected back by itself to show its link.
+    readonly property int durationBluetoothRetry: 1500
     // One classic inquiry window (about 5 s) before pairing a headset, so
     // BlueZ pairs over BR/EDR. Wall clock, not MD3 motion.
     readonly property int durationBluetoothClassicScan: 6000
@@ -131,6 +134,7 @@ Singleton {
     readonly property int bluetoothScanMs: root.durationBluetoothScan
     readonly property int bluetoothConnectMs: root.durationBluetoothConnect
     readonly property int bluetoothPairMs: root.durationBluetoothPair
+    readonly property int bluetoothRetryMs: root.durationBluetoothRetry
     readonly property int bluetoothClassicScanMs: root.durationBluetoothClassicScan
     readonly property int bluetoothQuietMs: root.durationBluetoothQuiet
     readonly property int bluetoothStopWaitMs: root.durationBluetoothStopWait

@@ -46,7 +46,9 @@ printf 'release\n' >"$CLONE/added.sh"
 git_cfg -C "$CLONE" add readme added.sh
 git_cfg -C "$CLONE" commit -m two >/dev/null
 git_cfg -C "$CLONE" tag -a v0.2.0 -m v0.2.0
-git_cfg -C "$CLONE" tag -a v0.2.0-rc1 -m rc
+# A later rc on the release commit: git describe names the newest tag, so
+# within one second it looked fine and across a second it said rc1.
+GIT_COMMITTER_DATE="$(date -d '+1 minute' '+%s %z')" git_cfg -C "$CLONE" tag -a v0.2.0-rc1 -m rc
 git_cfg -C "$CLONE" push origin HEAD >/dev/null
 git_cfg -C "$CLONE" push origin v0.2.0 v0.2.0-rc1 >/dev/null
 git_cfg -C "$CLONE" checkout --detach v0.1.0 >/dev/null 2>&1
@@ -70,8 +72,9 @@ fi
 [ "$(status_field .to)" = "v0.2.0" ] || err "to should ignore rc and pick v0.2.0"
 
 "$SYNC" apply >/dev/null
-cur="$(git_cfg -C "$CLONE" describe --tags --exact-match HEAD)"
-[ "$cur" = "v0.2.0" ] || err "apply did not land on v0.2.0 (got $cur)"
+cur="$(git_cfg -C "$CLONE" tag --points-at HEAD | tr '\n' ' ')"
+[[ " $cur" = *" v0.2.0 "* ]] || err "apply did not land on v0.2.0 (got $cur)"
+[ "$(status_field .from)" = "v0.2.0" ] || err "an rc on the same commit hides the installed release"
 [ "$(status_field .pending)" = "false" ] || err "at latest tag should not be pending"
 [ "$(status_field .reason)" = "current" ] || err "reason should be current"
 ok "apply fast-forwards to latest tag; then current"
@@ -143,7 +146,7 @@ rm -f "$inst_home/modern_os/stray.txt"
 git_cfg -C "$inst_home/modern_os" checkout --detach v0.1.0 >/dev/null 2>&1
 printf 'overlay-copy\n' >"$inst_home/modern_os/added.sh"
 if "$SYNC" apply >/dev/null 2>"$TMP/apply-added.err" \
-    && [ "$(git_cfg -C "$inst_home/modern_os" describe --tags --exact-match HEAD)" = v0.2.0 ] \
+    && git_cfg -C "$inst_home/modern_os" tag --points-at HEAD | grep -qx v0.2.0 \
     && [ "$(cat "$inst_home/modern_os/added.sh")" = release ]; then
     ok "an installer file the release contains is replaced"
 else

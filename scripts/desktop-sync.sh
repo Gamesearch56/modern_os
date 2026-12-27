@@ -100,7 +100,15 @@ repo_ok() {
     return 0
 }
 
+# A release tag wins over an rc on the same commit: describe alone names
+# whichever was tagged last.
 installed_tag() {
+    local tag
+    tag="$(git_safe -C "$REPO" tag --points-at HEAD 2>/dev/null | grep -E "$TAG_RE" | sort -V | tail -n 1 || true)"
+    if [ -n "$tag" ]; then
+        printf '%s\n' "$tag"
+        return 0
+    fi
     git_safe -C "$REPO" describe --tags --exact-match HEAD 2>/dev/null || true
 }
 

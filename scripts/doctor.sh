@@ -110,7 +110,7 @@ fi
 if command -v phylax >/dev/null 2>&1; then
     ok "phylax on PATH"
 else
-    warn "phylax missing — yay -S phylax-git (install/manifests/10-desktop.aur.txt)"
+    warn "phylax missing — run install/install.sh again (recipe: install/aur/phylax-git)"
 fi
 if systemctl --user is-active phylax.service >/dev/null 2>&1; then
     ok "phylax.service is active"

@@ -157,6 +157,27 @@ the solid installer colors.
 The bug report's "Startup, login, lock & shutdown" area collects all of
 these into `session.txt` and `boot.txt`.
 
+## Secure Boot (opt-in)
+
+The ISO and a fresh install are not signed, so Secure Boot stays off for
+the installation. Afterwards `modern secure-boot enable` turns it on with
+this computer's own keys (`scripts/secure-boot.sh`, sbctl):
+
+1. The firmware must be in setup mode. If it is not, the command changes
+   nothing and says how to get there.
+2. Every boot file is signed and verified: systemd-boot, the kernel, the
+   recovery kernel, versioned kernels.
+3. Only then the keys are enrolled, always together with Microsoft's.
+   Leaving those out can stop hardware with signed firmware, and with it
+   the computer, from starting.
+4. The user turns Secure Boot on in the firmware.
+
+sbctl's pacman and mkinitcpio hooks sign later kernels. Signing changes the
+file, so `kernel-boot.sh` compares kernels with `kernel_boot_same_kernel`,
+which ignores a signature. The initramfs is not covered by a signature:
+this protects the boot loader and the kernel, not a disk somebody else can
+write to.
+
 ## Portals
 
 Preferred backends are in both:

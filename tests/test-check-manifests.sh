@@ -22,6 +22,9 @@ run() { MANIFEST_DIR="$TMP/m" MANIFEST_REPO_LIST="$TMP/repo" MANIFEST_AUR_JSON="
 if out="$(run)"; then ok "all present passes"; else err "all present failed: $out"; fi
 case "$out" in *org.example.App*) err "flatpak ids are not repo packages" ;; *) ok "flatpak layer skipped" ;; esac
 
+printf 'yay\n' >>"$TMP/repo"
+case "$(run)" in *"yay-bin could be the official package yay"*) ok "a package Arch took over is named" ;; *) err "an official package went unnoticed" ;; esac
+
 printf 'gone-pkg\n' >>"$TMP/m/00-base.txt"
 printf 'gone-aur\n' >>"$TMP/m/00-base.aur.txt"
 printf '{"results":[{"Name":"yay-bin","OutOfDate":1700000000}]}' >"$TMP/aur.json"

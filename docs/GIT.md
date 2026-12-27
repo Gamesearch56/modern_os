@@ -217,9 +217,10 @@ merge commit**, so `main` and `dev` keep sharing history.
 | `git push` | `.githooks/pre-push` | `ci-check.sh`: lint, then every unit test | The push |
 | PR opened, updated or retitled | GitHub Actions `PR title` | `check-pr-title.sh` | The merge |
 | PR into `dev` or `main`, push to them | GitHub Actions `CI` | `lint` → `unit` and `install-dry` (below) → **CI passed** | The merge |
-| Before the release PR is merged | Your machine | `iso-build.sh --mkarchiso`, install in QEMU (`scripts/iso-qemu.sh`) | The release |
+| Release PR (`dev` → `main`) opened or updated | GitHub Actions `VM install` | Builds the ISO, installs it in a VM, boots it (one to three hours) | The tag |
+| `iso-release.sh vX.Y.Z` | Your machine | The same VM test on the image about to be uploaded (`--skip-vm-test` leaves it out) | The ISO upload |
 | Tag `vX.Y.Z` pushed | GitHub Actions `Release` | Tag is on `main`, then release notes | The GitHub Release |
-| Mondays, or by hand | GitHub Actions `Weekly` | `check-manifests.sh`: every manifest package still exists in the Arch repos and the AUR | Opens an issue |
+| Mondays, or by hand | GitHub Actions `Weekly` | `check-manifests.sh`: every manifest package still exists in the Arch repos and the AUR; `aur-review-pr.sh`: the reviewed AUR recipes are still the current ones | Opens an issue, or a pull request per changed recipe |
 
 Install the hooks once per clone: `cp .githooks/* .git/hooks/`.
 
@@ -240,9 +241,15 @@ the Arch container:
    check the rulesets require, so adding a matrix entry never means
    editing the rulesets.
 
-CI does **not** build the ISO: one image is past the free Actions
-storage quota, and a QEMU install needs KVM. Both stay local, once per
-release candidate. `scripts/check-isolation.sh` is local only as well.
+**VM install test** (`vm-install.yml`) runs on a PR from `dev` or a
+`hotfix/` branch into `main`. It builds the ISO from the PR in an Arch
+container, installs it unattended in QEMU, boots the result to the login
+screen and the desktop, then does the same with an encrypted disk. The
+image is thrown away (it is past the free artifact storage); pictures and
+the serial log stay 14 days as the `vm-install` artifact. Nested
+virtualization on GitHub's runners is not officially supported: a job that
+stops with "no /dev/kvm" just needs another run. Push a `vm-test/<name>`
+branch to try it without a PR. `scripts/check-isolation.sh` is local only.
 
 A new test is a `tests/test-<name>.sh` (or `.py`) plus a line in
 `scripts/ci-check.sh`; CI picks it up from there.
@@ -258,11 +265,12 @@ since the last tag:
 - any `feat`: MINOR
 - only fixes and maintenance: PATCH
 
-### 2. Release candidate
+### 2. Before the PR (optional)
 
 On an up-to-date `dev`: `scripts/ci-check.sh`, build the ISO with
 `sudo ./scripts/iso-build.sh --mkarchiso`, and install it in QEMU
-(`scripts/iso-qemu.sh`). Fix what breaks through the usual topic
+(`tests/test-iso-qemu-install.sh`, or by hand with
+`scripts/iso-qemu.sh`). Fix what breaks through the usual topic
 branches first.
 
 ### 3. Release PR
@@ -283,7 +291,12 @@ fix now, by editing the PR text, than after the tag. The manual
 alternative is `.github/PULL_REQUEST_TEMPLATE/release.md`
 (`?template=release.md` on the compare page).
 
-Merge with **Create a merge commit** when CI is green.
+Merge with **Create a merge commit** when CI **and the VM install test**
+are green. If the VM test fails, the version is not released: its log and
+pictures are in the job's `vm-install` artifact. Fix it on `dev`; the PR
+picks the fix up and tests again. `tag-release.yml` refuses a version whose
+PR did not pass (`scripts/release-tested.sh`). Tagging by hand (step 4)
+skips that check, so look at the PR first.
 
 ### 4. Tag
 
@@ -499,12 +512,13 @@ is `linux-zen` (`iso-build.sh` rewrites releng `vmlinuz-linux` paths).
 `linux-zen-headers` stay off the ISO; `install.sh` /
 `00-base.txt` still have them for DKMS. Firefox stays (live kiosk). AUR
 builds use `MAKEFLAGS=-j$(nproc)` and cache `.pkg.tar.*` beside
-`iso/out/` (gitignored). The AUR list ships `yay-bin`.
+`iso/out/` (gitignored). The recipes are the reviewed copies in
+`install/aur`, not the AUR's.
 
 Do not switch squashfs to zstd — it is usually bigger.
 
 Do **not** take Hyprland, Quickshell, PipeWire, `yay-bin`,
-`matugen-bin`, or `bibata-cursor-theme-bin` off the squashfs. That is
+`matugen`, or `bibata-cursor-theme-bin` off the squashfs. That is
 the copy-the-live-root installer. Do not drop `linux-firmware` if
 real-hardware Wi-Fi still matters. Build and try the image in QEMU,
 never with `provision-iso.sh` / Calamares on your everyday machine.

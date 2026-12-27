@@ -1,0 +1,66 @@
+
+# Password prompt for an encrypted disk. apply.sh appends this file to
+# modern.script only when the initramfs has the encrypt hook, so every
+# other system keeps the plain splash. Same rules as above: no call that
+# Plymouth does not know, no new image per frame. The @...@ text is
+# filled in from the translation files.
+unlock_asking = 0;
+unlock_typed = 0;
+unlock_max = 32;
+unlock_step = 18;
+unlock_text.image = Image.Text("@UNLOCK_TEXT@", 0.9020, 0.8784, 0.9137, 1.0, "Sans 18", "center");
+unlock_text.sprite = Sprite(unlock_text.image);
+unlock_text.sprite.SetOpacity(0);
+for (i = 0; i < unlock_max; i++)
+  {
+    unlock_mark[i].image = Image.Text("o", 0.8157, 0.7373, 1.0, 1.0, "Sans 18", "center");
+    unlock_mark[i].sprite = Sprite(unlock_mark[i].image);
+    unlock_mark[i].sprite.SetOpacity(0);
+  }
+
+fun unlock_refresh()
+  {
+    refresh_callback();
+    if (global.unlock_asking == 1)
+      {
+        for (i = 0; i < spin_count; i++)
+          dots[i].sprite.SetOpacity(0);
+      }
+  }
+
+fun unlock_ask(prompt, bullets)
+  {
+    global.unlock_asking = 1;
+    global.unlock_typed = bullets;
+    if (global.unlock_typed > unlock_max)
+      global.unlock_typed = unlock_max;
+    refresh_callback();
+    cx = Window.GetX() + Window.GetWidth() / 2;
+    y = title.sprite.GetY() + title.image.GetHeight() + spin_gap / 2;
+    unlock_text.sprite.SetX(cx - unlock_text.image.GetWidth() / 2);
+    unlock_text.sprite.SetY(y);
+    unlock_text.sprite.SetOpacity(1);
+    y = y + unlock_text.image.GetHeight() + spin_gap / 2;
+    left = cx - global.unlock_typed * unlock_step / 2;
+    for (i = 0; i < unlock_max; i++)
+      {
+        unlock_mark[i].sprite.SetX(left + i * unlock_step);
+        unlock_mark[i].sprite.SetY(y);
+        if (i < global.unlock_typed)
+          unlock_mark[i].sprite.SetOpacity(1);
+        else
+          unlock_mark[i].sprite.SetOpacity(0);
+      }
+  }
+
+fun unlock_done()
+  {
+    global.unlock_asking = 0;
+    unlock_text.sprite.SetOpacity(0);
+    for (i = 0; i < unlock_max; i++)
+      unlock_mark[i].sprite.SetOpacity(0);
+  }
+
+Plymouth.SetRefreshFunction(unlock_refresh);
+Plymouth.SetDisplayPasswordFunction(unlock_ask);
+Plymouth.SetDisplayNormalFunction(unlock_done);

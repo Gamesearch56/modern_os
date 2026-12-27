@@ -13,6 +13,7 @@ NetworkJoin 1.0 NetworkJoin.qml
 NetworkSpeed 1.0 NetworkSpeed.qml
 singleton Bluetooth 1.0 Bluetooth.qml
 singleton BluetoothLink 1.0 BluetoothLink.qml
+singleton BluetoothRetry 1.0 BluetoothRetry.qml
 singleton BluetoothAudio 1.0 BluetoothAudio.qml
 singleton BluetoothClassic 1.0 BluetoothClassic.qml
 singleton BluetoothWarmup 1.0 BluetoothWarmup.qml

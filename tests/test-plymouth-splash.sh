@@ -172,6 +172,37 @@ else
     err "systemd HOOKS line: $hooks"
 fi
 
+# An encrypted disk: the prompt is there, in the system's language, and any
+# keyboard works. A plain system must not get any of it.
+if grep -q 'SetDisplayPasswordFunction' "$TMP/usr/share/plymouth/themes/modern/modern.script"; then
+    err "an unencrypted system got the password prompt"
+else
+    ok "an unencrypted system keeps the plain splash"
+fi
+printf '%s\n' 'HOOKS=(base udev autodetect microcode kms modconf block keyboard keymap consolefont encrypt filesystems)' \
+    >"$TMP/etc/mkinitcpio.conf"
+printf 'LANG=de_DE.UTF-8\n' >"$TMP/etc/locale.conf"
+plymouth_apply "$TMP"
+script="$TMP/usr/share/plymouth/themes/modern/modern.script"
+hooks="$(grep '^HOOKS=' "$TMP/etc/mkinitcpio.conf")"
+if [ "$plymouth_rebuild" -eq 1 ] && grep -q 'SetDisplayPasswordFunction(unlock_ask)' "$script" \
+    && grep -q 'Passwort für die Festplatte eingeben' "$script" && ! grep -q '@UNLOCK' "$script"; then
+    ok "an encrypted system asks for the password in its language"
+else
+    err "no password prompt on an encrypted system"
+fi
+if [ "$hooks" = "HOOKS=(base udev keyboard autodetect microcode kms plymouth modconf block keymap consolefont encrypt filesystems)" ]; then
+    ok "every keyboard driver is packed, keymap and splash come before the prompt"
+else
+    err "encrypted HOOKS line: $hooks"
+fi
+plymouth_apply "$TMP"
+if [ "$plymouth_rebuild" -eq 0 ]; then
+    ok "an unchanged encrypted splash does not rebuild again"
+else
+    err "the encrypted splash asks for a rebuild every time"
+fi
+
 if [ "$FAIL" -ne 0 ]; then
     exit 1
 fi

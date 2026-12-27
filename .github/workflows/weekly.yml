@@ -1,6 +1,7 @@
 # Things that break without a commit: a manifest package renamed or
 # dropped in the Arch repos or the AUR. Opens one issue, then comments
-# on it while the problem lasts.
+# on it while the problem lasts. The second job opens a pull request
+# when the AUR changed a recipe we keep a copy of (install/aur/README.md).
 name: Weekly
 
 on:
@@ -48,3 +49,22 @@ jobs:
             gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
           fi
           exit 1
+
+  recipes:
+    if: github.repository == 'Gamesearch56/modern_os'
+    runs-on: ubuntu-latest
+    # It only copies recipes and never runs one.
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: dev
+      - name: Pull request per changed recipe
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          scripts/aur-review-pr.sh

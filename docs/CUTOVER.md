@@ -64,10 +64,10 @@ sudo pacman -Rns \
 If `-Rns` wants to drop a reverse dependency you still need, abort and
 use `-R` without `-s`.
 
-`install.sh` asks for `matugen-bin` and `bibata-cursor-theme-bin`. If
-the system already has the source AUR packages (`matugen`,
-`bibata-cursor-theme`), they conflict — `install_aur` treats the source
-names as already satisfying the manifest and skips the `-bin` packages.
+`install.sh` asks for `bibata-cursor-theme-bin`. If the system already
+has the source AUR package `bibata-cursor-theme`, they conflict —
+`install_aur` treats that name as already satisfying the manifest. An
+AUR `matugen-bin` is replaced by Arch's own `matugen`.
 
 ## What this does not do
 

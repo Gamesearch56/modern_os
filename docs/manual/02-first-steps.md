@@ -133,12 +133,27 @@ set up; the default is a swap file. Manual partitioning is not offered.
 The disk is formatted with Btrfs, which is what makes system snapshots
 possible later (see [Updates and backups](12-updates-and-backups.md)).
 
+**Encrypting the disk** is up to you: tick the box on this page and choose
+a password of at least four characters. Without that password nobody can
+read your files, even with the disk in another computer. Three things to
+know:
+
+- The computer asks for the password every time it starts, before the
+  login screen. It is separate from your login password.
+- **There is no way back in without it.** If you forget it, everything on
+  the disk is lost. Write it down and keep it in a safe place.
+- It cannot be switched on later without installing again.
+
+The box is missing on computers that start in BIOS (Legacy) mode, and an
+encrypted computer cannot hibernate.
+
 ### User
 
 On the **User** (**Benutzer**) page you enter your name, the login name
-you will sign in with, and a password. This first account is an
-**administrator**: it can install updates, change the firewall, and
-manage other accounts. There is no separate root password to remember.
+you will sign in with, and a password (at least four characters). This
+first account is an **administrator**: it can install updates, change the
+firewall, and manage other accounts. There is no separate root password to
+remember.
 
 ### Summary and installing
 

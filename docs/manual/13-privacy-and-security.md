@@ -122,6 +122,13 @@ or off, and the line below shows how many devices are connected. Phone
 pairing also needs the firewall rule described above if the firewall is
 on.
 
+## Disk encryption
+
+You can encrypt the disk while installing ModernOS; see
+[First steps](02-first-steps.md). It protects your files when the computer
+is switched off, for example after a theft. The firewall and your login
+password do not do that. It cannot be added to an installed system.
+
 ## The lock screen and idle
 
 ### Locking the screen

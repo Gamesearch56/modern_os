@@ -150,7 +150,13 @@ else
     ok "refuses to rename a private group"
 fi
 
-if dry '{"action":"create","username":"Bad User","password":"x"}' >/dev/null 2>&1; then
+if dry '{"action":"create","username":"carol","password":"abc"}' >/dev/null 2>&1 \
+    || dry '{"action":"passwd","username":"carol","password":"abc"}' >/dev/null 2>&1; then
+    err "a password of three characters must be refused"
+else
+    ok "a password needs four characters"
+fi
+if dry '{"action":"create","username":"Bad User","password":"secret"}' >/dev/null 2>&1; then
     err "invalid username was accepted"
 else
     ok "rejects an invalid username"

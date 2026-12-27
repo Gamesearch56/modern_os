@@ -230,6 +230,8 @@ install -m 0755 "$ROOT/iso/airootfs/usr/lib/modern/live-session.sh" \
     "$AIROOTFS_OUT/usr/lib/modern/live-session.sh"
 install -m 0755 "$ROOT/iso/airootfs/usr/lib/modern/live-calamares.sh" \
     "$AIROOTFS_OUT/usr/lib/modern/live-calamares.sh"
+install -m 0755 "$ROOT/iso/airootfs/usr/lib/modern/live-encrypt.sh" \
+    "$AIROOTFS_OUT/usr/lib/modern/live-encrypt.sh"
 install -m 0755 "$ROOT/iso/airootfs/usr/lib/modern/live-xdg-open.sh" \
     "$AIROOTFS_OUT/usr/lib/modern/live-xdg-open.sh"
 install -m 0755 "$ROOT/iso/airootfs/usr/lib/modern/live-xkb-filter.py" \

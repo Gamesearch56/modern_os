@@ -912,6 +912,7 @@
       "password": "Password",
       "passwordConfirm": "Confirm password",
       "passwordKeep": "Leave blank to keep the current password.",
+      "passwordMin": "At least 4 characters.",
       "thisAccount": "You",
       "chooseFace": "Choose picture",
       "clearFace": "Remove picture",
@@ -1636,6 +1637,9 @@
     "downloadFailed": "Could not download the Battle.net installer. Check your internet connection and try again.",
     "noRunner": "Battle.net needs the umu-launcher package or Steam's Proton. Install umu-launcher, then try again.",
     "crashed": "Battle.net closed right after starting. Details are in %s."
+  },
+  "bootSplash": {
+    "unlock": "Enter the disk password"
   },
   "bugReport": {
     "title": "Report a problem",

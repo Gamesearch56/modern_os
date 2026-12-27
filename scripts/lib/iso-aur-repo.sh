@@ -215,11 +215,12 @@ iso_attach_aur_repo() {
         pkg="${line//[[:space:]]/}"
         [ -n "$pkg" ] || continue
         src="$build/$pkg"
-        dest="https://aur.archlinux.org/${pkg}.git"
+        dest="$ROOT/install/aur/$pkg"
+        [ -f "$dest/PKGBUILD" ] || die "no reviewed recipe for $pkg in install/aur (see its README.md)"
         log "building AUR $pkg for the ISO local repo"
-        if [ ! -d "$src/.git" ]; then
-            iso_aur_run "$build" git clone --depth 1 "$dest" "$src"
-        fi
+        rm -rf "${src:?}"
+        cp -a "$dest" "$src"
+        chown -R "$ISO_AUR_BUILDER:$ISO_AUR_BUILDER" "$src"
         if [ "$pkg" = calamares ]; then
             iso_calamares_limit_languages "$src"
         fi

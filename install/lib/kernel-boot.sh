@@ -215,6 +215,31 @@ kernel_boot_entry_version() {
     printf '%s\n' "$ver"
 }
 
+# The same kernel, whether or not one copy is signed for Secure Boot.
+# Signing appends the certificate and changes twelve bytes of the PE
+# header: the checksum and the entry that points at the certificate.
+# Without this a signed /boot never matched its package, so every update
+# built the initramfs twice and the recovery kernel was never saved.
+kernel_boot_same_kernel() {
+    local a="$1" b="$2" size_a size_b pe
+    [ -f "$a" ] && [ -f "$b" ] || return 1
+    cmp -s "$a" "$b" && return 0
+    size_a="$(stat -c %s "$a")"
+    size_b="$(stat -c %s "$b")"
+    [ "$size_a" -ne "$size_b" ] || return 1
+    [ "$size_a" -lt "$size_b" ] || size_a="$size_b"
+    pe="$(od -An -tu4 -j60 -N4 "$a" 2>/dev/null | tr -d ' ')"
+    [ -n "$pe" ] && [ "$pe" -gt 0 ] && [ "$pe" -lt 65536 ] || return 1
+    [ "$(od -An -c -j"$pe" -N2 "$a" 2>/dev/null | tr -d ' ')" = PE ] || return 1
+    # cmp exits 1 on any difference; the list is what counts.
+    { cmp -l -n "$size_a" "$a" "$b" 2>/dev/null || true; } | awk -v pe="$pe" '
+        { at = $1 - 1 - pe }
+        at >= 88 && at < 92 { next }
+        at >= 168 && at < 176 { next }
+        { bad = 1; exit }
+        END { exit bad }'
+}
+
 kernel_boot_same_file() {
     [ -n "$1" ] && [ -n "$2" ] && [ -f "$1" ] && [ -f "$2" ] && cmp -s "$1" "$2"
 }
@@ -312,13 +337,13 @@ kernel_boot_drop_stale() {
                 continue
             fi
             title="ModernOS (fallback)"
-        elif kernel_boot_same_file "$kimg" "$keepimg" && kernel_boot_same_file "$ifile" "$kinit"; then
+        elif kernel_boot_same_kernel "$kimg" "$keepimg" && kernel_boot_same_file "$ifile" "$kinit"; then
             if [ -f "$entries/modern-keep.conf" ]; then
                 kernel_boot_remove_entry "$root" "$conf" "$linux"
                 continue
             fi
             title="ModernOS (recovery)"
-        elif { kernel_boot_same_file "$kimg" "$installed" || kernel_boot_same_file "$kimg" "$root/boot/vmlinuz-linux-zen"; } \
+        elif { kernel_boot_same_kernel "$kimg" "$installed" || kernel_boot_same_kernel "$kimg" "$root/boot/vmlinuz-linux-zen"; } \
             && [ -f "$entries/modern.conf" ]; then
             kernel_boot_remove_entry "$root" "$conf" "$linux"
             continue
@@ -507,7 +532,7 @@ kernel_boot_reconcile() {
     boot="$root/boot"
     dest="$boot/vmlinuz-linux-zen"
     install -d -m 0755 "$boot"
-    if [ ! -f "$dest" ] || ! cmp -s "$src" "$dest" \
+    if [ ! -f "$dest" ] || ! kernel_boot_same_kernel "$src" "$dest" \
         || [ ! -f "$boot/initramfs-linux-zen.img" ] \
         || [ ! -f "$boot/initramfs-linux-zen-fallback.img" ]; then
         [ -f "$dest" ] && cp -a "$dest" "$dest.bak"
@@ -577,7 +602,7 @@ kernel_boot_menu_matches_installed() {
     def="${def%% *}"
     case "$def" in
         modern.conf | modern-fallback.conf | modern-keep.conf)
-            [ -r "$dest" ] && cmp -s "$root/usr/lib/modules/$kver/vmlinuz" "$dest"
+            [ -r "$dest" ] && kernel_boot_same_kernel "$root/usr/lib/modules/$kver/vmlinuz" "$dest"
             return
             ;;
     esac
@@ -587,7 +612,7 @@ kernel_boot_menu_matches_installed() {
     [ -n "$linux" ] || return 1
     rel="${linux#/}"
     img="$root/boot/$rel"
-    [ -r "$img" ] && cmp -s "$root/usr/lib/modules/$kver/vmlinuz" "$img"
+    [ -r "$img" ] && kernel_boot_same_kernel "$root/usr/lib/modules/$kver/vmlinuz" "$img"
 }
 
 # The session copy of the boot stamp. A root update has no HOME; the
@@ -659,7 +684,7 @@ kernel_boot_booted_files() {
     boot="$root/boot"
     if [ -f "$boot/vmlinuz-linux-zen" ] \
         && [ -f "$root/usr/lib/modules/$run/vmlinuz" ] \
-        && cmp -s "$root/usr/lib/modules/$run/vmlinuz" "$boot/vmlinuz-linux-zen" \
+        && kernel_boot_same_kernel "$root/usr/lib/modules/$run/vmlinuz" "$boot/vmlinuz-linux-zen" \
         && [ -f "$boot/initramfs-linux-zen.img" ]; then
         printf '%s\n%s\n' "$boot/vmlinuz-linux-zen" "$boot/initramfs-linux-zen.img"
         return 0
@@ -774,7 +799,7 @@ kernel_boot_needs_repair() {
     fi
     dest="$root/boot/vmlinuz-linux-zen"
     if [ -r "$dest" ] && [ -r "$root/usr/lib/modules/$kver/vmlinuz" ] \
-        && ! cmp -s "$root/usr/lib/modules/$kver/vmlinuz" "$dest"; then
+        && ! kernel_boot_same_kernel "$root/usr/lib/modules/$kver/vmlinuz" "$dest"; then
         return 0
     fi
     if [ -r "$dest" ] && [ ! -f "$root/boot/initramfs-linux-zen.img" ]; then

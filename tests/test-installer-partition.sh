@@ -36,5 +36,55 @@ else
     ok "nothing depends on the label"
 fi
 
+# Both switches flip together: with only one, either the checkbox
+# comes without its guards or a moved Calamares line stops the build.
+HOOK="$ROOT/iso/releng/calamares-limit-languages.py"
+if grep -q '^  minLength: 4$' "$ROOT/iso/airootfs/etc/calamares/modules/users.conf" \
+    && grep -q 'constexpr int PASS_MIN_LENGTH = 4;' "$HOOK"; then
+    ok "login and disk password need four characters"
+else
+    err "users.conf minLength and PASS_MIN_LENGTH must both be 4"
+fi
+conf_on="$(sed -n 's/^enableLuksAutomatedPartitioning: //p' "$CONF")"
+hook_on="$(sed -n 's/^ENCRYPT_OFFERED = //p' "$HOOK" | tr '[:upper:]' '[:lower:]')"
+if [ -n "$conf_on" ] && [ "$conf_on" = "$hook_on" ] && grep -q '^luksGeneration: luks2$' "$CONF"; then
+    ok "disk encryption is $([ "$conf_on" = true ] && echo offered || echo hidden) in config and patches alike"
+else
+    err "enableLuksAutomatedPartitioning ($conf_on) and ENCRYPT_OFFERED ($hook_on) must agree, with luks2"
+fi
+
+SWITCH="$ROOT/iso/airootfs/usr/lib/modern/live-encrypt.sh"
+tmp="$(mktemp -d)"
+trap 'rm -rf "${tmp:?}"' EXIT
+mkdir -p "$tmp/cal/modules" "$tmp/efi"
+switch() {
+    cp "$CONF" "$tmp/cal/modules/partition.conf"
+    MODERN_ENCRYPT_SECRET="$1" MODERN_ENCRYPT_EFI="$2" \
+        MODERN_ENCRYPT_CONF="$tmp/cal/modules/partition.conf" bash "$SWITCH" >/dev/null
+    grep -q '^enableLuksAutomatedPartitioning: true$' "$tmp/cal/modules/partition.conf"
+}
+printf 'secret' >"$tmp/secret"
+ticked() { grep -q '^preCheckEncryption: true$' "$1"; }
+if ! ticked "$CONF" && { switch "$tmp/none" "$tmp/efi" || true; } && ! ticked "$tmp/cal/modules/partition.conf" \
+    && { switch "$tmp/secret" "$tmp/no-efi" || true; } && ! ticked "$tmp/cal/modules/partition.conf"; then
+    ok "nobody but the test VM finds encryption ticked"
+else
+    err "the installer ticks encryption by itself"
+fi
+if switch "$tmp/secret" "$tmp/efi" && ticked "$tmp/cal/modules/partition.conf" \
+    && [ "$(grep -c '^preCheckEncryption:' "$tmp/cal/modules/partition.conf")" -eq 1 ] \
+    && [ "$(cat "$tmp/cal/unattended-encrypt")" = secret ]; then
+    ok "the test VM ticks encryption and hands over the password"
+else
+    err "the encrypted VM test cannot switch encryption on"
+fi
+
+if grep -A2 -F 'if [ ! -d /sys/firmware/efi ]' "$ROOT/iso/airootfs/usr/lib/modern/live-setup.sh" \
+    | grep -Fq 'enableLuksAutomatedPartitioning: false'; then
+    ok "a BIOS computer is never offered encryption"
+else
+    err "live-setup.sh must switch encryption off without UEFI"
+fi
+
 [ "$FAIL" -eq 0 ] || exit 1
 printf 'test-installer-partition: ok\n'

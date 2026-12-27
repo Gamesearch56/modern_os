@@ -3,7 +3,7 @@
 #   lint -> unit
 #        -> install-dry (profile x GPU matrix)
 #   ci-ok: the one required status check (docs/GIT.md "Rulesets").
-# The ISO build and the QEMU install test stay local (docs/GIT.md "Release").
+# The ISO build and the VM install test run on release PRs: vm-install.yml.
 name: CI
 
 on:

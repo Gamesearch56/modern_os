@@ -36,6 +36,7 @@ $(t cli.usage)
   modern config restore design typography
   modern report [sound|display|...]
   modern device
+  modern secure-boot [status|enable]
   modern battlenet
   modern vivaldi
   modern webapps list|add|remove [proton-suite|whatsapp|proton-mail|...]
@@ -256,6 +257,12 @@ case "$TARGET" in
         ;;
     device)
         exec "$SCRIPT_DIR/bug-report.sh" device
+        ;;
+    secure-boot)
+        if [ "${1:-status}" = enable ]; then
+            exec sudo -- "$SCRIPT_DIR/secure-boot.sh" enable
+        fi
+        exec "$SCRIPT_DIR/secure-boot.sh" "${1:-status}"
         ;;
     config)
         SUB="${1:-}"

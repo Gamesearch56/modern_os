@@ -13,13 +13,17 @@ RESET_DISK=0
 UNATTENDED=0
 NO_ISO=0
 WIFI_SIM=0
+FIRST_BOOT=0
+ISO_FILE=""
+ENCRYPT=""
 
 die() { printf 'iso-qemu: ERROR: %s\n' "$*" >&2; exit 1; }
 
 usage() {
     cat <<'EOF'
 Usage: iso-qemu.sh [--disk] [--headless] [--keep-nvram] [--reset-disk]
-                   [--unattended] [--no-iso] [--wifi-sim]
+                   [--unattended] [--no-iso] [--wifi-sim] [--iso FILE]
+                   [--first-boot-test] [--encrypt PASSWORD]
 
 Boots the newest modernos-v*-x86_64.iso already on this computer
 (the repo, iso/out, or a release build cache). $MODERN_ISO_OUT is
@@ -47,6 +51,15 @@ firmware and the CD's bootindex sends you back into Calamares.
 Ethernet branch) and sets fw_cfg so live-setup.sh runs live-wifi-sim.sh:
 mac80211_hwsim radios plus WPA2 APs the installer can list. The guest
 has no uplink — use this to try the Wi-Fi page, not to install.
+--iso FILE boots exactly that image instead of the newest one.
+--encrypt PASSWORD: with --unattended the installer encrypts the disk
+with it (hidden from real users, see partition.conf); with
+--first-boot-test the guest check expects an encrypted root.
+--first-boot-test (with --no-iso) passes scripts/lib/iso-firstboot.sh to
+the installed system as a systemd credential. It checks the login screen
+and the desktop and reports on the serial log; the disk keeps no trace of
+the script, but automatic login stays on. A headless VM listens on
+iso/out/vm-monitor.sock (QEMU monitor: screendump, system_powerdown).
 EOF
 }
 
@@ -59,6 +72,9 @@ while [ $# -gt 0 ]; do
         --unattended) UNATTENDED=1 ;;
         --no-iso) NO_ISO=1; KEEP_NVRAM=1 ;;
         --wifi-sim) WIFI_SIM=1 ;;
+        --first-boot-test) FIRST_BOOT=1 ;;
+        --encrypt) ENCRYPT="${2:-}"; [ -n "$ENCRYPT" ] || die "--encrypt needs a password"; shift ;;
+        --iso) ISO_FILE="${2:-}"; [ -f "$ISO_FILE" ] || die "no image at $ISO_FILE"; shift ;;
         -h|--help)
             usage
             exit 0
@@ -88,11 +104,14 @@ done
     || die "install edk2-ovmf (systemd-boot needs UEFI firmware in QEMU)"
 
 newest=""
-if [ "$NO_ISO" -eq 0 ]; then
+if [ -n "$ISO_FILE" ]; then
+    newest="$ISO_FILE"
+elif [ "$NO_ISO" -eq 0 ]; then
     newest="$(iso_newest_release "$ROOT" "$OUT")" \
         || die "no modernos-v*-x86_64.iso — build one, or set MODERN_ISO_OUT"
 fi
 
+mkdir -p "$OUT"
 serial="$OUT/vm-serial.log"
 : >"$serial"
 command -v qemu-img >/dev/null 2>&1 || die "install qemu-img (Arch splits it from qemu-system-x86)"
@@ -131,7 +150,7 @@ args+=(
     -device "virtio-blk-pci,drive=hd0,bootindex=2"
 )
 if [ "$HEADLESS" -eq 1 ]; then
-    args+=(-vga virtio -display none)
+    args+=(-vga virtio -display none -monitor "unix:$OUT/vm-monitor.sock,server=on,wait=off")
 else
     # gl=on asks GtkGLArea for a DMABUF context and aborts when the
     # host has none (Wayland session, no EGL). The guest only needs a
@@ -140,9 +159,23 @@ else
 fi
 if [ "$UNATTENDED" -eq 1 ]; then
     args+=(-fw_cfg "name=opt/org.modernos/unattended,string=1")
+    [ -z "$ENCRYPT" ] || args+=(-fw_cfg "name=opt/org.modernos/encrypt,string=$ENCRYPT")
 fi
 if [ "$WIFI_SIM" -eq 1 ]; then
     args+=(-fw_cfg "name=opt/org.modernos/wifi-sim,string=1")
+fi
+# systemd (256 and later) reads extra units from SMBIOS strings. The unit
+# is part of this one boot only. base64 has no comma, which QEMU would
+# read as the next option, and no %, which systemd would expand.
+if [ "$FIRST_BOOT" -eq 1 ]; then
+    script="$(gzip -9nc "$ROOT/scripts/lib/iso-firstboot.sh" | base64 -w0)"
+    unit="$(printf '[Service]\nEnvironment=MODERN_VMTEST_CRYPT=%s\nExecStart=/usr/bin/bash -c "echo %s | base64 -d | gzip -d | bash"\n' "${ENCRYPT:+1}" "$script" | base64 -w0)"
+    want="$(printf '[Unit]\nWants=modern-vmtest.service\n' | base64 -w0)"
+    cred="type=11,value=io.systemd.credential.binary"
+    args+=(
+        -smbios "$cred:systemd.extra-unit.modern-vmtest.service=$unit"
+        -smbios "$cred:systemd.unit-dropin.multi-user.target=$want"
+    )
 fi
 if [ -c /dev/kvm ]; then
     args+=(-enable-kvm -cpu host)

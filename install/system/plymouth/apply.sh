@@ -125,9 +125,41 @@ plymouth_hooks_file() {
     printf '%s\n' "${root%/}/etc/mkinitcpio.conf"
 }
 
+# An encrypted root needs a visible password prompt; the plain splash has
+# none and would keep turning while the disk waits.
+plymouth_encrypted() {
+    grep -Eq '^HOOKS=\(([^)]*[[:space:]])?encrypt([[:space:]][^)]*)?\)' "$1" 2>/dev/null
+}
+
+# The keyboard hook after autodetect only packs the driver of the keyboard
+# plugged in right now. With another one nobody could type the password.
+plymouth_keyboard_first() {
+    local file="$1"
+    grep -Eq '^HOOKS=\(.*autodetect.* keyboard' "$file" || return 1
+    sed -i -E '/^HOOKS=\(/ { s/ keyboard( |\))/\1/; s/autodetect/keyboard autodetect/ }' "$file"
+}
+
+plymouth_unlock_text() {
+    local root="$1" repo="$2" code dir text
+    dir="$repo/stow/modern/.config/modern/translations"
+    code="$(sed -nE "s/^LANG=[\"']?([a-z]{2,3})[_.].*/\1/p" "$root/etc/locale.conf" 2>/dev/null | head -n 1)"
+    [ -n "$code" ] && [ -f "$dir/$code.json" ] || code=en
+    text="$(jq -r '.bootSplash.unlock // empty' "$dir/$code.json" 2>/dev/null | tr -d '"\\|&\n')"
+    printf '%s\n' "${text:-Enter the disk password}"
+}
+
+# modern.script, plus the prompt on an encrypted system.
+plymouth_write_script() {
+    local root="$1" repo="$2" theme="$3" hooks="$4" out="$5"
+    cat "$theme/modern.script" >"$out"
+    if plymouth_encrypted "$hooks"; then
+        sed "s|@UNLOCK_TEXT@|$(plymouth_unlock_text "$root" "$repo")|" "$theme/unlock.script" >>"$out"
+    fi
+}
+
 plymouth_apply() {
     local root="${1:-/}"
-    local repo theme dest conf hooks entries ent
+    local repo theme dest conf hooks entries ent script
     root="${root%/}"
     [ -n "$root" ] || root="/"
     repo="$(plymouth_repo)"
@@ -163,11 +195,16 @@ plymouth_apply() {
     if [ "$root" = "/" ] && command -v systemctl >/dev/null 2>&1; then
         systemctl daemon-reload || true
     fi
+    hooks="$(plymouth_hooks_file "$root")"
+    script="$(mktemp)"
+    plymouth_write_script "$root" "$repo" "$theme" "$hooks" "$script"
     if ! cmp -s "$theme/modern.plymouth" "$dest/modern.plymouth" \
-        || ! cmp -s "$theme/modern.script" "$dest/modern.script"; then
-        install -m 0644 "$theme/modern.plymouth" "$theme/modern.script" "$dest/"
+        || ! cmp -s "$script" "$dest/modern.script"; then
+        install -m 0644 "$theme/modern.plymouth" "$dest/modern.plymouth"
+        install -m 0644 "$script" "$dest/modern.script"
         plymouth_rebuild=1
     fi
+    rm -f "${script:?}"
     ln -sfn modern/modern.plymouth "$root/usr/share/plymouth/themes/default.plymouth"
     conf="$root/etc/plymouth/plymouthd.conf"
     if [ -f "$conf" ] && grep -q '^Theme=' "$conf"; then
@@ -177,9 +214,11 @@ plymouth_apply() {
     else
         printf '[Daemon]\nTheme=modern\n' >"$conf"
     fi
-    hooks="$(plymouth_hooks_file "$root")"
     if ! grep -q 'kms plymouth' "$hooks"; then
         plymouth_insert_hook "$hooks"
+        plymouth_rebuild=1
+    fi
+    if plymouth_encrypted "$hooks" && plymouth_keyboard_first "$hooks"; then
         plymouth_rebuild=1
     fi
     if [ -f "$root/etc/kernel/cmdline" ]; then

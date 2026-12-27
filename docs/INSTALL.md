@@ -134,7 +134,7 @@ sudo ./scripts/iso-build.sh --mkarchiso
 ./scripts/iso-qemu.sh          # UEFI live image + 64G qcow2 (Calamares needs ≥ 16 GiB)
 ./scripts/iso-qemu.sh --headless   # no GTK; serial still goes to iso/out/vm-serial.log
 ./scripts/iso-qemu.sh --reset-disk # wipe a previous VM install, still boot the ISO
-./tests/test-iso-qemu-install.sh # unattended QEMU until late install finishes
+./tests/test-iso-qemu-install.sh # unattended install, then first boot to the desktop
 ```
 
 The **live** ISO is this clone (kiosk, branding, Calamares). After
@@ -156,8 +156,33 @@ covered by `test-calamares-late.sh`, not a VM run.
 `--unattended` sets QEMU fw_cfg `opt/org.modernos/unattended`; the live
 wrapper writes `/etc/calamares/unattended` so Calamares auto-advances
 and fills user `modern` / password `modern`. `tests/test-iso-qemu-install.sh`
-runs that until serial shows `late install finished` (about an hour;
-not part of `ci-check.sh`).
+runs that until serial shows `late install finished`, shuts the VM down
+and boots the installed disk without the CD. `--first-boot-test` hands
+`scripts/lib/iso-firstboot.sh` to that boot as a systemd credential: it
+checks the btrfs subvolumes, the kernel modules, the firewall, the login
+screen and, through
+automatic login, the desktop shell. Pictures of both screens land in
+`iso/out/vm-test/`. It installs the default (btrfs) and needs KVM; allow
+up to an hour. It is not part of `ci-check.sh`; `iso-release.sh` runs it
+before every upload.
+
+**Disk encryption** is a checkbox in the erase step, not ticked. Every
+release PR installs both ways in a VM; `tests/test-iso-qemu-install.sh
+--encrypt` ticks the box (`live-encrypt.sh`, that VM only), types the
+password at the boot screen and runs the same first-boot checks. To hide
+it again, set `enableLuksAutomatedPartitioning: false` in `partition.conf`
+and `ENCRYPT_OFFERED = False` in `calamares-limit-languages.py`; the
+partition test keeps the two in step. How it fits together:
+
+- `/boot` stays the plain ESP; the root partition is encrypted. BIOS
+  installs cannot be encrypted, their kernel would lie inside it;
+  `live-setup.sh` hides the checkbox there.
+- Calamares writes `cryptdevice=` and the `encrypt` hook. A swap partition
+  is ruled out (it needs the AUR `openswap` hook), so an encrypted system
+  does not hibernate.
+- `plymouth_apply` adds the password prompt to the splash only when the
+  `encrypt` hook is there, and packs every keyboard driver.
+- The prompt uses the console keymap (`KEYMAP=` in `vconsole.conf`).
 
 The VM always attaches `iso/out/vm-disk.qcow2`. After a previous
 Calamares run, OVMF NVRAM (`iso/out/ovmf-vars.fd`) can boot that disk
@@ -196,7 +221,7 @@ the bootloader job wrote survives, and it does not need an ISO in
 
 Installer checks are two gates. Every PR runs `scripts/ci-check.sh`
 (QSS/config/schema, AUR patch fixtures, `calamares-late.sh` clone against
-a local git tag). The ISO itself is built locally, never by CI
+a local git tag). The published ISO is built locally, not by CI
 (`sudo ./scripts/iso-build.sh --mkarchiso`); `tests/test-iso-qemu-install.sh`
 then clicks through an unattended install.
 
@@ -474,9 +499,9 @@ skips `foo-bin` when source `foo` is installed — they conflict), and
 queries `aur.archlinux.org` and dies when chroot DNS is gone), then `provision-iso.sh`.
 A failed `install.sh` reprints its last 40 lines (and `install/install.log`)
 into the Calamares dialog — `log_error` otherwise only hits stderr. The ISO
-also ships m0 AUR packages (`matugen-bin`, `bibata-cursor-theme-bin`, `phylax-git`)
-so late install does not have to build them. Source AUR `matugen` needs
-rustup and is stuck on 3.0.0; `matugen-bin` is 4.2.0 and provides `matugen`.
+also ships the m0 AUR packages (`yay-bin`, `bibata-cursor-theme-bin`,
+`phylax-git`), built from the reviewed recipes in `install/aur`, so late
+install does not have to build them. `matugen` comes from Arch's `extra`.
 Source `bibata-cursor-theme` needs AUR `python-clickgen`; the `-bin`
 package does not.
 The bar only moves when a job reports; unpack in QEMU can sit still for

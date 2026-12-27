@@ -42,7 +42,7 @@ def cmd_info(args):
         "size": st.st_size,
         "mtime": str(st.st_mtime_ns),
         "mime": formats.mime(path),
-        "animated": formats.ext(path) in formats.ANIMATED,
+        "animated": formats.animated(path),
         "rotatable": formats.magick_format(path) is not None,
         "writable": os.access(path, os.W_OK),
     }

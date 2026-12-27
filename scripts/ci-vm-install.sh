@@ -1,0 +1,89 @@
+#!/usr/bin/env bash
+# Runs as root in the Arch container of .github/workflows/vm-install.yml:
+# build the ISO from this checkout, install it unattended in QEMU and boot
+# the result. The tag exists only in this checkout; nothing is published.
+# Usage: ci-vm-install.sh vX.Y.Z
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+TAG="${1:-}"
+OUT="$ROOT/iso/out"
+RESULT="$OUT/vm-result"
+
+die() { printf '::error::%s\n' "$*"; exit 1; }
+group() { printf '::endgroup::\n::group::%s\n' "$*"; }
+
+[[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || die "need a vX.Y.Z version (got ${TAG:-nothing})"
+[ -n "${CI:-}" ] && [ -f /.dockerenv ] || die "only for the CI container; on a computer use iso-release.sh"
+[ -c /dev/kvm ] || die "this runner has no /dev/kvm; without it the install takes many hours. Run the job again"
+
+# The runner reads the cache and the pictures afterwards as its own user.
+hand_over() { chown -R "${HOST_UID:-0}:${HOST_GID:-0}" "$OUT" 2>/dev/null || true; }
+trap hand_over EXIT
+
+group "Packages"
+# The container image leaves out most locale data, and the build checks
+# every installer language against it.
+sed -i '/^NoExtract/d' /etc/pacman.conf
+pacman -Syu --noconfirm
+pacman -S --noconfirm glibc tzdata
+pacman -S --noconfirm --needed archiso base-devel edk2-ovmf git jq libdrm libxkbcommon \
+    matugen pacman-contrib pkgconf python qemu-desktop qt6-tools sudo wayland xkeyboard-config
+
+group "Provisional tag $TAG"
+git config --global --add safe.directory '*'
+git config --global user.name "ModernOS CI"
+git config --global user.email "ci@localhost"
+if git -C "$ROOT" rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+    die "$TAG is released already; the release PR needs a new version in its title"
+fi
+git -C "$ROOT" tag -a "$TAG" -m "ModernOS $TAG (test)"
+
+group "Build the ISO"
+mkdir -p "$RESULT"
+"$ROOT/scripts/iso-build.sh" --mkarchiso --public --tag "$TAG" --out "$OUT"
+iso="$OUT/modernos-$TAG-x86_64.iso"
+[ -f "$iso" ] || die "the build left no $(basename "$iso")"
+ls -lh "$iso"
+# The VM disk needs the room.
+rm -rf "${OUT:?}/work" "${OUT:?}/airootfs"
+df -h "$OUT"
+
+# vm_test NAME [--encrypt]: keeps the pictures and the serial log per run.
+vm_test() {
+    local name="$1" rc=0
+    shift
+    MODERN_ISO_OUT="$OUT" MODERN_ISO_QEMU_MEM=6G MODERN_ISO_INSTALL_TIMEOUT=5400 \
+        "$ROOT/tests/test-iso-qemu-install.sh" --iso "$iso" "$@" || rc=$?
+    mkdir -p "$RESULT/$name"
+    cp -a "$OUT/vm-test/." "$RESULT/$name/" 2>/dev/null || true
+    cp -a "$OUT/vm-serial.log" "$RESULT/$name/" 2>/dev/null || true
+    if [ "$rc" -ne 0 ]; then
+        group "Serial log of the failed VM ($name)"
+        tail -n 1500 "$OUT/vm-serial.log" 2>/dev/null | tr -d '\r\033' || true
+        printf '\n'
+    fi
+    return "$rc"
+}
+
+group "Install and first boot"
+if vm_test plain; then
+    printf -- '- %s installs and boots to the desktop\n' "$TAG" >>"$RESULT/summary.md"
+else
+    printf -- '- **%s does not install or boot.** The log and pictures are in the vm-install artifact.\n' "$TAG" \
+        >>"$RESULT/summary.md"
+    die "$TAG does not install or boot; do not release it"
+fi
+
+group "Install and first boot, encrypted disk"
+if vm_test encrypted --encrypt; then
+    printf -- '- With an encrypted disk it installs, asks for the password and boots\n' >>"$RESULT/summary.md"
+elif grep -q '^ENCRYPT_OFFERED = True' "$ROOT/iso/releng/calamares-limit-languages.py"; then
+    printf -- '- **The encrypted install fails**, and the installer offers it\n' >>"$RESULT/summary.md"
+    die "the encrypted install fails; do not release $TAG"
+else
+    printf -- '- The encrypted install still fails. The installer hides it, so this does not block the release\n' \
+        >>"$RESULT/summary.md"
+    printf '::warning::the encrypted install fails; encryption has to stay hidden\n'
+fi
+printf '::endgroup::\n'
