@@ -17,20 +17,21 @@ TAG=""
 ISO=""
 REBUILD=0
 WITH_KEY=0
-VM_TEST=1
+VM_TEST=0
 KEY_PATH=/usr/lib/modern/deploy_key
 
 usage() {
     cat <<'EOF'
 Usage: iso-release.sh vX.Y.Z [--iso FILE] [--rebuild] [--with-deploy-key]
-                      [--archive REMOTE:PATH | --no-archive] [--skip-vm-test]
+                      [--archive REMOTE:PATH | --no-archive] [--vm-test]
 
 Run on a clean checkout of the tag, after its GitHub Release exists.
   1. sudo iso-build.sh --mkarchiso --public (skipped if the ISO is there)
   2. refuse the image if it holds a deploy key or other credential
-  3. install it unattended in QEMU and boot the result to the desktop
-     (tests/test-iso-qemu-install.sh); an image that passed once is not
-     tested again, --skip-vm-test leaves this out
+  3. only with --vm-test: install it unattended in QEMU and boot the
+     result to the desktop (tests/test-iso-qemu-install.sh). GitHub did
+     that for this version before it was tagged. An image that passed
+     here once is not tested again
   4. SHA256SUMS, signed with the key in docs/release-key.asc
   5. upload modernos-x86_64.iso, SHA256SUMS, SHA256SUMS.asc and check
      GitHub's SHA-256 of the upload; add a Download section to the notes
@@ -59,7 +60,8 @@ while [ $# -gt 0 ]; do
         --iso) ISO="${2:-}"; shift ;;
         --rebuild) REBUILD=1 ;;
         --with-deploy-key) WITH_KEY=1 ;;
-        --skip-vm-test) VM_TEST=0 ;;
+        --vm-test) VM_TEST=1 ;;
+        --skip-vm-test) VM_TEST=0 ;; # the default; older notes name it
         --archive) ARCHIVE="${2:-}"; shift ;;
         --no-archive) ARCHIVE="" ;;
         -h|--help) usage; exit 0 ;;
@@ -78,7 +80,7 @@ done
 
 # Before the build: finding this out an hour later is no use.
 [ "$VM_TEST" -eq 0 ] || command -v qemu-system-x86_64 >/dev/null 2>&1 \
-    || die "qemu is missing (pacman -S qemu-desktop edk2-ovmf), or pass --skip-vm-test"
+    || die "qemu is missing (pacman -S qemu-desktop edk2-ovmf), or leave out --vm-test"
 
 git -C "$ROOT" rev-parse -q --verify "refs/tags/$TAG" >/dev/null || die "$TAG is not a tag here"
 [ "$(git -C "$ROOT" rev-parse HEAD)" = "$(git -C "$ROOT" rev-parse "$TAG^{commit}")" ] \
@@ -201,6 +203,8 @@ size="$(stat -c %s "$ISO")"
 [ "$size" -lt "$ISO_ASSET_MAX" ] || die "image is $size bytes; GitHub takes under 2 GiB per asset"
 
 # v0.9.15 was uploaded with an installer that failed on every machine.
+# Since then a version is only tagged after GitHub installed it in a VM
+# (release-tested.sh), so testing here again is up to the caller.
 if [ "$VM_TEST" -eq 1 ]; then
     iso_sha="$(sha256sum "$ISO" | cut -d' ' -f1)"
     if grep -qxF "$iso_sha" "$OUT/vm-tested.sha256" 2>/dev/null; then
@@ -213,7 +217,7 @@ if [ "$VM_TEST" -eq 1 ]; then
         printf '%s\n' "$iso_sha" >"$OUT/vm-tested.sha256"
     fi
 else
-    log "WARNING: the image was not tested in a VM (--skip-vm-test)"
+    log "GitHub tested this version in a VM; --vm-test repeats that on this image"
 fi
 
 STAGE="$OUT/release/$TAG"

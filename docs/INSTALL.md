@@ -164,7 +164,7 @@ screen and, through
 automatic login, the desktop shell. Pictures of both screens land in
 `iso/out/vm-test/`. It installs the default (btrfs) and needs KVM; allow
 up to an hour. It is not part of `ci-check.sh`; `iso-release.sh` runs it
-before every upload.
+before the upload only with `--vm-test`.
 
 **Disk encryption** is a checkbox in the erase step, not ticked. Every
 release PR installs both ways in a VM, on a disk with an old ext4; `tests/test-iso-qemu-install.sh

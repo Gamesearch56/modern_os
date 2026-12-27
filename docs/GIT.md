@@ -218,7 +218,7 @@ merge commit**, so `main` and `dev` keep sharing history.
 | PR opened, updated or retitled | GitHub Actions `PR title` | `check-pr-title.sh` | The merge |
 | PR into `dev` or `main`, push to them | GitHub Actions `CI` | `lint` → `unit` and `install-dry` (below) → **CI passed** | The merge |
 | Release PR (`dev` → `main`) opened or updated | GitHub Actions `VM install` | Builds the ISO, installs it in a VM, boots it (one to three hours) | The tag |
-| `iso-release.sh vX.Y.Z` | Your machine | The same VM test on the image about to be uploaded (`--skip-vm-test` leaves it out) | The ISO upload |
+| `iso-release.sh vX.Y.Z` | Your machine | Only with `--vm-test`: the same VM test on the image about to be uploaded | The ISO upload |
 | Tag `vX.Y.Z` pushed | GitHub Actions `Release` | Tag is on `main`, then release notes | The GitHub Release |
 | Mondays, or by hand | GitHub Actions `Weekly` | `check-manifests.sh`: every manifest package still exists in the Arch repos and the AUR; `aur-review-pr.sh`: the reviewed AUR recipes are still the current ones | Opens an issue, or a pull request per changed recipe |
 
