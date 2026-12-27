@@ -1024,10 +1024,10 @@ def install_modernnet(src: Path) -> None:
         sys.exit(1)
 
 
-# Set to True together with enableLuksAutomatedPartitioning in
-# partition.conf. While encryption is hidden, a Calamares release that
-# moved this code must not stop the build.
-ENCRYPT_OFFERED = False
+# Goes together with enableLuksAutomatedPartitioning in partition.conf.
+# With False, a Calamares release that moved this code does not stop the
+# build, because nobody can reach it.
+ENCRYPT_OFFERED = True
 
 # Calamares would encrypt a swap partition too, and then needs an initramfs
 # hook (openswap) that only exists in the AUR. The swap file lies inside

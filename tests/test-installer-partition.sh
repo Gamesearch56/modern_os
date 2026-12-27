@@ -36,8 +36,7 @@ else
     ok "nothing depends on the label"
 fi
 
-# Encryption is offered only once the encrypted VM test has passed on a real
-# image. Both switches flip together: with only one, either the checkbox
+# Both switches flip together: with only one, either the checkbox
 # comes without its guards or a moved Calamares line stops the build.
 HOOK="$ROOT/iso/releng/calamares-limit-languages.py"
 if grep -q '^  minLength: 4$' "$ROOT/iso/airootfs/etc/calamares/modules/users.conf" \
@@ -65,12 +64,16 @@ switch() {
     grep -q '^enableLuksAutomatedPartitioning: true$' "$tmp/cal/modules/partition.conf"
 }
 printf 'secret' >"$tmp/secret"
-if [ "$conf_on" = false ] && ! switch "$tmp/none" "$tmp/efi" && ! switch "$tmp/secret" "$tmp/no-efi"; then
-    ok "a real computer and a BIOS VM never see the encryption checkbox"
-elif [ "$conf_on" = false ]; then
-    err "the live session offers encryption outside the test VM"
+ticked() { grep -q '^preCheckEncryption: true$' "$1"; }
+if ! ticked "$CONF" && { switch "$tmp/none" "$tmp/efi" || true; } && ! ticked "$tmp/cal/modules/partition.conf" \
+    && { switch "$tmp/secret" "$tmp/no-efi" || true; } && ! ticked "$tmp/cal/modules/partition.conf"; then
+    ok "nobody but the test VM finds encryption ticked"
+else
+    err "the installer ticks encryption by itself"
 fi
-if switch "$tmp/secret" "$tmp/efi" && [ "$(cat "$tmp/cal/unattended-encrypt")" = secret ]; then
+if switch "$tmp/secret" "$tmp/efi" && ticked "$tmp/cal/modules/partition.conf" \
+    && [ "$(grep -c '^preCheckEncryption:' "$tmp/cal/modules/partition.conf")" -eq 1 ] \
+    && [ "$(cat "$tmp/cal/unattended-encrypt")" = secret ]; then
     ok "the test VM ticks encryption and hands over the password"
 else
     err "the encrypted VM test cannot switch encryption on"

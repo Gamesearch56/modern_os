@@ -5,7 +5,7 @@
 # before it uploads an image.
 # Usage: test-iso-qemu-install.sh [--iso FILE] [--encrypt]
 # --encrypt installs onto an encrypted disk and types its password at the
-# boot screen. It has to pass before the installer may offer encryption.
+# boot screen. The installer offers that, so it has to pass as well.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
