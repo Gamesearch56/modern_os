@@ -1639,7 +1639,7 @@
     "crashed": "Battle.net wurde direkt nach dem Start beendet. Details stehen in %s."
   },
   "bootSplash": {
-    "unlock": "Passwort für die Festplatte eingeben"
+    "unlock": "Festplatten-Passwort eingeben"
   },
   "bugReport": {
     "title": "Problem melden",

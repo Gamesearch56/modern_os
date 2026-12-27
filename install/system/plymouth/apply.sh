@@ -139,12 +139,17 @@ plymouth_keyboard_first() {
     sed -i -E '/^HOOKS=\(/ { s/ keyboard( |\))/\1/; s/autodetect/keyboard autodetect/ }' "$file"
 }
 
+# Plymouth decodes text by the locale, and the initramfs has none: only
+# ASCII is drawn, an umlaut becomes a box.
 plymouth_unlock_text() {
     local root="$1" repo="$2" code dir text
     dir="$repo/stow/modern/.config/modern/translations"
     code="$(sed -nE "s/^LANG=[\"']?([a-z]{2,3})[_.].*/\1/p" "$root/etc/locale.conf" 2>/dev/null | head -n 1)"
     [ -n "$code" ] && [ -f "$dir/$code.json" ] || code=en
     text="$(jq -r '.bootSplash.unlock // empty' "$dir/$code.json" 2>/dev/null | tr -d '"\\|&\n')"
+    if [ -n "$(printf '%s' "$text" | LC_ALL=C tr -d ' -~')" ]; then
+        text=""
+    fi
     printf '%s\n' "${text:-Enter the disk password}"
 }
 

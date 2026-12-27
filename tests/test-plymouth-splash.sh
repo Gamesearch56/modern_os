@@ -186,7 +186,7 @@ plymouth_apply "$TMP"
 script="$TMP/usr/share/plymouth/themes/modern/modern.script"
 hooks="$(grep '^HOOKS=' "$TMP/etc/mkinitcpio.conf")"
 if [ "$plymouth_rebuild" -eq 1 ] && grep -q 'SetDisplayPasswordFunction(unlock_ask)' "$script" \
-    && grep -q 'Passwort für die Festplatte eingeben' "$script" && ! grep -q '@UNLOCK' "$script"; then
+    && grep -q 'Festplatten-Passwort eingeben' "$script" && ! grep -q '@UNLOCK' "$script"; then
     ok "an encrypted system asks for the password in its language"
 else
     err "no password prompt on an encrypted system"
@@ -201,6 +201,21 @@ if [ "$plymouth_rebuild" -eq 0 ]; then
     ok "an unchanged encrypted splash does not rebuild again"
 else
     err "the encrypted splash asks for a rebuild every time"
+fi
+
+# The initramfs has no locale, so Plymouth draws ASCII only.
+umlaut="$(jq -r '.bootSplash.unlock' "$ROOT"/stow/modern/.config/modern/translations/*.json | LC_ALL=C tr -d ' -~\n')"
+textdir="$(mktemp -d)"
+mkdir -p "$textdir/etc" "$textdir/stow/modern/.config/modern/translations"
+printf 'LANG=de_DE.UTF-8\n' >"$textdir/etc/locale.conf"
+printf '{"bootSplash":{"unlock":"für"}}' >"$textdir/stow/modern/.config/modern/translations/de.json"
+drawn="$(bash -c "$(sed -n '/^plymouth_unlock_text() {/,/^}/p' "$ROOT/install/system/plymouth/apply.sh")
+plymouth_unlock_text '$textdir' '$textdir'")"
+rm -rf "${textdir:?}"
+if [ -z "$umlaut" ] && [ "$drawn" = "Enter the disk password" ]; then
+    ok "the disk password prompt has only letters the boot screen can draw"
+else
+    err "bootSplash.unlock must be ASCII in every language (found: $umlaut, drawn: $drawn)"
 fi
 
 if [ "$FAIL" -ne 0 ]; then
