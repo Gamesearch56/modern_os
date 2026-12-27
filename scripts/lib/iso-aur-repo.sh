@@ -165,6 +165,24 @@ iso_aur_cache_hit() {
     [ "$found" -eq 1 ]
 }
 
+# Codeberg now and then sends a whole file over HTTP/2 and then resets the
+# stream, which makepkg takes for a failed download. HTTP/1.1 ends at the
+# announced length, and any other hiccup gets five more tries from the
+# start. The sha256 in each PKGBUILD still decides what is accepted.
+iso_aur_download_conf() {
+    cat >"$1" <<'CONF'
+source /etc/makepkg.conf
+for _conf in /etc/makepkg.conf.d/*.conf; do
+    [ -r "$_conf" ] && source "$_conf"
+done
+unset _conf
+_curl='/usr/bin/curl -qgb "" -fL --http1.1 --connect-timeout 30 --speed-limit 1 --speed-time 60 --retry 5 --retry-delay 5 --retry-all-errors -o %o %u'
+DLAGENTS=("http::$_curl" "https::$_curl")
+unset _curl
+CONF
+    chmod 0644 "$1"
+}
+
 iso_aur_makepkg() {
     local src="$1" force="$2"
     local jobs
@@ -172,11 +190,11 @@ iso_aur_makepkg() {
     if [ "$force" = force ]; then
         iso_aur_run "$src" \
             env MAKEFLAGS="-j${jobs}" CMAKE_BUILD_PARALLEL_LEVEL="$jobs" \
-            makepkg --dir "$src" -sf --noconfirm
+            makepkg --config "$ISO_AUR_HOME/makepkg.conf" --dir "$src" -sf --noconfirm
     else
         iso_aur_run "$src" \
             env MAKEFLAGS="-j${jobs}" CMAKE_BUILD_PARALLEL_LEVEL="$jobs" \
-            makepkg --dir "$src" -s --noconfirm
+            makepkg --config "$ISO_AUR_HOME/makepkg.conf" --dir "$src" -s --noconfirm
     fi
 }
 
@@ -200,6 +218,7 @@ iso_attach_aur_repo() {
     build="$ISO_AUR_MNT/build"
     home="$ISO_AUR_MNT/home"
     ISO_AUR_HOME="$home"
+    iso_aur_download_conf "$home/makepkg.conf"
 
     command -v repo-add >/dev/null 2>&1 || pacman -S --needed --noconfirm pacman-contrib
     pacman -S --needed --noconfirm base-devel git sudo
