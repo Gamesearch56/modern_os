@@ -233,6 +233,7 @@ create_user() {
     [[ "$gecos" != *$'\n'* && "$gecos" != *:* ]] || fail "invalid display name"
     password="$(jq -r '.password // empty' <<<"$json")"
     [ -n "$password" ] || fail "password required"
+    [ "${#password}" -ge 4 ] || fail "password too short"
     [[ "$password" != *$'\n'* ]] || fail "invalid password"
     shell="$(jq -r '.shell // "/bin/bash"' <<<"$json")"
     if [ "$DRY" -eq 0 ]; then
@@ -332,6 +333,7 @@ passwd_user() {
     local password
     password="$(jq -r '.password // empty' <<<"$json")"
     [ -n "$password" ] || fail "password required"
+    [ "${#password}" -ge 4 ] || fail "password too short"
     [[ "$password" != *$'\n'* ]] || fail "invalid password"
     if [ "$DRY" -eq 1 ]; then
         run chpasswd
@@ -452,6 +454,7 @@ update_user() {
         run chfn -f "$gecos" -- "$username"
     fi
     if [ -n "$password" ]; then
+        [ "${#password}" -ge 4 ] || fail "password too short"
         refuse_if_self_or_root "$username"
         [[ "$password" != *$'\n'* ]] || fail "invalid password"
         if [ "$DRY" -eq 1 ]; then

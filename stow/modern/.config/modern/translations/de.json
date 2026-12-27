@@ -912,6 +912,7 @@
       "password": "Passwort",
       "passwordConfirm": "Passwort bestätigen",
       "passwordKeep": "Leer lassen, um das aktuelle Passwort zu behalten.",
+      "passwordMin": "Mindestens 4 Zeichen.",
       "thisAccount": "Du",
       "chooseFace": "Bild auswählen",
       "clearFace": "Bild entfernen",

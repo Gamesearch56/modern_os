@@ -166,7 +166,7 @@ MDialog {
     MField {
         visible: !root.session
         labelKey: "settings.users.password"
-        hintKey: root.creating ? "" : "settings.users.passwordKeep"
+        hintKey: root.creating || root.password.length ? "settings.users.passwordMin" : "settings.users.passwordKeep"
         MTextField {
             id: passField
             echoMode: TextInput.Password

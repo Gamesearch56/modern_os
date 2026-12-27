@@ -21,7 +21,8 @@ QtObject {
 
     function passwordOk(s: var): bool {
         const t = String(s || "");
-        return t.length > 0 && t.length <= 256 && t.indexOf("\n") === -1;
+        // As short as the installer allows (iso/.../calamares/modules/users.conf).
+        return t.length >= 4 && t.length <= 256 && t.indexOf("\n") === -1;
     }
 
     function isAdmin(person: var): bool {
