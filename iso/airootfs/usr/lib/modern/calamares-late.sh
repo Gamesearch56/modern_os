@@ -1112,6 +1112,12 @@ install_image_seat() {
     done
 }
 
+# An entry without the disk's UUID stops in the emergency shell. Say so
+# now, while the installer can still show it.
+boot_entries_name_root() {
+    ! grep -Eqs '^options.*[[:space:]]root=(UUID=)?([[:space:]]|$)' "$1"/loader/entries/*.conf
+}
+
 phase_provision() {
     # -f, not -x: the bundle arrives mode-stripped and this runs via bash.
     [ -f "$REPO/install/system/provision-iso.sh" ] || die "clone phase did not leave provision-iso.sh"
@@ -1132,6 +1138,8 @@ phase_provision() {
     mask_iwd
     restore_boot_dns
     install_image_seat
+    boot_entries_name_root "${MODERN_LATE_BOOT:-/boot}" \
+        || die "the boot entry names no root disk; the installed system would not start"
     log "late install finished for $USERNAME at $PIN"
 }
 

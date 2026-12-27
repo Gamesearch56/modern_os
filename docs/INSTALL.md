@@ -167,7 +167,7 @@ up to an hour. It is not part of `ci-check.sh`; `iso-release.sh` runs it
 before every upload.
 
 **Disk encryption** is a checkbox in the erase step, not ticked. Every
-release PR installs both ways in a VM; `tests/test-iso-qemu-install.sh
+release PR installs both ways in a VM, on a disk with an old ext4; `tests/test-iso-qemu-install.sh
 --encrypt` ticks the box (`live-encrypt.sh`, that VM only), types the
 password at the boot screen and runs the same first-boot checks. To hide
 it again, set `enableLuksAutomatedPartitioning: false` in `partition.conf`

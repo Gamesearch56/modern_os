@@ -10,6 +10,7 @@ OUT="${MODERN_ISO_OUT:-$ROOT/iso/out}"
 HEADLESS=0
 KEEP_NVRAM=0
 RESET_DISK=0
+USED_DISK=0
 UNATTENDED=0
 NO_ISO=0
 WIFI_SIM=0
@@ -23,7 +24,7 @@ usage() {
     cat <<'EOF'
 Usage: iso-qemu.sh [--disk] [--headless] [--keep-nvram] [--reset-disk]
                    [--unattended] [--no-iso] [--wifi-sim] [--iso FILE]
-                   [--first-boot-test] [--encrypt PASSWORD]
+                   [--first-boot-test] [--encrypt PASSWORD] [--used-disk]
 
 Boots the newest modernos-v*-x86_64.iso already on this computer
 (the repo, iso/out, or a release build cache). $MODERN_ISO_OUT is
@@ -41,6 +42,8 @@ UEFI ignores -boot order=d. The CD gets bootindex 1 so a leftover
 install on vm-disk.qcow2 cannot steal boot (empty root= initramfs).
 Firmware NVRAM is reset each run unless --keep-nvram (needed to
 reboot into a finished install). --reset-disk recreates the qcow2.
+--used-disk (implies --reset-disk) leaves an old ext4 where the installer
+puts the root partition, like a computer that had Linux before.
 --no-iso attaches no CD at all and keeps NVRAM, so the VM boots the
 installed system on vm-disk.qcow2 instead of the installer. Use it
 after a successful install; a guest reboot otherwise re-runs the
@@ -69,6 +72,7 @@ while [ $# -gt 0 ]; do
         --headless) HEADLESS=1 ;;
         --keep-nvram) KEEP_NVRAM=1 ;;
         --reset-disk) RESET_DISK=1 ;;
+        --used-disk) USED_DISK=1; RESET_DISK=1 ;;
         --unattended) UNATTENDED=1 ;;
         --no-iso) NO_ISO=1; KEEP_NVRAM=1 ;;
         --wifi-sim) WIFI_SIM=1 ;;
@@ -119,6 +123,15 @@ disk="$OUT/vm-disk.qcow2"
 if [ "$RESET_DISK" -eq 1 ] && [ -f "$disk" ]; then
     rm -f "$disk"
     printf 'iso-qemu: reset %s\n' "$disk"
+fi
+if [ "$USED_DISK" -eq 1 ]; then
+    command -v mkfs.ext4 >/dev/null 2>&1 || die "install e2fsprogs"
+    # Behind the 2 MiB gap and the 1024 MiB ESP of partition.conf.
+    truncate -s 64G "$disk.raw"
+    mkfs.ext4 -q -F -L old_linux -E "offset=$((1026 * 1024 * 1024)),lazy_itable_init=1,lazy_journal_init=1" \
+        "$disk.raw" 60G
+    qemu-img convert -O qcow2 "$disk.raw" "$disk"
+    rm -f "$disk.raw"
 fi
 [ -f "$disk" ] || qemu-img create -f qcow2 "$disk" 64G
 ovmf_vars="$OUT/ovmf-vars.fd"

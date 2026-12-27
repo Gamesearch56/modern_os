@@ -950,4 +950,21 @@ else
 fi
 rm -rf "$sudodir"
 
+# A boot entry without the root disk's UUID (an old file system next to the
+# new one) stops in the emergency shell: the installer has to fail instead.
+entry="$(mktemp -d)"
+mkdir -p "$entry/loader/entries"
+names_root() {
+    printf 'title ModernOS\noptions quiet rw %s\n' "$1" >"$entry/loader/entries/modern.conf"
+    bash -c "$(sed -n '/^boot_entries_name_root() {/,/^}/p' "$ROOT/iso/airootfs/usr/lib/modern/calamares-late.sh")
+boot_entries_name_root '$entry'"
+}
+if names_root 'root=UUID=6863e396-6945-46fd-921f-807854720340 splash' && names_root 'root=/dev/mapper/luks-1' \
+    && ! names_root 'rootflags=subvol=/@ root=UUID= systemd.machine_id=1' && ! names_root 'root=UUID='; then
+    ok "an install whose boot entry names no disk fails"
+else
+    err "boot_entries_name_root misses an empty root=UUID="
+fi
+rm -rf "${entry:?}"
+
 [ "$FAIL" -eq 0 ]
