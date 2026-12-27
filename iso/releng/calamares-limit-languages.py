@@ -1077,6 +1077,21 @@ ENCRYPT_TEST_NEW = """    m_ui->m_encryptCheckBox->setChecked( preCheckEncrypt )
 }"""
 
 
+# KPMcore 26.12 calls the file system "Btrfs", in the language of the
+# installer, where it said "btrfs" before. Calamares 3.4.2 looks its settings
+# up by that name, finds nothing and formats ext4 instead, also when the user
+# picks btrfs. The jobs after it (mount, fstab, bootloader) compare the same
+# names. KPMcore keeps the old ones as the untranslated names.
+FS_LOOKUP_OLD = "FileSystem::typeForName( fsName, fsLanguage )"
+FS_LOOKUP_NEW = "FileSystem::typeForUntranslatedName( fsName )"
+FS_COMPARE_OLD = "QString::compare( fsName, FileSystem::nameForType( t, fsLanguage ), Qt::CaseInsensitive )"
+FS_COMPARE_NEW = "QString::compare( fsName, FileSystem::untranslatedNameForType( t ), Qt::CaseInsensitive )"
+FS_REAL_OLD = "QString fsRealName = FileSystem::nameForType( t, fsLanguage );"
+FS_REAL_NEW = "QString fsRealName = FileSystem::untranslatedNameForType( t );"
+FS_STORED_OLD = 'return FileSystem::nameForType( t, { QStringLiteral( "C" ) } );'
+FS_STORED_NEW = "return FileSystem::untranslatedNameForType( t );"
+
+
 def patch_encrypt(path: Path, old: str, new: str, label: str) -> None:
     if not ENCRYPT_OFFERED and (not path.is_file() or old not in path.read_text(encoding="utf-8")):
         print(f"live-calamares: WARNING {label} not found in {path}, encryption stays untestable", file=sys.stderr)
@@ -1110,6 +1125,8 @@ def main() -> int:
     labels = src / "modules" / "partition" / "gui" / "PartitionLabelsView.cpp"
     choice = src / "modules" / "partition" / "gui" / "ChoicePage.cpp"
     encrypt = src / "modules" / "partition" / "gui" / "EncryptWidget.cpp"
+    part_utils = src / "modules" / "partition" / "core" / "PartUtils.cpp"
+    stored_fs = src / "libcalamares" / "partition" / "FileSystem.cpp"
     finished = src / "modules" / "finished" / "FinishedPage.cpp"
     finished_h = src / "modules" / "finished" / "FinishedPage.h"
     users = src / "modules" / "users" / "UsersViewStep.cpp"
@@ -1177,6 +1194,10 @@ def main() -> int:
     patch_encrypt(choice, ENCRYPT_SWAP_OLD, ENCRYPT_SWAP_NEW, "no swap partition with encryption")
     patch_encrypt(encrypt, ENCRYPT_INC_OLD, ENCRYPT_INC_NEW, "EncryptWidget includes")
     patch_encrypt(encrypt, ENCRYPT_TEST_OLD, ENCRYPT_TEST_NEW, "unattended disk password")
+    patch(part_utils, FS_LOOKUP_OLD, FS_LOOKUP_NEW, "file system setting by untranslated name")
+    patch(part_utils, FS_COMPARE_OLD, FS_COMPARE_NEW, "file system setting in any case")
+    patch(part_utils, FS_REAL_OLD, FS_REAL_NEW, "file system setting stored untranslated")
+    patch(stored_fs, FS_STORED_OLD, FS_STORED_NEW, "untranslated file system for the later jobs")
     patch(users, USERS_NAME_OLD, USERS_NAME_NEW, "Users step prettyName")
     patch(users_cfg, USERS_CFG_OLD, USERS_CFG_NEW, "unattended user presets")
     apply_ts_strings(top / "lang", data.get("strings") or {})

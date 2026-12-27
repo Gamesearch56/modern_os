@@ -45,6 +45,8 @@ on_crypt() {
     dev="$(findmnt -no SOURCE /)"
     lsblk -nrso TYPE "${dev%%[*}" | grep -qx crypt
 }
+# subvolume PATH NAME: the installer's default gives snapshots their base.
+subvolume() { [ "$(findmnt -no FSTYPE,FSROOT "$1" | tr -s ' ')" = "btrfs /$2" ]; }
 no_live_rests() { [ ! -e "$SYS/etc/calamares" ] && ! id liveuser; }
 
 say "started on $(uname -r), root is $(findmnt -no FSTYPE / 2>/dev/null)"
@@ -52,6 +54,10 @@ check "kernel modules match the booted kernel" test -d "$SYS/usr/lib/modules/$(u
 if [ -n "${MODERN_VMTEST_CRYPT:-}" ]; then
     check "the disk is encrypted" on_crypt
 fi
+check "root is btrfs, on @" subvolume / @
+check "home is on @home" subvolume /home @home
+check "snapshots are on @snapshots" subvolume /.snapshots @snapshots
+[ -n "$(swapon --noheadings --show 2>/dev/null)" ] || say "WARN no swap is active"
 check "nothing of the live system is left" no_live_rests
 check "firewall is on" grep -q '^ENABLED=yes' "$SYS/etc/ufw/ufw.conf"
 
@@ -77,3 +83,8 @@ systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | while re
     say "WARN unit failed: $unit"
 done
 if [ "$FAILED" -eq 0 ]; then say "PASSED"; else say "FAILED"; fi
+# The desktop answers the power button itself, so the host cannot use it.
+if [ "$OUT" = /dev/ttyS0 ]; then
+    sleep 10
+    systemctl poweroff
+fi

@@ -159,7 +159,8 @@ and fills user `modern` / password `modern`. `tests/test-iso-qemu-install.sh`
 runs that until serial shows `late install finished`, shuts the VM down
 and boots the installed disk without the CD. `--first-boot-test` hands
 `scripts/lib/iso-firstboot.sh` to that boot as a systemd credential: it
-checks the kernel modules, the firewall, the login screen and, through
+checks the btrfs subvolumes, the kernel modules, the firewall, the login
+screen and, through
 automatic login, the desktop shell. Pictures of both screens land in
 `iso/out/vm-test/`. It installs the default (btrfs) and needs KVM; allow
 up to an hour. It is not part of `ci-check.sh`; `iso-release.sh` runs it
