@@ -4,6 +4,8 @@
 
 # shellcheck source=wifi-wl.sh
 source "$(dirname "${BASH_SOURCE[0]}")/wifi-wl.sh"
+# shellcheck source=aur-reviewed.sh
+source "$(dirname "${BASH_SOURCE[0]}")/aur-reviewed.sh"
 
 # Strips full-line and trailing '#' comments, blank lines, and whitespace.
 # Manifest lines look like "package   # why it's here".
@@ -32,7 +34,8 @@ collect_packages() {
 # `splash` for the boot loader, `nvidia-stray` for gpu-stray.sh.
 defer_native() {
     local missing=() p
-    mapfile -t missing < <(pacman -T "$@" 2>/dev/null || true)
+    # pacman -T is content with foo-bin for foo, so name those as well.
+    mapfile -t missing < <({ pacman -T "$@" 2>/dev/null || true; aur_bin_leftovers "$@"; } | sort -u)
     for p in "${missing[@]}"; do
         [ -n "$p" ] && printf 'pkg %s\n' "$p" >>"$MODERN_ROOT_PLAN"
     done
@@ -50,13 +53,7 @@ bootstrap_yay() {
         return 0
     fi
     log_info "Bootstrapping yay (AUR helper)..."
-    local build_dir
-    build_dir="$(mktemp -d)"
-    run env GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null \
-        git clone --depth 1 https://aur.archlinux.org/yay-bin.git "$build_dir/yay-bin"
-    # --dir is inside run(), so --dry-run only prints and never cds.
-    run makepkg --dir "$build_dir/yay-bin" -si --noconfirm
-    rm -rf "$build_dir"
+    run aur_reviewed_install yay-bin
     log_ok "yay installed"
 }
 
@@ -75,6 +72,16 @@ ensure_jq() {
     else
         run sudo pacman -S --needed --noconfirm jq
     fi
+}
+
+# Packages that Arch has now, but that sit here as the AUR's foo-bin.
+aur_bin_leftovers() {
+    local have p
+    have="$(pacman -Qq 2>/dev/null || true)"
+    for p in "$@"; do
+        grep -qxF -- "$p-bin" <<<"$have" && printf '%s\n' "$p"
+    done
+    return 0
 }
 
 install_native() {
@@ -99,6 +106,11 @@ install_native() {
             *) rest+=("$p") ;;
         esac
     done
+    # --noconfirm answers No to "Remove matugen-bin?" and ends the whole
+    # transaction. --ask 4 turns that one answer around.
+    while IFS= read -r p; do
+        [ -z "$p" ] || run sudo pacman -S --needed --noconfirm --ask 4 "$p"
+    done < <(aur_bin_leftovers "${rest[@]}")
     if [ -n "${MODERN_PACMAN_NOSANDBOX:-}" ]; then
         if [ ${#providers[@]} -gt 0 ]; then
             run sudo pacman --disable-sandbox -S --needed --noconfirm "${providers[@]}"
@@ -115,8 +127,8 @@ install_native() {
 }
 
 # True when the local db already has this AUR name, or the source
-# package that conflicts with a requested *-bin (matugen vs
-# matugen-bin, bibata-cursor-theme vs bibata-cursor-theme-bin).
+# package that conflicts with a requested *-bin (bibata-cursor-theme vs
+# bibata-cursor-theme-bin).
 aur_pkg_present() {
     local p="$1"
     pacman -Qq "$p" >/dev/null 2>&1 && return 0
@@ -153,6 +165,12 @@ install_aur() {
         return 0
     fi
     log_info "Installing ${#pkgs[@]} AUR package(s): ${pkgs[*]}"
+    requested=("${pkgs[@]}")
+    pkgs=()
+    for p in "${requested[@]}"; do
+        if aur_reviewed "$p"; then run aur_reviewed_install "$p"; else pkgs+=("$p"); fi
+    done
+    [ ${#pkgs[@]} -gt 0 ] || return 0
     if [ -n "${MODERN_ROOT_PLAN:-}" ]; then
         # yay refuses to run as root, so AUR cannot join the root plan.
         run yay -S --needed --noconfirm --sudo pkexec "${pkgs[@]}"

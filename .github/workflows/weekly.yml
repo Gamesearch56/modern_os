@@ -1,6 +1,7 @@
 # Things that break without a commit: a manifest package renamed or
 # dropped in the Arch repos or the AUR. Opens one issue, then comments
-# on it while the problem lasts.
+# on it while the problem lasts. The second job opens one when the AUR
+# changed a recipe we keep a reviewed copy of (install/aur/README.md).
 name: Weekly
 
 on:
@@ -48,3 +49,41 @@ jobs:
             gh issue create --repo "$GITHUB_REPOSITORY" --title "$title" --body "$body"
           fi
           exit 1
+
+  recipes:
+    if: github.repository == 'Gamesearch56/modern_os'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Compare with the AUR
+        id: check
+        run: |
+          set +e
+          scripts/aur-review.sh check >/tmp/recipes.txt 2>&1
+          echo "rc=$?" >>"$GITHUB_OUTPUT"
+          cat /tmp/recipes.txt
+      - name: Report
+        if: steps.check.outputs.rc == '1'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          title="Weekly check: AUR recipes to review"
+          {
+            echo "The AUR changed recipes ModernOS builds from its own reviewed copy."
+            echo "Nothing reaches a user until \`scripts/aur-review.sh accept NAME\` is committed."
+            echo
+            echo '~~~~diff'
+            head -c 50000 /tmp/recipes.txt
+            echo
+            echo '~~~~'
+          } >/tmp/body.md
+          open="$(gh issue list --state open --search "in:title \"$title\"" \
+            --json number -q '.[0].number // empty')"
+          if [ -n "$open" ]; then
+            gh issue edit "$open" --body-file /tmp/body.md
+          else
+            gh issue create --title "$title" --body-file /tmp/body.md
+          fi
+      - name: The AUR did not answer
+        if: steps.check.outputs.rc != '0' && steps.check.outputs.rc != '1'
+        run: exit 1

@@ -28,7 +28,7 @@ sed -i '/^NoExtract/d' /etc/pacman.conf
 pacman -Syu --noconfirm
 pacman -S --noconfirm glibc tzdata
 pacman -S --noconfirm --needed archiso base-devel edk2-ovmf git jq libdrm libxkbcommon \
-    pacman-contrib pkgconf python qemu-desktop qt6-tools sudo wayland xkeyboard-config
+    matugen pacman-contrib pkgconf python qemu-desktop qt6-tools sudo wayland xkeyboard-config
 
 group "Provisional tag $TAG"
 git config --global --add safe.directory '*'

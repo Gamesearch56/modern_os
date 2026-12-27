@@ -266,5 +266,11 @@ _update_tty() {
     fi
     [ ! -s "$plan" ] || args+=(--root-plan "$plan")
     sudo "$SCRIPT_DIR/update-apply.sh" "${args[@]}" || return 1
-    [ "$boot_only" -eq 1 ] || yay -Syu
+    [ "$boot_only" -eq 0 ] || return 0
+    # The packages every ModernOS has come from recipes that were read
+    # first; yay updates the rest.
+    # shellcheck source=../../install/lib/aur-reviewed.sh
+    source "$SCRIPT_DIR/../install/lib/aur-reviewed.sh"
+    aur_reviewed_update
+    yay -Syu --ignore "$(aur_reviewed_installed | paste -sd, -)"
 }

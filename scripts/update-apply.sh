@@ -278,6 +278,12 @@ if [ ${#ROOT_PLAN_PKGS[@]} -gt 0 ]; then
     "$PACMAN" -Rdd --noconfirm jack2 jack2-dbus lib32-jack2 \
         pulseaudio pulseaudio-bluetooth pulseaudio-jack \
         pipewire-media-session >/dev/null 2>&1 || true
+    # foo-bin from the AUR makes room for foo from Arch; --noconfirm alone
+    # answers No to that and nothing would be installed (install/lib/pkg.sh).
+    for pkg in "${ROOT_PLAN_PKGS[@]}"; do
+        [ "$("$PACMAN" -Qq "$pkg-bin" 2>/dev/null || true)" = "$pkg-bin" ] || continue
+        "$PACMAN" -S --needed --noconfirm --ask 4 "$pkg" || fail 11 "could not replace $pkg-bin with $pkg"
+    done
     "$PACMAN" -S --needed --noconfirm "${ROOT_PLAN_PKGS[@]}" \
         || fail 11 "could not install the packages this ModernOS version needs: ${ROOT_PLAN_PKGS[*]}"
 fi

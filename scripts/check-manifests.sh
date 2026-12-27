@@ -69,6 +69,15 @@ if [ ${#aur[@]} -gt 0 ]; then
     while IFS= read -r pkg; do
         [ -n "$pkg" ] && log "warning: aur: $pkg is flagged out of date"
     done < <(printf '%s' "$reply" | jq -r '.results[] | select(.OutOfDate != null) | .Name')
+    # The official package is signed and maintained by Arch: switch to it.
+    for pkg in "${want[@]}"; do
+        base="${pkg%-bin}"
+        for name in "$pkg" "${base%-git}"; do
+            grep -qxF "$name" "$known" || continue
+            log "warning: aur: $pkg could be the official package $name"
+            break
+        done
+    done
     log "checked ${#want[@]} AUR packages"
 fi
 

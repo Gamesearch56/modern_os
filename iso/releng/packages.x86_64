@@ -57,10 +57,11 @@ linux-zen
 hyprland
 hyprland-guiutils
 quickshell
-# AUR: built into a local repo by iso-build.sh (packages.aur.x86_64).
+matugen
+# AUR, from the reviewed recipes: built into a local repo by iso-build.sh
+# (packages.aur.x86_64).
 calamares
 yay-bin
-matugen-bin
 bibata-cursor-theme-bin
 phylax-git
 # AUR calamares PKGBUILD omits this; the binary links libKF6Crash.so.6.

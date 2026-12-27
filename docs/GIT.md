@@ -220,7 +220,7 @@ merge commit**, so `main` and `dev` keep sharing history.
 | Release PR (`dev` → `main`) opened or updated | GitHub Actions `VM install` | Builds the ISO, installs it in a VM, boots it (one to three hours) | The tag |
 | `iso-release.sh vX.Y.Z` | Your machine | The same VM test on the image about to be uploaded (`--skip-vm-test` leaves it out) | The ISO upload |
 | Tag `vX.Y.Z` pushed | GitHub Actions `Release` | Tag is on `main`, then release notes | The GitHub Release |
-| Mondays, or by hand | GitHub Actions `Weekly` | `check-manifests.sh`: every manifest package still exists in the Arch repos and the AUR | Opens an issue |
+| Mondays, or by hand | GitHub Actions `Weekly` | `check-manifests.sh`: every manifest package still exists in the Arch repos and the AUR; `aur-review.sh`: the reviewed AUR recipes are still the current ones | Opens an issue |
 
 Install the hooks once per clone: `cp .githooks/* .git/hooks/`.
 
@@ -512,12 +512,13 @@ is `linux-zen` (`iso-build.sh` rewrites releng `vmlinuz-linux` paths).
 `linux-zen-headers` stay off the ISO; `install.sh` /
 `00-base.txt` still have them for DKMS. Firefox stays (live kiosk). AUR
 builds use `MAKEFLAGS=-j$(nproc)` and cache `.pkg.tar.*` beside
-`iso/out/` (gitignored). The AUR list ships `yay-bin`.
+`iso/out/` (gitignored). The recipes are the reviewed copies in
+`install/aur`, not the AUR's.
 
 Do not switch squashfs to zstd — it is usually bigger.
 
 Do **not** take Hyprland, Quickshell, PipeWire, `yay-bin`,
-`matugen-bin`, or `bibata-cursor-theme-bin` off the squashfs. That is
+`matugen`, or `bibata-cursor-theme-bin` off the squashfs. That is
 the copy-the-live-root installer. Do not drop `linux-firmware` if
 real-hardware Wi-Fi still matters. Build and try the image in QEMU,
 never with `provision-iso.sh` / Calamares on your everyday machine.

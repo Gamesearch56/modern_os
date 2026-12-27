@@ -543,7 +543,7 @@ if [ "$CHROME_ONLY" -eq 1 ]; then
     exit 0
 fi
 
-command -v matugen >/dev/null 2>&1 || die "matugen not on PATH — see install/manifests/20-theming.aur.txt"
+command -v matugen >/dev/null 2>&1 || die "matugen not on PATH — see install/manifests/20-theming.txt"
 
 if [ -z "$PROFILE" ]; then
     PROFILE="$(merged_config | jq -r '.design.activeProfile // "tonal-spot-auto"')"

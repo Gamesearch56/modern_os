@@ -776,8 +776,8 @@ if grep -E '^update_db:[[:space:]]+false$' "$PKGS_CONF" >/dev/null \
     && grep -Fx yay-bin "$ROOT/iso/releng/packages.aur.x86_64" >/dev/null \
     && ! grep -Fx yay "$PKGS" >/dev/null \
     && ! grep -Fx yay "$ROOT/iso/releng/packages.aur.x86_64" >/dev/null \
-    && grep -Fx matugen-bin "$PKGS" >/dev/null \
-    && grep -Fx matugen-bin "$ROOT/iso/releng/packages.aur.x86_64" >/dev/null \
+    && grep -Fx matugen "$PKGS" >/dev/null \
+    && ! grep -q matugen "$ROOT/iso/releng/packages.aur.x86_64" \
     && grep -Fx bibata-cursor-theme-bin "$PKGS" >/dev/null \
     && grep -Fx bibata-cursor-theme-bin "$ROOT/iso/releng/packages.aur.x86_64" >/dev/null \
     && grep -Fx phylax-git "$PKGS" >/dev/null \
@@ -870,12 +870,12 @@ fi
 if grep -F 'iso_aur_run() {' "$AUR_REPO" >/dev/null \
     && grep -F 'cd /tmp' "$AUR_REPO" >/dev/null \
     && grep -F 'cd "$1" && shift && exec "$@"' "$AUR_REPO" >/dev/null \
-    && grep -F 'iso_aur_run "$build" git clone --depth 1' "$AUR_REPO" >/dev/null \
+    && grep -F 'chown -R "$ISO_AUR_BUILDER:$ISO_AUR_BUILDER" "$src"' "$AUR_REPO" >/dev/null \
     && ! grep -F -- '--chdir' "$AUR_REPO" >/dev/null \
-    && ! grep -F 'sudo -u "$ISO_AUR_BUILDER" git clone' "$AUR_REPO" >/dev/null; then
+    && ! grep -F 'git clone' "$AUR_REPO" >/dev/null; then
     ok "AUR commands start in a directory the builder can read"
 else
-    err "iso-aur-repo.sh must cd before git clone and makepkg (builder cannot walk a 0700 home, sudo --chdir is refused)"
+    err "iso-aur-repo.sh must cd before makepkg and build from install/aur (builder cannot walk a 0700 home, sudo --chdir is refused)"
 fi
 
 BOOTLOADER="$ROOT/iso/airootfs/etc/calamares/modules/bootloader.conf"

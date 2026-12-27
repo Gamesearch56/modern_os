@@ -1,5 +1,6 @@
 # Fonts, color engine, GTK/Qt theming support.
 awww                    # wallpaper daemon with animated transitions — see docs/WIDGETS.md
+matugen                 # colors from the wallpaper (docs/THEMING.md); replaces the AUR's matugen-bin
 inter-font              # default interface typeface (docs/DESIGN.md)
 ttf-jetbrains-mono-nerd # default monospace typeface, with icon glyphs for the bar/cheatsheet
 ttf-liberation          # metric-compatible fallback for documents expecting Arial/Times

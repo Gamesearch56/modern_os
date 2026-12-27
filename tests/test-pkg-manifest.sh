@@ -13,7 +13,7 @@ names="$("$ROOT/scripts/pkg-manifest-names.sh")"
 echo "$names" | python3 -c 'import json,sys; json.load(sys.stdin)' >/dev/null \
     || err "pkg-manifest-names.sh must print a JSON array"
 
-for pkg in kitty vivaldi neovim cliphist matugen matugen-bin; do
+for pkg in kitty vivaldi neovim cliphist matugen; do
     if echo "$names" | python3 -c "import json,sys; raise SystemExit(0 if \"$pkg\" in json.load(sys.stdin) else 1)"; then
         ok "$pkg is a shipped system package"
     else

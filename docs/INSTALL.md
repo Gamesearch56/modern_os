@@ -499,9 +499,9 @@ skips `foo-bin` when source `foo` is installed — they conflict), and
 queries `aur.archlinux.org` and dies when chroot DNS is gone), then `provision-iso.sh`.
 A failed `install.sh` reprints its last 40 lines (and `install/install.log`)
 into the Calamares dialog — `log_error` otherwise only hits stderr. The ISO
-also ships m0 AUR packages (`matugen-bin`, `bibata-cursor-theme-bin`, `phylax-git`)
-so late install does not have to build them. Source AUR `matugen` needs
-rustup and is stuck on 3.0.0; `matugen-bin` is 4.2.0 and provides `matugen`.
+also ships the m0 AUR packages (`yay-bin`, `bibata-cursor-theme-bin`,
+`phylax-git`), built from the reviewed recipes in `install/aur`, so late
+install does not have to build them. `matugen` comes from Arch's `extra`.
 Source `bibata-cursor-theme` needs AUR `python-clickgen`; the `-bin`
 package does not.
 The bar only moves when a job reports; unpack in QEMU can sit still for
