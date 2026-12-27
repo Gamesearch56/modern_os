@@ -1058,7 +1058,20 @@ ENCRYPT_INC_NEW = """#include "utils/Retranslator.h"
 #include <QFile>
 #include <QTimer>
 
-constexpr int ZFS_MIN_LENGTH = 8;"""
+constexpr int ZFS_MIN_LENGTH = 8;
+constexpr int PASS_MIN_LENGTH = 4;"""
+# As short as users.conf allows for the login password.
+ENCRYPT_LENGTH_OLD = "if ( !m_ui->m_passphraseLineEdit->text().isEmpty()"
+ENCRYPT_LENGTH_NEW = "if ( m_ui->m_passphraseLineEdit->text().length() >= PASS_MIN_LENGTH"
+ENCRYPT_SHORT_OLD = "else if ( m_filesystem == FileSystem::Zfs && p1.length() < ZFS_MIN_LENGTH )"
+ENCRYPT_SHORT_NEW = (
+    "else if ( p1.length() < ( m_filesystem == FileSystem::Zfs ? ZFS_MIN_LENGTH : PASS_MIN_LENGTH ) )"
+)
+ENCRYPT_HINT_OLD = '"Password must be a minimum of %1 characters.", "@tooltip" ).arg( ZFS_MIN_LENGTH ) );'
+ENCRYPT_HINT_NEW = (
+    '"Password must be a minimum of %1 characters.", "@tooltip" )'
+    ".arg( m_filesystem == FileSystem::Zfs ? ZFS_MIN_LENGTH : PASS_MIN_LENGTH ) );"
+)
 # preCheckEncryption ticks the box while the page is being built. The
 # password follows once that is done, because it rebuilds the preview.
 ENCRYPT_TEST_OLD = """    m_ui->m_encryptCheckBox->setChecked( preCheckEncrypt );
@@ -1193,6 +1206,9 @@ def main() -> int:
     patch(labels, PARTITION_LABELS_OLD, PARTITION_LABELS_NEW, "partition legend palette text")
     patch_encrypt(choice, ENCRYPT_SWAP_OLD, ENCRYPT_SWAP_NEW, "no swap partition with encryption")
     patch_encrypt(encrypt, ENCRYPT_INC_OLD, ENCRYPT_INC_NEW, "EncryptWidget includes")
+    patch_encrypt(encrypt, ENCRYPT_LENGTH_OLD, ENCRYPT_LENGTH_NEW, "shortest disk password")
+    patch_encrypt(encrypt, ENCRYPT_SHORT_OLD, ENCRYPT_SHORT_NEW, "disk password too short")
+    patch_encrypt(encrypt, ENCRYPT_HINT_OLD, ENCRYPT_HINT_NEW, "disk password length hint")
     patch_encrypt(encrypt, ENCRYPT_TEST_OLD, ENCRYPT_TEST_NEW, "unattended disk password")
     patch(part_utils, FS_LOOKUP_OLD, FS_LOOKUP_NEW, "file system setting by untranslated name")
     patch(part_utils, FS_COMPARE_OLD, FS_COMPARE_NEW, "file system setting in any case")
