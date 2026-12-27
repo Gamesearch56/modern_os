@@ -413,6 +413,12 @@ local one, and puts a Download section after the full changelog.
 Re-running is safe: a matching upload is not sent again, and the
 Download section is replaced, not added twice.
 
+When the new image is up, `scripts/iso-release-prune.sh vX.Y.Z` takes the
+download off every other release: image, sums, lists and the Download
+section. It stops if vX.Y.Z has no image. The package lists and source
+offers are promised for three years, so it saves them to
+`~/.local/share/modern/source-offers` first. `--dry-run` only lists.
+
 The asset name has no version, so one link always serves the newest
 image, for the website or anywhere else:
 

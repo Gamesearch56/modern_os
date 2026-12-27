@@ -56,6 +56,20 @@ iso_notes_with_download() {
     printf '\n%s\n' "$block"
 }
 
+# Release notes from stdin without the download section and the
+# new-installations sentence, for a release whose image is gone.
+# Notes edited in the browser come back with CRLF line ends.
+iso_notes_without_download() {
+    tr -d '\r' | awk -v start="$ISO_NOTES_START" -v end="$ISO_NOTES_END" \
+        -v line="$ISO_INSTALL_LINE" '
+        $0 == start { skip = 1; next }
+        $0 == end { skip = 0; next }
+        skip { next }
+        $0 == line { blank = 0; next }
+        /^[[:space:]]*$/ { if (seen) blank++; next }
+        { for (; blank > 0; blank--) print ""; seen = 1; print }'
+}
+
 # A desktop session can show the password-style windows. A test or a
 # plain terminal without a display cannot.
 iso_ui_ready() {
