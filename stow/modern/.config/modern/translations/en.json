@@ -2446,7 +2446,7 @@
       "desktop": "Desktop",
       "desktopHint": "The session, sound and network.",
       "nvidia": "NVIDIA driver",
-      "nvidiaHint": "Proprietary driver. An NVIDIA graphics card needs this. It is downloaded during installation.",
+      "nvidiaHint": "Proprietary driver. An NVIDIA graphics card needs this.",
       "steam": "Steam",
       "steamHint": "Game store.",
       "battlenet": "Battle.net",

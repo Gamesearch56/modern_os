@@ -26,6 +26,7 @@ mkdir -p \
     "$src/modules/partition" \
     "$src/modules/partition/gui" \
     "$src/modules/partition/core" \
+    "$src/modules/partition/jobs" \
     "$src/modules/users" \
     "$src/modules/finished" \
     "$WORKDIR/lang"
@@ -65,14 +66,19 @@ def wrap(old: str) -> str:
     + wrap(mod.FOOTER_OLD),
     encoding="utf-8",
 )
-(src / "modules/partition/gui/ChoicePage.cpp").write_text(wrap(mod.ENCRYPT_SWAP_OLD), encoding="utf-8")
+(src / "modules/partition/gui/ChoicePage.cpp").write_text(
+    wrap(mod.ENCRYPT_SWAP_OLD) + wrap(mod.ENCRYPT_PLACE_OLD), encoding="utf-8"
+)
 (src / "modules/partition/core/PartUtils.cpp").write_text(
     wrap(mod.FS_LOOKUP_OLD) + wrap(mod.FS_COMPARE_OLD) + wrap(mod.FS_REAL_OLD), encoding="utf-8"
+)
+(src / "modules/partition/jobs/CreatePartitionJob.cpp").write_text(
+    mod.WIPE_HELPER_OLD + wrap(mod.WIPE_CALL_OLD), encoding="utf-8"
 )
 (src / "libcalamares/partition/FileSystem.cpp").write_text(wrap(mod.FS_STORED_OLD), encoding="utf-8")
 (src / "modules/partition/gui/EncryptWidget.cpp").write_text(
     wrap(mod.ENCRYPT_INC_OLD) + wrap(mod.ENCRYPT_TEST_OLD) + wrap(mod.ENCRYPT_LENGTH_OLD)
-    + wrap(mod.ENCRYPT_SHORT_OLD) + wrap(mod.ENCRYPT_HINT_OLD), encoding="utf-8"
+    + wrap(mod.ENCRYPT_SHORT_OLD) + wrap(mod.ENCRYPT_HINT_OLD) + wrap(mod.ENCRYPT_HEIGHT_OLD), encoding="utf-8"
 )
 (src / "modules/finished/FinishedPage.h").write_text(
     wrap(mod.FINISHED_H_FWD_OLD) + wrap(mod.FINISHED_H_OLD), encoding="utf-8"
@@ -273,6 +279,9 @@ check "$src/modules/partition/gui/EncryptWidget.cpp" "/etc/calamares/unattended-
 check "$src/modules/partition/gui/EncryptWidget.cpp" "text().length() >= PASS_MIN_LENGTH" "a disk password has at least four characters"
 check "$src/modules/partition/core/PartUtils.cpp" "typeForUntranslatedName( fsName )" "btrfs in partition.conf is found whatever KPMcore shows"
 absent "$src/modules/partition/core/PartUtils.cpp" "FileSystem::nameForType" "no file system setting depends on the installer's language"
+check "$src/modules/partition/gui/EncryptWidget.cpp" "m_passphraseLineEdit->height(), 48 )" "the disk password is not cut off"
+check "$src/modules/partition/gui/ChoicePage.cpp" "m_itemsLayout->addWidget( m_encryptWidget );" "the encryption box is next to the disk options"
+check "$src/modules/partition/jobs/CreatePartitionJob.cpp" "return CreateAndClean { m_partition }(" "an old file system header does not survive the new one"
 check "$src/libcalamares/partition/FileSystem.cpp" "untranslatedNameForType( t )" "mount, fstab and bootloader get the untranslated file system"
 check "$src/modules/users/UsersViewStep.cpp" 'tr( "User" )' "Users step prettyName"
 check "$src/modules/users/Config.cpp" 'setLoginName( QStringLiteral( "modern" ) )' "unattended login"

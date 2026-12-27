@@ -969,6 +969,15 @@ def apply_ts_strings(lang_dir: Path, strings: dict) -> None:
         ts.write_text('<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE TS>\n' + body + "\n", encoding="utf-8")
 
 
+def fix_german(ts: Path) -> None:
+    if not ts.is_file():
+        return
+    text = ts.read_text(encoding="utf-8")
+    for old, new in GERMAN_SLIPS:
+        text = text.replace(old, new)
+    ts.write_text(text, encoding="utf-8")
+
+
 def translations_new(codes: list[str]) -> str:
     inner = ", ".join(f'QStringLiteral( "{c}" )' for c in codes)
     return f"""TranslationsModel*
@@ -1090,6 +1099,24 @@ ENCRYPT_TEST_NEW = """    m_ui->m_encryptCheckBox->setChecked( preCheckEncrypt )
 }"""
 
 
+# Calamares puts the box under a line at the bottom, a whole window away
+# from the disk options, where it was overlooked.
+ENCRYPT_PLACE_OLD = "    m_itemsLayout->addStretch();"
+ENCRYPT_PLACE_NEW = """    m_itemsLayout->addSpacing( Calamares::defaultFontHeight() );
+    m_itemsLayout->addWidget( m_encryptWidget );
+    m_itemsLayout->addStretch();"""
+# Upstream fixes the height before the style sheet applies, so taller fields
+# lose their lower half.
+ENCRYPT_HEIGHT_OLD = "setFixedHeight( m_ui->m_passphraseLineEdit->height() );"
+ENCRYPT_HEIGHT_NEW = "setFixedHeight( qMax( m_ui->m_passphraseLineEdit->height(), 48 ) );"
+
+# Slips in the German texts of Calamares; they may be fixed there one day.
+GERMAN_SLIPS = (
+    ("Erstelle&lt;strong&gt;neue", "Erstelle &lt;strong&gt;neue"),
+    ("%3MiB&lt;/strong&gt;ändern", "%3MiB&lt;/strong&gt; ändern"),
+)
+
+
 # KPMcore 26.12 calls the file system "Btrfs", in the language of the
 # installer, where it said "btrfs" before. Calamares 3.4.2 looks its settings
 # up by that name, finds nothing and formats ext4 instead, also when the user
@@ -1103,6 +1130,54 @@ FS_REAL_OLD = "QString fsRealName = FileSystem::nameForType( t, fsLanguage );"
 FS_REAL_NEW = "QString fsRealName = FileSystem::untranslatedNameForType( t );"
 FS_STORED_OLD = 'return FileSystem::nameForType( t, { QStringLiteral( "C" ) } );'
 FS_STORED_NEW = "return FileSystem::untranslatedNameForType( t );"
+
+# mkfs.btrfs 7.3 clears the start of the partition and then discards it. The
+# discard throws the cleared pages away, and a disk that ignores it (QEMU,
+# some SSDs) gives the old content back. A former ext4 header then lies next
+# to the new btrfs, blkid names no UUID for two file systems, and the boot
+# entry says root=UUID= . Remove what is not the new file system.
+WIPE_HELPER_OLD = "using Calamares::Partition::userVisibleFS;\n"
+WIPE_HELPER_NEW = """using Calamares::Partition::userVisibleFS;
+
+namespace
+{
+struct CreateAndClean
+{
+    Partition* partition;
+
+    Calamares::JobResult operator()( NewOperation&& operation, const QString& failureMessage ) const
+    {
+        auto result = KPMHelpers::execute( operation, failureMessage );
+        if ( !result )
+        {
+            return result;
+        }
+        QString keep;
+        switch ( partition->fileSystem().type() )
+        {
+        case FileSystem::Type::Btrfs:
+            keep = QStringLiteral( "nobtrfs" );
+            break;
+        case FileSystem::Type::Ext4:
+            keep = QStringLiteral( "noext4" );
+            break;
+        default:
+            return result;
+        }
+        const auto wipe = Calamares::System::instance()->runCommand(
+            { "wipefs", "--all", "--force", "--types", keep, partition->partitionPath() },
+            std::chrono::seconds( 30 ) );
+        if ( wipe.getExitCode() != 0 )
+        {
+            return Calamares::JobResult::error( failureMessage, wipe.getOutput() );
+        }
+        return result;
+    }
+};
+}  // namespace
+"""
+WIPE_CALL_OLD = "    return KPMHelpers::execute(\n        NewOperation( *m_device, m_partition ),"
+WIPE_CALL_NEW = "    return CreateAndClean { m_partition }(\n        NewOperation( *m_device, m_partition ),"
 
 
 def patch_encrypt(path: Path, old: str, new: str, label: str) -> None:
@@ -1140,6 +1215,7 @@ def main() -> int:
     encrypt = src / "modules" / "partition" / "gui" / "EncryptWidget.cpp"
     part_utils = src / "modules" / "partition" / "core" / "PartUtils.cpp"
     stored_fs = src / "libcalamares" / "partition" / "FileSystem.cpp"
+    create = src / "modules" / "partition" / "jobs" / "CreatePartitionJob.cpp"
     finished = src / "modules" / "finished" / "FinishedPage.cpp"
     finished_h = src / "modules" / "finished" / "FinishedPage.h"
     users = src / "modules" / "users" / "UsersViewStep.cpp"
@@ -1206,6 +1282,8 @@ def main() -> int:
     patch(labels, PARTITION_LABELS_OLD, PARTITION_LABELS_NEW, "partition legend palette text")
     patch_encrypt(choice, ENCRYPT_SWAP_OLD, ENCRYPT_SWAP_NEW, "no swap partition with encryption")
     patch_encrypt(encrypt, ENCRYPT_INC_OLD, ENCRYPT_INC_NEW, "EncryptWidget includes")
+    patch_encrypt(choice, ENCRYPT_PLACE_OLD, ENCRYPT_PLACE_NEW, "encryption box next to the disk options")
+    patch_encrypt(encrypt, ENCRYPT_HEIGHT_OLD, ENCRYPT_HEIGHT_NEW, "room for the disk password")
     patch_encrypt(encrypt, ENCRYPT_LENGTH_OLD, ENCRYPT_LENGTH_NEW, "shortest disk password")
     patch_encrypt(encrypt, ENCRYPT_SHORT_OLD, ENCRYPT_SHORT_NEW, "disk password too short")
     patch_encrypt(encrypt, ENCRYPT_HINT_OLD, ENCRYPT_HINT_NEW, "disk password length hint")
@@ -1214,8 +1292,11 @@ def main() -> int:
     patch(part_utils, FS_COMPARE_OLD, FS_COMPARE_NEW, "file system setting in any case")
     patch(part_utils, FS_REAL_OLD, FS_REAL_NEW, "file system setting stored untranslated")
     patch(stored_fs, FS_STORED_OLD, FS_STORED_NEW, "untranslated file system for the later jobs")
+    patch(create, WIPE_HELPER_OLD, WIPE_HELPER_NEW, "clean-up after a new file system")
+    patch(create, WIPE_CALL_OLD, WIPE_CALL_NEW, "no old file system next to the new one")
     patch(users, USERS_NAME_OLD, USERS_NAME_NEW, "Users step prettyName")
     patch(users_cfg, USERS_CFG_OLD, USERS_CFG_NEW, "unattended user presets")
+    fix_german(top / "lang" / "calamares_de.ts")
     apply_ts_strings(top / "lang", data.get("strings") or {})
     return 0
 

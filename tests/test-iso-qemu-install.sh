@@ -145,7 +145,9 @@ wait_serial() {
 
 log "1/2 unattended install (at most ${INSTALL_SEC}s)"
 rm -f "${SERIAL:?}"
-"$QEMU" --headless --reset-disk --unattended "${iso_args[@]}" "${crypt_args[@]}" &
+# A disk that had Linux before: v0.9.17 passed on an empty one and did not
+# start on a used one.
+"$QEMU" --headless --used-disk --unattended "${iso_args[@]}" "${crypt_args[@]}" &
 qpid=$!
 wait_serial "$INSTALL_SEC" "late install finished" "calamares-late: ERROR" "install"
 # Calamares still unmounts the target after its last script.

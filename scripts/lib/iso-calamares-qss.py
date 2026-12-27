@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 # Write Calamares branding stylesheet.qss from tokens.json.
 # Called by iso-build.sh — do not hand-edit hex in the template.
-import json, sys
+import json, os, sys
 path, dest = sys.argv[1], sys.argv[2]
+# Where the style sheet lies when Calamares reads it; url() needs a full path.
+live = sys.argv[3] if len(sys.argv) > 3 else "/etc/calamares/branding/modern"
 data = json.load(open(path))
 c = data.get("color") or {}
 def hx(key, fallback):
@@ -380,5 +382,53 @@ QListWidget#wifiList QPushButton#networkRowDisconnect {{
     min-height: 24px;
 }}
 {states("#finishedRestart", primary, on_primary)}
+/* Without these the boxes are drawn in the window's own dark color. */
+QCheckBox {{
+    spacing: 10px;
+}}
+QCheckBox::indicator, QListView::indicator, QRadioButton::indicator {{
+    width: 16px;
+    height: 16px;
+    border: 2px solid {on_variant};
+    border-radius: 4px;
+    background-color: transparent;
+}}
+QRadioButton::indicator {{
+    border-radius: 10px;
+}}
+QCheckBox::indicator:hover, QListView::indicator:hover, QRadioButton::indicator:hover {{
+    border-color: {on_surface};
+}}
+QCheckBox::indicator:checked, QListView::indicator:checked {{
+    border-color: {primary};
+    background-color: {primary};
+    image: url("{live}/check.svg");
+}}
+QRadioButton::indicator:checked {{
+    border: 6px solid {primary};
+    width: 8px;
+    height: 8px;
+    background-color: {on_primary};
+}}
+QCheckBox::indicator:disabled, QListView::indicator:disabled, QRadioButton::indicator:disabled {{
+    border-color: {outline};
+}}
+#modernPrograms::item {{
+    padding: 6px 4px;
+}}
+/* One line: the box, two passwords and the state icon. */
+EncryptWidget QLineEdit {{
+    margin: 0;
+}}
+EncryptWidget QLabel {{
+    padding: 0;
+    max-height: 28px;
+}}
 """
+check = (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">'
+    f'<path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="{on_primary}" stroke-width="2"'
+    ' stroke-linecap="round" stroke-linejoin="round"/></svg>\n'
+)
+open(os.path.join(os.path.dirname(os.path.abspath(dest)), "check.svg"), "w").write(check)
 open(dest, "w").write(qss)

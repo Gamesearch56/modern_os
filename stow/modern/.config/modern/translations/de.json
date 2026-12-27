@@ -1639,7 +1639,7 @@
     "crashed": "Battle.net wurde direkt nach dem Start beendet. Details stehen in %s."
   },
   "bootSplash": {
-    "unlock": "Passwort für die Festplatte eingeben"
+    "unlock": "Festplatten-Passwort eingeben"
   },
   "bugReport": {
     "title": "Problem melden",
@@ -2446,7 +2446,7 @@
       "desktop": "Desktop",
       "desktopHint": "Die Sitzung, Ton und Netzwerk.",
       "nvidia": "NVIDIA-Treiber",
-      "nvidiaHint": "Proprietärer Treiber. Eine NVIDIA-Grafikkarte braucht ihn. Er wird während der Installation heruntergeladen.",
+      "nvidiaHint": "Proprietärer Treiber. Eine NVIDIA-Grafikkarte braucht ihn.",
       "steam": "Steam",
       "steamHint": "Spiele-Shop.",
       "battlenet": "Battle.net",

@@ -88,7 +88,7 @@
     { "context": "ModernAppsPage", "source": "NVIDIA driver", "key": "installer.apps.nvidia" },
     {
       "context": "ModernAppsPage",
-      "source": "Proprietary driver. An NVIDIA graphics card needs this. It is downloaded during installation.",
+      "source": "Proprietary driver. An NVIDIA graphics card needs this.",
       "key": "installer.apps.nvidiaHint"
     },
     { "context": "ModernAppsPage", "source": "Steam", "key": "installer.apps.steam" },

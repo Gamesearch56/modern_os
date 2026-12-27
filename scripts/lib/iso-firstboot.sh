@@ -47,6 +47,12 @@ on_crypt() {
 }
 # subvolume PATH NAME: the installer's default gives snapshots their base.
 subvolume() { [ "$(findmnt -no FSTYPE,FSROOT "$1" | tr -s ' ')" = "btrfs /$2" ]; }
+# What an older system left behind makes blkid name no UUID at all.
+one_filesystem() {
+    local dev
+    dev="$(findmnt -no SOURCE /)"
+    [ "$(wipefs --noheadings --output TYPE "${dev%%[*}" | sort -u | wc -l)" -eq 1 ]
+}
 no_live_rests() { [ ! -e "$SYS/etc/calamares" ] && ! id liveuser; }
 
 say "started on $(uname -r), root is $(findmnt -no FSTYPE / 2>/dev/null)"
@@ -58,6 +64,7 @@ check "root is btrfs, on @" subvolume / @
 check "home is on @home" subvolume /home @home
 check "snapshots are on @snapshots" subvolume /.snapshots @snapshots
 [ -n "$(swapon --noheadings --show 2>/dev/null)" ] || say "WARN no swap is active"
+check "the root partition holds one file system" one_filesystem
 check "nothing of the live system is left" no_live_rests
 check "firewall is on" grep -q '^ENABLED=yes' "$SYS/etc/ufw/ufw.conf"
 

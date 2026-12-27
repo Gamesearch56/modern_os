@@ -950,4 +950,49 @@ else
 fi
 rm -rf "$sudodir"
 
+# A boot entry without the root disk's UUID (an old file system next to the
+# new one) stops in the emergency shell: the installer has to fail instead.
+entry="$(mktemp -d)"
+mkdir -p "$entry/loader/entries"
+names_root() {
+    printf 'title ModernOS\noptions quiet rw %s\n' "$1" >"$entry/loader/entries/modern.conf"
+    bash -c "$(sed -n '/^boot_entries_name_root() {/,/^}/p' "$ROOT/iso/airootfs/usr/lib/modern/calamares-late.sh")
+boot_entries_name_root '$entry'"
+}
+if names_root 'root=UUID=6863e396-6945-46fd-921f-807854720340 splash' && names_root 'root=/dev/mapper/luks-1' \
+    && ! names_root 'rootflags=subvol=/@ root=UUID= systemd.machine_id=1' && ! names_root 'root=UUID='; then
+    ok "an install whose boot entry names no disk fails"
+else
+    err "boot_entries_name_root misses an empty root=UUID="
+fi
+rm -rf "${entry:?}"
+
+# A short outage while the packages come in: the step tries again, and
+# gives up with the reason after the last try.
+retry="$(mktemp -d)"
+mkdir -p "$retry/repo/install"
+cat >"$retry/run.sh" <<STUB
+log() { echo "\$*"; }; _emit() { echo "\$1"; }; die() { echo "\$1"; exit 1; }
+for f in ensure_dns ensure_nss probe_dns ensure_pacman_db ensure_pipewire_jack ensure_pts \\
+    overlay_pin_ge_proton overlay_pin_kernel_boot overlay_pin_install_native overlay_pin_aur_names \\
+    pin_resolver unpin_resolver ensure_provision_units report_portal restore_installer_edits pacman; do
+    eval "\$f() { :; }"
+done
+as_user() { echo x >>"$retry/tries"; echo "error: mirror"; [ "\$(wc -l <"$retry/tries")" -ge "\$NEED" ]; }
+REPO="$retry/repo"; USERNAME=t; MODERN_LATE_TEST=1; MODERN_LATE_RETRY_WAIT=0
+$(sed -n '/^phase_desktop() {$/,/^}$/p' "$LATE")
+phase_desktop
+STUB
+: >"$retry/tries"
+second="$(NEED=2 bash "$retry/run.sh" 2>&1)" && tries2="$(wc -l <"$retry/tries")" || tries2=failed
+: >"$retry/tries"
+if [ "$tries2" = 2 ] && grep -q 'desktop install finished' <<<"$second" && grep -q 'error: mirror' <<<"$second" \
+    && ! never="$(NEED=9 bash "$retry/run.sh" 2>&1)" && [ "$(wc -l <"$retry/tries")" -eq 3 ] \
+    && [ "$(tail -n 1 <<<"$never")" = "error: mirror" ]; then
+    ok "a short outage does not end the installation"
+else
+    err "phase_desktop must try install.sh three times and end with its output ($tries2): $second"
+fi
+rm -rf "${retry:?}"
+
 [ "$FAIL" -eq 0 ]

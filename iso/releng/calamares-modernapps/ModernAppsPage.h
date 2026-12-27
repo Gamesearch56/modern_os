@@ -3,6 +3,7 @@
 
 #include <QWidget>
 
+class QLabel;
 class QListWidget;
 
 class ModernAppsPage : public QWidget
@@ -14,9 +15,11 @@ public:
 
     // Writes the package names the next step should remove.
     void save() const;
+    void retranslate();
 
 private:
-    void addRow( const QString& package, const QString& title, const QString& detail, bool required, bool checked );
+    void addRow( const QString& package, bool required, bool checked );
+    QLabel* m_intro = nullptr;
     QListWidget* m_list;
 };
 

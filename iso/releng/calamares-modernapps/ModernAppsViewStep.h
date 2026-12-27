@@ -22,6 +22,7 @@ public:
     bool isAtBeginning() const override;
     bool isAtEnd() const override;
     Calamares::JobList jobs() const override;
+    void onActivate() override;
     void onLeave() override;
 
 private:

@@ -62,6 +62,12 @@ ModernAppsViewStep::jobs() const
 }
 
 void
+ModernAppsViewStep::onActivate()
+{
+    m_widget->retranslate();
+}
+
+void
 ModernAppsViewStep::onLeave()
 {
     m_widget->save();
