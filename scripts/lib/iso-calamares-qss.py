@@ -424,6 +424,20 @@ EncryptWidget QLabel {{
     padding: 0;
     max-height: 28px;
 }}
+/* The marks behind the fields of the user page, like the one above. The
+   padding every QLabel gets left 10 of their 24 pixels. The bottom margin
+   is the one the fields have, so both sit on one line. */
+#labelFullName, #labelUsername, #labelHostname, #labelUserPassword, #labelRootPassword {{
+    padding: 0;
+    margin: 0 0 8px 12px;
+    min-width: 28px;
+    max-width: 28px;
+    min-height: 28px;
+    max-height: 28px;
+}}
+#labelFullNameError, #labelUsernameError, #labelHostnameError, #labelUserPasswordError, #labelRootPasswordError {{
+    padding: 0 0 8px 6px;
+}}
 """
 check = (
     '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">'

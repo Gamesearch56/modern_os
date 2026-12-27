@@ -381,10 +381,12 @@ printf '{"color":{}}' >"$qss_dir/tokens.json"
 if python3 "$QSS" "$qss_dir/tokens.json" "$qss_dir/stylesheet.qss" \
     && grep -q '^QCheckBox::indicator, QListView::indicator' "$qss_dir/stylesheet.qss" \
     && grep -Fq 'url("/etc/calamares/branding/modern/check.svg")' "$qss_dir/stylesheet.qss" \
+    && grep -A6 '^#labelFullName, #labelUsername, #labelHostname, #labelUserPassword' "$qss_dir/stylesheet.qss" \
+        | grep -q 'padding: 0;' \
     && python3 -c 'import sys, xml.dom.minidom as x; x.parse(sys.argv[1])' "$qss_dir/check.svg"; then
     ok "check boxes in the installer have a border and a tick"
 else
-    err "iso-calamares-qss.py must draw check boxes; without it they vanish on the dark page"
+    err "iso-calamares-qss.py must draw check boxes and keep the marks on the user page unpadded"
 fi
 rm -rf "${qss_dir:?}"
 
