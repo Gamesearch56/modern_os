@@ -1064,7 +1064,9 @@ ENCRYPT_INC_OLD = """#include "utils/Retranslator.h"
 constexpr int ZFS_MIN_LENGTH = 8;"""
 ENCRYPT_INC_NEW = """#include "utils/Retranslator.h"
 
+#include <QCoreApplication>
 #include <QFile>
+#include <QLabel>
 #include <QTimer>
 
 constexpr int ZFS_MIN_LENGTH = 8;
@@ -1109,6 +1111,50 @@ ENCRYPT_PLACE_NEW = """    m_itemsLayout->addSpacing( Calamares::defaultFontHeig
 # lose their lower half.
 ENCRYPT_HEIGHT_OLD = "setFixedHeight( m_ui->m_passphraseLineEdit->height() );"
 ENCRYPT_HEIGHT_NEW = "setFixedHeight( qMax( m_ui->m_passphraseLineEdit->height(), 48 ) );"
+
+# Say what is wrong next to the mark, as the user page does. Upstream only has
+# a tooltip on the mark. The label also takes the place of the spacer, which
+# kept the mark a third of the window away from the fields. Both texts are
+# the ones of the user page, so every language has them.
+ENCRYPT_ROW_OLD = """    updateState();
+
+    CALAMARES_RETRANSLATE_SLOT( &EncryptWidget::retranslate );"""
+ENCRYPT_ROW_NEW = """    auto* message = new QLabel( this );
+    message->setObjectName( QStringLiteral( "encryptMessage" ) );
+    message->setSizePolicy( QSizePolicy::Expanding, QSizePolicy::Preferred );
+    m_ui->horizontalLayout->removeItem( m_ui->horizontalSpacer );
+    m_ui->horizontalLayout->insertSpacing( m_ui->horizontalLayout->indexOf( m_ui->m_iconLabel ), 6 );
+    m_ui->horizontalLayout->addWidget( message );
+
+    updateState();
+
+    CALAMARES_RETRANSLATE_SLOT( &EncryptWidget::retranslate );"""
+ENCRYPT_SAY_OLD = "    Encryption newState = state();\n"
+ENCRYPT_SAY_NEW = """    if ( auto* message = findChild< QLabel* >( QStringLiteral( "encryptMessage" ) ) )
+    {
+        const QString password = m_ui->m_passphraseLineEdit->text();
+        const int shortest = m_filesystem == FileSystem::Zfs ? ZFS_MIN_LENGTH : PASS_MIN_LENGTH;
+        QString problem;
+        if ( m_ui->m_passphraseLineEdit->isVisible() )
+        {
+            if ( password.length() < shortest )
+            {
+                problem = QCoreApplication::translate( "PWQ", "Password is too short" );
+            }
+            else if ( password != m_ui->m_confirmLineEdit->text() )
+            {
+                problem = QCoreApplication::translate( "Config", "Your passwords do not match!" );
+            }
+        }
+        if ( !problem.isEmpty() )
+        {
+            applyPixmap( m_ui->m_iconLabel, Calamares::StatusError );
+        }
+        message->setText( problem );
+    }
+
+    Encryption newState = state();
+"""
 
 # Slips in the German texts of Calamares; they may be fixed there one day.
 GERMAN_SLIPS = (
@@ -1287,6 +1333,8 @@ def main() -> int:
     patch_encrypt(encrypt, ENCRYPT_LENGTH_OLD, ENCRYPT_LENGTH_NEW, "shortest disk password")
     patch_encrypt(encrypt, ENCRYPT_SHORT_OLD, ENCRYPT_SHORT_NEW, "disk password too short")
     patch_encrypt(encrypt, ENCRYPT_HINT_OLD, ENCRYPT_HINT_NEW, "disk password length hint")
+    patch_encrypt(encrypt, ENCRYPT_ROW_OLD, ENCRYPT_ROW_NEW, "place for the disk password message")
+    patch_encrypt(encrypt, ENCRYPT_SAY_OLD, ENCRYPT_SAY_NEW, "disk password message")
     patch_encrypt(encrypt, ENCRYPT_TEST_OLD, ENCRYPT_TEST_NEW, "unattended disk password")
     patch(part_utils, FS_LOOKUP_OLD, FS_LOOKUP_NEW, "file system setting by untranslated name")
     patch(part_utils, FS_COMPARE_OLD, FS_COMPARE_NEW, "file system setting in any case")

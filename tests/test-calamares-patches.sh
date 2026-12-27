@@ -78,7 +78,8 @@ def wrap(old: str) -> str:
 (src / "libcalamares/partition/FileSystem.cpp").write_text(wrap(mod.FS_STORED_OLD), encoding="utf-8")
 (src / "modules/partition/gui/EncryptWidget.cpp").write_text(
     wrap(mod.ENCRYPT_INC_OLD) + wrap(mod.ENCRYPT_TEST_OLD) + wrap(mod.ENCRYPT_LENGTH_OLD)
-    + wrap(mod.ENCRYPT_SHORT_OLD) + wrap(mod.ENCRYPT_HINT_OLD) + wrap(mod.ENCRYPT_HEIGHT_OLD), encoding="utf-8"
+    + wrap(mod.ENCRYPT_SHORT_OLD) + wrap(mod.ENCRYPT_HINT_OLD) + wrap(mod.ENCRYPT_HEIGHT_OLD)
+    + wrap(mod.ENCRYPT_ROW_OLD) + wrap(mod.ENCRYPT_SAY_OLD), encoding="utf-8"
 )
 (src / "modules/finished/FinishedPage.h").write_text(
     wrap(mod.FINISHED_H_FWD_OLD) + wrap(mod.FINISHED_H_OLD), encoding="utf-8"
@@ -280,6 +281,7 @@ check "$src/modules/partition/gui/EncryptWidget.cpp" "text().length() >= PASS_MI
 check "$src/modules/partition/core/PartUtils.cpp" "typeForUntranslatedName( fsName )" "btrfs in partition.conf is found whatever KPMcore shows"
 absent "$src/modules/partition/core/PartUtils.cpp" "FileSystem::nameForType" "no file system setting depends on the installer's language"
 check "$src/modules/partition/gui/EncryptWidget.cpp" "m_passphraseLineEdit->height(), 48 )" "the disk password is not cut off"
+check "$src/modules/partition/gui/EncryptWidget.cpp" '"Password is too short"' "a short disk password is named in words"
 check "$src/modules/partition/gui/ChoicePage.cpp" "m_itemsLayout->addWidget( m_encryptWidget );" "the encryption box is next to the disk options"
 check "$src/modules/partition/jobs/CreatePartitionJob.cpp" "return CreateAndClean { m_partition }(" "an old file system header does not survive the new one"
 check "$src/libcalamares/partition/FileSystem.cpp" "untranslatedNameForType( t )" "mount, fstab and bootloader get the untranslated file system"

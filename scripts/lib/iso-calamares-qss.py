@@ -424,6 +424,9 @@ EncryptWidget QLabel {{
     padding: 0;
     max-height: 28px;
 }}
+EncryptWidget #encryptMessage {{
+    padding-left: 6px;
+}}
 /* The marks behind the fields of the user page, like the one above. The
    padding every QLabel gets left 10 of their 24 pixels. The bottom margin
    is the one the fields have, so both sit on one line. */
