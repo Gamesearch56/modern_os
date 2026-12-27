@@ -12,10 +12,17 @@ The ISO build (`scripts/lib/iso-aur-repo.sh`), `install.sh` and
 `yay -Syu` leaves the packages alone inside `modern update`. The optional
 apps in the other `*.aur.txt` manifests still come from the AUR.
 
-`scripts/aur-review.sh` compares the copies with the AUR; the weekly
-workflow runs it and opens an issue with the difference. After reading it:
+Every Monday `scripts/aur-review-pr.sh` compares the copies with the AUR
+and opens a pull request into `dev` per changed recipe. Read the changed
+files: merging lets ModernOS build it, closing refuses that version. GitHub
+holds the checks of such a pull request back until **Approve workflows to
+run** is pressed. The repository has to allow it: Settings, Actions,
+General, "Allow GitHub Actions to create and approve pull requests".
 
-    scripts/aur-review.sh accept yay-bin
+By hand:
+
+    scripts/aur-review.sh                  # show what changed
+    scripts/aur-review.sh accept yay-bin   # take it over
 
 Before adding a package here, look whether Arch has it: the weekly check
 says so too (`matugen` moved to `extra` this way).

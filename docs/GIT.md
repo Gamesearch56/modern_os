@@ -220,7 +220,7 @@ merge commit**, so `main` and `dev` keep sharing history.
 | Release PR (`dev` → `main`) opened or updated | GitHub Actions `VM install` | Builds the ISO, installs it in a VM, boots it (one to three hours) | The tag |
 | `iso-release.sh vX.Y.Z` | Your machine | The same VM test on the image about to be uploaded (`--skip-vm-test` leaves it out) | The ISO upload |
 | Tag `vX.Y.Z` pushed | GitHub Actions `Release` | Tag is on `main`, then release notes | The GitHub Release |
-| Mondays, or by hand | GitHub Actions `Weekly` | `check-manifests.sh`: every manifest package still exists in the Arch repos and the AUR; `aur-review.sh`: the reviewed AUR recipes are still the current ones | Opens an issue |
+| Mondays, or by hand | GitHub Actions `Weekly` | `check-manifests.sh`: every manifest package still exists in the Arch repos and the AUR; `aur-review-pr.sh`: the reviewed AUR recipes are still the current ones | Opens an issue, or a pull request per changed recipe |
 
 Install the hooks once per clone: `cp .githooks/* .git/hooks/`.
 

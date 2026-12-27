@@ -124,4 +124,40 @@ if out="$(review check)"; then err "a changed recipe went unnoticed"; elif grep 
 review accept tool-git >/dev/null
 if review check >/dev/null && grep -q pkgver=2 "$TMP/rev/tool-git/PKGBUILD"; then ok "accept takes the new recipe over"; else err "accept did not take the recipe over"; fi
 
+
+# aur-review-pr.sh with a fake gh: a real push into a local repository.
+printf 'pkgver=3\n' >"$TMP/up/tool-git.git/PKGBUILD"
+printf '\tpkgver = 3\n' >"$TMP/up/tool-git.git/.SRCINFO"
+g "$TMP/up/tool-git.git" commit -qam 'three @someone ~~~~'
+want="aur/tool-git-$(git -C "$TMP/up/tool-git.git" rev-parse HEAD | cut -c1-12)"
+git init -q --bare "$TMP/hub.git"
+g "$TMP/rev" init -q
+g "$TMP/rev" config user.name t; g "$TMP/rev" config user.email t@t
+g "$TMP/rev" remote add origin "$TMP/hub.git"
+g "$TMP/rev" add -A; g "$TMP/rev" commit -qm base
+cat >"$TMP/bin/gh" <<'STUB'
+#!/bin/bash
+echo "gh $*" >>"$CALLS"
+case "$*" in
+    *"--state all"*) cat "$KNOWN" ;;
+    *"--state open"*) echo "4 aur/tool-git-000000000000"; echo "5 aur/tool-git-extra-000000000000" ;;
+    "pr create"*) while [ $# -gt 0 ]; do [ "$1" = --body-file ] && cp "$2" "$CALLS.body"; shift; done ;;
+esac
+STUB
+chmod +x "$TMP/bin/gh"
+export KNOWN="$TMP/known"
+propose() { AUR_REVIEWED_DIR="$TMP/rev" AUR_REVIEW_URL="file://$TMP/up" "$ROOT/scripts/aur-review-pr.sh" >"$TMP/out" 2>&1; }
+: >"$KNOWN"; : >"$CALLS"
+if propose && grep -q "^gh pr create --base dev --head $want --title build(aur): review tool-git 3 " "$CALLS" \
+    && git -C "$TMP/hub.git" show "$want:tool-git/PKGBUILD" | grep -qx 'pkgver=3' \
+    && grep -q '^gh pr close 4 ' "$CALLS" && ! grep -q '^gh pr close 5 ' "$CALLS"; then
+    ok "a changed recipe becomes a pull request and replaces the older one"
+else
+    err "no pull request: $(cat "$TMP/out" "$CALLS")"
+fi
+if [ "$(grep -c '~~~~' "$CALLS.body")" -eq 2 ]; then ok "a commit message cannot leave its box"; else err "body: $(cat "$CALLS.body")"; fi
+echo 9 >"$KNOWN"; : >"$CALLS"
+if propose && ! grep -q 'pr create' "$CALLS"; then ok "a refused version is not proposed twice"; else err "proposed again: $(cat "$TMP/out")"; fi
+if "$ROOT/scripts/check-pr-title.sh" "build(aur): review bibata-cursor-theme-bin 2.0.7"; then ok "the title passes the title check"; else err "title"; fi
+
 [ "$FAIL" -eq 0 ]

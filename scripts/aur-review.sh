@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Compare the reviewed recipes in install/aur with the AUR.
-#   aur-review.sh [check]       difference of every changed recipe; exit 1 if any
-#   aur-review.sh accept NAME   take over the AUR's recipe after reading it
+#   aur-review.sh [check [NAME]]  difference of every changed recipe; exit 1 if any
+#   aur-review.sh accept NAME     take over the AUR's recipe after reading it
 # Building and installing only ever uses install/aur (its README.md).
 set -euo pipefail
 
@@ -22,6 +22,7 @@ check() {
     local dir name old new changed=0
     for dir in "$DIR"/*/; do
         name="$(basename "$dir")"
+        [ -z "${1:-}" ] || [ "$1" = "$name" ] || continue
         old="$(cat "$dir/REVIEWED")"
         fetch "$name"
         new="$(git -C "$TMP/$name" rev-parse HEAD)"
@@ -70,7 +71,7 @@ accept() {
 }
 
 case "${1:-check}" in
-    check) check ;;
+    check) check "${2:-}" ;;
     accept) accept "${2:-}" ;;
-    *) die "usage: aur-review.sh [check | accept NAME]" ;;
+    *) die "usage: aur-review.sh [check [NAME] | accept NAME]" ;;
 esac
