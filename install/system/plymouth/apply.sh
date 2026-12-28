@@ -204,9 +204,12 @@ plymouth_apply() {
     script="$(mktemp)"
     plymouth_write_script "$root" "$repo" "$theme" "$hooks" "$script"
     if ! cmp -s "$theme/modern.plymouth" "$dest/modern.plymouth" \
-        || ! cmp -s "$script" "$dest/modern.script"; then
+        || ! cmp -s "$script" "$dest/modern.script" \
+        || ! cmp -s "$theme/ring.png" "$dest/ring.png" \
+        || ! cmp -s "$theme/dot.png" "$dest/dot.png"; then
         install -m 0644 "$theme/modern.plymouth" "$dest/modern.plymouth"
         install -m 0644 "$script" "$dest/modern.script"
+        install -m 0644 "$theme/ring.png" "$theme/dot.png" "$dest/"
         plymouth_rebuild=1
     fi
     rm -f "${script:?}"

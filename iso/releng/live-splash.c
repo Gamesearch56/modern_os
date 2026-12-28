@@ -15,6 +15,8 @@
 #include <strings.h>
 #include <time.h>
 
+#include "live-splash-word.h"
+
 #define LIMIT 90.0
 #define FRAME_MS 33
 #define DOTS 12
@@ -81,36 +83,71 @@ static bool installer_below(Window parent, int depth)
     return found;
 }
 
-// Same proportions as install/system/plymouth/modern/modern.script.
-static void draw(cairo_surface_t *surface, double phase)
+static void outline(cairo_t *cr)
 {
-    double size = fmin(160.0, width / 9.0), scale = size / 160.0;
-    double radius = 42 * scale, gap = 56 * scale;
-    cairo_text_extents_t ext;
+    const size_t end = sizeof word / sizeof *word;
+    for (size_t i = 0; i < end;) {
+        const short *p = &word[i + 1];
+        switch (word[i]) {
+        case 'M': cairo_move_to(cr, p[0], p[1]); i += 3; break;
+        case 'L': cairo_line_to(cr, p[0], p[1]); i += 3; break;
+        case 'C': cairo_curve_to(cr, p[0], p[1], p[2], p[3], p[4], p[5]); i += 7; break;
+        default: cairo_close_path(cr); i++; break;
+        }
+    }
+}
+
+// Same proportions as install/system/plymouth/modern/modern.script. The
+// word is drawn once; a frame touches only the square of the ring, because
+// the installer needs the processor more.
+static void draw(cairo_surface_t *surface, double phase, bool everything)
+{
+    double scale = fmin(160.0, width / 9.0) / 160.0, word_scale = 0.16 * scale;
+    double radius = 42 * scale, gap = 56 * scale, dot = 5.5 * scale;
+    double word_height = WORD_HEIGHT * word_scale;
+    double top = (height - (word_height + gap + radius * 2)) / 2;
+    double cx = width / 2.0, cy = top + word_height + gap + radius;
+    double reach = ceil(radius + dot + 1);
     cairo_t *cr = cairo_create(surface);
 
+    if (!everything) {
+        cairo_rectangle(cr, floor(cx - reach), floor(cy - reach), 2 * reach + 1, 2 * reach + 1);
+        cairo_clip(cr);
+    }
     cairo_push_group(cr);
     ink(cr, background, 1);
     cairo_paint(cr);
-    cairo_select_font_face(cr, "Noto Sans", CAIRO_FONT_SLANT_NORMAL, CAIRO_FONT_WEIGHT_NORMAL);
-    cairo_set_font_size(cr, size);
-    cairo_text_extents(cr, "ModernOS", &ext);
-    double top = (height - (ext.height + gap + radius * 2)) / 2;
-    ink(cr, foreground, 1);
-    cairo_move_to(cr, (width - ext.width) / 2 - ext.x_bearing, top - ext.y_bearing);
-    cairo_show_text(cr, "ModernOS");
+    if (everything) {
+        cairo_save(cr);
+        cairo_translate(cr, (width - WORD_WIDTH * word_scale) / 2, top);
+        cairo_scale(cr, word_scale, word_scale);
+        outline(cr);
+        cairo_restore(cr);
+        ink(cr, foreground, 1);
+        cairo_fill(cr);
+    }
     for (int i = 0; i < DOTS; i++) {
         double angle = phase + i * 2 * M_PI / DOTS;
         ink(cr, foreground, 0.2 + 0.8 * i / (DOTS - 1));
-        cairo_arc(cr, width / 2.0 + cos(angle) * radius,
-                  top + ext.height + gap + radius + sin(angle) * radius,
-                  5.5 * scale, 0, 2 * M_PI);
+        cairo_arc(cr, cx + cos(angle) * radius, cy + sin(angle) * radius, dot, 0, 2 * M_PI);
         cairo_fill(cr);
     }
     cairo_pop_group_to_source(cr);
     cairo_paint(cr);
     cairo_destroy(cr);
     cairo_surface_flush(surface);
+}
+
+// The window opens with the finished picture, so there is no moment with
+// the background alone.
+static void picture(Visual *visual)
+{
+    Pixmap pixmap = XCreatePixmap(dpy, root, width, height, DefaultDepth(dpy, DefaultScreen(dpy)));
+    cairo_surface_t *surface = cairo_xlib_surface_create(dpy, pixmap, visual, width, height);
+    draw(surface, 0, true);
+    cairo_surface_destroy(surface);
+    XSetWindowBackgroundPixmap(dpy, win, pixmap);
+    XFreePixmap(dpy, pixmap);
 }
 
 int main(int argc, char **argv)
@@ -129,9 +166,6 @@ int main(int argc, char **argv)
     XGetWindowAttributes(dpy, root, &at);
     width = at.width;
     height = at.height;
-    // Whatever shows between two windows is this color and not black.
-    XSetWindowBackground(dpy, root, background);
-    XClearWindow(dpy, root);
     XSelectInput(dpy, root, StructureNotifyMask | SubstructureNotifyMask);
 
     set.override_redirect = True;
@@ -140,7 +174,11 @@ int main(int argc, char **argv)
     win = XCreateWindow(dpy, root, 0, 0, width, height, 0, CopyFromParent, InputOutput,
                         CopyFromParent, CWOverrideRedirect | CWBackPixel | CWCursor, &set);
     XStoreName(dpy, win, "live-splash");
+    picture(at.visual);
     XMapRaised(dpy, win);
+    // Whatever shows between two windows is this color and not black.
+    XSetWindowBackground(dpy, root, background);
+    XClearWindow(dpy, root);
     cairo_surface_t *surface = cairo_xlib_surface_create(dpy, win, at.visual, width, height);
 
     double start = now(), looked = start;
@@ -153,13 +191,15 @@ int main(int argc, char **argv)
             if (ev.type == ConfigureNotify && ev.xconfigure.window == root) {
                 width = ev.xconfigure.width;
                 height = ev.xconfigure.height;
+                picture(at.visual);
                 XResizeWindow(dpy, win, width, height);
+                XClearWindow(dpy, win);
                 cairo_xlib_surface_set_size(surface, width, height);
             } else if (ev.type == MapNotify && ev.xmap.window != win) {
                 XRaiseWindow(dpy, win);
             }
         }
-        draw(surface, (now() - start) * 2.7);
+        draw(surface, (now() - start) * 2.7, false);
         XFlush(dpy);
         if (now() - looked > 0.1) {
             looked = now();

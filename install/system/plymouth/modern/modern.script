@@ -10,33 +10,34 @@ Window.SetBackgroundBottomColor(0.0784, 0.0706, 0.0941);
 title.image = Image.Text("ModernOS", 0.8157, 0.7373, 1.0, 1.0, "Sans 120", "center");
 title.sprite = Sprite(title.image);
 
-# Dots orbit under the word. Opacity is fixed per dot, so the bright
-# one travels with the ring. The boot font has no bullet glyph, so a
-# Latin "o" is the dot. New images each frame would leak for a long boot.
-spin_count = 12;
-spin_radius = 42;
-spin_gap = 56;
-spin_phase = 0;
-for (i = 0; i < spin_count; i++)
-  {
-    dots[i].image = Image.Text("o", 0.8157, 0.7373, 1.0, 1.0, "Sans 22", "center");
-    dots[i].sprite = Sprite(dots[i].image);
-  }
+# A ring of dots turns under the word, the same one as in the installer's
+# splash (iso/releng/live-splash.c). ring.png is one round of it. Turned
+# copies are kept: new images each frame would leak for a long boot. A
+# missing picture leaves NULL, then there is only the word.
+ring_steps = 120;
+ring_size = 104;
+ring_gap = 46;
+ring_at = 0;
+ring_shown = 1;
+ring_turned[0] = Image("ring.png");
+if (ring_turned[0])
+  ring.sprite = Sprite(ring_turned[0]);
 
 fun refresh_callback()
   {
-    spin_phase = spin_phase + 0.09;
     cx = Window.GetX() + Window.GetWidth() / 2;
-    top = Window.GetY() + Window.GetHeight() / 2 - (title.image.GetHeight() + spin_gap + spin_radius * 2) / 2;
+    top = Window.GetY() + Window.GetHeight() / 2 - (title.image.GetHeight() + ring_gap + ring_size) / 2;
     title.sprite.SetX(cx - title.image.GetWidth() / 2);
     title.sprite.SetY(top);
-    sy = top + title.image.GetHeight() + spin_gap + spin_radius;
-    for (i = 0; i < spin_count; i++)
+    if (ring_turned[0])
       {
-        ang = spin_phase + i * (2 * Math.Pi / spin_count);
-        dots[i].sprite.SetX(cx + Math.Cos(ang) * spin_radius - dots[i].image.GetWidth() / 2);
-        dots[i].sprite.SetY(sy + Math.Sin(ang) * spin_radius - dots[i].image.GetHeight() / 2);
-        dots[i].sprite.SetOpacity(0.2 + 0.8 * i / (spin_count - 1));
+        global.ring_at = (ring_at + 1) % ring_steps;
+        if (!ring_turned[ring_at])
+          global.ring_turned[ring_at] = ring_turned[0].Rotate(ring_at * 2 * Math.Pi / ring_steps);
+        ring.sprite.SetImage(ring_turned[ring_at]);
+        ring.sprite.SetX(cx - ring_size / 2);
+        ring.sprite.SetY(top + title.image.GetHeight() + ring_gap);
+        ring.sprite.SetOpacity(ring_shown);
       }
   }
 

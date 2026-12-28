@@ -60,6 +60,13 @@ Path("/usr/share/i18n/SUPPORTED").write_text("\n".join(supported) + "\n", encodi
 Path("/etc/locale.gen").write_text("\n".join(defaults) + "\n", encoding="utf-8")
 PY
 
+# See customize_airootfs.sh. Before greetd, because the splash is the first
+# thing after it and the installer the second.
+if [ -f /usr/lib/modern/live-fontcache.tar ]; then
+    install -d -m 0755 /var/cache/fontconfig
+    tar -C /var/cache/fontconfig -xf /usr/lib/modern/live-fontcache.tar || true
+fi
+
 install -d -m 0755 /home/liveuser/.config/hypr /root/.config/hypr
 ln -sfn /etc/modern/live-hyprland.lua /home/liveuser/.config/hypr/hyprland.lua
 ln -sfn /etc/modern/live-hyprland.lua /root/.config/hypr/hyprland.lua
