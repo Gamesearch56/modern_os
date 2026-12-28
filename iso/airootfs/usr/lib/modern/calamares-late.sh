@@ -775,17 +775,23 @@ LIVE_ONLY_PATHS=(
     etc/NetworkManager/conf.d/wifi-backend.conf
     etc/systemd/system/greetd.service.wants/modern-live-i18n.service
     etc/systemd/system/greetd.service.wants/modern-live-setup.service
+    etc/systemd/system/greetd.service.wants/modern-live-wifi.service
     usr/lib/systemd/system/modern-live-i18n.service
     usr/lib/systemd/system/modern-live-setup.service
+    usr/lib/systemd/system/modern-live-wifi.service
     usr/lib/modern/live-calamares.sh
+    usr/lib/modern/live-choices.sh
     usr/lib/modern/live-encrypt.sh
     usr/lib/modern/live-i18n.sh
     usr/lib/modern/live-session.sh
+    usr/lib/modern/live-fontcache.tar
     usr/lib/modern/live-setup.sh
+    usr/lib/modern/live-splash
     usr/lib/modern/live-xdg-open.sh
     usr/lib/modern/live-xkb-filter.py
     usr/lib/modern/live-xkb.sh
     usr/lib/modern/live-xkb-cage.so
+    usr/lib/modern/live-wifi.sh
     usr/lib/modern/live-wifi-sim.sh
     usr/lib/modern/live-wifi-wl.sh
     usr/lib/modern/live-wifi-up.sh
@@ -798,6 +804,29 @@ LIVE_ONLY_PATHS=(
     etc/polkit-1/rules.d/49-modern-liveuser.rules
     root/.automated_script.sh
     root/.zlogin
+    # From Arch's own live profile, which iso-build.sh starts from. The
+    # journal was kept in memory only, so nothing was left of a boot that
+    # went wrong; the lid and the sleep key did nothing at the login
+    # screen; root could sign in over SSH; mDNS ran twice next to Avahi.
+    # install/lib/live-leftovers.sh has the same list for computers that
+    # were installed before.
+    etc/systemd/journald.conf.d/volatile-storage.conf
+    etc/systemd/logind.conf.d/do-not-suspend.conf
+    etc/ssh/sshd_config.d/10-archiso.conf
+    etc/systemd/resolved.conf.d/archiso.conf
+    etc/systemd/networkd.conf.d/ipv6-privacy-extensions.conf
+    etc/systemd/system/systemd-networkd-wait-online.service.d/wait-for-only-one-interface.conf
+    etc/systemd/system/dbus-org.freedesktop.network1.service
+    etc/systemd/system/sysinit.target.wants/systemd-time-wait-sync.service
+    etc/systemd/system/sound.target.wants/livecd-alsa-unmuter.service
+    etc/pacman.d/hooks/uncomment-mirrors.hook
+    etc/pacman.d/hooks/zzzz99-remove-custom-hooks-from-airootfs.hook
+    etc/motd
+    root/.gnupg/scdaemon.conf
+    usr/local/bin/Installation_guide
+    usr/local/bin/choose-mirror
+    usr/local/bin/livecd-sound
+    usr/local/share/livecd-sound/asound.conf.in
 )
 
 strip_live() {
@@ -806,6 +835,9 @@ strip_live() {
     for p in "${LIVE_ONLY_PATHS[@]}"; do
         rm -f "$root/$p"
     done
+    # journald writes to the disk only when this folder exists.
+    install -d -m 2755 "$root/var/log/journal"
+    chgrp systemd-journal "$root/var/log/journal" 2>/dev/null || true
     dest="$root/etc/mkinitcpio.d/linux-zen.preset"
     install -d -m 0755 "$(dirname "$dest")"
     cat >"$dest" <<'EOF'
@@ -932,7 +964,10 @@ phase_biosboot() {
         btrfs property set "$boot" compression none >/dev/null 2>&1 || true
     fi
     rm -f "$boot/vmlinuz-linux-zen" "$boot/initramfs-linux-zen.img" "$boot/initramfs-linux-zen-fallback.img"
-    install -D -m 0644 "$root/usr/lib/modules/$kver/vmlinuz" "$boot/vmlinuz-linux-zen"
+    # cat, not install: that shares the compressed blocks of the original.
+    # Linux used to refuse this for a +C file, newer kernels allow it.
+    cat "$root/usr/lib/modules/$kver/vmlinuz" >"$boot/vmlinuz-linux-zen"
+    chmod 0644 "$boot/vmlinuz-linux-zen"
     # Kernel updates run `mkinitcpio -p linux-zen`. With no ALL_kver the
     # image is skipped and the previous kernel boots without its modules.
     local preset="$root/etc/mkinitcpio.d/linux-zen.preset"
@@ -1136,6 +1171,30 @@ boot_entries_name_root() {
     ! grep -Eqs '^options.*[[:space:]]root=(UUID=)?([[:space:]]|$)' "$1"/loader/entries/*.conf
 }
 
+# The user step offers automatic login. Calamares leaves the account in the
+# group from users.conf and nothing else. The switch in Settings has to show
+# the same, so config.json gets it too.
+apply_autologin() {
+    local group=autologin cfg tmp
+    getent group "$group" 2>/dev/null | cut -d: -f4 | tr ',' '\n' | grep -qxF "$USERNAME" || return 0
+    if ! bash "$REPO/scripts/autologin-apply.sh" enable "$USERNAME"; then
+        log "WARN: automatic login could not be set up; Settings > Users can do it later"
+        return 0
+    fi
+    cfg="$(getent passwd "$USERNAME" | cut -d: -f6)/.config/modern/config.json"
+    tmp="$(mktemp)"
+    if jq '.general.autologin = true' "$cfg" >"$tmp" 2>/dev/null; then
+        # Into the file, so owner and mode stay.
+        cat "$tmp" >"$cfg"
+    else
+        log "WARN: no $cfg to note automatic login in"
+    fi
+    rm -f "$tmp"
+    gpasswd -d "$USERNAME" "$group" >/dev/null 2>&1 || true
+    groupdel "$group" >/dev/null 2>&1 || true
+    log "$USERNAME is signed in automatically"
+}
+
 phase_provision() {
     # -f, not -x: the bundle arrives mode-stripped and this runs via bash.
     [ -f "$REPO/install/system/provision-iso.sh" ] || die "clone phase did not leave provision-iso.sh"
@@ -1156,6 +1215,7 @@ phase_provision() {
     mask_iwd
     restore_boot_dns
     install_image_seat
+    apply_autologin
     boot_entries_name_root "${MODERN_LATE_BOOT:-/boot}" \
         || die "the boot entry names no root disk; the installed system would not start"
     log "late install finished for $USERNAME at $PIN"

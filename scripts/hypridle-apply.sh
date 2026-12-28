@@ -105,13 +105,13 @@ trap 'rm -f -- "$tmp"' EXIT
         "general {" \
         "    lock_cmd = qs -c modern ipc call session lock" \
         "    before_sleep_cmd = qs -c modern ipc call session lock" \
-        "    after_sleep_cmd = hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'" \
+        "    after_sleep_cmd = hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'; qs -c modern ipc call session screensOn" \
         "    ignore_dbus_inhibit = false" \
         "    inhibit_sleep = 3" \
         "}"
     append_listener "$dim" "${BRIGHT} dim" "${BRIGHT} undim"
     append_listener "$off" \
-        "hyprctl dispatch 'hl.dsp.dpms({ action = \"off\" })'" \
+        "hyprctl dispatch 'hl.dsp.dpms({ action = \"off\" })'; qs -c modern ipc call session screensOff" \
         "hyprctl dispatch 'hl.dsp.dpms({ action = \"on\" })'"
     append_listener "$lock" "qs -c modern ipc call session lock"
     append_listener "$suspend" "systemctl suspend"
@@ -156,5 +156,11 @@ mkdir -p "$LOCK_DIR"
         exit 0
     fi
     pkill -x hypridle 2>/dev/null || true
+    # Two at once: the new one finds org.freedesktop.ScreenSaver taken and
+    # then ignores every video and game for the rest of the session.
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        pgrep -x hypridle >/dev/null 2>&1 || break
+        sleep 0.1
+    done
     start_hypridle
 } 8>"$LOCK_DIR/modern-hypridle-apply.lock"

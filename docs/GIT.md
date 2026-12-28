@@ -218,7 +218,7 @@ merge commit**, so `main` and `dev` keep sharing history.
 | PR opened, updated or retitled | GitHub Actions `PR title` | `check-pr-title.sh` | The merge |
 | PR into `dev` or `main`, push to them | GitHub Actions `CI` | `lint` → `unit` and `install-dry` (below) → **CI passed** | The merge |
 | Release PR (`dev` → `main`) opened or updated | GitHub Actions `VM install` | Builds the ISO, installs it in a VM, boots it (one to three hours) | The tag |
-| `iso-release.sh vX.Y.Z` | Your machine | The same VM test on the image about to be uploaded (`--skip-vm-test` leaves it out) | The ISO upload |
+| `iso-release.sh vX.Y.Z` | Your machine | Only with `--vm-test`: the same VM test on the image about to be uploaded | The ISO upload |
 | Tag `vX.Y.Z` pushed | GitHub Actions `Release` | Tag is on `main`, then release notes | The GitHub Release |
 | Mondays, or by hand | GitHub Actions `Weekly` | `check-manifests.sh`: every manifest package still exists in the Arch repos and the AUR; `aur-review-pr.sh`: the reviewed AUR recipes are still the current ones | Opens an issue, or a pull request per changed recipe |
 
@@ -243,8 +243,11 @@ the Arch container:
 
 **VM install test** (`vm-install.yml`) runs on a PR from `dev` or a
 `hotfix/` branch into `main`. It builds the ISO from the PR in an Arch
-container, installs it unattended in QEMU, boots the result to the login
-screen and the desktop, then does the same with an encrypted disk. The
+container and installs it four times in QEMU: the defaults in English;
+German on an encrypted disk with all optional programs but Battle.net;
+an old computer without UEFI, with automatic login; ext4 with the NVIDIA driver. Each result is
+started, checked and brought to the desktop. All four run even if one
+fails. The
 image is thrown away (it is past the free artifact storage); pictures and
 the serial log stay 14 days as the `vm-install` artifact. Nested
 virtualization on GitHub's runners is not officially supported: a job that
@@ -412,6 +415,12 @@ and `SHA256SUMS.asc`, compares GitHub's SHA-256 of the upload with the
 local one, and puts a Download section after the full changelog.
 Re-running is safe: a matching upload is not sent again, and the
 Download section is replaced, not added twice.
+
+When the new image is up, `scripts/iso-release-prune.sh vX.Y.Z` takes the
+download off every other release: image, sums, lists and the Download
+section. It stops if vX.Y.Z has no image. The package lists and source
+offers are promised for three years, so it saves them to
+`~/.local/share/modern/source-offers` first. `--dry-run` only lists.
 
 The asset name has no version, so one link always serves the newest
 image, for the website or anywhere else:

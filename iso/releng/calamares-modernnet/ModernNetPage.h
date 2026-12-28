@@ -21,6 +21,7 @@ public:
 
 public slots:
     void refresh();
+    QString connectionName() const;
     void scanWifi();
 
 signals:

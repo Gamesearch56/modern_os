@@ -117,6 +117,28 @@ local function forget(w)
     end
 end
 
+local function class_of(w)
+    local ok, class = pcall(function() return w.class end)
+    return ok and tostring(class or "") or ""
+end
+
+local function pid_of(w)
+    local ok, pid = pcall(function() return w.pid end)
+    pid = ok and tonumber(pid) or nil
+    return pid and pid > 1 and math.floor(pid) or nil
+end
+
+local function running(pid)
+    local f = io.open("/proc/" .. pid .. "/stat", "r")
+    if not f then
+        return false
+    end
+    local s = f:read("*a") or ""
+    f:close()
+    -- "pid (name) state": a zombie has ended.
+    return s:match("^.*%)%s+(%a)") ~= "Z"
+end
+
 -- A mail notice uses the same app id as the inbox. Closing the notice
 -- must not start a second Proton Mail while the inbox is still mapped.
 local function another_open(name, closed_addr)
@@ -260,6 +282,72 @@ local function launch_name(name)
     elseif hl.exec_cmd then
         hl.exec_cmd(cmd, rules)
     end
+end
+
+-- Proton VPN's X only hides its window; the app goes on in the tray.
+-- Started again, the running app shows that window. It is not a child of
+-- this start, so the exec rule does not catch it: it opened on the
+-- workspace in use, was moved away, and Hyprland then focused it, which
+-- opens special:background. A rule for its class places it there at once
+-- and without focus. The rule is only on meanwhile, so an app started
+-- from the launcher later still opens where the user is.
+local function return_rule(name, class)
+    if class == "" or not hl.window_rule then
+        return nil
+    end
+    local ok, rule = pcall(hl.window_rule, {
+        name = "modern-bg-return-" .. name,
+        match = { class = "^" .. class:gsub("[^%w_%-]", "\\%0") .. "$" },
+        workspace = "special:background silent",
+    })
+    return ok and rule or nil
+end
+
+local function back_state()
+    local t = _G.__modern_as_back
+    if type(t) ~= "table" then
+        t = {}
+        _G.__modern_as_back = t
+    end
+    return t
+end
+
+local function end_return(name)
+    local run = back_state()[name]
+    back_state()[name] = nil
+    if run and run.rule then
+        pcall(function() run.rule:set_enabled(false) end)
+    end
+end
+
+-- The app may also still be quitting and then not answer, so look again.
+local function bring_back(name, class, pid)
+    if back_state()[name] then
+        return
+    end
+    local run = {}
+    back_state()[name] = run
+    local function look(waits, i)
+        after(waits[i], function()
+            if back_state()[name] ~= run or shutting_down then
+                return
+            end
+            if not running(pid) then
+                end_return(name)
+                launch_name(name)
+            elseif i == 1 then
+                run.rule = return_rule(name, class)
+                note("closed " .. name .. ": still running, its window goes to the background")
+                launch_name(name)
+                look(waits, 2)
+            elseif waits[i + 1] then
+                look(waits, i + 1)
+            else
+                end_return(name)
+            end
+        end)
+    end
+    look({ 400, 3000, 10000 }, 1)
 end
 
 -- The app class often arrives after the first map event. While the
@@ -506,7 +594,14 @@ if hl.on and not _G.__modern_session_hooked then
         end
     end
     hl.on("window.open_early", traced("open_early"))
-    hl.on("window.open", traced("open"))
+    local opened = traced("open")
+    hl.on("window.open", function(w)
+        opened(w)
+        local name = desktop_for_window(w)
+        if name ~= "" and back_state()[name] then
+            end_return(name)
+        end
+    end)
     hl.on("window.class", traced("class"))
     hl.on("window.title", on_window)
     hl.on("hyprland.shutdown", function()
@@ -528,6 +623,12 @@ if hl.on and not _G.__modern_session_hooked then
             _G.__modern_as_busy = busy
         end
         if busy[name] then
+            return
+        end
+        -- The web apps share Vivaldi's process, which always goes on.
+        local pid = not direct_app[name] and pid_of(w) or nil
+        if pid and hl.timer then
+            bring_back(name, class_of(w), pid)
             return
         end
         busy[name] = true

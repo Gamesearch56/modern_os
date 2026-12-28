@@ -21,11 +21,13 @@ START="$ROOT/stow/hypr/.config/hypr/modules/autostart.lua"
 
 if grep -Fq 'Image.Text("ModernOS", 0.8157, 0.7373, 1.0, 1.0, "Sans 120", "center")' "$THEME" \
     && grep -Fq 'SetBackgroundTopColor(0.0784, 0.0706, 0.0941)' "$THEME" \
-    && grep -Fq 'Math.Cos' "$THEME" \
+    && grep -Fq 'if (ring_turned[0])' "$THEME" \
+    && grep -Fq '.Rotate(' "$THEME" \
     && grep -Fq 'SetOpacity' "$THEME" \
     && ! grep -Fq 'Image.Box' "$THEME" \
-    && ! grep -Eq '\.jpg|\.png' "$THEME"; then
-    ok "splash is a solid surface, a large title, and a spinner, with no image"
+    && [ "$(grep -oE '[a-z]+\.(png|jpg)' "$THEME" | sort -u)" = ring.png ] \
+    && [ "$(head -c 8 "$(dirname "$THEME")/ring.png" | od -An -tx1 | tr -d ' \n')" = 89504e470d0a1a0a ]; then
+    ok "splash is a solid surface, a large title, and the ring, which may be missing"
 else
     err "modern.script must stay a solid splash with no wallpaper file"
 fi
@@ -156,8 +158,10 @@ fi
 if [ -f "$TMP/usr/share/plymouth/themes/modern/modern.script" ] \
     && [ "$(readlink "$TMP/usr/share/plymouth/themes/default.plymouth")" = "modern/modern.plymouth" ] \
     && grep -q '^Theme=modern$' "$TMP/etc/plymouth/plymouthd.conf" \
+    && [ -s "$TMP/usr/share/plymouth/themes/modern/ring.png" ] \
+    && [ -s "$TMP/usr/share/plymouth/themes/modern/dot.png" ] \
     && ! find "$TMP/usr/share/plymouth/themes/modern" -name '*.jpg' | grep -q .; then
-    ok "theme install is the script only"
+    ok "theme install is the script and its two marks"
 else
     err "theme was not installed as a solid script"
 fi

@@ -40,6 +40,20 @@ else
     err "missing wrapper: $(cat "$MODERN_AUTOLOGIN_GREETD")"
 fi
 
+mkdir -p "$TMP/home" "$TMP/home2/.local/share/keyrings"
+printf keep >"$TMP/home2/.local/share/keyrings/login.keyring"
+for h in home home2; do
+    MODERN_AUTOLOGIN_HOME="$TMP/$h" MODERN_AUTOLOGIN_BACKEND=greetd "$SCRIPT" enable testdev
+done
+if [ -e "$TMP/home/.local/share/keyrings/modern-open.key.new" ] \
+    && [ ! -e "$TMP/home2/.local/share/keyrings/modern-open.key.new" ] \
+    && [ "$(cat "$TMP/home/.local/share/keyrings/default")" = login ] \
+    && [ "$(cat "$TMP/home2/.local/share/keyrings/login.keyring")" = keep ]; then
+    ok "enable starts a keyring that opens by itself and keeps an existing one"
+else
+    err "keyring seed: $(cat "$TMP"/home*/.local/share/keyrings/* 2>&1)"
+fi
+
 MODERN_AUTOLOGIN_BACKEND=greetd "$SCRIPT" enable testdev
 if grep -q '\[initial_session\]' "$MODERN_AUTOLOGIN_GREETD" \
     && grep -q 'user = "testdev"' "$MODERN_AUTOLOGIN_GREETD" \

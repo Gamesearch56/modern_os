@@ -61,6 +61,20 @@ install -D -m 0644 "$keep" "/usr/lib/modules/$kver/updates/$name"
 rm -f "$keep"
 depmod -a "$kver"
 
+# The image had no font cache, so every program of the live session opened
+# all 600 fonts as it started, the installer too. A cache is only valid
+# while the folders keep their time, and mksquashfs moves every newer time
+# to the start of the build: give them an old one first. The build also
+# empties /var/cache/fontconfig, so live-setup.sh unpacks this copy.
+find /usr/share/fonts -type d -exec touch -d '2020-01-01 00:00:00 UTC' {} +
+fc-cache -s -f
+if ! ls /var/cache/fontconfig/*.cache-* >/dev/null 2>&1; then
+    printf 'customize_airootfs: fc-cache wrote no cache\n' >&2
+    exit 1
+fi
+install -d -m 0755 /usr/lib/modern
+tar -C /var/cache/fontconfig -cf /usr/lib/modern/live-fontcache.tar .
+
 if [ -d /usr/lib/modprobe.d ]; then
     find /usr/lib/modprobe.d -name '*broadcom-wl*' -delete
 fi

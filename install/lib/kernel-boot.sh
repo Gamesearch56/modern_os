@@ -515,6 +515,32 @@ kernel_boot_restore() {
     fi
 }
 
+# Without UEFI, /boot is a folder on the compressed root, and GRUB stops
+# at a compressed kernel. The package hook copies the kernel by sharing
+# its blocks, compressed ones too, so write such a file again as a plain one.
+kernel_boot_uncompress() {
+    local boot="$1" f
+    [ -d "$boot/grub" ] && [ ! -d "$boot/loader" ] || return 0
+    command -v filefrag >/dev/null 2>&1 || return 0
+    for f in "$boot"/vmlinuz-linux-zen "$boot"/initramfs-linux-zen.img \
+        "$boot"/initramfs-linux-zen-fallback.img "$boot"/intel-ucode.img "$boot"/amd-ucode.img; do
+        [ -f "$f" ] || continue
+        filefrag -v "$f" 2>/dev/null | grep -q encoded || continue
+        rm -f -- "${f:?}.new"
+        : >"$f.new"
+        # Only an empty file takes the attribute. It also keeps it from
+        # being compressed as it is written.
+        chattr +C "$f.new" 2>/dev/null || true
+        if cat "$f" >"$f.new" && cmp -s "$f" "$f.new"; then
+            chmod --reference="$f" "$f.new"
+            mv -f -- "$f.new" "$f"
+            kernel_boot_note "stored $(basename "$f") uncompressed for GRUB"
+        else
+            rm -f -- "${f:?}.new"
+        fi
+    done
+}
+
 # Copy the installed vmlinuz over the boot menu's kernel and rebuild
 # both images for that file, not for `uname -r`.
 kernel_boot_reconcile() {
@@ -551,6 +577,7 @@ kernel_boot_reconcile() {
         rm -f -- "$dest.bak" "$boot/initramfs-linux-zen.img.bak" "$boot/initramfs-linux-zen-fallback.img.bak"
         kernel_boot_note "built the initramfs for $kver"
     fi
+    kernel_boot_uncompress "$boot"
     # GRUB reads the stable filenames itself. systemd-boot needs an
     # entry, and it must be the default or the old versioned one wins.
     if [ -d "$boot/loader" ] || { [ -z "$root" ] && [ -d /sys/firmware/efi ]; }; then

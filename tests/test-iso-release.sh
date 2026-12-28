@@ -152,7 +152,7 @@ else
 fi
 
 : >"$GH_LOG"
-if VM_BROKEN=1 "$repo/scripts/iso-release.sh" v9.9.9 --iso "$TMP/clean.iso" --no-archive 2>"$TMP/vm.err"; then
+if VM_BROKEN=1 "$repo/scripts/iso-release.sh" v9.9.9 --iso "$TMP/clean.iso" --vm-test --no-archive 2>"$TMP/vm.err"; then
     err "an image that fails the VM test was released"
 elif grep -q 'failed the VM test' "$TMP/vm.err" && grep -q "^vmtest --iso $TMP/clean.iso" "$GH_LOG" \
     && ! grep -Eq 'gh release (upload|edit)' "$GH_LOG"; then
@@ -166,12 +166,14 @@ rm -f "$NOTES"
 if "$repo/scripts/iso-release.sh" v9.9.9 --iso "$TMP/clean.iso" --no-archive 2>"$TMP/run.err" \
     && grep -q "gh release upload v9.9.9 .*/modernos-x86_64.iso .*/SHA256SUMS .*/SHA256SUMS.asc" "$GH_LOG" \
     && grep -q "GitHub's SHA-256 matches" "$TMP/run.err" \
-    && ! grep -q '^sudo' "$GH_LOG"; then
-    ok "a clean image uploads with its sums and signature and is checked against GitHub"
+    && ! grep -Eq '^(sudo|vmtest)' "$GH_LOG"; then
+    ok "a clean image uploads without a local VM test and is checked against GitHub"
 else
     err "release run: $(cat "$TMP/run.err")"
 fi
-if "$repo/scripts/iso-release.sh" v9.9.9 --iso "$TMP/clean.iso" --no-archive 2>"$TMP/rerun.err" \
+"$repo/scripts/iso-release.sh" v9.9.9 --iso "$TMP/clean.iso" --vm-test --no-archive 2>/dev/null \
+    || err "a tested image was not accepted"
+if "$repo/scripts/iso-release.sh" v9.9.9 --iso "$TMP/clean.iso" --vm-test --no-archive 2>"$TMP/rerun.err" \
     && grep -q 'GitHub already has this image' "$TMP/rerun.err" \
     && [ "$(grep -c '^vmtest' "$GH_LOG")" = 1 ] \
     && [ "$(grep -c '### Download' "$NOTES")" = 1 ]; then

@@ -9,8 +9,11 @@
 auth       required     pam_securetty.so
 auth       requisite    pam_nologin.so
 auth       include      system-local-login
-auth       optional     pam_exec.so quiet expose_authtok seteuid /usr/lib/modern/keyring-login.sh
+# success=1 skips pam_gnome_keyring when the script exits 0: the keyring
+# opens with ModernOS' own key, not with the typed password.
+auth       [success=1 default=ignore] pam_exec.so quiet expose_authtok seteuid /usr/lib/modern/keyring-login.sh
 auth       optional     pam_gnome_keyring.so
+auth       optional     pam_permit.so
 account    include      system-local-login
 session    include      system-local-login
 session    optional     pam_gnome_keyring.so auto_start

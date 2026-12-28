@@ -8,7 +8,7 @@
 # has no wired network left to download with.
 #
 # Nothing starts this on its own: iso-qemu.sh --wifi-sim sets the QEMU fw_cfg
-# key that live-setup.sh looks for, and calamares-late.sh strips the file off
+# key that live-wifi.sh looks for, and calamares-late.sh strips the file off
 # the installed disk.
 set -euo pipefail
 

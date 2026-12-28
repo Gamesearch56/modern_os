@@ -10,6 +10,7 @@ in the ISO.
 import os
 import subprocess
 import sys
+import time
 
 sys.path.insert(0, "/usr/lib/modern")
 from install_optional import add_webapps, fetch_battlenet, packages_for, wants_battlenet, webapps_for  # noqa: E402
@@ -42,6 +43,37 @@ def _nvidia_modeset(root, user):
     )
 
 
+def _pacman(root, *args, tries=3, wait=10):
+    """A mirror that is being updated is back a moment later."""
+    for attempt in range(tries):
+        if attempt:
+            time.sleep(wait)
+        if subprocess.run(["pacman", "--sysroot", root, *args]).returncode == 0:
+            return True
+    return False
+
+
+def _install(root, selected):
+    """Returns the ticked ids whose packages could not be installed."""
+    wanted = [key for key in selected if packages_for([key])]
+    if not wanted:
+        return []
+    if not _pacman(root, "-Sy", "--noconfirm"):
+        return wanted
+    install = ("-S", "--needed", "--noconfirm", "--")
+    if _pacman(root, *install, *packages_for(selected)):
+        return []
+    # One of them is the problem; the others can still be had.
+    failed = []
+    for key in sorted(wanted, key=lambda k: k != "nvidia-proprietary"):
+        names = packages_for([key])
+        if key == "steam" and "nvidia-proprietary" in selected and "nvidia-proprietary" not in failed:
+            names.append("lib32-nvidia-utils")
+        if not _pacman(root, *install, *names, tries=1):
+            failed.append(key)
+    return failed
+
+
 def run():
     import libcalamares
 
@@ -53,23 +85,24 @@ def run():
     if not root:
         return ("Could not see the installed system", "the selected programs were not downloaded")
     user = str(gs.value("username") or "")
-    pkgs = packages_for(selected)
-    if pkgs:
-        sync = subprocess.run(["pacman", "--sysroot", root, "-Sy", "--noconfirm"])
-        if sync.returncode != 0:
-            return ("Could not refresh the package lists", " ".join(pkgs))
-        proc = subprocess.run(
-            ["pacman", "--sysroot", root, "-S", "--needed", "--noconfirm", "--", *pkgs]
-        )
-        if proc.returncode != 0:
-            return ("Could not download a selected program", " ".join(pkgs))
-    failed = add_webapps(root, user, webapps_for(selected))
-    if failed:
-        return failed
+    # The desktop is complete at this point, and the steps that let it start
+    # come after this one. A program that cannot be downloaded must not stop
+    # them; the last page names it.
+    failed = _install(root, selected)
+    problem = add_webapps(root, user, webapps_for(selected))
+    if problem:
+        libcalamares.utils.warning(": ".join(problem))
+        failed += [key for key in ("proton-suite", "whatsapp") if webapps_for([key]) and key in selected]
     if wants_battlenet(selected):
-        failed = fetch_battlenet(root, user)
-        if failed:
-            return failed
-    if "nvidia-proprietary" in selected:
+        problem = fetch_battlenet(root, user)
+        if problem:
+            libcalamares.utils.warning(": ".join(problem))
+            failed.append("battlenet")
+    if "nvidia-proprietary" in selected and "nvidia-proprietary" not in failed:
         _nvidia_modeset(root, user)
+    if failed:
+        names = dict(zip(selected, _as_list(gs.value("modernappsNames")) or []))
+        missing = [str(names.get(key, key)) for key in selected if key in failed]
+        libcalamares.utils.warning("not installed: " + ", ".join(missing))
+        gs.insert("modernappsFailed", ", ".join(missing))
     return None

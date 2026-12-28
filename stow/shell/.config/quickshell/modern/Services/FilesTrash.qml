@@ -1,4 +1,5 @@
-// This user's XDG trash. Emptying it never touches another trash.
+// This user's XDG trash. Emptying it never touches another trash. What
+// belongs to another account needs the password (files-trash-admin.py).
 pragma Singleton
 
 import Quickshell
@@ -108,10 +109,34 @@ Singleton {
                 if (job.args && String(job.args[0] || "") === "move")
                     FilesPlaces.drop(job.args.slice(1));
                 FilesUndo.noteTrash(job.args, out);
+                if (info && info.left && info.left.length)
+                    root._askAdmin(info.left);
                 root.changed();
                 root.refresh();
             }
             root._pump();
+        }
+    }
+
+    function _askAdmin(roots: var) {
+        if (admin.running)
+            return;
+        Notifications.toast(I18n.t("files.emptyAdmin"), I18n.t("files.emptyAdminBody"));
+        admin.command = ["pkexec", Paths.script("files-trash-admin.py")].concat(roots);
+        admin.running = true;
+    }
+
+    Process {
+        id: admin
+        stderr: SplitParser {
+            onRead: (line) => Logger.warn("FilesTrash", line)
+        }
+        onExited: (code) => {
+            // 126: the password dialog was closed. Nothing went wrong then.
+            if (code !== 0 && code !== 126)
+                root.failed("trashLeft");
+            root.changed();
+            root.refresh();
         }
     }
 

@@ -87,6 +87,7 @@ singleton IdleInhibit 1.0 IdleInhibit.qml
 singleton IdleDaemon 1.0 IdleDaemon.qml
 singleton EnergyPolicy 1.0 EnergyPolicy.qml
 singleton Autologin 1.0 Autologin.qml
+singleton Keyring 1.0 Keyring.qml
 singleton Screenshot 1.0 Screenshot.qml
 singleton ScreenRead 1.0 ScreenRead.qml
 singleton Recording 1.0 Recording.qml

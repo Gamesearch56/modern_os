@@ -85,7 +85,7 @@ fi
 fresh="$work/fresh"
 mkdir -p "$fresh/.local/share/keyrings"
 cp -a "$key" "$fresh/.local/share/keyrings/login.keyring"
-printf 'wrong-password\n' | MODERN_KEYRING_HOME="$fresh" "$LOGIN"
+printf 'wrong-password\n' | MODERN_KEYRING_HOME="$fresh" "$LOGIN" && err "only an open keyring may skip the unlock"
 if [ ! -f "$fresh/.local/share/keyrings/login.keyring" ] \
     && [ "$(cat "$fresh/.local/share/keyrings/default")" = "login" ]; then
     ok "a mismatched login keyring is removed and login stays the default"
@@ -94,12 +94,28 @@ else
 fi
 
 cp -a "$key" "$fresh/.local/share/keyrings/login.keyring"
-printf 's3cret-login\n' | MODERN_KEYRING_HOME="$fresh" "$LOGIN"
+printf 's3cret-login\n' | MODERN_KEYRING_HOME="$fresh" "$LOGIN" && err "only an open keyring may skip the unlock"
 if [ -f "$fresh/.local/share/keyrings/login.keyring" ] \
     && [ "$(cat "$fresh/.local/share/keyrings/default")" = "login" ]; then
     ok "a matching login keyring is kept"
 else
     err "a matching keyring must be kept"
+fi
+
+# With ModernOS' own key beside it, the typed password never fits.
+: >"$fresh/.local/share/keyrings/modern-open.key"
+if printf 'wrong-password\n' | MODERN_KEYRING_HOME="$fresh" "$LOGIN" \
+    && cmp -s "$key" "$fresh/.local/share/keyrings/login.keyring"; then
+    ok "a keyring that opens with the key is kept and left alone"
+else
+    err "a keyring with modern-open.key must be kept, and the unlock skipped"
+fi
+if grep -Fq 'auth       [success=1 default=ignore] pam_exec.so quiet expose_authtok seteuid /usr/lib/modern/keyring-login.sh' \
+    "$ROOT/install/system/greetd/greetd.pam" \
+    && grep -A2 'keyring-login.sh$' "$ROOT/install/system/greetd/greetd.pam" | tail -n1 | grep -q pam_permit; then
+    ok "greetd.pam skips the unlock, and only that, on success"
+else
+    err "greetd.pam must jump over exactly pam_gnome_keyring"
 fi
 
 if grep -Fq "chown -R -- \"\$owner\" \"\$dir\"" "$LOGIN" \

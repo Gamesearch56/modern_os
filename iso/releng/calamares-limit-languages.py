@@ -645,6 +645,83 @@ SUMMARY_WRAP_NEW = """    QWidget* w = new QWidget();
     QHBoxLayout* itemBodyLayout = new QHBoxLayout;
     w->setLayout( itemBodyLayout );"""
 
+# The page as cards, see calamares-modernapps/ModernSummary.h.
+SUMMARY_INC_OLD = """#include "SummaryViewStep.h"
+
+#include "Branding.h\""""
+SUMMARY_INC_NEW = """#include "ModernSummary.h"
+#include "SummaryViewStep.h"
+
+#include "Branding.h\""""
+SUMMARY_CARDS_OLD = """    QFont titleFont = font();
+    titleFont.setWeight( QFont::Light );"""
+SUMMARY_CARDS_NEW = """    if ( ModernSummary::buildModernSummary( config->summaryModel(), m_layout, width() ) )
+    {
+        m_layout->addStretch();
+        m_scrollArea->setWidget( m_contentWidget );
+        ensureSize( this, m_scrollArea, viewstep );
+        return;
+    }
+
+    QFont titleFont = font();
+    titleFont.setWeight( QFont::Light );"""
+# File system, encryption and swap are not in the preview; the cards read
+# them from the widget.
+SUMMARY_DISK_OLD = """    const QList< PartitionCoreModule::SummaryInfo > list = m_core->createSummaryInfo();
+    if ( list.length() > 1 )  // There are changes on more than one disk"""
+SUMMARY_DISK_NEW = """    const QList< PartitionCoreModule::SummaryInfo > list = m_core->createSummaryInfo();
+    bool encrypted = false;
+    for ( const auto& info : list )
+    {
+        for ( int row = 0; row < info.partitionModelAfter->rowCount(); ++row )
+        {
+            const auto index = info.partitionModelAfter->index( row, 0 );
+            const int type = index.data( PartitionModel::FileSystemTypeRole ).toInt();
+            encrypted = encrypted
+                || ( index.data( PartitionModel::IsPartitionNewRole ).toBool()
+                     && ( type == int( FileSystem::Luks ) || type == int( FileSystem::Luks2 ) ) );
+        }
+    }
+    widget->setProperty( "modernEncrypted", encrypted );
+    widget->setProperty( "modernSwapFile", m_config->swapChoice() == Config::SwapChoice::SwapFile );
+    if ( choice == Config::InstallChoice::Erase )
+    {
+        widget->setProperty( "modernFileSystem", m_config->eraseFsType() );
+    }
+    if ( list.length() > 1 )  // There are changes on more than one disk"""
+SUMMARY_MODEL_OLD = """#include "core/PartitionCoreModule.h"
+#include "gui/ChoicePage.h\""""
+SUMMARY_MODEL_NEW = """#include "core/PartitionCoreModule.h"
+#include "core/PartitionModel.h"
+#include "gui/ChoicePage.h\""""
+SUMMARY_WARN_OLD = """        diskInfoLabel->setText( diskDescription( list.length(), info, choice ) );"""
+SUMMARY_WARN_NEW = """        diskInfoLabel->setText( diskDescription( list.length(), info, choice ) );
+        diskInfoLabel->setObjectName( "summaryDiskInfo" );
+        diskInfoLabel->setWordWrap( true );
+        if ( choice == Config::InstallChoice::Erase )
+        {
+            diskInfoLabel->setProperty( "danger", true );
+            diskInfoLabel->setText( diskInfoLabel->text() + QStringLiteral( "<br/>" )
+                                    + QCoreApplication::translate( "ModernSummary",
+                                                                   "Everything on this disk will be deleted." ) );
+        }"""
+SUMMARY_JOBS_OLD = """        jobsLabel->setText( jobsLines.join( "<br/>" ) );
+        jobsLabel->setMargin( Calamares::defaultFontHeight() / 2 );"""
+SUMMARY_JOBS_NEW = """        jobsLabel->setText( jobsLines.join( "<br/>" ) );
+        jobsLabel->setObjectName( "summaryJobs" );"""
+# The name in the language of the installer, without the keyboard model.
+SUMMARY_KEYS_OLD = """    status += tr( "Keyboard layout has been set to %1/%2.", "@label, %1 is layout, %2 is layout variant" )"""
+SUMMARY_KEYS_NEW = """    QString shown
+        = m_keyboardLayoutsModel
+              ->data( m_keyboardLayoutsModel->index( m_keyboardLayoutsModel->currentIndex() ), Qt::DisplayRole )
+              .toString();
+    if ( !m_current.selectedVariant.isEmpty() )
+    {
+        shown += QStringLiteral( ", " ) + variant;
+    }
+    Calamares::JobQueue::instance()->globalStorage()->insert( QStringLiteral( "modernKeyboard" ), shown );
+    status += tr( "Keyboard layout has been set to %1/%2.", "@label, %1 is layout, %2 is layout variant" )"""
+
 PARTITION_SUM_OLD = """QWidget*
 PartitionViewStep::createSummaryWidget() const
 {
@@ -707,6 +784,15 @@ USERS_CFG_NEW = """    ApplyPresets( *this, configurationMap ) << "fullName"
     }
 }"""
 
+# The name is what the login and lock screen show, so any name will do.
+# Calamares asks for the real one.
+USERS_PAGE_OLD = """    ui->retranslateUi( this );
+    if ( Calamares::Settings::instance()->isSetupMode() )"""
+USERS_PAGE_NEW = """    ui->retranslateUi( this );
+    ui->labelWhatIsYourName->setText( tr( "Display name" ) );
+    ui->textBoxFullName->setPlaceholderText( tr( "e.g. a nickname" ) );
+    if ( Calamares::Settings::instance()->isSetupMode() )"""
+
 FINISHED_H_OLD = """    Ui::FinishedPage* ui;
     std::optional< QString > m_failure;"""
 FINISHED_H_NEW = """    Ui::FinishedPage* ui;
@@ -722,7 +808,10 @@ class QPushButton;
 namespace Ui"""
 
 FINISHED_INC_OLD = "#include <QFocusEvent>"
-FINISHED_INC_NEW = """#include <QBoxLayout>
+FINISHED_INC_NEW = """#include "GlobalStorage.h"
+#include "JobQueue.h"
+
+#include <QBoxLayout>
 #include <QCoreApplication>
 #include <QFocusEvent>
 #include <QIcon>
@@ -811,6 +900,20 @@ FINISHED_TEXT_NEW = """            ui->mainText->setText( tr( "<h1>All done.</h1
                                        "Restart to start using your new desktop.",
                                        "@info" )
                                        .arg( branding->versionedName() ) );"""
+
+# modernappsjob goes on without a program it could not download.
+FINISHED_MISSING_OLD = FINISHED_TEXT_NEW
+FINISHED_MISSING_NEW = (
+    FINISHED_TEXT_NEW
+    + """
+            const QString missing
+                = Calamares::JobQueue::instance()->globalStorage()->value( QStringLiteral( "modernappsFailed" ) ).toString();
+            if ( !missing.isEmpty() )
+            {
+                ui->mainText->setText( ui->mainText->text() + QStringLiteral( "<br/><br/>" )
+                                       + tr( "Could not be downloaded: %1. You can install it later." ).arg( missing ) );
+            }"""
+)
 
 # A failed install quits from the error dialog and never reaches this page,
 # so hiding the footer here cannot strand the user without a way out.
@@ -1016,6 +1119,8 @@ def install_modernapps(src: Path) -> None:
     if dest.exists():
         shutil.rmtree(dest)
     shutil.copytree(incoming, dest)
+    # Part of the Summary step; it lies here to be copied and hashed along.
+    shutil.move(dest / "ModernSummary.h", src / "modules" / "summary" / "ModernSummary.h")
 
 
 def install_modernnet(src: Path) -> None:
@@ -1064,7 +1169,9 @@ ENCRYPT_INC_OLD = """#include "utils/Retranslator.h"
 constexpr int ZFS_MIN_LENGTH = 8;"""
 ENCRYPT_INC_NEW = """#include "utils/Retranslator.h"
 
+#include <QCoreApplication>
 #include <QFile>
+#include <QLabel>
 #include <QTimer>
 
 constexpr int ZFS_MIN_LENGTH = 8;
@@ -1109,6 +1216,50 @@ ENCRYPT_PLACE_NEW = """    m_itemsLayout->addSpacing( Calamares::defaultFontHeig
 # lose their lower half.
 ENCRYPT_HEIGHT_OLD = "setFixedHeight( m_ui->m_passphraseLineEdit->height() );"
 ENCRYPT_HEIGHT_NEW = "setFixedHeight( qMax( m_ui->m_passphraseLineEdit->height(), 48 ) );"
+
+# Say what is wrong next to the mark, as the user page does. Upstream only has
+# a tooltip on the mark. The label also takes the place of the spacer, which
+# kept the mark a third of the window away from the fields. Both texts are
+# the ones of the user page, so every language has them.
+ENCRYPT_ROW_OLD = """    updateState();
+
+    CALAMARES_RETRANSLATE_SLOT( &EncryptWidget::retranslate );"""
+ENCRYPT_ROW_NEW = """    auto* message = new QLabel( this );
+    message->setObjectName( QStringLiteral( "encryptMessage" ) );
+    message->setSizePolicy( QSizePolicy::Expanding, QSizePolicy::Preferred );
+    m_ui->horizontalLayout->removeItem( m_ui->horizontalSpacer );
+    m_ui->horizontalLayout->insertSpacing( m_ui->horizontalLayout->indexOf( m_ui->m_iconLabel ), 6 );
+    m_ui->horizontalLayout->addWidget( message );
+
+    updateState();
+
+    CALAMARES_RETRANSLATE_SLOT( &EncryptWidget::retranslate );"""
+ENCRYPT_SAY_OLD = "    Encryption newState = state();\n"
+ENCRYPT_SAY_NEW = """    if ( auto* message = findChild< QLabel* >( QStringLiteral( "encryptMessage" ) ) )
+    {
+        const QString password = m_ui->m_passphraseLineEdit->text();
+        const int shortest = m_filesystem == FileSystem::Zfs ? ZFS_MIN_LENGTH : PASS_MIN_LENGTH;
+        QString problem;
+        if ( m_ui->m_passphraseLineEdit->isVisible() )
+        {
+            if ( password.length() < shortest )
+            {
+                problem = QCoreApplication::translate( "PWQ", "Password is too short" );
+            }
+            else if ( password != m_ui->m_confirmLineEdit->text() )
+            {
+                problem = QCoreApplication::translate( "Config", "Your passwords do not match!" );
+            }
+        }
+        if ( !problem.isEmpty() )
+        {
+            applyPixmap( m_ui->m_iconLabel, Calamares::StatusError );
+        }
+        message->setText( problem );
+    }
+
+    Encryption newState = state();
+"""
 
 # Slips in the German texts of Calamares; they may be fixed there one day.
 GERMAN_SLIPS = (
@@ -1220,6 +1371,7 @@ def main() -> int:
     finished_h = src / "modules" / "finished" / "FinishedPage.h"
     users = src / "modules" / "users" / "UsersViewStep.cpp"
     users_cfg = src / "modules" / "users" / "Config.cpp"
+    users_page = src / "modules" / "users" / "UsersPage.cpp"
     top = src.parent if src.name == "src" else src
     data = installer_data()
     codes = [str(loc["calamares"]) for loc in data["locales"]]
@@ -1244,6 +1396,7 @@ def main() -> int:
     patch(finished, FINISHED_CTOR_OLD, FINISHED_CTOR_NEW, "finished badge and restart button")
     patch(finished, FINISHED_RETR_OLD, FINISHED_RETR_NEW, "finished restart button text")
     patch(finished, FINISHED_TEXT_OLD, FINISHED_TEXT_NEW, "finished success copy")
+    patch(finished, FINISHED_MISSING_OLD, FINISHED_MISSING_NEW, "programs that could not be downloaded")
     patch(execstep, TOGGLE_OLD, TOGGLE_NEW, "Toggle log tr()")
     patch(keyboard, KB_OLD, KB_NEW, "hide Keyboard model row")
     patch(keyboard, KB_CLICK_OLD, KB_CLICK_NEW, "first keyboard click applies the layout")
@@ -1277,6 +1430,13 @@ def main() -> int:
     patch(locale_cfg, LOCALE_LANG_OLD, LOCALE_LANG_NEW, "prefer Welcome language over stored LANG")
     patch(summary, SUMMARY_CONTENT_OLD, SUMMARY_CONTENT_NEW, "summary content object name")
     patch(summary, SUMMARY_WRAP_OLD, SUMMARY_WRAP_NEW, "summary item wrap object name")
+    patch(summary, SUMMARY_INC_OLD, SUMMARY_INC_NEW, "summary cards include")
+    patch(summary, SUMMARY_CARDS_OLD, SUMMARY_CARDS_NEW, "summary cards")
+    patch(partition, SUMMARY_DISK_OLD, SUMMARY_DISK_NEW, "summary disk facts")
+    patch(partition, SUMMARY_MODEL_OLD, SUMMARY_MODEL_NEW, "summary partition model")
+    patch(partition, SUMMARY_WARN_OLD, SUMMARY_WARN_NEW, "summary erase warning")
+    patch(partition, SUMMARY_JOBS_OLD, SUMMARY_JOBS_NEW, "summary disk steps")
+    patch(keyboard_cfg, SUMMARY_KEYS_OLD, SUMMARY_KEYS_NEW, "summary keyboard name")
     patch(summary_cfg, SUMMARY_TITLE_OLD, SUMMARY_TITLE_NEW, "Summary title live tr()")
     patch(partition, PARTITION_SUM_OLD, PARTITION_SUM_NEW, "partition summary object name")
     patch(labels, PARTITION_LABELS_OLD, PARTITION_LABELS_NEW, "partition legend palette text")
@@ -1287,6 +1447,8 @@ def main() -> int:
     patch_encrypt(encrypt, ENCRYPT_LENGTH_OLD, ENCRYPT_LENGTH_NEW, "shortest disk password")
     patch_encrypt(encrypt, ENCRYPT_SHORT_OLD, ENCRYPT_SHORT_NEW, "disk password too short")
     patch_encrypt(encrypt, ENCRYPT_HINT_OLD, ENCRYPT_HINT_NEW, "disk password length hint")
+    patch_encrypt(encrypt, ENCRYPT_ROW_OLD, ENCRYPT_ROW_NEW, "place for the disk password message")
+    patch_encrypt(encrypt, ENCRYPT_SAY_OLD, ENCRYPT_SAY_NEW, "disk password message")
     patch_encrypt(encrypt, ENCRYPT_TEST_OLD, ENCRYPT_TEST_NEW, "unattended disk password")
     patch(part_utils, FS_LOOKUP_OLD, FS_LOOKUP_NEW, "file system setting by untranslated name")
     patch(part_utils, FS_COMPARE_OLD, FS_COMPARE_NEW, "file system setting in any case")
@@ -1296,6 +1458,7 @@ def main() -> int:
     patch(create, WIPE_CALL_OLD, WIPE_CALL_NEW, "no old file system next to the new one")
     patch(users, USERS_NAME_OLD, USERS_NAME_NEW, "Users step prettyName")
     patch(users_cfg, USERS_CFG_OLD, USERS_CFG_NEW, "unattended user presets")
+    patch(users_page, USERS_PAGE_OLD, USERS_PAGE_NEW, "display name label")
     fix_german(top / "lang" / "calamares_de.ts")
     apply_ts_strings(top / "lang", data.get("strings") or {})
     return 0

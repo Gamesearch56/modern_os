@@ -114,8 +114,27 @@ write_getty() {
     mv "$tmp" "$dest"
 }
 
+# Without a password at login GNOME Keyring asks for one as soon as an app
+# stores something. Start an account that has no keyring yet with one that
+# opens by itself; an existing one is changed in Settings
+# (keyring-open.py), which needs its password. Written as the user: root
+# must not follow a link in a home directory.
+seed_keyring() {
+    # shellcheck disable=SC2016
+    local make='umask 077; d="$1/.local/share/keyrings"; mkdir -p "$d" || exit 0
+        [ -e "$d/login.keyring" ] && exit 0
+        : >"$d/modern-open.key.new"
+        printf "login\n" >"$d/default"'
+    if [ "$rootful" -eq 1 ]; then
+        runuser -u "$user" -- sh -c "$make" _ "$(getent passwd "$user" | cut -d: -f6)" || true
+    elif [ -n "${MODERN_AUTOLOGIN_HOME:-}" ]; then
+        sh -c "$make" _ "$MODERN_AUTOLOGIN_HOME" || true
+    fi
+}
+
 case "$cmd" in
     enable)
+        seed_keyring
         case "$backend" in
             greetd)
                 [ -n "$GREETD_FILE" ] || die "greetd path missing"

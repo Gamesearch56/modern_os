@@ -371,5 +371,24 @@ else
     err "boot confirm service was not installed"
 fi
 
+# Without UEFI: a kernel that shares compressed blocks is written again.
+# The stub names the file compressed until it is a new one.
+grub="$(mktemp -d "${TMPDIR:-/tmp}/modern-grub-XXXXXX")"
+mkdir -p "$grub/bin" "$grub/boot/grub"
+printf 'kernel' >"$grub/boot/vmlinuz-linux-zen"
+stat -c %i "$grub/boot/vmlinuz-linux-zen" >"$grub/inode"
+# shellcheck disable=SC2016
+printf '#!/bin/sh\n[ "$(stat -c %%i "$2")" = "$(cat "%s/inode")" ] && echo "0: 0..1: 2..3: 2: encoded,shared"\nexit 0\n' "$grub" >"$grub/bin/filefrag"
+chmod +x "$grub/bin/filefrag"
+first="$(PATH="$grub/bin:$PATH" bash -c 'source "$1"; kernel_boot_uncompress "$2"' _ "$ROOT/install/lib/kernel-boot.sh" "$grub/boot")"
+second="$(PATH="$grub/bin:$PATH" bash -c 'source "$1"; kernel_boot_uncompress "$2"' _ "$ROOT/install/lib/kernel-boot.sh" "$grub/boot")"
+if [ -n "$first" ] && [ -z "$second" ] && [ "$(cat "$grub/boot/vmlinuz-linux-zen")" = kernel ] \
+    && [ ! -e "$grub/boot/vmlinuz-linux-zen.new" ]; then
+    ok "GRUB gets an uncompressed kernel, written again only once"
+else
+    err "uncompress for GRUB: first '$first', second '$second'"
+fi
+rm -rf "${grub:?}"
+
 [ "$FAIL" -eq 0 ]
 printf 'test-kernel-boot: ok\n'

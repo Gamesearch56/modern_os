@@ -78,7 +78,8 @@ def wrap(old: str) -> str:
 (src / "libcalamares/partition/FileSystem.cpp").write_text(wrap(mod.FS_STORED_OLD), encoding="utf-8")
 (src / "modules/partition/gui/EncryptWidget.cpp").write_text(
     wrap(mod.ENCRYPT_INC_OLD) + wrap(mod.ENCRYPT_TEST_OLD) + wrap(mod.ENCRYPT_LENGTH_OLD)
-    + wrap(mod.ENCRYPT_SHORT_OLD) + wrap(mod.ENCRYPT_HINT_OLD) + wrap(mod.ENCRYPT_HEIGHT_OLD), encoding="utf-8"
+    + wrap(mod.ENCRYPT_SHORT_OLD) + wrap(mod.ENCRYPT_HINT_OLD) + wrap(mod.ENCRYPT_HEIGHT_OLD)
+    + wrap(mod.ENCRYPT_ROW_OLD) + wrap(mod.ENCRYPT_SAY_OLD), encoding="utf-8"
 )
 (src / "modules/finished/FinishedPage.h").write_text(
     wrap(mod.FINISHED_H_FWD_OLD) + wrap(mod.FINISHED_H_OLD), encoding="utf-8"
@@ -101,6 +102,7 @@ def wrap(old: str) -> str:
 )
 (src / "modules/keyboard/Config.cpp").write_text(
     wrap(mod.KB_LOCALE_INC_OLD)
+    + wrap(mod.SUMMARY_KEYS_OLD)
     + wrap(mod.KB_APPLY_OLD)
     + wrap(mod.KB_XKB_OLD)
     + wrap(mod.KB_NOW_OLD)
@@ -124,17 +126,20 @@ def wrap(old: str) -> str:
     encoding="utf-8",
 )
 (src / "modules/summary/SummaryPage.cpp").write_text(
-    wrap(mod.SUMMARY_CONTENT_OLD) + wrap(mod.SUMMARY_WRAP_OLD), encoding="utf-8"
+    mod.SUMMARY_INC_OLD + "\n" + wrap(mod.SUMMARY_CONTENT_OLD) + wrap(mod.SUMMARY_WRAP_OLD)
+    + wrap(mod.SUMMARY_CARDS_OLD), encoding="utf-8"
 )
 (src / "modules/summary/Config.h").write_text(wrap(mod.SUMMARY_TITLE_OLD), encoding="utf-8")
 (src / "modules/partition/PartitionViewStep.cpp").write_text(
-    wrap(mod.PARTITION_SUM_OLD), encoding="utf-8"
+    mod.SUMMARY_MODEL_OLD + "\n" + wrap(mod.PARTITION_SUM_OLD) + wrap(mod.SUMMARY_DISK_OLD)
+    + wrap(mod.SUMMARY_WARN_OLD) + wrap(mod.SUMMARY_JOBS_OLD), encoding="utf-8"
 )
 (src / "modules/partition/gui/PartitionLabelsView.cpp").write_text(
     wrap(mod.PARTITION_LABELS_OLD), encoding="utf-8"
 )
 (src / "modules/users/UsersViewStep.cpp").write_text(wrap(mod.USERS_NAME_OLD), encoding="utf-8")
 (src / "modules/users/Config.cpp").write_text(wrap(mod.USERS_CFG_OLD), encoding="utf-8")
+(src / "modules/users/UsersPage.cpp").write_text(wrap(mod.USERS_PAGE_OLD), encoding="utf-8")
 (pathlib.Path(sys.argv[2]).parent / "lang" / "calamares_de.ts").write_text(
     """<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
@@ -271,6 +276,14 @@ check "$src/modules/locale/Config.cpp" 'QStringLiteral( "en_GB.UTF-8" )' "Englis
 check "$src/modules/keyboard/Config.cpp" 'QStringLiteral( "at" )' "German in Austria preselects the at layout"
 check "$src/modules/keyboard/Config.cpp" "modernWelcomeLayout( welcomeCountry )" "keyboard layout follows the Location country"
 check "$src/modules/keyboard/Config.cpp" 'readGS( *gs, QStringLiteral( "LANG" ) )' "keyboard reads the LANG the Location step stored"
+check "$src/modules/summary/SummaryPage.cpp" "ModernSummary::buildModernSummary( config->summaryModel()" "the summary shows cards"
+check "$src/modules/partition/PartitionViewStep.cpp" 'setProperty( "modernEncrypted", encrypted )' "the summary says whether the disk is encrypted"
+check "$src/modules/keyboard/Config.cpp" 'QStringLiteral( "modernKeyboard" )' "the summary names the keyboard"
+if [ -f "$src/modules/summary/ModernSummary.h" ] && [ ! -e "$src/modules/modernapps/ModernSummary.h" ]; then
+    ok "the card code lies next to the summary page"
+else
+    err "ModernSummary.h must be moved to modules/summary"
+fi
 check "$src/modules/summary/SummaryPage.cpp" "summaryContent" "summary content object name"
 check "$src/modules/partition/PartitionViewStep.cpp" "summaryPartition" "partition summary object name"
 check "$src/modules/partition/gui/PartitionLabelsView.cpp" "QPalette::WindowText" "partition legend palette text"
@@ -280,14 +293,23 @@ check "$src/modules/partition/gui/EncryptWidget.cpp" "text().length() >= PASS_MI
 check "$src/modules/partition/core/PartUtils.cpp" "typeForUntranslatedName( fsName )" "btrfs in partition.conf is found whatever KPMcore shows"
 absent "$src/modules/partition/core/PartUtils.cpp" "FileSystem::nameForType" "no file system setting depends on the installer's language"
 check "$src/modules/partition/gui/EncryptWidget.cpp" "m_passphraseLineEdit->height(), 48 )" "the disk password is not cut off"
+check "$src/modules/partition/gui/EncryptWidget.cpp" '"Password is too short"' "a short disk password is named in words"
 check "$src/modules/partition/gui/ChoicePage.cpp" "m_itemsLayout->addWidget( m_encryptWidget );" "the encryption box is next to the disk options"
 check "$src/modules/partition/jobs/CreatePartitionJob.cpp" "return CreateAndClean { m_partition }(" "an old file system header does not survive the new one"
 check "$src/libcalamares/partition/FileSystem.cpp" "untranslatedNameForType( t )" "mount, fstab and bootloader get the untranslated file system"
 check "$src/modules/users/UsersViewStep.cpp" 'tr( "User" )' "Users step prettyName"
 check "$src/modules/users/Config.cpp" 'setLoginName( QStringLiteral( "modern" ) )' "unattended login"
+check "$src/modules/users/UsersPage.cpp" 'labelWhatIsYourName->setText( tr( "Display name" ) )' "the name field asks for a display name"
+check "$WORKDIR/lang/calamares_de.ts" "<translation>Anzeigename</translation>" "display name label in German"
 check "$WORKDIR/lang/calamares_de.ts" "<source>User</source>" "Users step German source"
 check "$WORKDIR/lang/calamares_de.ts" "<source>Summary</source>" "Summary English source kept in German ts"
 check "$WORKDIR/lang/calamares_de.ts" "<translation>Übersicht</translation>" "Summary step German title"
+stray="$(jq -r '.branding[] | select(.context != "show") | .context' "$ROOT/iso/releng/installer-strings.json" | sort -u)"
+if [ -z "$stray" ]; then
+    ok "installer texts are in the section that reaches the installer"
+else
+    err "installer-strings.json: $stray belongs under calamares, branding is the slideshow only"
+fi
 check "$src/modules/summary/Config.h" 'tr( "Summary", "@label" )' "Summary title live tr"
 check "$src/modules/modernnet/CMakeLists.txt" "calamares_add_plugin(modernnet" "modernnet plugin cmake"
 check "$src/modules/modernnet/CMakeLists.txt" "ModernNetRow.cpp" "modernnet wifi row source"

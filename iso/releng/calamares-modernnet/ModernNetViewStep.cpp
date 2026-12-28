@@ -3,6 +3,9 @@
 #include "ModernNetPage.h"
 #include "ModernPointer.h"
 
+#include "GlobalStorage.h"
+#include "JobQueue.h"
+
 CALAMARES_PLUGIN_FACTORY_DEFINITION( ModernNetViewStepFactory,
                                      registerPlugin< ModernNetViewStep >(); )
 
@@ -73,4 +76,12 @@ ModernNetViewStep::onActivate()
 {
     m_widget->refresh();
     m_widget->scanWifi();
+}
+
+void
+ModernNetViewStep::onLeave()
+{
+    // For the Summary step.
+    Calamares::JobQueue::instance()->globalStorage()->insert( QStringLiteral( "modernNetwork" ),
+                                                              m_widget->connectionName() );
 }

@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import "../../../../Commons"
 import "../../../../Widgets"
 import "../../../../Services"
+import "."
 
 ColumnLayout {
     id: root
@@ -13,6 +14,10 @@ ColumnLayout {
     onKdeOnChanged: KdeConnect.watching = root.kdeOn
 
     Component.onCompleted: KdeConnect.watching = Config.kdeconnect.enabled
+
+    function closeOverlays(): bool {
+        return keyring.closeOverlays();
+    }
 
     MSectionHeader {
         key: "settings.privacy.notifications"
@@ -202,6 +207,10 @@ ColumnLayout {
             checked: Config.design.bootScreen.mediaOnLock !== false
             onToggled: (v) => ConfigWrite.set("design.bootScreen.mediaOnLock", v)
         }
+    }
+    KeyringRow {
+        id: keyring
+        Layout.fillWidth: true
     }
 
     MSectionHeader {

@@ -9,6 +9,9 @@ local locked = { locked = true }
 
 hl.bind("XF86PowerOff", hl.dsp.exec_cmd(modern .. " power button"), locked)
 hl.bind("XF86PowerDown", hl.dsp.exec_cmd(modern .. " power button"), locked)
+-- logind-handles.sh takes the sleep key from logind as well.
+hl.bind("XF86Sleep", hl.dsp.exec_cmd(modern .. " power suspend"), locked)
+hl.bind("XF86Suspend", hl.dsp.exec_cmd(modern .. " power suspend"), locked)
 
 -- Lid close is bindl in hyprlang; Lua bind with locked covers the lid
 -- while the session is locked. Open restores DPMS.

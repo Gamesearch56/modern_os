@@ -14,25 +14,57 @@ namespace
 {
 constexpr int PackageRole = Qt::UserRole;
 constexpr int RequiredRole = Qt::UserRole + 1;
+constexpr int NameRole = Qt::UserRole + 2;
 
-// NVIDIA's PCI vendor id. The live image may not have lspci.
-bool nvidiaCard()
+enum class Nvidia
 {
-    const QDir drm( QStringLiteral( "/sys/class/drm" ) );
-    const auto cards = drm.entryList( { QStringLiteral( "card*" ) }, QDir::Dirs | QDir::NoDotAndDotDot );
-    for ( const QString& card : cards )
+    None,
+    // Before the GTX 16 and RTX 20 series. The driver Arch ships does not
+    // run them, and it switches off nouveau, which does.
+    Old,
+    Supported
+};
+
+QString sysValue( const QString& path )
+{
+    QFile file( path );
+    return file.open( QIODevice::ReadOnly ) ? QString::fromUtf8( file.readAll() ).trimmed() : QString();
+}
+
+// The live image may not have lspci, and a card without a driver has no
+// entry under /sys/class/drm.
+Nvidia nvidiaCard()
+{
+    Nvidia found = Nvidia::None;
+    const QDir pci( QStringLiteral( "/sys/bus/pci/devices" ) );
+    const auto devices = pci.entryList( QDir::Dirs | QDir::NoDotAndDotDot );
+    for ( const QString& device : devices )
     {
-        QFile vendor( drm.filePath( card + QStringLiteral( "/device/vendor" ) ) );
-        if ( !vendor.open( QIODevice::ReadOnly ) )
+        const QString at = pci.filePath( device );
+        if ( !sysValue( at + QStringLiteral( "/class" ) ).startsWith( QLatin1String( "0x03" ) )
+             || sysValue( at + QStringLiteral( "/vendor" ) ) != QLatin1String( "0x10de" ) )
         {
             continue;
         }
-        if ( QString::fromUtf8( vendor.readAll() ).trimmed() == QLatin1String( "0x10de" ) )
+        // Turing, the first generation the driver supports, starts here.
+        if ( sysValue( at + QStringLiteral( "/device" ) ).toUInt( nullptr, 0 ) >= 0x1e00 )
         {
-            return true;
+            return Nvidia::Supported;
         }
+        found = Nvidia::Old;
     }
-    return false;
+    return found;
+}
+
+// Test VM only, see live-choices.sh. The file does not exist elsewhere.
+QStringList unattendedPrograms()
+{
+    QFile file( QStringLiteral( "/etc/calamares/unattended-programs" ) );
+    if ( !file.open( QIODevice::ReadOnly ) )
+    {
+        return {};
+    }
+    return QString::fromUtf8( file.readAll() ).split( QLatin1Char( '\n' ) );
 }
 }  // namespace
 
@@ -52,13 +84,29 @@ ModernAppsPage::ModernAppsPage( QWidget* parent )
     addRow( QString(), true, true );
     addRow( QString(), true, true );
     addRow( QString(), true, true );
-    addRow( QStringLiteral( "nvidia-proprietary" ), false, nvidiaCard() );
+    const Nvidia card = nvidiaCard();
+    addRow( QStringLiteral( "nvidia-proprietary" ), false, card == Nvidia::Supported );
+    if ( card == Nvidia::Old )
+    {
+        m_oldNvidia = true;
+        m_list->item( m_list->count() - 1 )->setFlags( Qt::NoItemFlags );
+    }
     addRow( QStringLiteral( "steam" ), false, false );
     addRow( QStringLiteral( "battlenet" ), false, false );
     addRow( QStringLiteral( "spotify-launcher" ), false, false );
     addRow( QStringLiteral( "discord" ), false, false );
     addRow( QStringLiteral( "proton-suite" ), false, false );
     addRow( QStringLiteral( "whatsapp" ), false, false );
+    const QStringList ticked = unattendedPrograms();
+    for ( int i = 0; i < m_list->count(); ++i )
+    {
+        auto* item = m_list->item( i );
+        const QString package = item->data( PackageRole ).toString();
+        if ( !package.isEmpty() && ticked.contains( package ) )
+        {
+            item->setCheckState( Qt::Checked );
+        }
+    }
     retranslate();
 
     connect( m_list, &QListWidget::itemChanged, this, []( QListWidgetItem* item ) {
@@ -89,7 +137,9 @@ ModernAppsPage::retranslate()
         { tr( "Vivaldi" ), tr( "Default browser." ) },
         { tr( "Drivers" ), tr( "Open graphics and Wi-Fi firmware for this computer." ) },
         { tr( "Desktop" ), tr( "The session, sound and network." ) },
-        { tr( "NVIDIA driver" ), tr( "Proprietary driver. An NVIDIA graphics card needs this." ) },
+        { tr( "NVIDIA driver" ),
+          m_oldNvidia ? tr( "Not for this card. It runs with the open driver." )
+                      : tr( "Proprietary driver. An NVIDIA graphics card needs this." ) },
         { tr( "Steam" ), tr( "Game store." ) },
         { tr( "Battle.net" ), tr( "Game launcher." ) },
         { tr( "Spotify" ), tr( "Music." ) },
@@ -99,6 +149,7 @@ ModernAppsPage::retranslate()
     };
     for ( int i = 0; i < m_list->count() && i < texts.size(); ++i )
     {
+        m_list->item( i )->setData( NameRole, texts[ i ].first );
         m_list->item( i )->setText( texts[ i ].first + QStringLiteral( " — " ) + texts[ i ].second );
     }
 }
@@ -107,6 +158,7 @@ void
 ModernAppsPage::save() const
 {
     QStringList install;
+    QStringList names;
     for ( int i = 0; i < m_list->count(); ++i )
     {
         const QListWidgetItem* item = m_list->item( i );
@@ -117,7 +169,11 @@ ModernAppsPage::save() const
         if ( item->checkState() == Qt::Checked )
         {
             install.append( item->data( PackageRole ).toString() );
+            names.append( item->data( NameRole ).toString() );
         }
     }
-    Calamares::JobQueue::instance()->globalStorage()->insert( QStringLiteral( "modernappsInstall" ), install );
+    auto* gs = Calamares::JobQueue::instance()->globalStorage();
+    gs->insert( QStringLiteral( "modernappsInstall" ), install );
+    // For the Summary step.
+    gs->insert( QStringLiteral( "modernappsNames" ), names );
 }

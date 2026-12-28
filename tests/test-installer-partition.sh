@@ -45,6 +45,23 @@ if grep -q '^  minLength: 4$' "$ROOT/iso/airootfs/etc/calamares/modules/users.co
 else
     err "users.conf minLength and PASS_MIN_LENGTH must both be 4"
 fi
+names="$(sed -n 's/^  forbidden_names: \[ \(.*\) \]$/\1/p' "$ROOT/iso/airootfs/etc/calamares/modules/users.conf")"
+taken=""
+for name in games mail video audio seat greeter wheel; do
+    case ", $names, " in *", $name, "*) ;; *) taken="$taken $name" ;; esac
+done
+case ", $names, " in *", modern, "*) taken="$taken modern(used by the VM test)" ;; esac
+if [ -z "$taken" ]; then
+    ok "names useradd would refuse are refused before the disk is erased"
+else
+    err "users.conf forbidden_names:$taken"
+fi
+if grep -q '>= 0x1e00' "$ROOT/iso/releng/calamares-modernapps/ModernAppsPage.cpp" \
+    && grep -q 'card == Nvidia::Supported' "$ROOT/iso/releng/calamares-modernapps/ModernAppsPage.cpp"; then
+    ok "the NVIDIA driver is ticked only for cards it supports"
+else
+    err "ModernAppsPage.cpp must not tick the driver for cards before Turing"
+fi
 conf_on="$(sed -n 's/^enableLuksAutomatedPartitioning: //p' "$CONF")"
 hook_on="$(sed -n 's/^ENCRYPT_OFFERED = //p' "$HOOK" | tr '[:upper:]' '[:lower:]')"
 if [ -n "$conf_on" ] && [ "$conf_on" = "$hook_on" ] && grep -q '^luksGeneration: luks2$' "$CONF"; then

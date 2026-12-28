@@ -79,6 +79,21 @@ if [[ "${1:-}" == "--on-active" ]]; then
     shift
 fi
 
+# The keyring opens before the program can ask for it. Only with
+# modern-open.key (Settings, Privacy), or a text file to rescue.
+open_keyring() {
+    local dir="${XDG_DATA_HOME:-$HOME/.local/share}/keyrings" head=""
+    if [[ ! -e "$dir/modern-open.key" && ! -e "$dir/modern-open.key.new" ]]; then
+        IFS= read -r head 2>/dev/null <"$dir/login.keyring" || true
+        [[ "$head" == "[keyring]"* ]] || return 0
+    fi
+    [[ "$(timeout 3 busctl --user get-property org.freedesktop.secrets \
+        /org/freedesktop/secrets/collection/login org.freedesktop.Secret.Collection Locked 2>/dev/null)" != "b false" ]] \
+        || return 0
+    timeout 20 "$SCRIPT_DIR/keyring-open.py" --unlock </dev/null || true
+}
+open_keyring
+
 if [[ "${1:-}" == "--raise" ]]; then
     shift
     desktop="${1:-}"

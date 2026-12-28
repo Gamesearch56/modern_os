@@ -32,6 +32,20 @@ else
     echo "test-session-autostart: FAIL $out" >&2
     FAIL=1
 fi
+# An app that only hides its window shows it again, on the background
+# workspace from the start: moved there later, it would take the focus and
+# open that workspace.
+if printf '%s\n' "$out" | grep -q 'closed and ended, started:[[:space:]]*1$' \
+    && printf '%s\n' "$out" | grep -q 'closed web app, started:[[:space:]]*1$' \
+    && printf '%s\n' "$out" | tr -s '[:space:]' ' ' | grep -Fq 'closed to the tray, started: 1 1 ^some-tool$ special:background silent true' \
+    && printf '%s\n' "$out" | grep -q 'window is back, rule on:[[:space:]]*false$' \
+    && printf '%s\n' "$out" | tr -s '[:space:]' ' ' | grep -Fq 'closed again, started: 1 true' \
+    && printf '%s\n' "$out" | grep -q 'no window came, rule on:[[:space:]]*false$'; then
+    echo "test-session-autostart: ok a closed app comes back in the background, by a rule that ends with it"
+else
+    echo "test-session-autostart: FAIL close: $out" >&2
+    FAIL=1
+fi
 # An app of its own opens on the hidden workspace from the start (exec
 # rule); a Vivaldi web app does not (its class rule does that).
 if printf '%s\n' "$out" | grep -q 'env MODERN_LAUNCH_QUIET=1 .*modern-launch some-tool \[special:background silent\]$' \

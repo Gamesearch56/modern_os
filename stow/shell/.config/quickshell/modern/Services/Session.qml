@@ -11,6 +11,7 @@ pragma Singleton
 
 import Quickshell
 import Quickshell.Io
+import Quickshell.Wayland
 import QtQuick
 import "../Commons"
 
@@ -55,11 +56,42 @@ Singleton {
     property string mode: "lock"
     property string pendingAction: ""
     property string lastError: ""
+    property string lastDetail: ""
     property string password: ""
     readonly property bool busy: auth.busy
 
+    // Idle turned the screens off (hypridle.conf). The key that wakes them
+    // must not become the first character of the password.
+    property bool _dark: false
+
+    function takeWakeKey(): bool {
+        if (!root._dark)
+            return false;
+        awake.start();
+        return true;
+    }
+
+    IdleMonitor {
+        enabled: root._dark
+        timeout: 1
+        respectInhibitors: false
+        onIsIdleChanged: {
+            if (!isIdle)
+                awake.start();
+        }
+    }
+
+    // The key and the end of idle arrive in either order.
+    Timer {
+        id: awake
+        interval: 200
+        onTriggered: root._dark = false
+    }
+
     IpcHandler {
         target: "session"
+        function screensOff() { root._dark = true; }
+        function screensOn() { root._dark = false; }
         function lock() { root.lock(); }
         function unlock() { root.unlock(); }
         function secured(): bool { return root.locked && root.secure; }
@@ -81,6 +113,7 @@ Singleton {
             root.mode = "lock";
             root.pendingAction = "";
             root.lastError = "";
+            root.lastDetail = "";
             root.password = "";
             root.locked = true;
             Logger.info("Session", "lock requested");
@@ -96,6 +129,7 @@ Singleton {
         root.mode = "lock";
         root.pendingAction = "";
         root.lastError = "";
+        root.lastDetail = "";
         root.password = "";
         Quickshell.execDetached(["loginctl", "unlock-session"]);
     }

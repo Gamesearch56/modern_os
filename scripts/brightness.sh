@@ -39,6 +39,11 @@ backlight_pct() {
     printf '%s\n' "$pct"
 }
 
+# What the idle dim turns a brightness into.
+dimmed() {
+    printf '%s\n' "$(($1 < 20 ? 1 : $1 / 10))"
+}
+
 ddc_read() {
     local disp out n
     disp="$(first_ddc_display)" || return 1
@@ -234,22 +239,30 @@ PY
     dim)
         state="${XDG_STATE_HOME:-$HOME/.local/state}/modern/brightness-undim"
         mkdir -p "$(dirname "$state")"
-        if pct="$(backlight_pct)"; then
-            printf '%s\n' "$pct" >"$state"
-            set_pct $((pct < 20 ? 1 : pct / 10))
-        elif pair="$(ddc_read)"; then
+        if ! cur="$(backlight_pct)"; then
+            pair="$(ddc_read)" || exit 1
             cur="${pair##* }"
-            printf '%s\n' "$cur" >"$state"
-            set_pct $((cur < 20 ? 1 : cur / 10))
-        else
-            exit 1
         fi
+        # Still dimmed from last time: keep the brightness saved then, or
+        # the dimmed value would become the one to go back to.
+        saved="$(cat "$state" 2>/dev/null || true)"
+        if [[ "$saved" =~ ^[0-9]+$ ]] && [ "$cur" -le "$(dimmed "$saved")" ]; then
+            exit 0
+        fi
+        printf '%s\n' "$cur" >"$state"
+        set_pct "$(dimmed "$cur")"
         ;;
     undim)
         state="${XDG_STATE_HOME:-$HOME/.local/state}/modern/brightness-undim"
-        if [ -f "$state" ]; then
-            set_pct "$(cat "$state")"
-            rm -f "$state"
+        # hypridle and the shell both call this on wake; the first one
+        # takes the file.
+        if mv -- "$state" "$state.$$" 2>/dev/null; then
+            saved="$(cat "$state.$$")"
+            if [[ "$saved" =~ ^[0-9]+$ ]] && ! set_pct "$saved"; then
+                mv -f -- "$state.$$" "$state"
+                exit 1
+            fi
+            rm -f -- "$state.$$"
         fi
         ;;
     *)

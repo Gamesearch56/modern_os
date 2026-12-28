@@ -31,7 +31,8 @@ collect_packages() {
 # would fail. MODERN_ROOT_PLAN names a file the update's single pkexec
 # (scripts/update-apply.sh --root-plan) executes as root afterwards:
 # `pkg NAME` per missing package, `greetd` for the login screen,
-# `splash` for the boot loader, `nvidia-stray` for gpu-stray.sh.
+# `splash` for the boot loader, `nvidia-stray` for gpu-stray.sh,
+# `live-leftovers` for live-leftovers.sh.
 defer_native() {
     local missing=() p
     # pacman -T is content with foo-bin for foo, so name those as well.

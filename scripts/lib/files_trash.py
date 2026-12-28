@@ -408,19 +408,28 @@ def cmd_restore(args):
     emit({"path": restore_one(key)})
 
 
+def _empty_root(root):
+    """True once it is empty. One item that stays does not keep the rest."""
+    files, info = os.path.join(root, "files"), os.path.join(root, "info")
+    left = set()
+    for name in os.listdir(files):
+        try:
+            safe.remove_path(os.path.join(files, name))
+        except FileNotFoundError:
+            pass
+        except (OSError, safe.Refuse):
+            left.add(name + ".trashinfo")
+    for name in os.listdir(info):
+        if name not in left:
+            safe.remove_path(os.path.join(info, name))
+    return not left
+
+
 def cmd_empty(_args):
-    for root in trash_roots():
-        for folder in ("files", "info"):
-            path = os.path.join(root, folder)
-            try:
-                names = os.listdir(path)
-            except OSError:
-                continue
-            for name in names:
-                if name in (".", ".."):
-                    continue
-                safe.remove_path(os.path.join(path, name))
-    emit({"ok": True})
+    # What stays belongs to another account, most often root: Files then
+    # asks for the password (files-trash-admin.py).
+    left = [os.path.realpath(root) for root in trash_roots() if not _empty_root(root)]
+    emit({"ok": True, "left": left} if left else {"ok": True})
 
 
 def main(argv):

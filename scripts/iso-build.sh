@@ -230,12 +230,16 @@ install -m 0755 "$ROOT/iso/airootfs/usr/lib/modern/live-session.sh" \
     "$AIROOTFS_OUT/usr/lib/modern/live-session.sh"
 install -m 0755 "$ROOT/iso/airootfs/usr/lib/modern/live-calamares.sh" \
     "$AIROOTFS_OUT/usr/lib/modern/live-calamares.sh"
+install -m 0755 "$ROOT/iso/airootfs/usr/lib/modern/live-choices.sh" \
+    "$AIROOTFS_OUT/usr/lib/modern/live-choices.sh"
 install -m 0755 "$ROOT/iso/airootfs/usr/lib/modern/live-encrypt.sh" \
     "$AIROOTFS_OUT/usr/lib/modern/live-encrypt.sh"
 install -m 0755 "$ROOT/iso/airootfs/usr/lib/modern/live-xdg-open.sh" \
     "$AIROOTFS_OUT/usr/lib/modern/live-xdg-open.sh"
 install -m 0755 "$ROOT/iso/airootfs/usr/lib/modern/live-xkb-filter.py" \
     "$AIROOTFS_OUT/usr/lib/modern/live-xkb-filter.py"
+install -m 0755 "$ROOT/iso/airootfs/usr/lib/modern/live-wifi.sh" \
+    "$AIROOTFS_OUT/usr/lib/modern/live-wifi.sh"
 install -m 0755 "$ROOT/iso/airootfs/usr/lib/modern/live-wifi-sim.sh" \
     "$AIROOTFS_OUT/usr/lib/modern/live-wifi-sim.sh"
 install -m 0755 "$ROOT/iso/airootfs/usr/lib/modern/live-wifi-wl.sh" \
@@ -260,6 +264,18 @@ gcc -shared -fPIC -O2 -Wall -Wextra -Wl,-z,defs -pthread \
     || die "could not compile the installer keyboard helper"
 chmod 0755 "$AIROOTFS_OUT/usr/lib/modern/live-xkb-cage.so"
 log "installer keyboard helper compiled"
+# Covers the seconds until the installer window is there.
+if ! pkg-config --exists cairo-xlib x11; then
+    die "cairo and libx11 are required for the installer splash (pacman -S --needed cairo libx11)"
+fi
+read -r -a splash_cflags < <(pkg-config --cflags --libs cairo-xlib x11)
+gcc -O2 -Wall -Wextra \
+    -o "$AIROOTFS_OUT/usr/lib/modern/live-splash" \
+    "$ROOT/iso/releng/live-splash.c" \
+    "${splash_cflags[@]}" -lm \
+    || die "could not compile the installer splash"
+chmod 0755 "$AIROOTFS_OUT/usr/lib/modern/live-splash"
+log "installer splash compiled"
 # The installed system runs the release pin's greeter, which modesets a
 # dark panel and shows the firmware picture. These copies are applied
 # after that pin's install, from calamares-late.sh.
@@ -407,6 +423,8 @@ fi
 
 install -m 0644 "$tokens_out" "$AIROOTFS_OUT/var/lib/modern/session/tokens.json"
 write_qss "$tokens_out" "$AIROOTFS_OUT/etc/calamares/branding/modern/stylesheet.qss"
+jq -r '[.color.surface // "#141218", .color.primary // "#D0BCFF"] | join(" ")' "$tokens_out" \
+    >"$AIROOTFS_OUT/etc/calamares/branding/modern/splash.colors"
 install -m 0644 "$LOGO" "$AIROOTFS_OUT/etc/calamares/branding/modern/logo.png"
 brand_ts=("$brand_lang"/calamares-modern_*.ts)
 if [ -e "${brand_ts[0]}" ]; then

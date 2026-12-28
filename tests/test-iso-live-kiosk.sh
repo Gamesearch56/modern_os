@@ -207,12 +207,38 @@ rm -rf "${late_vm:?}"
 I18N="$ROOT/iso/airootfs/usr/lib/modern/live-i18n.sh"
 I18N_UNIT="$ROOT/iso/airootfs/usr/lib/systemd/system/modern-live-i18n.service"
 I18N_WANTS="$ROOT/iso/airootfs/etc/systemd/system/greetd.service.wants/modern-live-i18n.service"
-if [ -f "$ROOT/iso/airootfs/usr/lib/modern/live-splash.qml" ] \
-    || grep -F 'live-splash.qml' "$WRAP" >/dev/null \
-    || grep -F 'xsetroot' "$WRAP" >/dev/null; then
-    err "live-calamares.sh must not show a splash before Calamares"
+SPLASH_C="$ROOT/iso/releng/live-splash.c"
+if grep -Fq 'live-splash.c' "$ROOT/scripts/iso-build.sh" \
+    && grep -Fq 'splash.colors' "$ROOT/scripts/iso-build.sh" \
+    && grep -Fq '/usr/lib/modern/live-splash "${colors[@]}"' "$WRAP" \
+    && grep -Fq 'override_redirect = True' "$SPLASH_C" \
+    && grep -Fq 'now() - start < LIMIT' "$SPLASH_C" \
+    && [ "$(grep -n '^    splash$' "$WRAP" | head -n1 | cut -d: -f1)" -lt "$(grep -n 'openbox --config-file' "$WRAP" | cut -d: -f1)" ]; then
+    ok "a splash covers the wait for the installer window and ends by itself"
 else
-    ok "live session has no splash spinner"
+    err "live-calamares.sh must start live-splash first; it needs a time limit and no focus"
+fi
+
+FONTS_SH="$ROOT/iso/airootfs/root/customize_airootfs.sh"
+if ! grep -Eq 'cairo_(show_text|select_font_face|text_)' "$SPLASH_C" \
+    && grep -Fq '#include "live-splash-word.h"' "$SPLASH_C" \
+    && [ "$(grep -n "touch -d '2020" "$FONTS_SH" | cut -d: -f1)" -lt "$(grep -n '^fc-cache' "$FONTS_SH" | cut -d: -f1)" ] \
+    && [ "$(grep -n '^fc-cache' "$FONTS_SH" | cut -d: -f1)" -lt "$(grep -n 'live-fontcache.tar' "$FONTS_SH" | cut -d: -f1)" ] \
+    && grep -Fq -- '-xf /usr/lib/modern/live-fontcache.tar' "$ROOT/iso/airootfs/usr/lib/modern/live-setup.sh"; then
+    ok "the splash needs no fonts, and the live session has a valid font cache"
+else
+    err "the splash must not wait for fonts; the font cache must be made after the folders got an old time"
+fi
+
+SETUP_SH="$ROOT/iso/airootfs/usr/lib/modern/live-setup.sh"
+WIFI_UNIT="$ROOT/iso/airootfs/usr/lib/systemd/system/modern-live-wifi.service"
+if [ -L "$ROOT/iso/airootfs/etc/systemd/system/greetd.service.wants/modern-live-wifi.service" ] \
+    && ! grep -Eq '^Before=greetd' "$WIFI_UNIT" \
+    && ! grep -Eq '^[^#]*(sleep|nmcli|NetworkManager|live-wifi)' "$SETUP_SH" \
+    && grep -Fq 'udevadm settle' "$SETUP_SH"; then
+    ok "the Wi-Fi scan does not hold up the installer"
+else
+    err "live-setup.sh blocks greetd: Wi-Fi belongs in modern-live-wifi.service"
 fi
 
 if [ -f "$I18N" ] \
@@ -381,10 +407,12 @@ printf '{"color":{}}' >"$qss_dir/tokens.json"
 if python3 "$QSS" "$qss_dir/tokens.json" "$qss_dir/stylesheet.qss" \
     && grep -q '^QCheckBox::indicator, QListView::indicator' "$qss_dir/stylesheet.qss" \
     && grep -Fq 'url("/etc/calamares/branding/modern/check.svg")' "$qss_dir/stylesheet.qss" \
+    && grep -A6 '^#labelFullName, #labelUsername, #labelHostname, #labelUserPassword' "$qss_dir/stylesheet.qss" \
+        | grep -q 'padding: 0;' \
     && python3 -c 'import sys, xml.dom.minidom as x; x.parse(sys.argv[1])' "$qss_dir/check.svg"; then
     ok "check boxes in the installer have a border and a tick"
 else
-    err "iso-calamares-qss.py must draw check boxes; without it they vanish on the dark page"
+    err "iso-calamares-qss.py must draw check boxes and keep the marks on the user page unpadded"
 fi
 rm -rf "${qss_dir:?}"
 
@@ -438,6 +466,7 @@ else
 fi
 
 SETUP="$ROOT/iso/airootfs/usr/lib/modern/live-setup.sh"
+LIVE_WIFI="$ROOT/iso/airootfs/usr/lib/modern/live-wifi.sh"
 LOCALE_GEN="$ROOT/iso/airootfs/etc/locale.gen"
 LOCALE_CONF="$ROOT/iso/airootfs/etc/calamares/modules/locale.conf"
 
@@ -506,10 +535,10 @@ fi
 
 USERS="$ROOT/iso/airootfs/etc/calamares/modules/users.conf"
 if grep -E '^allowWeakPasswords:[[:space:]]+false$' "$USERS" >/dev/null \
-    && grep -E '^displayAutologin:[[:space:]]+false$' "$USERS" >/dev/null; then
+    && grep -E '^displayAutologin:[[:space:]]+true$' "$USERS" >/dev/null; then
     ok "users page hides weak-password and autologin chrome"
 else
-    err "users.conf must hide allowWeakPasswords and displayAutologin"
+    err "users.conf must hide allowWeakPasswords and offer automatic login"
 fi
 
 XKB="$ROOT/iso/airootfs/usr/lib/modern/live-xkb-filter.py"
@@ -647,23 +676,23 @@ else
 fi
 
 NM_WIFI="$ROOT/iso/airootfs/etc/NetworkManager/conf.d/wifi-backend.conf"
-if grep -F 'NetworkManager.service' "$SETUP" >/dev/null \
-    && grep -F 'mask --now iwd.service' "$SETUP" >/dev/null \
-    && grep -F 'networkctl down' "$SETUP" >/dev/null \
+if grep -F 'NetworkManager.service' "$LIVE_WIFI" >/dev/null \
+    && grep -F 'mask --now iwd.service' "$LIVE_WIFI" >/dev/null \
+    && grep -F 'networkctl down' "$LIVE_WIFI" >/dev/null \
     && grep -F '  - modernnet' "$ROOT/iso/airootfs/etc/calamares/settings.conf" >/dev/null \
     && [ -f "$ROOT/iso/airootfs/etc/calamares/modules/modernnet.conf" ] \
     && grep -F 'wifi.backend=wpa_supplicant' "$NM_WIFI" >/dev/null \
-    && grep -F 'rfkill unblock wifi' "$SETUP" >/dev/null \
-    && grep -F 'live-wifi-up.sh --scan' "$SETUP" >/dev/null \
+    && grep -F 'rfkill unblock wifi' "$LIVE_WIFI" >/dev/null \
+    && grep -F 'live-wifi-up.sh --scan' "$LIVE_WIFI" >/dev/null \
     && grep -F 'ip link set "$name" up' "$ROOT/iso/airootfs/usr/lib/modern/live-wifi-up.sh" >/dev/null \
-    && grep -F 'live-wifi-wl.sh' "$SETUP" >/dev/null \
+    && grep -F 'live-wifi-wl.sh' "$LIVE_WIFI" >/dev/null \
     && grep -F 'copytoram/airootfs.sfs' "$SETUP" >/dev/null \
     && grep -F 'unpackfs.conf' "$SETUP" >/dev/null \
     && grep -F 'unmanaged-devices=type:ethernet' "$NM_WIFI" >/dev/null \
     && grep -qxF 'iwd' "$ROOT/iso/releng/packages.x86_64"; then
     ok "live Network step uses NetworkManager and sits after keyboard"
 else
-    err "live-setup must enable NetworkManager; settings.conf must list modernnet after keyboard"
+    err "live-wifi.sh must enable NetworkManager; settings.conf must list modernnet after keyboard"
 fi
 
 WIFI_SIM="$ROOT/iso/airootfs/usr/lib/modern/live-wifi-sim.sh"
@@ -671,8 +700,8 @@ if [ -x "$WIFI_SIM" ] \
     && grep -F 'mac80211_hwsim' "$WIFI_SIM" >/dev/null \
     && grep -F '802-11-wireless.mode ap' "$WIFI_SIM" >/dev/null \
     && grep -F 'ipv4.method shared' "$WIFI_SIM" >/dev/null \
-    && grep -F 'opt/org.modernos/wifi-sim' "$SETUP" >/dev/null \
-    && grep -F 'live-wifi-sim.sh' "$SETUP" >/dev/null \
+    && grep -F 'opt/org.modernos/wifi-sim' "$LIVE_WIFI" >/dev/null \
+    && grep -F 'live-wifi-sim.sh' "$LIVE_WIFI" >/dev/null \
     && grep -F -- '--wifi-sim) WIFI_SIM=1' "$QEMU" >/dev/null \
     && grep -F 'opt/org.modernos/wifi-sim' "$QEMU" >/dev/null \
     && grep -F 'WIFI_SIM' "$QEMU" >/dev/null \
@@ -683,7 +712,7 @@ if [ -x "$WIFI_SIM" ] \
         "$ROOT/iso/airootfs/usr/lib/modern/calamares-late.sh" >/dev/null; then
     ok "iso-qemu.sh --wifi-sim drives live-wifi-sim.sh and drops the virtio NIC"
 else
-    err "wifi-sim must be wired from iso-qemu.sh through live-setup and stripped after unpackfs"
+    err "wifi-sim must be wired from iso-qemu.sh through live-wifi.sh and stripped after unpackfs"
 fi
 
 WL="$ROOT/iso/airootfs/usr/lib/modern/live-wifi-wl.sh"

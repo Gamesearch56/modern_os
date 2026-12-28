@@ -995,4 +995,53 @@ else
 fi
 rm -rf "${retry:?}"
 
+# The box for automatic login: Calamares puts the account into the group,
+# the rest is ours.
+auto="$WORKDIR/auto"
+mkdir -p "$auto/bin" "$auto/repo/scripts" "$auto/home/.config/modern"
+export AUTO_DIR="$auto"
+cat >"$auto/repo/scripts/autologin-apply.sh" <<'STUB'
+printf '%s\n' "$*" >"$AUTO_DIR/applied"
+STUB
+cat >"$auto/bin/getent" <<'STUB'
+#!/usr/bin/env bash
+case "$1" in
+    group) printf 'autologin:x:970:%s\n' "$AUTO_MEMBERS" ;;
+    passwd) printf 't:x:1000:1000::%s/home:/bin/bash\n' "$AUTO_DIR" ;;
+esac
+STUB
+for tool in gpasswd groupdel; do
+    cat >"$auto/bin/$tool" <<'STUB'
+#!/usr/bin/env bash
+printf '%s %s\n' "${0##*/}" "$*" >>"$AUTO_DIR/groups"
+STUB
+done
+chmod +x "$auto/bin/"*
+try_auto() {
+    rm -f "${auto:?}/applied" "${auto:?}/groups"
+    printf '{"general":{"autologin":false,"kept":1}}' >"$auto/home/.config/modern/config.json"
+    # shellcheck disable=SC2016
+    AUTO_MEMBERS="$1" PATH="$auto/bin:$PATH" bash -c 'log() { :; }; REPO="$1"; USERNAME=t
+        eval "$(sed -n "/^apply_autologin() {/,/^}/p" "$2")"; apply_autologin' _ "$auto/repo" "$LATE"
+}
+auto_state() { jq -r '.general | "\(.autologin) \(.kept)"' "$auto/home/.config/modern/config.json"; }
+try_auto "other,t"
+if [ "$(cat "$auto/applied" 2>/dev/null)" = "enable t" ] && [ "$(auto_state)" = "true 1" ] \
+    && grep -Fxq 'gpasswd -d t autologin' "$auto/groups" && grep -Fxq 'groupdel autologin' "$auto/groups"; then
+    ok "a ticked automatic login reaches greetd and Settings"
+else
+    err "automatic login was ticked and not applied"
+fi
+try_auto "other,tt"
+if [ ! -e "$auto/applied" ] && [ "$(auto_state)" = "false 1" ] && [ ! -e "$auto/groups" ]; then
+    ok "without the tick the login screen stays"
+else
+    err "automatic login came on by itself"
+fi
+if [ "$(sed -n '/^phase_provision() {/,/^}/p' "$LATE" | grep -oE '^    (install_image_seat|apply_autologin)$' | tr -d ' \n')" = install_image_seatapply_autologin ]; then
+    ok "automatic login is set up after the login files are in place"
+else
+    err "apply_autologin must follow install_image_seat"
+fi
+
 [ "$FAIL" -eq 0 ]

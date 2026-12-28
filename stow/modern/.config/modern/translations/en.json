@@ -306,7 +306,12 @@
     "hibernate": "Hibernate",
     "cancel": "Cancel",
     "confirmTitle": "Are you sure?",
-    "confirmBody": "This will {action}."
+    "confirmBody": "This will {action}.",
+    "refused": {
+      "reboot": "Couldn't restart",
+      "poweroff": "Couldn't shut down",
+      "body": "A system update or another program is preventing it. Try again when it is done."
+    }
   },
   "cheatsheet": {
     "title": "Keyboard shortcuts",
@@ -1011,7 +1016,17 @@
       "mediaOnLock": "Music controls on the lock screen",
       "mediaOnLockHint": "Shows the song that is playing, with play, pause and skip, without unlocking. Anyone at the computer can see the title.",
       "indicators": "Show when the microphone, camera or screen is in use",
-      "indicatorsHint": "A dot appears in the bar while an app records sound, uses a camera or shares the screen; click it to see which app."
+      "indicatorsHint": "A dot appears in the bar while an app records sound, uses a camera or shares the screen; click it to see which app.",
+      "keyring": "Open the keyring without a password",
+      "keyringHint": "Apps such as Proton VPN then stop asking for the password after every start.",
+      "keyringBody": "Enter the password the keyring asks for at startup once. It is usually your login password. Saved sign-ins are kept. The key that opens them is then stored in your personal folder, so they are only as safe as your files there.",
+      "keyringOpen": "Don't ask again",
+      "keyringLockTitle": "Protect the keyring again",
+      "keyringLockBody": "Enter your login password. The keyring gets it as its password again. With automatic login it then asks for it after every start.",
+      "keyringLock": "Protect",
+      "keyringWrong": "That password is not right.",
+      "keyringFailed": "The keyring could not be changed.",
+      "keyringUpdate": "This works after the next ModernOS update."
     },
     "energy": {
       "power": "Power",
@@ -1772,6 +1787,9 @@
     },
     "loading": "Loading",
     "emptyDir": "This folder is empty",
+    "emptyAdmin": "Some files belong to the administrator",
+    "emptyAdminBody": "Enter the password to delete them from the trash as well.",
+    "emptyLeft": "Some files could not be deleted from the trash",
     "refused": "That change is not allowed",
     "protected": "This is part of the desktop and stays where it is",
     "noAccess": "You don't have access.",
@@ -2436,6 +2454,40 @@
       "user": "User",
       "summary": "Summary"
     },
+    "user": {
+      "displayName": "Display name",
+      "displayNameHint": "e.g. a nickname"
+    },
+    "summary": {
+      "disk": "Disk",
+      "fileSystem": "File system",
+      "encryption": "Encryption",
+      "encryptionOn": "On. You enter the disk password each time the computer starts.",
+      "off": "Off",
+      "swap": "Swap",
+      "swapFile": "Swap file",
+      "diskSteps": "What happens on the disk",
+      "eraseWarning": "Everything on this disk will be deleted.",
+      "region": "Region and keyboard",
+      "language": "Language",
+      "formats": "Dates and numbers",
+      "timeZone": "Time zone",
+      "keyboard": "Keyboard",
+      "user": "User",
+      "name": "Display name",
+      "userName": "User name",
+      "computerName": "Computer name",
+      "signIn": "Sign-in",
+      "withPassword": "With password",
+      "automatic": "Automatic",
+      "programs": "Programs",
+      "included": "Included",
+      "includedList": "Vivaldi, drivers and the desktop",
+      "yourChoice": "Your choice",
+      "noExtra": "No extra programs",
+      "network": "Network",
+      "connection": "Connection"
+    },
     "apps": {
       "step": "Programs",
       "intro": "Vivaldi is the browser and is installed with the system. Tick a program to download it during installation. An NVIDIA graphics card needs the proprietary driver.",
@@ -2447,6 +2499,7 @@
       "desktopHint": "The session, sound and network.",
       "nvidia": "NVIDIA driver",
       "nvidiaHint": "Proprietary driver. An NVIDIA graphics card needs this.",
+      "nvidiaOld": "Not for this card. It runs with the open driver.",
       "steam": "Steam",
       "steamHint": "Game store.",
       "battlenet": "Battle.net",
@@ -2461,9 +2514,11 @@
       "whatsappHint": "Messenger."
     },
     "finished": {
-      "done": "<h1>All done.</h1><br/>%1 is installed and ready.<br/>Restart to start using your new desktop."
+      "done": "<h1>All done.</h1><br/>%1 is installed and ready.<br/>Restart to start using your new desktop.",
+      "missing": "Could not be downloaded: %1. You can install it later."
     },
     "net": {
+      "wifi": "Wi-Fi",
       "title": "Network",
       "ethernet": "Ethernet",
       "nearby": "Nearby networks",

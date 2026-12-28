@@ -54,6 +54,21 @@ else
     err "crash loop: rc=$rc n=$(cat "$TMP/n" 2>/dev/null) $(log)"
 fi
 
+printf 1 >"$TMP/modern-session-locked"
+export MODERN_SHELL_LOCKED_DELAY=0
+cat >"$TMP/alive-6" <<'EOF'
+#!/bin/sh
+[ "$(cat "$STUB_DIR/n")" -lt 6 ]
+EOF
+chmod +x "$TMP/alive-6"
+if ALIVE="$TMP/alive-6" run 1 0 143 1 1 1 1 && [ "$(cat "$TMP/n")" = 6 ] \
+    && log | grep -Fq 'while locked; trying again'; then
+    ok "a locked session always gets a shell again"
+else
+    err "locked session: n=$(cat "$TMP/n" 2>/dev/null) $(log)"
+fi
+rm -f "$TMP/modern-session-locked"
+
 if ALIVE="$TMP/dead" run 139 0 && [ "$(cat "$TMP/n")" = 1 ]; then
     ok "no restart once the compositor is gone"
 else

@@ -34,6 +34,7 @@ Item {
             echoMode: TextInput.Password
             onTextEdited: Session.password = text
             enabled: !Session.busy
+            keyFilter: () => Session.takeWakeKey()
             onAccepted: Session.authenticate(Session.password)
             Component.onCompleted: {
                 if (Session.password.length)
@@ -68,6 +69,19 @@ Item {
             color: Colors.color.error
             Accessible.role: Accessible.AlertMessage
             Accessible.name: I18n.t("session.authFailed")
+        }
+
+        // Why, in PAM's own words: locked after too many wrong passwords.
+        MText {
+            visible: Session.lastError.length > 0 && Session.lastDetail.length > 0
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            wrapMode: Text.WordWrap
+            value: Session.lastDetail
+            styleName: "bodySmall"
+            color: Colors.color.onSurfaceVariant
+            Accessible.role: Accessible.AlertMessage
+            Accessible.name: Session.lastDetail
         }
 
         MButton {

@@ -34,7 +34,13 @@ list)
         fi
     done
     ;;
-decode) IFS=$'\t' read -r id _; cat "$db/$id" ;;
+decode)
+    # Like the real one: the id ends at a tab, not at the line break.
+    IFS= read -r -d '' line || true
+    id="${line%%$'\t'*}"
+    [[ "$id" =~ ^[0-9]+$ && "$id" != *$'\n'* ]] || { echo "converting id: invalid syntax" >&2; exit 1; }
+    cat "$db/$id"
+    ;;
 delete) IFS=$'\t' read -r id _; rm -f "$db/$id" ;;
 wipe) rm -f "$db"/[0-9]* ;;
 esac

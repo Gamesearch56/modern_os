@@ -28,6 +28,8 @@ Item {
     property bool selectOnFocus: false
     property bool _pointer: false
     property bool capsOn: false
+    // Returns true for a key that must not reach the field.
+    property var keyFilter: null
 
     readonly property bool _a11yFocus: input.activeFocus && (root.holdFocus || !root._pointer)
 
@@ -160,6 +162,10 @@ Item {
                 event.accepted = true;
         }
         Keys.onPressed: (event) => {
+            if (root.keyFilter && root.keyFilter(event)) {
+                event.accepted = true;
+                return;
+            }
             if (root._pathCopy(event)) {
                 Quickshell.clipboardText = root._chunk();
                 event.accepted = true;

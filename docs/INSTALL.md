@@ -129,7 +129,7 @@ Build locally; CI never builds the ISO. Output is gitignored `iso/out/` (throwaw
 user that is deleted when the script exits.
 
 ```bash
-sudo pacman -S --needed archiso qemu-desktop edk2-ovmf qt6-tools
+sudo pacman -S --needed archiso qemu-desktop edk2-ovmf qt6-tools cairo libx11
 sudo ./scripts/iso-build.sh --mkarchiso
 ./scripts/iso-qemu.sh          # UEFI live image + 64G qcow2 (Calamares needs ≥ 16 GiB)
 ./scripts/iso-qemu.sh --headless   # no GTK; serial still goes to iso/out/vm-serial.log
@@ -151,8 +151,7 @@ guest serial to `iso/out/vm-serial.log`. `--headless` drops GTK/GL so
 you can wait on that serial without a display. BIOS/CSM firmware takes
 Calamares' GRUB path: an msdos table, then `shellprocess@biosboot` puts
 `vmlinuz-linux-zen` and both initramfs images in `/boot` before
-`grub-mkconfig` runs. `iso-qemu.sh` only boots UEFI, so that path is
-covered by `test-calamares-late.sh`, not a VM run.
+`grub-mkconfig` runs. `iso-qemu.sh --bios` starts the VM that way.
 `--unattended` sets QEMU fw_cfg `opt/org.modernos/unattended`; the live
 wrapper writes `/etc/calamares/unattended` so Calamares auto-advances
 and fills user `modern` / password `modern`. `tests/test-iso-qemu-install.sh`
@@ -162,9 +161,15 @@ and boots the installed disk without the CD. `--first-boot-test` hands
 checks the btrfs subvolumes, the kernel modules, the firewall, the login
 screen and, through
 automatic login, the desktop shell. Pictures of both screens land in
-`iso/out/vm-test/`. It installs the default (btrfs) and needs KVM; allow
-up to an hour. It is not part of `ci-check.sh`; `iso-release.sh` runs it
-before every upload.
+`iso/out/vm-test/`. It needs KVM; allow up to an hour. Without more
+arguments it takes the defaults. `--choices "lang=de_DE;fs=ext4;programs=steam"`
+picks other things (`live-choices.sh`, that VM only), and the first boot
+checks that they arrived: language and keyboard of system and desktop,
+file system, programs, automatic login, and always the password, the network, swap, time
+zone and computer name. `ci-vm-install.sh` lists the four runs a release
+has to pass; `test-iso-vm-choices.sh` fails when the Programs page offers
+something that no run installs. It is not part of `ci-check.sh`; `iso-release.sh` runs it
+before the upload only with `--vm-test`.
 
 **Disk encryption** is a checkbox in the erase step, not ticked. Every
 release PR installs both ways in a VM, on a disk with an old ext4; `tests/test-iso-qemu-install.sh
@@ -205,7 +210,7 @@ just installed, quit QEMU and start it again with no CD at all:
 QEMU has no 802.11 adapter, and the virtio NIC always looks like
 Ethernet, so the Network step never shows its Wi-Fi list in a normal
 VM. `--wifi-sim` drops that NIC and sets fw_cfg
-`opt/org.modernos/wifi-sim`; `live-setup.sh` then runs
+`opt/org.modernos/wifi-sim`; `live-wifi.sh` then runs
 `live-wifi-sim.sh`, which loads `mac80211_hwsim` and brings up WPA2
 access points (`ModernOS-Test-1`, passphrase `modernwifi`) for the
 installer to scan. The guest has no uplink — use this to try the Wi-Fi
@@ -224,6 +229,16 @@ Installer checks are two gates. Every PR runs `scripts/ci-check.sh`
 a local git tag). The published ISO is built locally, not by CI
 (`sudo ./scripts/iso-build.sh --mkarchiso`); `tests/test-iso-qemu-install.sh`
 then clicks through an unattended install.
+
+The live session starts `live-splash` (`iso/releng/live-splash.c`, built
+by `iso-build.sh`) before anything else on the screen. It shows the word
+and the ring of the boot splash until the installer window is there, 90
+seconds at most. The word is an outline (`live-splash-word.h`), because
+text would need the fonts first. The image carries a font cache for the
+live session (`customize_airootfs.sh`, unpacked by `live-setup.sh`).
+Nothing slow may run in `live-setup.sh`, because greetd
+waits for it: Wi-Fi has `modern-live-wifi.service` and locales have
+`modern-live-i18n.service`, both beside greetd.
 
 `stylesheet.qss` paints scroll viewports, Summary `#summaryContent` /
 `#summaryItemWrap` / `#summaryPartition`, `#summaryItemBody` cards, and

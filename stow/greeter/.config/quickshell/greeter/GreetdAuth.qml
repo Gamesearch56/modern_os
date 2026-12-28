@@ -10,6 +10,8 @@ Item {
 
     readonly property bool socketReady: Greetd.available
     property string failText: ""
+    // PAM's own reason, such as locked after too many wrong passwords.
+    property string failDetail: ""
     property bool busy: false
     property bool launching: false
     property bool launched: false
@@ -27,6 +29,7 @@ Item {
         if (!u.length || !p.length)
             return;
         root.failText = "";
+        root.failDetail = "";
         if (!Greetd.available) {
             root._trace({ event: "unavailable" });
             root.busy = false;
@@ -107,8 +110,10 @@ Item {
                 responseRequired: !!responseRequired,
                 echoResponse: !!echoResponse
             });
-            if (!responseRequired)
+            if (!responseRequired) {
+                root.failDetail = (root.failDetail + " " + String(message || "")).trim();
                 return;
+            }
             // One password, one answer. A second prompt (expired password,
             // one-time code) must not receive the password again.
             if (root._answered) {

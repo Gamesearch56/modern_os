@@ -233,10 +233,18 @@ def test_coverage() -> None:
         for m in re.finditer(r'\btr\(\s*"((?:[^"\\]|\\.)*)"\s*(?:,\s*"([^"]*)")?\s*\)', cpp.read_text()):
             want.add((cpp.stem, m.group(1).replace("\\'", "'"), m.group(2) or ""))
     hook = load_hook()
+    # The Summary step has no class of its own to call tr() on.
+    summary = (ROOT / "iso/releng/calamares-modernapps/ModernSummary.h").read_text(encoding="utf-8")
+    for source in re.findall(r'\bsay\(\s*"((?:[^"\\]|\\.)*)"\s*\)', summary):
+        want.add(("ModernSummary", source, ""))
+    want.add(("ModernSummary", re.search(r'"ModernSummary",\s*"([^"]+)"', hook.SUMMARY_WARN_NEW).group(1), ""))
     want.add(("UsersViewStep", re.search(r'tr\( "([^"]+)" \)', hook.USERS_NAME_NEW).group(1), ""))
+    for source in re.findall(r'tr\( "([^"]+)" \)', hook.USERS_PAGE_NEW):
+        want.add(("UsersPage", source, ""))
     want.add(("Config", "Summary", "@label"))
     pieces = re.findall(r'"((?:[^"\\]|\\.)*)"', hook.FINISHED_TEXT_NEW)
     want.add(("FinishedPage", "".join(pieces[:-1]), pieces[-1]))
+    want.add(("FinishedPage", re.search(r'tr\( "([^"]+)" \)', hook.FINISHED_MISSING_NEW[len(hook.FINISHED_TEXT_NEW):]).group(1), ""))
     missing = sorted(want - have)
     stale = sorted(have - want)
     if not missing and not stale:
