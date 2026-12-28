@@ -306,7 +306,12 @@
     "hibernate": "Hibernate",
     "cancel": "Cancel",
     "confirmTitle": "Are you sure?",
-    "confirmBody": "This will {action}."
+    "confirmBody": "This will {action}.",
+    "refused": {
+      "reboot": "Couldn't restart",
+      "poweroff": "Couldn't shut down",
+      "body": "A system update or another program is preventing it. Try again when it is done."
+    }
   },
   "cheatsheet": {
     "title": "Keyboard shortcuts",

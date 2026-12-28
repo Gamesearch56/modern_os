@@ -10,11 +10,21 @@ Scope {
 
     IpcHandler {
         target: "powermenu"
-        function toggle() { PowerMenu.toggle(); }
+        function toggle() { if (!Session.locked) PowerMenu.toggle(); }
         // `show` is a `qs ipc` subcommand, so `ipc call powermenu show`
         // prints the target and never runs the handler.
-        function open(): void { PowerMenu.show(); }
+        function open(): void { if (!Session.locked) PowerMenu.show(); }
         function hide() { PowerMenu.hide(); }
+    }
+
+    // The power button works while locked. A menu behind the lock screen
+    // is invisible, takes the keyboard and is still open after unlocking.
+    Connections {
+        target: Session
+        function onLockedChanged() {
+            if (Session.locked)
+                PowerMenu.hide();
+        }
     }
 
     property int focusIndex: -1

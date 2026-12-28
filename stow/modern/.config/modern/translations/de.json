@@ -306,7 +306,12 @@
     "hibernate": "Tiefschlaf",
     "cancel": "Abbrechen",
     "confirmTitle": "Bist du sicher?",
-    "confirmBody": "Das führt aus: {action}."
+    "confirmBody": "Das führt aus: {action}.",
+    "refused": {
+      "reboot": "Neustart nicht möglich",
+      "poweroff": "Herunterfahren nicht möglich",
+      "body": "Ein Systemupdate oder ein anderes Programm verhindert das gerade. Versuche es danach noch einmal."
+    }
   },
   "cheatsheet": {
     "title": "Tastenkombinationen",

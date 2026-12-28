@@ -18,7 +18,8 @@ Item {
     readonly property string _error: {
         if (!root.auth || root._busy || root._launching || !root._fail.length)
             return "";
-        return root._c ? root._c.t("session.loginFailed") : "";
+        const text = root._c ? root._c.t("session.loginFailed") : "";
+        return root.auth.failDetail.length ? text + "\n" + root.auth.failDetail : text;
     }
 
     implicitWidth: root._c ? root._c.formWidth : 352

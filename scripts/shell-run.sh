@@ -6,7 +6,9 @@
 #
 # A clean exit (0, SIGINT, SIGTERM) or a compositor that is gone ends the
 # loop. Repeated crashes inside the window stop it, so a shell that dies
-# on start does not spin. Everything is written to quickshell.log.
+# on start does not spin. While the session is locked neither applies:
+# without a shell nobody can unlock, so it keeps trying, more slowly.
+# Everything is written to quickshell.log.
 set -uo pipefail
 
 # shellcheck source=lib/extensions.sh
@@ -17,6 +19,7 @@ QS="${MODERN_SHELL_CMD:-qs}"
 MAX_CRASHES="${MODERN_SHELL_MAX_CRASHES:-5}"
 WINDOW="${MODERN_SHELL_CRASH_WINDOW:-120}"
 DELAY="${MODERN_SHELL_RESTART_DELAY:-1}"
+LOCKED_DELAY="${MODERN_SHELL_LOCKED_DELAY:-10}"
 LOCK="${XDG_RUNTIME_DIR:-/tmp}/modern-shell-run.lock"
 
 mkdir -p "$(dirname -- "$LOG")"
@@ -32,6 +35,10 @@ compositor_alive() {
     else
         timeout 2 hyprctl version >/dev/null 2>&1
     fi
+}
+
+session_locked() {
+    [ "$(cat "${XDG_RUNTIME_DIR:-/tmp}/modern-session-locked" 2>/dev/null)" = 1 ]
 }
 
 other_shell() {
@@ -67,7 +74,11 @@ while :; do
     rc=$?
     child=0
     case "$rc" in
-        0 | 130 | 143) exit 0 ;;
+        0 | 130 | 143)
+            session_locked || exit 0
+            # Logging out ends the shell first and the compositor after.
+            sleep "$DELAY"
+            ;;
     esac
     if ! compositor_alive; then
         exit 0
@@ -83,6 +94,11 @@ while :; do
     done
     recent+=("$now")
     crashes=("${recent[@]}")
+    if [ "${#crashes[@]}" -ge "$MAX_CRASHES" ] && session_locked; then
+        note "shell exited with $rc while locked; trying again in ${LOCKED_DELAY}s"
+        sleep "$LOCKED_DELAY"
+        continue
+    fi
     if [ "${#crashes[@]}" -ge "$MAX_CRASHES" ]; then
         note "shell crashed ${#crashes[@]} times in ${WINDOW}s (last exit $rc); not restarting"
         exit 1

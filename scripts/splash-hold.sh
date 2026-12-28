@@ -13,6 +13,19 @@ note() {
     logger -t modern-session "$*" 2>/dev/null || true
 }
 
+# The power menu is gone by now, so without this nothing seems to happen.
+# The login screen runs a copy in /usr/lib/modern: no translations there
+# and nobody to notify.
+refused() {
+    REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+    [ -r "$REPO_ROOT/install/lib/i18n.sh" ] || return 0
+    command -v notify-send >/dev/null 2>&1 || return 0
+    # shellcheck source=../install/lib/i18n.sh
+    source "$REPO_ROOT/install/lib/i18n.sh"
+    timeout 5 notify-send --app-name="ModernOS" --icon=dialog-warning \
+        "$(t "powerMenu.refused.$1")" "$(t powerMenu.refused.body)" 2>/dev/null || true
+}
+
 splash_show() {
     if plymouth --ping >/dev/null 2>&1; then
         plymouth show-splash || true
@@ -59,6 +72,7 @@ case "${1:-show}" in
         systemctl "$1" || {
             rc=$?
             note "$1 refused: systemctl exit $rc"
+            refused "$1"
             exit "$rc"
         }
         ;;

@@ -54,11 +54,14 @@ printf '%s\n' '#!/bin/sh' 'echo "hyprctl $*" >>"$STUB/journal"' >"$TMP/bin/hyprc
 printf '%s\n' '#!/bin/sh' 'echo "pkill $*" >>"$STUB/journal"' >"$TMP/bin/pkill"
 # shellcheck disable=SC2016
 printf '%s\n' '#!/bin/sh' 'echo "awww $*" >>"$STUB/journal"' >"$TMP/bin/awww"
+# shellcheck disable=SC2016
+printf '%s\n' '#!/bin/sh' 'printf "notify %s\n" "$*" >>"$STUB/journal"' >"$TMP/bin/notify-send"
 chmod +x "$TMP/bin/"*
 rc=0
-STUB="$TMP" PATH="$TMP/bin:$PATH" "$ROOT/scripts/splash-hold.sh" reboot || rc=$?
-if [ "$rc" -ne 0 ] && grep -q 'reboot requested' "$TMP/journal" && grep -q 'reboot refused' "$TMP/journal"; then
-    ok "a refused reboot is logged and returns its error"
+STUB="$TMP" LANG=de_DE.UTF-8 PATH="$TMP/bin:$PATH" "$ROOT/scripts/splash-hold.sh" reboot || rc=$?
+if [ "$rc" -ne 0 ] && grep -q 'reboot requested' "$TMP/journal" && grep -q 'reboot refused' "$TMP/journal" \
+    && grep -q '^notify .*Neustart nicht möglich' "$TMP/journal"; then
+    ok "a refused reboot is logged, shown and returns its error"
 else
     err "splash-hold reboot refusal: rc=$rc $(cat "$TMP/journal" 2>/dev/null)"
 fi
@@ -74,6 +77,39 @@ if awk '/^pkill .*-x hypridle/ { idle = NR } /^awww kill/ { wall = NR } /^hyprct
     ok "logout stops hypridle and the wallpaper daemon before Hyprland exits"
 else
     err "logout must stop session clients before hl.dsp.exit: $(cat "$TMP/journal")"
+fi
+
+mkdir -p "$TMP/lib"
+cp "$ROOT/scripts/splash-hold.sh" "$TMP/lib/"
+: >"$TMP/journal"
+rc=0
+STUB="$TMP" PATH="$TMP/bin:$PATH" "$TMP/lib/splash-hold.sh" poweroff >/dev/null 2>"$TMP/copy.err" || rc=$?
+if [ "$rc" -ne 0 ] && [ ! -s "$TMP/copy.err" ] && ! grep -q '^notify' "$TMP/journal"; then
+    ok "the login screen's copy refuses without the desktop's translations"
+else
+    err "splash-hold copy: rc=$rc $(cat "$TMP/copy.err" "$TMP/journal")"
+fi
+
+FORM="$QML/Modules/Session/SessionUnlockForm.qml"
+if grep -Fq 'keyFilter: () => Session.takeWakeKey()' "$FORM" \
+    && grep -Fq 'root.keyFilter(event)' "$QML/Widgets/MTextField.qml" \
+    && grep -Fq 'function screensOff()' "$QML/Services/Session.qml" \
+    && grep -Fq 'ipc call session screensOff' "$ROOT/scripts/hypridle-apply.sh"; then
+    ok "the key that wakes the screens does not reach the password"
+else
+    err "the wake key must not become part of the password"
+fi
+if ! grep -Fq 'messageIsError && message.length' "$QML/Services/SessionAuth.qml" \
+    && grep -Fq 'value: Session.lastDetail' "$FORM" \
+    && grep -Fq 'root.auth.failDetail' "$ROOT/stow/greeter/.config/quickshell/greeter/SessionForm.qml"; then
+    ok "lock and login screen say that the account is locked for a while"
+else
+    err "PAM's reason must be shown on the lock and login screen"
+fi
+if [ "$(grep -Fc 'if (!Session.locked) PowerMenu.' "$QML/Modules/PowerMenu/Module.qml")" = 2 ]; then
+    ok "the power button opens no menu behind the lock screen"
+else
+    err "PowerMenu IPC must do nothing while locked"
 fi
 
 # shellcheck disable=SC2016

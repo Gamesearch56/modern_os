@@ -16,13 +16,11 @@ Item {
 
     function authenticate(password: string) {
         const secret = String(password || "");
-        if (!secret.length) {
-            root._fail();
-            return;
-        }
-        if (!root.host)
+        // Enter on an empty field, often to wake the screen, is no attempt.
+        if (!secret.length || !root.host)
             return;
         root.host.lastError = "";
+        root.host.lastDetail = "";
         root._secret = secret;
         if (pam.active)
             pam.abort();
@@ -68,11 +66,15 @@ Item {
             respond(secret);
         }
 
-        // PAM's own error text (faillock "account locked", expired
-        // password) explains a refusal; it never contains the secret.
+        // PAM's own text (faillock "account locked", expired password)
+        // explains a refusal; it never contains the secret. faillock
+        // sends its lines as information, not as an error.
         onPamMessage: {
-            if (messageIsError && message.length)
-                Logger.info("Session", "PAM: " + message);
+            if (responseRequired || !message.length)
+                return;
+            Logger.info("Session", "PAM: " + message);
+            if (root.host)
+                root.host.lastDetail = (root.host.lastDetail + " " + message).trim();
         }
 
         onCompleted: (result) => {

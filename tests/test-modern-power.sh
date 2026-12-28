@@ -82,6 +82,14 @@ else
     err "power.lua must bind lid and XF86PowerOff with locked"
 fi
 
+# logind-handles.sh blocks the sleep key for logind, so nothing else would.
+if grep -Fq 'hl.bind("XF86Sleep", hl.dsp.exec_cmd(modern .. " power suspend"), locked)' "$POWER_LUA" \
+    && grep -Fq 'hl.bind("XF86Suspend", hl.dsp.exec_cmd(modern .. " power suspend"), locked)' "$POWER_LUA"; then
+    ok "the sleep key suspends"
+else
+    err "power.lua must bind the sleep key"
+fi
+
 if [[ -x "$INHIBIT" ]] \
     && grep -Fq 'handle-lid-switch' "$INHIBIT" \
     && grep -Fq 'handle-power-key' "$INHIBIT" \
