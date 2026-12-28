@@ -36,6 +36,27 @@ else
     ok "24 catalog ids"
 fi
 
+# A folder's qmldir decides which of its files are types. One that is used
+# but not listed leaves the whole page empty.
+unlisted="$(python3 - "$SECTIONS" <<'PY'
+import pathlib, re, sys
+for qmldir in sorted(pathlib.Path(sys.argv[1]).glob("*/qmldir")):
+    listed = set(re.findall(r"(\w+)\.qml", qmldir.read_text()))
+    files = sorted(qmldir.parent.glob("*.qml"))
+    used = set()
+    for f in files:
+        used |= set(re.findall(r"^\s*(?:\w+:\s*)?([A-Z]\w+)\s*\{", f.read_text(), re.M))
+    for f in files:
+        if f.stem in used and f.stem not in listed:
+            print(f"{qmldir.parent.name}/{f.name}")
+PY
+)"
+if [ -z "$unlisted" ]; then
+    ok "every page part that is used is in its qmldir"
+else
+    err "not in the qmldir: $unlisted"
+fi
+
 SKIP_MUTATE="network bluetooth audio"
 
 has_path() {
