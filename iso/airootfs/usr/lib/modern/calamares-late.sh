@@ -784,6 +784,7 @@ LIVE_ONLY_PATHS=(
     usr/lib/modern/live-encrypt.sh
     usr/lib/modern/live-i18n.sh
     usr/lib/modern/live-session.sh
+    usr/lib/modern/live-fontcache.tar
     usr/lib/modern/live-setup.sh
     usr/lib/modern/live-splash
     usr/lib/modern/live-xdg-open.sh
@@ -1141,6 +1142,30 @@ boot_entries_name_root() {
     ! grep -Eqs '^options.*[[:space:]]root=(UUID=)?([[:space:]]|$)' "$1"/loader/entries/*.conf
 }
 
+# The user step offers automatic login. Calamares leaves the account in the
+# group from users.conf and nothing else. The switch in Settings has to show
+# the same, so config.json gets it too.
+apply_autologin() {
+    local group=autologin cfg tmp
+    getent group "$group" 2>/dev/null | cut -d: -f4 | tr ',' '\n' | grep -qxF "$USERNAME" || return 0
+    if ! bash "$REPO/scripts/autologin-apply.sh" enable "$USERNAME"; then
+        log "WARN: automatic login could not be set up; Settings > Users can do it later"
+        return 0
+    fi
+    cfg="$(getent passwd "$USERNAME" | cut -d: -f6)/.config/modern/config.json"
+    tmp="$(mktemp)"
+    if jq '.general.autologin = true' "$cfg" >"$tmp" 2>/dev/null; then
+        # Into the file, so owner and mode stay.
+        cat "$tmp" >"$cfg"
+    else
+        log "WARN: no $cfg to note automatic login in"
+    fi
+    rm -f "$tmp"
+    gpasswd -d "$USERNAME" "$group" >/dev/null 2>&1 || true
+    groupdel "$group" >/dev/null 2>&1 || true
+    log "$USERNAME is signed in automatically"
+}
+
 phase_provision() {
     # -f, not -x: the bundle arrives mode-stripped and this runs via bash.
     [ -f "$REPO/install/system/provision-iso.sh" ] || die "clone phase did not leave provision-iso.sh"
@@ -1161,6 +1186,7 @@ phase_provision() {
     mask_iwd
     restore_boot_dns
     install_image_seat
+    apply_autologin
     boot_entries_name_root "${MODERN_LATE_BOOT:-/boot}" \
         || die "the boot entry names no root disk; the installed system would not start"
     log "late install finished for $USERNAME at $PIN"

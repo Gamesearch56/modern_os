@@ -245,7 +245,7 @@ the Arch container:
 `hotfix/` branch into `main`. It builds the ISO from the PR in an Arch
 container and installs it four times in QEMU: the defaults in English;
 German on an encrypted disk with all optional programs but Battle.net;
-an old computer without UEFI; ext4 with the NVIDIA driver. Each result is
+an old computer without UEFI, with automatic login; ext4 with the NVIDIA driver. Each result is
 started, checked and brought to the desktop. All four run even if one
 fails. The
 image is thrown away (it is past the free artifact storage); pictures and

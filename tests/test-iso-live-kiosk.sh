@@ -219,6 +219,17 @@ else
     err "live-calamares.sh must start live-splash first; it needs a time limit and no focus"
 fi
 
+FONTS_SH="$ROOT/iso/airootfs/root/customize_airootfs.sh"
+if ! grep -Eq 'cairo_(show_text|select_font_face|text_)' "$SPLASH_C" \
+    && grep -Fq '#include "live-splash-word.h"' "$SPLASH_C" \
+    && [ "$(grep -n "touch -d '2020" "$FONTS_SH" | cut -d: -f1)" -lt "$(grep -n '^fc-cache' "$FONTS_SH" | cut -d: -f1)" ] \
+    && [ "$(grep -n '^fc-cache' "$FONTS_SH" | cut -d: -f1)" -lt "$(grep -n 'live-fontcache.tar' "$FONTS_SH" | cut -d: -f1)" ] \
+    && grep -Fq -- '-xf /usr/lib/modern/live-fontcache.tar' "$ROOT/iso/airootfs/usr/lib/modern/live-setup.sh"; then
+    ok "the splash needs no fonts, and the live session has a valid font cache"
+else
+    err "the splash must not wait for fonts; the font cache must be made after the folders got an old time"
+fi
+
 SETUP_SH="$ROOT/iso/airootfs/usr/lib/modern/live-setup.sh"
 WIFI_UNIT="$ROOT/iso/airootfs/usr/lib/systemd/system/modern-live-wifi.service"
 if [ -L "$ROOT/iso/airootfs/etc/systemd/system/greetd.service.wants/modern-live-wifi.service" ] \
@@ -524,10 +535,10 @@ fi
 
 USERS="$ROOT/iso/airootfs/etc/calamares/modules/users.conf"
 if grep -E '^allowWeakPasswords:[[:space:]]+false$' "$USERS" >/dev/null \
-    && grep -E '^displayAutologin:[[:space:]]+false$' "$USERS" >/dev/null; then
+    && grep -E '^displayAutologin:[[:space:]]+true$' "$USERS" >/dev/null; then
     ok "users page hides weak-password and autologin chrome"
 else
-    err "users.conf must hide allowWeakPasswords and displayAutologin"
+    err "users.conf must hide allowWeakPasswords and offer automatic login"
 fi
 
 XKB="$ROOT/iso/airootfs/usr/lib/modern/live-xkb-filter.py"

@@ -87,7 +87,7 @@ variant() {
 variant plain "defaults, English"
 variant german "German, encrypted, with programs" --encrypt \
     --choices "lang=de_DE;programs=steam+discord+spotify-launcher+proton-suite+whatsapp"
-variant bios "an old computer without UEFI" --bios
+variant bios "an old computer without UEFI, automatic login" --bios --choices "autologin=yes"
 variant ext4 "ext4, NVIDIA driver" --choices "fs=ext4;programs=nvidia-proprietary"
 
 if [ "${#failed[@]}" -gt 0 ]; then

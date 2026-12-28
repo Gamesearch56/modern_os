@@ -18,6 +18,7 @@ for item in "${items[@]}"; do
         fs=btrfs|fs=ext4)
             sed -i "s/^defaultFileSystemType:.*/defaultFileSystemType: \"$value\"/" "$DIR/modules/partition.conf"
             ;;
+        autologin=yes) sed -i 's/^doAutologin:.*/doAutologin: true/' "$DIR/modules/users.conf" ;;
         # ModernAppsPage.cpp ticks these.
         programs=*) tr '+' '\n' <<<"$value" >"$DIR/unattended-programs" ;;
         *) printf 'modern-ci: unknown choice %s\n' "$item"; exit 1 ;;

@@ -165,7 +165,7 @@ automatic login, the desktop shell. Pictures of both screens land in
 arguments it takes the defaults. `--choices "lang=de_DE;fs=ext4;programs=steam"`
 picks other things (`live-choices.sh`, that VM only), and the first boot
 checks that they arrived: language and keyboard of system and desktop,
-file system, programs, and always the password, the network, swap, time
+file system, programs, automatic login, and always the password, the network, swap, time
 zone and computer name. `ci-vm-install.sh` lists the four runs a release
 has to pass; `test-iso-vm-choices.sh` fails when the Programs page offers
 something that no run installs. It is not part of `ci-check.sh`; `iso-release.sh` runs it
@@ -233,7 +233,10 @@ then clicks through an unattended install.
 The live session starts `live-splash` (`iso/releng/live-splash.c`, built
 by `iso-build.sh`) before anything else on the screen. It shows the word
 and the ring of the boot splash until the installer window is there, 90
-seconds at most. Nothing slow may run in `live-setup.sh`, because greetd
+seconds at most. The word is an outline (`live-splash-word.h`), because
+text would need the fonts first. The image carries a font cache for the
+live session (`customize_airootfs.sh`, unpacked by `live-setup.sh`).
+Nothing slow may run in `live-setup.sh`, because greetd
 waits for it: Wi-Fi has `modern-live-wifi.service` and locales have
 `modern-live-i18n.service`, both beside greetd.
 

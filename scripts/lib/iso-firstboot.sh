@@ -141,18 +141,24 @@ while IFS= read -r id; do
 done < <(choice programs "" | tr '+' '\n')
 note "all package dependencies are met" pacman -Dk
 
-check "login screen: compositor runs" wait_proc greeter 'Hyprland|hyprland'
-check "login screen: greeter runs" wait_proc greeter 'qs|quickshell'
-check "login screen: greeter stays up" stays greeter 'qs|quickshell'
-shot login
+if [ "$(choice autologin no)" = yes ]; then
+    # Nobody signs in here: the installer was told to do that by itself.
+    check "Settings shows automatic login as on" config_is .general.autologin true
+else
+    check "automatic login is off" config_is '.general.autologin // false' false
+    check "login screen: compositor runs" wait_proc greeter 'Hyprland|hyprland'
+    check "login screen: greeter runs" wait_proc greeter 'qs|quickshell'
+    check "login screen: greeter stays up" stays greeter 'qs|quickshell'
+    shot login
 
-# Nobody can type the password here, so the supported automatic login
-# opens the desktop. greetd only honours it once per boot, hence the
-# removed run file.
-check "automatic login can be turned on" \
-    bash "$SYS/home/$USER_NAME/modern_os/scripts/autologin-apply.sh" enable "$USER_NAME"
-rm -f /run/greetd.run
-check "session restarts" systemctl restart greetd.service
+    # Nobody can type the password here, so the supported automatic login
+    # opens the desktop. greetd only honours it once per boot, hence the
+    # removed run file.
+    check "automatic login can be turned on" \
+        bash "$SYS/home/$USER_NAME/modern_os/scripts/autologin-apply.sh" enable "$USER_NAME"
+    rm -f /run/greetd.run
+    check "session restarts" systemctl restart greetd.service
+fi
 check "desktop: Hyprland runs" wait_proc "$USER_NAME" 'Hyprland|hyprland'
 check "desktop: shell runs" wait_proc "$USER_NAME" 'qs|quickshell'
 check "desktop: shell stays up" stays "$USER_NAME" 'qs|quickshell'

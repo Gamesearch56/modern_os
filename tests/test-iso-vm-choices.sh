@@ -14,19 +14,21 @@ err() { printf 'test-iso-vm-choices: FAIL %s\n' "$*" >&2; FAIL=1; }
 LIVE="$ROOT/iso/airootfs/usr/lib/modern/live-choices.sh"
 CI="$ROOT/scripts/ci-vm-install.sh"
 mkdir -p "$TMP/cal/modules"
-reset_conf() { cp "$ROOT/iso/airootfs/etc/calamares/modules/partition.conf" "$TMP/cal/modules/"; }
+reset_conf() { cp "$ROOT/iso/airootfs/etc/calamares/modules/"{partition,users}.conf "$TMP/cal/modules/"; }
 reset_conf
 MODERN_CHOICES="$TMP/none" MODERN_CHOICES_DIR="$TMP/cal" bash "$LIVE"
-if [ "$(ls "$TMP/cal")" = modules ] && grep -q '^defaultFileSystemType: "btrfs"$' "$TMP/cal/modules/partition.conf"; then
+if [ "$(ls "$TMP/cal")" = modules ] && grep -q '^defaultFileSystemType: "btrfs"$' "$TMP/cal/modules/partition.conf" \
+    && grep -q '^doAutologin: false$' "$TMP/cal/modules/users.conf"; then
     ok "a real computer keeps the defaults"
 else
     err "live-choices.sh changed something without the QEMU entry"
 fi
-printf 'lang=de_DE;fs=ext4;programs=steam+discord' >"$TMP/choices"
+printf 'lang=de_DE;fs=ext4;autologin=yes;programs=steam+discord' >"$TMP/choices"
 MODERN_CHOICES="$TMP/choices" MODERN_CHOICES_DIR="$TMP/cal" bash "$LIVE" >/dev/null
 if [ "$(cat "$TMP/cal/unattended-lang")" = de_DE ] \
     && [ "$(paste -sd, "$TMP/cal/unattended-programs")" = steam,discord ] \
-    && grep -q '^defaultFileSystemType: "ext4"$' "$TMP/cal/modules/partition.conf"; then
+    && grep -q '^defaultFileSystemType: "ext4"$' "$TMP/cal/modules/partition.conf" \
+    && grep -q '^doAutologin: true$' "$TMP/cal/modules/users.conf"; then
     ok "language, file system and programs reach the installer"
 else
     err "live-choices.sh lost a choice"
@@ -59,7 +61,7 @@ filesystems="$(sed -nE 's/^availableFileSystemTypes: \[(.*)\]$/\1/p' \
 for fs in $filesystems; do
     [ "$fs" = btrfs ] || grep -q "fs=$fs" "$CI" || err "no run installs $fs"
 done
-for need in '--encrypt' '--bios' 'lang=de_DE'; do
+for need in '--encrypt' '--bios' 'lang=de_DE' 'autologin=yes'; do
     grep -q -- "$need" "$CI" || err "no run uses $need"
 done
 
