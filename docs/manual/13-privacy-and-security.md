@@ -189,6 +189,15 @@ replaces it with a new, empty one at the next sign-in, so you are not
 asked to create a "Default Keyring". Passwords saved in the old keyring
 are then no longer available.
 
+With **automatic login** you type no password, so the keyring stays
+locked and the first app that needs it, such as Proton VPN, asks after
+every start. **Settings → Users** then shows **Stop asking for the
+keyring password** (**Passwort des Schlüsselbunds nicht mehr abfragen**):
+enter the password once and the keyring opens by itself from then on.
+What is in it is kept, but no longer encrypted separately on the disk.
+After you turn automatic login off, the next sign-in with your password
+protects it again.
+
 The Vivaldi browser and Spotify do not use the keyring; they keep their
 logins in their own storage.
 

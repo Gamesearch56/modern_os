@@ -85,7 +85,7 @@ fi
 fresh="$work/fresh"
 mkdir -p "$fresh/.local/share/keyrings"
 cp -a "$key" "$fresh/.local/share/keyrings/login.keyring"
-printf 'wrong-password\n' | MODERN_KEYRING_HOME="$fresh" "$LOGIN"
+printf 'wrong-password\n' | MODERN_KEYRING_HOME="$fresh" "$LOGIN" && err "only an open keyring may skip the unlock"
 if [ ! -f "$fresh/.local/share/keyrings/login.keyring" ] \
     && [ "$(cat "$fresh/.local/share/keyrings/default")" = "login" ]; then
     ok "a mismatched login keyring is removed and login stays the default"
@@ -94,12 +94,32 @@ else
 fi
 
 cp -a "$key" "$fresh/.local/share/keyrings/login.keyring"
-printf 's3cret-login\n' | MODERN_KEYRING_HOME="$fresh" "$LOGIN"
+printf 's3cret-login\n' | MODERN_KEYRING_HOME="$fresh" "$LOGIN" && err "only an open keyring may skip the unlock"
 if [ -f "$fresh/.local/share/keyrings/login.keyring" ] \
     && [ "$(cat "$fresh/.local/share/keyrings/default")" = "login" ]; then
     ok "a matching login keyring is kept"
 else
     err "a matching keyring must be kept"
+fi
+
+# Automatic login: a keyring without a password must not get the typed one.
+printf '[keyring]\ndisplay-name=Login\n' >"$fresh/.local/share/keyrings/login.keyring"
+printf '[default_session]\nuser = "greeter"\n\n[initial_session]\nuser = "ada"\n' >"$work/greetd.toml"
+skips() {
+    printf 's3cret-login\n' | PAM_USER="$1" MODERN_KEYRING_GREETD="$2" MODERN_KEYRING_HOME="$fresh" "$LOGIN"
+}
+if skips ada "$work/greetd.toml" && ! skips bob "$work/greetd.toml" && ! skips greeter "$work/greetd.toml" \
+    && ! skips ada "$work/none" && grep -q '^\[keyring\]' "$fresh/.local/share/keyrings/login.keyring"; then
+    ok "an open keyring stays open only for the automatic login account"
+else
+    err "open keyring: the unlock is skipped for the wrong account"
+fi
+if grep -Fq 'auth       [success=1 default=ignore] pam_exec.so quiet expose_authtok seteuid /usr/lib/modern/keyring-login.sh' \
+    "$ROOT/install/system/greetd/greetd.pam" \
+    && grep -A2 'keyring-login.sh$' "$ROOT/install/system/greetd/greetd.pam" | tail -n1 | grep -q pam_permit; then
+    ok "greetd.pam skips the unlock, and only that, on success"
+else
+    err "greetd.pam must jump over exactly pam_gnome_keyring"
 fi
 
 if grep -Fq "chown -R -- \"\$owner\" \"\$dir\"" "$LOGIN" \

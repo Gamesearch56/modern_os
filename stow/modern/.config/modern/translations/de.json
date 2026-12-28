@@ -966,7 +966,12 @@
       "lastAdmin": "Mindestens ein Administrator muss bleiben.",
       "failed": "Konto konnte nicht aktualisiert werden.",
       "busy": "Dieses Konto ist noch angemeldet. Melde es ab und versuche es erneut.",
-      "autologinFailed": "Automatische Anmeldung konnte nicht gesetzt werden."
+      "autologinFailed": "Automatische Anmeldung konnte nicht gesetzt werden.",
+      "keyring": "Passwort des Schlüsselbunds nicht mehr abfragen",
+      "keyringHint": "Manche Apps, zum Beispiel Proton VPN, speichern ihre Anmeldung in einem Schlüsselbund. Die automatische Anmeldung kann ihn nicht öffnen, deshalb fragt er nach jedem Start nach seinem Passwort. Gib es hier einmal ein, meist ist es dein Anmeldepasswort, dann öffnet er sich von selbst. Sein Inhalt liegt danach ohne eigene Verschlüsselung auf der Festplatte.",
+      "keyringOpen": "Nicht mehr fragen",
+      "keyringWrong": "Das ist nicht das Passwort des Schlüsselbunds.",
+      "keyringFailed": "Der Schlüsselbund konnte nicht geändert werden."
     },
     "systemAdminOnly": "Nur ein Administrator kann das System aktualisieren, die Firewall ändern oder Sicherungen verwalten.",
     "screenshots": {

@@ -105,4 +105,48 @@ ColumnLayout {
         Accessible.role: Accessible.AlertMessage
         Accessible.name: Autologin.error
     }
+
+    // Automatic login leaves the keyring locked, and the first app that
+    // needs it asks at every start.
+    MField {
+        visible: !!(Config.general.autologin) && Keyring.locked
+        Layout.topMargin: Tokens.spacing.sm
+        labelKey: "settings.users.keyring"
+        hintKey: "settings.users.keyringHint"
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Tokens.spacing.sm
+            MTextField {
+                id: keyringPass
+                Layout.fillWidth: true
+                placeholderKey: "settings.users.password"
+                echoMode: TextInput.Password
+                enabled: !Keyring.running
+                onAccepted: root._openKeyring()
+            }
+            MButton {
+                kind: "filled"
+                key: "settings.users.keyringOpen"
+                enabled: keyringPass.text.length > 0 && !Keyring.running
+                onClicked: root._openKeyring()
+            }
+        }
+    }
+    MText {
+        visible: Keyring.errorKey.length > 0 && Keyring.locked
+        key: Keyring.errorKey
+        styleName: "bodySmall"
+        color: Colors.color.error
+        wrapMode: Text.WordWrap
+        Layout.fillWidth: true
+        Accessible.role: Accessible.AlertMessage
+        Accessible.name: text
+    }
+
+    function _openKeyring() {
+        if (!keyringPass.text.length)
+            return;
+        Keyring.openWithoutPassword(keyringPass.text);
+        keyringPass.text = "";
+    }
 }

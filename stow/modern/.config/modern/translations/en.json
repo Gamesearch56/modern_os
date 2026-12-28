@@ -966,7 +966,12 @@
       "lastAdmin": "Keep at least one administrator.",
       "failed": "Could not update that account.",
       "busy": "That account is still signed in. Sign it out, then try again.",
-      "autologinFailed": "Could not update automatic login."
+      "autologinFailed": "Could not update automatic login.",
+      "keyring": "Stop asking for the keyring password",
+      "keyringHint": "Some apps, such as Proton VPN, keep their sign-in in a keyring. Automatic login cannot open it, so it asks for its password after every start. Enter that password here once, usually your login password, and the keyring opens by itself. Its contents are then stored on the disk without their own encryption.",
+      "keyringOpen": "Don't ask again",
+      "keyringWrong": "That is not the password of the keyring.",
+      "keyringFailed": "The keyring could not be changed."
     },
     "systemAdminOnly": "Only an administrator can update the system, change the firewall, or manage backups.",
     "screenshots": {
