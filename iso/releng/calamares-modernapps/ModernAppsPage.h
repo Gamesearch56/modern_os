@@ -21,6 +21,7 @@ private:
     void addRow( const QString& package, bool required, bool checked );
     QLabel* m_intro = nullptr;
     QListWidget* m_list;
+    bool m_oldNvidia = false;
 };
 
 #endif

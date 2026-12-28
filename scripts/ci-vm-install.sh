@@ -62,6 +62,19 @@ vm_test() {
         group "Serial log of the failed VM ($name)"
         tail -n 1500 "$OUT/vm-serial.log" 2>/dev/null | tr -d '\r\033' || true
         printf '\n'
+        if [ -f "$OUT/vm-test/install-serial.log" ]; then
+            group "End of the installation's log ($name)"
+            tail -n 600 "$OUT/vm-test/install-serial.log" | tr -d '\r\033' || true
+            printf '\n'
+        fi
+        if [ -f "$OUT/vm-test/failed.ppm" ]; then
+            # The artifact has the picture; this copy can be read from the
+            # log alone: base64 of zlib, 4 bits of grey per pixel.
+            group "Screen of the failed VM ($name)"
+            python3 "$ROOT/scripts/lib/ppm-to-log.py" "$OUT/vm-test/failed.ppm" || true
+            printf '\n'
+        fi
+        rm -f "$RESULT/$name/failed.ppm"
     fi
     return "$rc"
 }

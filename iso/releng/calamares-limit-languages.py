@@ -808,7 +808,10 @@ class QPushButton;
 namespace Ui"""
 
 FINISHED_INC_OLD = "#include <QFocusEvent>"
-FINISHED_INC_NEW = """#include <QBoxLayout>
+FINISHED_INC_NEW = """#include "GlobalStorage.h"
+#include "JobQueue.h"
+
+#include <QBoxLayout>
 #include <QCoreApplication>
 #include <QFocusEvent>
 #include <QIcon>
@@ -897,6 +900,20 @@ FINISHED_TEXT_NEW = """            ui->mainText->setText( tr( "<h1>All done.</h1
                                        "Restart to start using your new desktop.",
                                        "@info" )
                                        .arg( branding->versionedName() ) );"""
+
+# modernappsjob goes on without a program it could not download.
+FINISHED_MISSING_OLD = FINISHED_TEXT_NEW
+FINISHED_MISSING_NEW = (
+    FINISHED_TEXT_NEW
+    + """
+            const QString missing
+                = Calamares::JobQueue::instance()->globalStorage()->value( QStringLiteral( "modernappsFailed" ) ).toString();
+            if ( !missing.isEmpty() )
+            {
+                ui->mainText->setText( ui->mainText->text() + QStringLiteral( "<br/><br/>" )
+                                       + tr( "Could not be downloaded: %1. You can install it later." ).arg( missing ) );
+            }"""
+)
 
 # A failed install quits from the error dialog and never reaches this page,
 # so hiding the footer here cannot strand the user without a way out.
@@ -1379,6 +1396,7 @@ def main() -> int:
     patch(finished, FINISHED_CTOR_OLD, FINISHED_CTOR_NEW, "finished badge and restart button")
     patch(finished, FINISHED_RETR_OLD, FINISHED_RETR_NEW, "finished restart button text")
     patch(finished, FINISHED_TEXT_OLD, FINISHED_TEXT_NEW, "finished success copy")
+    patch(finished, FINISHED_MISSING_OLD, FINISHED_MISSING_NEW, "programs that could not be downloaded")
     patch(execstep, TOGGLE_OLD, TOGGLE_NEW, "Toggle log tr()")
     patch(keyboard, KB_OLD, KB_NEW, "hide Keyboard model row")
     patch(keyboard, KB_CLICK_OLD, KB_CLICK_NEW, "first keyboard click applies the layout")

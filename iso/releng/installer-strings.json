@@ -10,6 +10,7 @@
       "comment": "@info",
       "key": "installer.finished.done"
     },
+    { "context": "FinishedPage", "source": "Could not be downloaded: %1. You can install it later.", "key": "installer.finished.missing" },
     { "context": "ModernNetViewStep", "source": "Network", "comment": "@title", "key": "installer.net.title" },
     { "context": "ModernNetPage", "source": "Ethernet", "key": "installer.net.ethernet" },
     { "context": "ModernNetPage", "source": "Nearby networks", "key": "installer.net.nearby" },
@@ -93,6 +94,7 @@
       "source": "Proprietary driver. An NVIDIA graphics card needs this.",
       "key": "installer.apps.nvidiaHint"
     },
+    { "context": "ModernAppsPage", "source": "Not for this card. It runs with the open driver.", "key": "installer.apps.nvidiaOld" },
     { "context": "ModernAppsPage", "source": "Steam", "key": "installer.apps.steam" },
     { "context": "ModernAppsPage", "source": "Game store.", "key": "installer.apps.steamHint" },
     { "context": "ModernAppsPage", "source": "Battle.net", "key": "installer.apps.battlenet" },

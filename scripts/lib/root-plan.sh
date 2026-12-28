@@ -4,7 +4,7 @@
 #
 # Sets ROOT_PLAN_PKGS (array), ROOT_PLAN_GREETD (0/1),
 # ROOT_PLAN_SPLASH (0/1), ROOT_PLAN_MIRRORS (0/1), ROOT_PLAN_PORTAL (0/1)
-# and ROOT_PLAN_NVIDIA_STRAY (0/1). The plan sits in
+# ROOT_PLAN_NVIDIA_STRAY (0/1) and ROOT_PLAN_LEFTOVERS (0/1). The plan sits in
 # the user's state dir and is read by root, so anything that is not a
 # plain package name or one of those steps is dropped rather than
 # handed to pacman.
@@ -66,6 +66,7 @@ read_root_plan() {
     ROOT_PLAN_MIRRORS=0
     ROOT_PLAN_PORTAL=0
     ROOT_PLAN_NVIDIA_STRAY=0
+    ROOT_PLAN_LEFTOVERS=0
     [ -s "$file" ] || return 0
     while read -r kind name _; do
         case "$kind" in
@@ -81,6 +82,7 @@ read_root_plan() {
             mirrors) ROOT_PLAN_MIRRORS=1 ;;
             portal) ROOT_PLAN_PORTAL=1 ;;
             nvidia-stray) ROOT_PLAN_NVIDIA_STRAY=1 ;;
+            live-leftovers) ROOT_PLAN_LEFTOVERS=1 ;;
         esac
     done <"$file"
 }

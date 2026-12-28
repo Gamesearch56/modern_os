@@ -101,7 +101,13 @@ desktop_layout() {
     as_user env XDG_RUNTIME_DIR="/run/user/$(id -u "$USER_NAME")" hyprctl -i 0 devices -j \
         | jq -e --arg l "$1" 'any(.keyboards[]; .layout == $l)'
 }
-no_live_rests() { [ ! -e "$SYS/etc/calamares" ] && ! id liveuser; }
+no_live_rests() {
+    [ ! -e "$SYS/etc/calamares" ] && ! id liveuser \
+        && [ ! -e "$SYS/etc/systemd/journald.conf.d/volatile-storage.conf" ] \
+        && [ ! -e "$SYS/etc/systemd/logind.conf.d/do-not-suspend.conf" ] \
+        && [ ! -e "$SYS/etc/ssh/sshd_config.d/10-archiso.conf" ]
+}
+journal_kept() { compgen -G "$SYS/var/log/journal/*/system.journal"; }
 
 say "started on $(uname -r), root is $(findmnt -no FSTYPE / 2>/dev/null)"
 check "kernel modules match the booted kernel" test -d "$SYS/usr/lib/modules/$(uname -r)"
@@ -121,6 +127,7 @@ fi
 check "swap is active" swap_active
 check "the root partition holds one file system" one_filesystem
 check "nothing of the live system is left" no_live_rests
+note "the journal is kept on the disk" journal_kept
 check "firewall is on" grep -q '^ENABLED=yes' "$SYS/etc/ufw/ufw.conf"
 
 lang="$(choice lang en_US)"

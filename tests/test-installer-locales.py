@@ -244,6 +244,7 @@ def test_coverage() -> None:
     want.add(("Config", "Summary", "@label"))
     pieces = re.findall(r'"((?:[^"\\]|\\.)*)"', hook.FINISHED_TEXT_NEW)
     want.add(("FinishedPage", "".join(pieces[:-1]), pieces[-1]))
+    want.add(("FinishedPage", re.search(r'tr\( "([^"]+)" \)', hook.FINISHED_MISSING_NEW[len(hook.FINISHED_TEXT_NEW):]).group(1), ""))
     missing = sorted(want - have)
     stale = sorted(have - want)
     if not missing and not stale:

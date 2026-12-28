@@ -345,5 +345,11 @@ if [ "${ROOT_PLAN_NVIDIA_STRAY:-0}" -eq 1 ]; then
             || printf 'update-apply: WARN kept %s: another package still needs it\n' "${stray[*]}" >&2
     fi
 fi
+
+if [ "${ROOT_PLAN_LEFTOVERS:-0}" -eq 1 ]; then
+    # shellcheck source=../install/lib/live-leftovers.sh
+    source "$REPO_ROOT/install/lib/live-leftovers.sh"
+    remove_live_leftovers || printf 'update-apply: WARN kept settings of the live image\n' >&2
+fi
 STEP=""
 progress finish

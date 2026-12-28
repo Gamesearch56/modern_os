@@ -2491,6 +2491,7 @@
       "desktopHint": "The session, sound and network.",
       "nvidia": "NVIDIA driver",
       "nvidiaHint": "Proprietary driver. An NVIDIA graphics card needs this.",
+      "nvidiaOld": "Not for this card. It runs with the open driver.",
       "steam": "Steam",
       "steamHint": "Game store.",
       "battlenet": "Battle.net",
@@ -2505,7 +2506,8 @@
       "whatsappHint": "Messenger."
     },
     "finished": {
-      "done": "<h1>All done.</h1><br/>%1 is installed and ready.<br/>Restart to start using your new desktop."
+      "done": "<h1>All done.</h1><br/>%1 is installed and ready.<br/>Restart to start using your new desktop.",
+      "missing": "Could not be downloaded: %1. You can install it later."
     },
     "net": {
       "wifi": "Wi-Fi",

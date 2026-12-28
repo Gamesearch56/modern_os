@@ -36,7 +36,7 @@ die() {
     [ ! -f "$SERIAL" ] || cp -f "$SERIAL" "$SHOTS/failed-serial.log" 2>/dev/null || true
     # What the screen showed when it went wrong.
     if [ -n "$qpid" ] && kill -0 "$qpid" >/dev/null 2>&1; then
-        monitor "screendump $SHOTS/failed.png -f png"
+        monitor "screendump $SHOTS/failed.png -f png" "screendump $SHOTS/failed.ppm"
     fi
     exit 1
 }
@@ -58,7 +58,7 @@ command -v qemu-system-x86_64 >/dev/null 2>&1 || die "qemu-system-x86_64 not on 
 [ -c /dev/kvm ] || log "WARNING: no /dev/kvm, this will take hours"
 mkdir -p "$SHOTS"
 # Pictures of an earlier run would look like this one's.
-for old in unlock.png login.png desktop.png failed.png failed-serial.log; do
+for old in unlock.png login.png desktop.png failed.png failed.ppm failed-serial.log install-serial.log; do
     rm -f "${SHOTS:?}/${old:?}"
 done
 
@@ -169,6 +169,9 @@ wait_serial "$INSTALL_SEC" "late install finished" "calamares-late: ERROR" "inst
 # Calamares still unmounts the target after its last script.
 sleep "$SETTLE_SEC"
 power_off
+# The first boot starts a new log. When that fails, the boot loader's lines
+# in this one are what explains it.
+cp -f "$SERIAL" "$SHOTS/install-serial.log" 2>/dev/null || true
 
 log "2/2 first boot of the installed disk (at most ${BOOT_SEC}s)"
 rm -f "${SERIAL:?}"

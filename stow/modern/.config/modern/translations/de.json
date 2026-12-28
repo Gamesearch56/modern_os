@@ -2491,6 +2491,7 @@
       "desktopHint": "Die Sitzung, Ton und Netzwerk.",
       "nvidia": "NVIDIA-Treiber",
       "nvidiaHint": "Proprietärer Treiber. Eine NVIDIA-Grafikkarte braucht ihn.",
+      "nvidiaOld": "Nicht für diese Karte. Sie läuft mit dem offenen Treiber.",
       "steam": "Steam",
       "steamHint": "Spiele-Shop.",
       "battlenet": "Battle.net",
@@ -2505,7 +2506,8 @@
       "whatsappHint": "Messenger."
     },
     "finished": {
-      "done": "<h1>Alles erledigt.</h1><br/>%1 ist installiert und einsatzbereit.<br/>Starte neu, um deinen neuen Desktop zu nutzen."
+      "done": "<h1>Alles erledigt.</h1><br/>%1 ist installiert und einsatzbereit.<br/>Starte neu, um deinen neuen Desktop zu nutzen.",
+      "missing": "Konnte nicht heruntergeladen werden: %1. Du kannst es später installieren."
     },
     "net": {
       "wifi": "WLAN",

@@ -804,6 +804,29 @@ LIVE_ONLY_PATHS=(
     etc/polkit-1/rules.d/49-modern-liveuser.rules
     root/.automated_script.sh
     root/.zlogin
+    # From Arch's own live profile, which iso-build.sh starts from. The
+    # journal was kept in memory only, so nothing was left of a boot that
+    # went wrong; the lid and the sleep key did nothing at the login
+    # screen; root could sign in over SSH; mDNS ran twice next to Avahi.
+    # install/lib/live-leftovers.sh has the same list for computers that
+    # were installed before.
+    etc/systemd/journald.conf.d/volatile-storage.conf
+    etc/systemd/logind.conf.d/do-not-suspend.conf
+    etc/ssh/sshd_config.d/10-archiso.conf
+    etc/systemd/resolved.conf.d/archiso.conf
+    etc/systemd/networkd.conf.d/ipv6-privacy-extensions.conf
+    etc/systemd/system/systemd-networkd-wait-online.service.d/wait-for-only-one-interface.conf
+    etc/systemd/system/dbus-org.freedesktop.network1.service
+    etc/systemd/system/sysinit.target.wants/systemd-time-wait-sync.service
+    etc/systemd/system/sound.target.wants/livecd-alsa-unmuter.service
+    etc/pacman.d/hooks/uncomment-mirrors.hook
+    etc/pacman.d/hooks/zzzz99-remove-custom-hooks-from-airootfs.hook
+    etc/motd
+    root/.gnupg/scdaemon.conf
+    usr/local/bin/Installation_guide
+    usr/local/bin/choose-mirror
+    usr/local/bin/livecd-sound
+    usr/local/share/livecd-sound/asound.conf.in
 )
 
 strip_live() {
@@ -812,6 +835,9 @@ strip_live() {
     for p in "${LIVE_ONLY_PATHS[@]}"; do
         rm -f "$root/$p"
     done
+    # journald writes to the disk only when this folder exists.
+    install -d -m 2755 "$root/var/log/journal"
+    chgrp systemd-journal "$root/var/log/journal" 2>/dev/null || true
     dest="$root/etc/mkinitcpio.d/linux-zen.preset"
     install -d -m 0755 "$(dirname "$dest")"
     cat >"$dest" <<'EOF'
