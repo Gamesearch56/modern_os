@@ -3,9 +3,12 @@
 # installed disk up to the login screen and the desktop.
 # Not run from ci-check.sh (needs an ISO and KVM); iso-release.sh runs it
 # before it uploads an image.
-# Usage: test-iso-qemu-install.sh [--iso FILE] [--encrypt]
+# Usage: test-iso-qemu-install.sh [--iso FILE] [--encrypt] [--bios]
+#                                 [--choices "lang=de_DE;fs=ext4;programs=steam"]
 # --encrypt installs onto an encrypted disk and types its password at the
 # boot screen. The installer offers that, so it has to pass as well.
+# --choices picks something else than the defaults, and the first boot
+# checks that it arrived (live-choices.sh, iso-firstboot.sh).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -21,8 +24,11 @@ SETTLE_SEC="${MODERN_ISO_SETTLE:-30}"
 UNLOCK_SEC="${MODERN_ISO_UNLOCK:-20}"
 iso_args=()
 crypt_args=()
-# Not the login password: a late keystroke must not log anybody in.
-CRYPT_PASS="disk-secret-7"
+vm_args=()
+choices=""
+# Not the login password: a late keystroke must not log anybody in. y, z
+# and - lie elsewhere on a German keyboard.
+CRYPT_PASS="disk-yz-secret-7"
 qpid=""
 
 die() {
@@ -40,6 +46,8 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --iso) [ -f "${2:-}" ] || die "no image at ${2:-}"; iso_args=(--iso "$2"); shift ;;
         --encrypt) crypt_args=(--encrypt "$CRYPT_PASS") ;;
+        --bios) vm_args+=(--bios) ;;
+        --choices) choices="${2:-}"; vm_args+=(--choices "$choices"); shift ;;
         *) die "unknown argument: $1" ;;
     esac
     shift
@@ -76,15 +84,23 @@ time.sleep(1)
 PY
 }
 
-# The password on a US keyboard, as the installer's default layout has it.
+# QEMU names keys by their place on a US keyboard. A German one has other
+# letters there, so press what somebody in front of it would.
+key_for() {
+    case "$choices:$1" in
+        *lang=de_*:y) echo z ;;
+        *lang=de_*:z) echo y ;;
+        *lang=de_*:-) echo slash ;;
+        *:-) echo minus ;;
+        *) echo "$1" ;;
+    esac
+}
 # Ctrl+U first clears whatever was typed before the prompt was there.
 type_password() {
-    local i char
+    local i
     local -a keys=("sendkey ctrl-u")
     for ((i = 0; i < ${#CRYPT_PASS}; i++)); do
-        char="${CRYPT_PASS:i:1}"
-        [ "$char" != "-" ] || char=minus
-        keys+=("sendkey $char")
+        keys+=("sendkey $(key_for "${CRYPT_PASS:i:1}")")
     done
     monitor "${keys[@]}" "sendkey ret"
 }
@@ -147,7 +163,7 @@ log "1/2 unattended install (at most ${INSTALL_SEC}s)"
 rm -f "${SERIAL:?}"
 # A disk that had Linux before: v0.9.17 passed on an empty one and did not
 # start on a used one.
-"$QEMU" --headless --used-disk --unattended "${iso_args[@]}" "${crypt_args[@]}" &
+"$QEMU" --headless --used-disk --unattended "${iso_args[@]}" "${crypt_args[@]}" "${vm_args[@]}" &
 qpid=$!
 wait_serial "$INSTALL_SEC" "late install finished" "calamares-late: ERROR" "install"
 # Calamares still unmounts the target after its last script.
@@ -156,7 +172,7 @@ power_off
 
 log "2/2 first boot of the installed disk (at most ${BOOT_SEC}s)"
 rm -f "${SERIAL:?}"
-"$QEMU" --headless --no-iso --first-boot-test "${crypt_args[@]}" &
+"$QEMU" --headless --no-iso --first-boot-test "${crypt_args[@]}" "${vm_args[@]}" &
 qpid=$!
 wait_serial "$BOOT_SEC" "modern-vmtest: PASSED" "modern-vmtest: FAILED" "first boot"
 power_off

@@ -81,8 +81,10 @@ export DISPLAY="$display"
         note "modern-ci: unattended"
         if [ "$(id -u)" -eq 0 ]; then
             note "$(/usr/lib/modern/live-encrypt.sh 2>&1 || true)"
+            note "$(/usr/lib/modern/live-choices.sh 2>&1 || true)"
         else
             note "$(sudo -n /usr/lib/modern/live-encrypt.sh 2>&1 || true)"
+            note "$(sudo -n /usr/lib/modern/live-choices.sh 2>&1 || true)"
         fi
         # The test VM shows on its serial port what the installer does.
         if [ -w /dev/ttyS0 ]; then
@@ -91,19 +93,25 @@ export DISPLAY="$display"
             sudo -n tail -n +1 -F /root/.cache/calamares/session.log >/dev/ttyS0 2>/dev/null &
         fi
     fi
+    # The test VM can pick the language of the first page (live-choices.sh).
+    lang_env=()
+    if [ -r /etc/calamares/unattended-lang ]; then
+        lang="$(cat /etc/calamares/unattended-lang)"
+        lang_env=(LANG="$lang.UTF-8" LANGUAGE="${lang%%_*}")
+    fi
     # Cancel quits the process. Start it again until Restart marks a reboot.
     finished=/run/modern-install-finished
     tries=0
     while [ ! -e "$finished" ]; do
         set +e
         if [ "$(id -u)" -eq 0 ]; then
-            /usr/bin/env -u WAYLAND_DISPLAY QT_QPA_PLATFORM=xcb \
+            /usr/bin/env -u WAYLAND_DISPLAY "${lang_env[@]}" QT_QPA_PLATFORM=xcb \
                 /usr/bin/calamares "$@" >>"$log" 2>&1
         else
             # log is liveuser-writable; sudo only wraps calamares.
             # shellcheck disable=SC2024
             sudo -n /usr/bin/env -u WAYLAND_DISPLAY -u QT_QPA_PLATFORMTHEME \
-                DISPLAY="$display" QT_QPA_PLATFORM=xcb /usr/bin/calamares "$@" >>"$log" 2>&1
+                "${lang_env[@]}" DISPLAY="$display" QT_QPA_PLATFORM=xcb /usr/bin/calamares "$@" >>"$log" 2>&1
         fi
         rc=$?
         set -e

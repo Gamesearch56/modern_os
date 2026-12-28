@@ -15,6 +15,8 @@ UNATTENDED=0
 NO_ISO=0
 WIFI_SIM=0
 FIRST_BOOT=0
+BIOS=0
+CHOICES=""
 ISO_FILE=""
 ENCRYPT=""
 
@@ -25,14 +27,14 @@ usage() {
 Usage: iso-qemu.sh [--disk] [--headless] [--keep-nvram] [--reset-disk]
                    [--unattended] [--no-iso] [--wifi-sim] [--iso FILE]
                    [--first-boot-test] [--encrypt PASSWORD] [--used-disk]
+                   [--choices LIST] [--bios]
 
 Boots the newest modernos-v*-x86_64.iso already on this computer
 (the repo, iso/out, or a release build cache). $MODERN_ISO_OUT is
 searched too.
 Always attaches iso/out/vm-disk.qcow2 (created at 64G if missing)
 so Calamares has a 16 GiB+ target. --disk is accepted and ignored.
-Boots OVMF (edk2-ovmf) so the guest is UEFI; BIOS QEMU makes
-Calamares take the GRUB path and the systemd-boot job raises.
+Boots OVMF (edk2-ovmf) so the guest is UEFI, unless --bios is given.
 Guest serial is iso/out/vm-serial.log. Never writes outside iso/out/.
 --headless uses -display none (no GTK window).
 The window uses GTK without OpenGL. gtk,gl=on aborts in epoxy when
@@ -58,6 +60,11 @@ has no uplink — use this to try the Wi-Fi page, not to install.
 --encrypt PASSWORD: with --unattended the installer encrypts the disk
 with it (hidden from real users, see partition.conf); with
 --first-boot-test the guest check expects an encrypted root.
+--choices LIST: with --unattended what to pick instead of the defaults,
+"lang=de_DE;fs=ext4;programs=steam+discord" (live-choices.sh); with
+--first-boot-test what the guest check expects to find.
+--bios boots without UEFI, as computers before about 2012 do. The
+installed disk needs it too, also with --no-iso.
 --first-boot-test (with --no-iso) passes scripts/lib/iso-firstboot.sh to
 the installed system as a systemd credential. It checks the login screen
 and the desktop and reports on the serial log; the disk keeps no trace of
@@ -78,6 +85,8 @@ while [ $# -gt 0 ]; do
         --wifi-sim) WIFI_SIM=1 ;;
         --first-boot-test) FIRST_BOOT=1 ;;
         --encrypt) ENCRYPT="${2:-}"; [ -n "$ENCRYPT" ] || die "--encrypt needs a password"; shift ;;
+        --bios) BIOS=1 ;;
+        --choices) CHOICES="${2:-}"; [[ "$CHOICES" =~ ^[A-Za-z0-9_=+\;-]+$ ]] || die "--choices needs a list"; shift ;;
         --iso) ISO_FILE="${2:-}"; [ -f "$ISO_FILE" ] || die "no image at $ISO_FILE"; shift ;;
         -h|--help)
             usage
@@ -104,7 +113,7 @@ for d in /usr/share/edk2/x64 /usr/share/edk2-ovmf/x64 /usr/share/OVMF/x64; do
         break
     fi
 done
-[ -n "$ovmf_code" ] && [ -f "$ovmf_vars_src" ] \
+[ "$BIOS" -eq 1 ] || { [ -n "$ovmf_code" ] && [ -f "$ovmf_vars_src" ]; } \
     || die "install edk2-ovmf (systemd-boot needs UEFI firmware in QEMU)"
 
 newest=""
@@ -135,7 +144,7 @@ if [ "$USED_DISK" -eq 1 ]; then
 fi
 [ -f "$disk" ] || qemu-img create -f qcow2 "$disk" 64G
 ovmf_vars="$OUT/ovmf-vars.fd"
-if [ "$KEEP_NVRAM" -eq 0 ] || [ ! -f "$ovmf_vars" ]; then
+if [ "$BIOS" -eq 0 ] && { [ "$KEEP_NVRAM" -eq 0 ] || [ ! -f "$ovmf_vars" ]; }; then
     cp -- "$ovmf_vars_src" "$ovmf_vars"
 fi
 
@@ -176,6 +185,7 @@ args+=(-fw_cfg "name=opt/org.modernos/serial-log,string=1")
 if [ "$UNATTENDED" -eq 1 ]; then
     args+=(-fw_cfg "name=opt/org.modernos/unattended,string=1")
     [ -z "$ENCRYPT" ] || args+=(-fw_cfg "name=opt/org.modernos/encrypt,string=$ENCRYPT")
+    [ -z "$CHOICES" ] || args+=(-fw_cfg "name=opt/org.modernos/choices,string=$CHOICES")
 fi
 if [ "$WIFI_SIM" -eq 1 ]; then
     args+=(-fw_cfg "name=opt/org.modernos/wifi-sim,string=1")
@@ -185,7 +195,7 @@ fi
 # read as the next option, and no %, which systemd would expand.
 if [ "$FIRST_BOOT" -eq 1 ]; then
     script="$(gzip -9nc "$ROOT/scripts/lib/iso-firstboot.sh" | base64 -w0)"
-    unit="$(printf '[Service]\nEnvironment=MODERN_VMTEST_CRYPT=%s\nExecStart=/usr/bin/bash -c "echo %s | base64 -d | gzip -d | bash"\n' "${ENCRYPT:+1}" "$script" | base64 -w0)"
+    unit="$(printf '[Service]\nEnvironment=MODERN_VMTEST_CRYPT=%s\nEnvironment="MODERN_VMTEST_CHOICES=%s"\nEnvironment=MODERN_VMTEST_BIOS=%s\nExecStart=/usr/bin/bash -c "echo %s | base64 -d | gzip -d | bash"\n' "${ENCRYPT:+1}" "$CHOICES" "$BIOS" "$script" | base64 -w0)"
     want="$(printf '[Unit]\nWants=modern-vmtest.service\n' | base64 -w0)"
     cred="type=11,value=io.systemd.credential.binary"
     args+=(
@@ -196,10 +206,12 @@ fi
 if [ -c /dev/kvm ]; then
     args+=(-enable-kvm -cpu host)
 fi
-args+=(
-    -drive "if=pflash,format=raw,unit=0,readonly=on,file=${ovmf_code}"
-    -drive "if=pflash,format=raw,unit=1,file=${ovmf_vars}"
-)
+if [ "$BIOS" -eq 0 ]; then
+    args+=(
+        -drive "if=pflash,format=raw,unit=0,readonly=on,file=${ovmf_code}"
+        -drive "if=pflash,format=raw,unit=1,file=${ovmf_vars}"
+    )
+fi
 
 if [ "$NO_ISO" -eq 1 ]; then
     printf 'iso-qemu: no CD attached — booting %s\n' "$disk"

@@ -151,8 +151,7 @@ guest serial to `iso/out/vm-serial.log`. `--headless` drops GTK/GL so
 you can wait on that serial without a display. BIOS/CSM firmware takes
 Calamares' GRUB path: an msdos table, then `shellprocess@biosboot` puts
 `vmlinuz-linux-zen` and both initramfs images in `/boot` before
-`grub-mkconfig` runs. `iso-qemu.sh` only boots UEFI, so that path is
-covered by `test-calamares-late.sh`, not a VM run.
+`grub-mkconfig` runs. `iso-qemu.sh --bios` starts the VM that way.
 `--unattended` sets QEMU fw_cfg `opt/org.modernos/unattended`; the live
 wrapper writes `/etc/calamares/unattended` so Calamares auto-advances
 and fills user `modern` / password `modern`. `tests/test-iso-qemu-install.sh`
@@ -162,8 +161,14 @@ and boots the installed disk without the CD. `--first-boot-test` hands
 checks the btrfs subvolumes, the kernel modules, the firewall, the login
 screen and, through
 automatic login, the desktop shell. Pictures of both screens land in
-`iso/out/vm-test/`. It installs the default (btrfs) and needs KVM; allow
-up to an hour. It is not part of `ci-check.sh`; `iso-release.sh` runs it
+`iso/out/vm-test/`. It needs KVM; allow up to an hour. Without more
+arguments it takes the defaults. `--choices "lang=de_DE;fs=ext4;programs=steam"`
+picks other things (`live-choices.sh`, that VM only), and the first boot
+checks that they arrived: language and keyboard of system and desktop,
+file system, programs, and always the password, the network, swap, time
+zone and computer name. `ci-vm-install.sh` lists the four runs a release
+has to pass; `test-iso-vm-choices.sh` fails when the Programs page offers
+something that no run installs. It is not part of `ci-check.sh`; `iso-release.sh` runs it
 before the upload only with `--vm-test`.
 
 **Disk encryption** is a checkbox in the erase step, not ticked. Every

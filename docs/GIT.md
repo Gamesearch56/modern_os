@@ -243,8 +243,11 @@ the Arch container:
 
 **VM install test** (`vm-install.yml`) runs on a PR from `dev` or a
 `hotfix/` branch into `main`. It builds the ISO from the PR in an Arch
-container, installs it unattended in QEMU, boots the result to the login
-screen and the desktop, then does the same with an encrypted disk. The
+container and installs it four times in QEMU: the defaults in English;
+German on an encrypted disk with all optional programs but Battle.net;
+an old computer without UEFI; ext4 with the NVIDIA driver. Each result is
+started, checked and brought to the desktop. All four run even if one
+fails. The
 image is thrown away (it is past the free artifact storage); pictures and
 the serial log stay 14 days as the `vm-install` artifact. Nested
 virtualization on GitHub's runners is not officially supported: a job that

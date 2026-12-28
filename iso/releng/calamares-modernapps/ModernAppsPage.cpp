@@ -35,6 +35,17 @@ bool nvidiaCard()
     }
     return false;
 }
+
+// Test VM only, see live-choices.sh. The file does not exist elsewhere.
+QStringList unattendedPrograms()
+{
+    QFile file( QStringLiteral( "/etc/calamares/unattended-programs" ) );
+    if ( !file.open( QIODevice::ReadOnly ) )
+    {
+        return {};
+    }
+    return QString::fromUtf8( file.readAll() ).split( QLatin1Char( '\n' ) );
+}
 }  // namespace
 
 ModernAppsPage::ModernAppsPage( QWidget* parent )
@@ -60,6 +71,16 @@ ModernAppsPage::ModernAppsPage( QWidget* parent )
     addRow( QStringLiteral( "discord" ), false, false );
     addRow( QStringLiteral( "proton-suite" ), false, false );
     addRow( QStringLiteral( "whatsapp" ), false, false );
+    const QStringList ticked = unattendedPrograms();
+    for ( int i = 0; i < m_list->count(); ++i )
+    {
+        auto* item = m_list->item( i );
+        const QString package = item->data( PackageRole ).toString();
+        if ( !package.isEmpty() && ticked.contains( package ) )
+        {
+            item->setCheckState( Qt::Checked );
+        }
+    }
     retranslate();
 
     connect( m_list, &QListWidget::itemChanged, this, []( QListWidgetItem* item ) {

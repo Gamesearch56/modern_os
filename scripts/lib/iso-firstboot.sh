@@ -18,6 +18,20 @@ check() {
     shift
     if "$@" >/dev/null 2>&1; then say "ok $what"; else say "FAIL $what"; FAILED=1; fi
 }
+# For what has not proven itself in this VM yet: named, but no failure.
+note() {
+    local what="$1"
+    shift
+    if "$@" >/dev/null 2>&1; then say "ok $what"; else say "WARN $what"; fi
+}
+# choice KEY DEFAULT: what the installer was told to pick.
+choice() {
+    local item
+    while IFS= read -r item; do
+        case "$item" in "$1="*) printf '%s\n' "${item#*=}"; return 0 ;; esac
+    done < <(tr ';' '\n' <<<"${MODERN_VMTEST_CHOICES:-}")
+    printf '%s\n' "$2"
+}
 shot() { say "shot $1"; sleep "${MODERN_VMTEST_SHOT:-4}"; }
 
 proc() { pgrep -o -u "$1" -x "$2" 2>/dev/null; }
@@ -53,6 +67,40 @@ one_filesystem() {
     dev="$(findmnt -no SOURCE /)"
     [ "$(wipefs --noheadings --output TYPE "${dev%%[*}" | sort -u | wc -l)" -eq 1 ]
 }
+CONFIG="$SYS/home/$USER_NAME/.config/modern/config.json"
+config_is() { [ "$(jq -r "$1" "$CONFIG")" = "$2" ]; }
+as_user() { runuser -u "$USER_NAME" -- "$@"; }
+# sudo asks PAM, so this is the password from the installer and the right
+# to change the system in one. The wrong one shows that it does ask.
+password_works() {
+    printf 'modern\n' | as_user sudo -k -S -p '' true \
+        && ! printf 'not-the-password\n' | as_user sudo -k -S -p '' true
+}
+locale_ready() { locale -a | grep -qi "^$1\.utf-\?8\$"; }
+online() { nm-online -q -t 60 && getent hosts github.com; }
+swap_active() { [ -n "$(swapon --noheadings --show)" ]; }
+# program ID: what a ticked box in the Programs step leaves behind.
+program() {
+    local apps="$SYS/home/$USER_NAME/.local/share/applications" app
+    case "$1" in
+        steam|discord|spotify-launcher) pacman -Q "$1" ;;
+        nvidia-proprietary)
+            pacman -Q nvidia-open-dkms nvidia-utils && modinfo -k "$(uname -r)" nvidia
+            ;;
+        whatsapp) [ -s "$apps/whatsapp.desktop" ] ;;
+        proton-suite)
+            pacman -Q proton-vpn-gtk-app || return 1
+            for app in mail calendar drive pass; do
+                [ -s "$apps/proton-$app.desktop" ] || return 1
+            done
+            ;;
+        *) return 1 ;;
+    esac
+}
+desktop_layout() {
+    as_user env XDG_RUNTIME_DIR="/run/user/$(id -u "$USER_NAME")" hyprctl -i 0 devices -j \
+        | jq -e --arg l "$1" 'any(.keyboards[]; .layout == $l)'
+}
 no_live_rests() { [ ! -e "$SYS/etc/calamares" ] && ! id liveuser; }
 
 say "started on $(uname -r), root is $(findmnt -no FSTYPE / 2>/dev/null)"
@@ -60,13 +108,38 @@ check "kernel modules match the booted kernel" test -d "$SYS/usr/lib/modules/$(u
 if [ -n "${MODERN_VMTEST_CRYPT:-}" ]; then
     check "the disk is encrypted" on_crypt
 fi
-check "root is btrfs, on @" subvolume / @
-check "home is on @home" subvolume /home @home
-check "snapshots are on @snapshots" subvolume /.snapshots @snapshots
-[ -n "$(swapon --noheadings --show 2>/dev/null)" ] || say "WARN no swap is active"
+if [ "${MODERN_VMTEST_BIOS:-0}" = 1 ]; then
+    check "started without UEFI" test ! -d /sys/firmware/efi
+fi
+if [ "$(choice fs btrfs)" = btrfs ]; then
+    check "root is btrfs, on @" subvolume / @
+    check "home is on @home" subvolume /home @home
+    check "snapshots are on @snapshots" subvolume /.snapshots @snapshots
+else
+    check "root is $(choice fs btrfs)" test "$(findmnt -no FSTYPE /)" = "$(choice fs btrfs)"
+fi
+check "swap is active" swap_active
 check "the root partition holds one file system" one_filesystem
 check "nothing of the live system is left" no_live_rests
 check "firewall is on" grep -q '^ENABLED=yes' "$SYS/etc/ufw/ufw.conf"
+
+lang="$(choice lang en_US)"
+layout=us
+[ "$lang" = en_US ] || layout="${lang%%_*}"
+check "system language is $lang" grep -q "^LANG=\"\?$lang.UTF-8" "$SYS/etc/locale.conf"
+check "that language is installed" locale_ready "$lang"
+check "desktop language is ${lang%%_*}" config_is .language.ui "${lang%%_*}"
+check "desktop keyboard is $layout" config_is .input.kbLayout "$layout"
+check "console keyboard is $layout" grep -q "^KEYMAP=\"\?$layout" "$SYS/etc/vconsole.conf"
+check "time zone is Berlin" grep -q 'Europe/Berlin$' <(readlink "$SYS/etc/localtime")
+check "computer name is set" test "$(cat "$SYS/etc/hostname")" = "$USER_NAME"
+check "the password from the installer works" password_works
+check "network is up" online
+check "the browser is installed" pacman -Q vivaldi
+while IFS= read -r id; do
+    [ -z "$id" ] || check "program $id is installed" program "$id"
+done < <(choice programs "" | tr '+' '\n')
+note "all package dependencies are met" pacman -Dk
 
 check "login screen: compositor runs" wait_proc greeter 'Hyprland|hyprland'
 check "login screen: greeter runs" wait_proc greeter 'qs|quickshell'
@@ -84,6 +157,8 @@ check "desktop: Hyprland runs" wait_proc "$USER_NAME" 'Hyprland|hyprland'
 check "desktop: shell runs" wait_proc "$USER_NAME" 'qs|quickshell'
 check "desktop: shell stays up" stays "$USER_NAME" 'qs|quickshell'
 check "desktop: shell loaded its configuration" shell_loaded
+note "desktop: keyboard is $layout" desktop_layout "$layout"
+note "desktop: sound service runs" wait_proc "$USER_NAME" wireplumber
 shot desktop
 
 systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | while read -r unit; do

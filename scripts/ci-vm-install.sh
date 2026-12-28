@@ -49,7 +49,7 @@ ls -lh "$iso"
 rm -rf "${OUT:?}/work" "${OUT:?}/airootfs"
 df -h "$OUT"
 
-# vm_test NAME [--encrypt]: keeps the pictures and the serial log per run.
+# vm_test NAME ARGS...: keeps the pictures and the serial log per run.
 vm_test() {
     local name="$1" rc=0
     shift
@@ -66,24 +66,31 @@ vm_test() {
     return "$rc"
 }
 
-group "Install and first boot"
-if vm_test plain; then
-    printf -- '- %s installs and boots to the desktop\n' "$TAG" >>"$RESULT/summary.md"
-else
-    printf -- '- **%s does not install or boot.** The log and pictures are in the vm-install artifact.\n' "$TAG" \
-        >>"$RESULT/summary.md"
-    die "$TAG does not install or boot; do not release it"
-fi
+# Each run picks different things, so that together they go through what
+# the installer offers. All of them run even after a failure: one job then
+# names everything that is broken.
+failed=()
+# variant NAME WHAT ARGS...
+variant() {
+    local name="$1" what="$2"
+    shift 2
+    group "Install and first boot: $what"
+    if vm_test "$name" "$@"; then
+        printf -- '- %s: installs and boots to the desktop\n' "$what" >>"$RESULT/summary.md"
+    else
+        printf -- '- **%s: fails.** The log and pictures are in the vm-install artifact, folder %s.\n' \
+            "$what" "$name" >>"$RESULT/summary.md"
+        failed+=("$name")
+    fi
+}
 
-group "Install and first boot, encrypted disk"
-if vm_test encrypted --encrypt; then
-    printf -- '- With an encrypted disk it installs, asks for the password and boots\n' >>"$RESULT/summary.md"
-elif grep -q '^ENCRYPT_OFFERED = True' "$ROOT/iso/releng/calamares-limit-languages.py"; then
-    printf -- '- **The encrypted install fails**, and the installer offers it\n' >>"$RESULT/summary.md"
-    die "the encrypted install fails; do not release $TAG"
-else
-    printf -- '- The encrypted install still fails. The installer hides it, so this does not block the release\n' \
-        >>"$RESULT/summary.md"
-    printf '::warning::the encrypted install fails; encryption has to stay hidden\n'
+variant plain "defaults, English"
+variant german "German, encrypted, with programs" --encrypt \
+    --choices "lang=de_DE;programs=steam+discord+spotify-launcher+proton-suite+whatsapp"
+variant bios "an old computer without UEFI" --bios
+variant ext4 "ext4, NVIDIA driver" --choices "fs=ext4;programs=nvidia-proprietary"
+
+if [ "${#failed[@]}" -gt 0 ]; then
+    die "$TAG fails in: ${failed[*]}; do not release it"
 fi
 printf '::endgroup::\n'
