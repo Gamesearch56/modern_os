@@ -14,6 +14,7 @@ namespace
 {
 constexpr int PackageRole = Qt::UserRole;
 constexpr int RequiredRole = Qt::UserRole + 1;
+constexpr int NameRole = Qt::UserRole + 2;
 
 // NVIDIA's PCI vendor id. The live image may not have lspci.
 bool nvidiaCard()
@@ -99,6 +100,7 @@ ModernAppsPage::retranslate()
     };
     for ( int i = 0; i < m_list->count() && i < texts.size(); ++i )
     {
+        m_list->item( i )->setData( NameRole, texts[ i ].first );
         m_list->item( i )->setText( texts[ i ].first + QStringLiteral( " — " ) + texts[ i ].second );
     }
 }
@@ -107,6 +109,7 @@ void
 ModernAppsPage::save() const
 {
     QStringList install;
+    QStringList names;
     for ( int i = 0; i < m_list->count(); ++i )
     {
         const QListWidgetItem* item = m_list->item( i );
@@ -117,7 +120,11 @@ ModernAppsPage::save() const
         if ( item->checkState() == Qt::Checked )
         {
             install.append( item->data( PackageRole ).toString() );
+            names.append( item->data( NameRole ).toString() );
         }
     }
-    Calamares::JobQueue::instance()->globalStorage()->insert( QStringLiteral( "modernappsInstall" ), install );
+    auto* gs = Calamares::JobQueue::instance()->globalStorage();
+    gs->insert( QStringLiteral( "modernappsInstall" ), install );
+    // For the Summary step.
+    gs->insert( QStringLiteral( "modernappsNames" ), names );
 }

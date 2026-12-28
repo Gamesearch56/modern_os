@@ -102,6 +102,7 @@ def wrap(old: str) -> str:
 )
 (src / "modules/keyboard/Config.cpp").write_text(
     wrap(mod.KB_LOCALE_INC_OLD)
+    + wrap(mod.SUMMARY_KEYS_OLD)
     + wrap(mod.KB_APPLY_OLD)
     + wrap(mod.KB_XKB_OLD)
     + wrap(mod.KB_NOW_OLD)
@@ -125,11 +126,13 @@ def wrap(old: str) -> str:
     encoding="utf-8",
 )
 (src / "modules/summary/SummaryPage.cpp").write_text(
-    wrap(mod.SUMMARY_CONTENT_OLD) + wrap(mod.SUMMARY_WRAP_OLD), encoding="utf-8"
+    mod.SUMMARY_INC_OLD + "\n" + wrap(mod.SUMMARY_CONTENT_OLD) + wrap(mod.SUMMARY_WRAP_OLD)
+    + wrap(mod.SUMMARY_CARDS_OLD), encoding="utf-8"
 )
 (src / "modules/summary/Config.h").write_text(wrap(mod.SUMMARY_TITLE_OLD), encoding="utf-8")
 (src / "modules/partition/PartitionViewStep.cpp").write_text(
-    wrap(mod.PARTITION_SUM_OLD), encoding="utf-8"
+    mod.SUMMARY_MODEL_OLD + "\n" + wrap(mod.PARTITION_SUM_OLD) + wrap(mod.SUMMARY_DISK_OLD)
+    + wrap(mod.SUMMARY_WARN_OLD) + wrap(mod.SUMMARY_JOBS_OLD), encoding="utf-8"
 )
 (src / "modules/partition/gui/PartitionLabelsView.cpp").write_text(
     wrap(mod.PARTITION_LABELS_OLD), encoding="utf-8"
@@ -272,6 +275,14 @@ check "$src/modules/locale/Config.cpp" 'QStringLiteral( "en_GB.UTF-8" )' "Englis
 check "$src/modules/keyboard/Config.cpp" 'QStringLiteral( "at" )' "German in Austria preselects the at layout"
 check "$src/modules/keyboard/Config.cpp" "modernWelcomeLayout( welcomeCountry )" "keyboard layout follows the Location country"
 check "$src/modules/keyboard/Config.cpp" 'readGS( *gs, QStringLiteral( "LANG" ) )' "keyboard reads the LANG the Location step stored"
+check "$src/modules/summary/SummaryPage.cpp" "ModernSummary::buildModernSummary( config->summaryModel()" "the summary shows cards"
+check "$src/modules/partition/PartitionViewStep.cpp" 'setProperty( "modernEncrypted", encrypted )' "the summary says whether the disk is encrypted"
+check "$src/modules/keyboard/Config.cpp" 'QStringLiteral( "modernKeyboard" )' "the summary names the keyboard"
+if [ -f "$src/modules/summary/ModernSummary.h" ] && [ ! -e "$src/modules/modernapps/ModernSummary.h" ]; then
+    ok "the card code lies next to the summary page"
+else
+    err "ModernSummary.h must be moved to modules/summary"
+fi
 check "$src/modules/summary/SummaryPage.cpp" "summaryContent" "summary content object name"
 check "$src/modules/partition/PartitionViewStep.cpp" "summaryPartition" "partition summary object name"
 check "$src/modules/partition/gui/PartitionLabelsView.cpp" "QPalette::WindowText" "partition legend palette text"
@@ -290,6 +301,12 @@ check "$src/modules/users/Config.cpp" 'setLoginName( QStringLiteral( "modern" ) 
 check "$WORKDIR/lang/calamares_de.ts" "<source>User</source>" "Users step German source"
 check "$WORKDIR/lang/calamares_de.ts" "<source>Summary</source>" "Summary English source kept in German ts"
 check "$WORKDIR/lang/calamares_de.ts" "<translation>Übersicht</translation>" "Summary step German title"
+stray="$(jq -r '.branding[] | select(.context != "show") | .context' "$ROOT/iso/releng/installer-strings.json" | sort -u)"
+if [ -z "$stray" ]; then
+    ok "installer texts are in the section that reaches the installer"
+else
+    err "installer-strings.json: $stray belongs under calamares, branding is the slideshow only"
+fi
 check "$src/modules/summary/Config.h" 'tr( "Summary", "@label" )' "Summary title live tr"
 check "$src/modules/modernnet/CMakeLists.txt" "calamares_add_plugin(modernnet" "modernnet plugin cmake"
 check "$src/modules/modernnet/CMakeLists.txt" "ModernNetRow.cpp" "modernnet wifi row source"

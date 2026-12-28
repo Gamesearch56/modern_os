@@ -210,6 +210,17 @@ ModernNetPage::refresh()
     m_nm->refresh();
 }
 
+QString
+ModernNetPage::connectionName() const
+{
+    if ( m_nm->wifiUp() && !m_nm->ethernetUp() )
+    {
+        const QString wifi = tr( "Wi-Fi" );
+        return m_nm->wifiSsid().isEmpty() ? wifi : QStringLiteral( "%1, %2" ).arg( wifi, m_nm->wifiSsid() );
+    }
+    return tr( "Ethernet" );
+}
+
 void
 ModernNetPage::ensureWifi()
 {
