@@ -966,12 +966,7 @@
       "lastAdmin": "Mindestens ein Administrator muss bleiben.",
       "failed": "Konto konnte nicht aktualisiert werden.",
       "busy": "Dieses Konto ist noch angemeldet. Melde es ab und versuche es erneut.",
-      "autologinFailed": "Automatische Anmeldung konnte nicht gesetzt werden.",
-      "keyring": "Passwort des Schlüsselbunds nicht mehr abfragen",
-      "keyringHint": "Manche Apps, zum Beispiel Proton VPN, speichern ihre Anmeldung in einem Schlüsselbund. Die automatische Anmeldung kann ihn nicht öffnen, deshalb fragt er nach jedem Start nach seinem Passwort. Gib es hier einmal ein, meist ist es dein Anmeldepasswort, dann öffnet er sich von selbst. Sein Inhalt liegt danach ohne eigene Verschlüsselung auf der Festplatte.",
-      "keyringOpen": "Nicht mehr fragen",
-      "keyringWrong": "Das ist nicht das Passwort des Schlüsselbunds.",
-      "keyringFailed": "Der Schlüsselbund konnte nicht geändert werden."
+      "autologinFailed": "Automatische Anmeldung konnte nicht gesetzt werden."
     },
     "systemAdminOnly": "Nur ein Administrator kann das System aktualisieren, die Firewall ändern oder Sicherungen verwalten.",
     "screenshots": {
@@ -1021,7 +1016,14 @@
       "mediaOnLock": "Musiksteuerung auf dem Sperrbildschirm",
       "mediaOnLockHint": "Zeigt das laufende Lied mit Abspielen, Pause und Überspringen, ohne zu entsperren. Jeder am Computer sieht den Titel.",
       "indicators": "Anzeigen, wenn Mikrofon, Kamera oder Bildschirm genutzt werden",
-      "indicatorsHint": "Ein Punkt erscheint in der Leiste, solange eine App Ton aufnimmt, eine Kamera nutzt oder den Bildschirm teilt; ein Klick zeigt, welche App."
+      "indicatorsHint": "Ein Punkt erscheint in der Leiste, solange eine App Ton aufnimmt, eine Kamera nutzt oder den Bildschirm teilt; ein Klick zeigt, welche App.",
+      "keyring": "Schlüsselbund ohne Passwort öffnen",
+      "keyringHint": "Apps wie Proton VPN fragen dann nicht mehr nach jedem Start nach dem Passwort.",
+      "keyringSetup": "Einrichten",
+      "keyringBody": "Gib einmal das Passwort ein, nach dem der Schlüsselbund beim Start fragt. Meist ist es dein Anmeldepasswort. Gespeicherte Anmeldungen bleiben erhalten, liegen danach aber ohne eigene Verschlüsselung auf der Festplatte.",
+      "keyringOpen": "Nicht mehr fragen",
+      "keyringWrong": "Das ist nicht das Passwort des Schlüsselbunds.",
+      "keyringFailed": "Der Schlüsselbund konnte nicht geändert werden."
     },
     "energy": {
       "power": "Ein/Aus",

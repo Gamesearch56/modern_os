@@ -966,12 +966,7 @@
       "lastAdmin": "Keep at least one administrator.",
       "failed": "Could not update that account.",
       "busy": "That account is still signed in. Sign it out, then try again.",
-      "autologinFailed": "Could not update automatic login.",
-      "keyring": "Stop asking for the keyring password",
-      "keyringHint": "Some apps, such as Proton VPN, keep their sign-in in a keyring. Automatic login cannot open it, so it asks for its password after every start. Enter that password here once, usually your login password, and the keyring opens by itself. Its contents are then stored on the disk without their own encryption.",
-      "keyringOpen": "Don't ask again",
-      "keyringWrong": "That is not the password of the keyring.",
-      "keyringFailed": "The keyring could not be changed."
+      "autologinFailed": "Could not update automatic login."
     },
     "systemAdminOnly": "Only an administrator can update the system, change the firewall, or manage backups.",
     "screenshots": {
@@ -1021,7 +1016,14 @@
       "mediaOnLock": "Music controls on the lock screen",
       "mediaOnLockHint": "Shows the song that is playing, with play, pause and skip, without unlocking. Anyone at the computer can see the title.",
       "indicators": "Show when the microphone, camera or screen is in use",
-      "indicatorsHint": "A dot appears in the bar while an app records sound, uses a camera or shares the screen; click it to see which app."
+      "indicatorsHint": "A dot appears in the bar while an app records sound, uses a camera or shares the screen; click it to see which app.",
+      "keyring": "Open the keyring without a password",
+      "keyringHint": "Apps such as Proton VPN then stop asking for the password after every start.",
+      "keyringSetup": "Set up",
+      "keyringBody": "Enter the password the keyring asks for at startup once. It is usually your login password. Saved sign-ins are kept, but are then stored on the disk without their own encryption.",
+      "keyringOpen": "Don't ask again",
+      "keyringWrong": "That is not the password of the keyring.",
+      "keyringFailed": "The keyring could not be changed."
     },
     "energy": {
       "power": "Power",

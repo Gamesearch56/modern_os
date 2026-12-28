@@ -48,7 +48,7 @@ Singleton {
         onExited: (code) => {
             root.running = false;
             root._secret = "";
-            root.errorKey = code === 0 ? "" : code === 1 ? "settings.users.keyringWrong" : "settings.users.keyringFailed";
+            root.errorKey = code === 0 ? "" : code === 1 ? "settings.privacy.keyringWrong" : "settings.privacy.keyringFailed";
             file.reload();
         }
     }

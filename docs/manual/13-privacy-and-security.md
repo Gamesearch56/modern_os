@@ -191,9 +191,10 @@ are then no longer available.
 
 With **automatic login** you type no password, so the keyring stays
 locked and the first app that needs it, such as Proton VPN, asks after
-every start. **Settings → Users** then shows **Stop asking for the
-keyring password** (**Passwort des Schlüsselbunds nicht mehr abfragen**):
-enter the password once and the keyring opens by itself from then on.
+every start. **Settings → Privacy** then shows **Open the keyring without
+a password** (**Schlüsselbund ohne Passwort öffnen**): click **Set up**
+(**Einrichten**), enter the password once and the keyring opens by itself
+from then on.
 What is in it is kept, but no longer encrypted separately on the disk.
 After you turn automatic login off, the next sign-in with your password
 protects it again.
