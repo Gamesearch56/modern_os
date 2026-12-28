@@ -789,7 +789,7 @@ USERS_CFG_NEW = """    ApplyPresets( *this, configurationMap ) << "fullName"
 USERS_PAGE_OLD = """    ui->retranslateUi( this );
     if ( Calamares::Settings::instance()->isSetupMode() )"""
 USERS_PAGE_NEW = """    ui->retranslateUi( this );
-    ui->labelWhatIsYourName->setText( tr( "Display name (any name you like)" ) );
+    ui->labelWhatIsYourName->setText( tr( "Display name" ) );
     ui->textBoxFullName->setPlaceholderText( tr( "e.g. a nickname" ) );
     if ( Calamares::Settings::instance()->isSetupMode() )"""
 

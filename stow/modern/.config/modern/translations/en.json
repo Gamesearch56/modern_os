@@ -2437,7 +2437,7 @@
       "summary": "Summary"
     },
     "user": {
-      "displayName": "Display name (any name you like)",
+      "displayName": "Display name",
       "displayNameHint": "e.g. a nickname"
     },
     "summary": {

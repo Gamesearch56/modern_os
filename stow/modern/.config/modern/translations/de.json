@@ -2437,7 +2437,7 @@
       "summary": "Übersicht"
     },
     "user": {
-      "displayName": "Anzeigename (frei wählbar)",
+      "displayName": "Anzeigename",
       "displayNameHint": "z. B. Spitzname"
     },
     "summary": {

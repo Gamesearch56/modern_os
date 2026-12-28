@@ -1,7 +1,7 @@
 {
   "calamares": [
     { "context": "UsersViewStep", "source": "User", "key": "installer.steps.user" },
-    { "context": "UsersPage", "source": "Display name (any name you like)", "key": "installer.user.displayName" },
+    { "context": "UsersPage", "source": "Display name", "key": "installer.user.displayName" },
     { "context": "UsersPage", "source": "e.g. a nickname", "key": "installer.user.displayNameHint" },
     { "context": "Config", "source": "Summary", "comment": "@label", "key": "installer.steps.summary" },
     {
