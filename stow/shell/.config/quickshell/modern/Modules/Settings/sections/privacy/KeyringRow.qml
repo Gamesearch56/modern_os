@@ -6,12 +6,16 @@ import "../../../../Widgets"
 import "../../../../Services"
 
 // Automatic login leaves GNOME's keyring locked, and the first app that
-// needs it asks at every start. Gone once the keyring opens by itself.
+// needs it asks at every start. On: it opens by itself. Off: it has the
+// login password again. Both need a password, so the switch opens a dialog.
 RowLayout {
     id: root
 
-    visible: !!(Config.general.autologin) && Keyring.locked
+    visible: Keyring.exists && (!!(Config.general.autologin) || !Keyring.locked)
     spacing: Tokens.spacing.md
+
+    // What the open dialog is about to do.
+    property bool _lock: false
 
     function closeOverlays(): bool {
         if (!dlg.open)
@@ -28,7 +32,7 @@ RowLayout {
     function _apply() {
         if (!pass.text.length || Keyring.running)
             return;
-        Keyring.openWithoutPassword(pass.text);
+        Keyring.setLocked(root._lock, pass.text);
         pass.text = "";
     }
 
@@ -49,10 +53,12 @@ RowLayout {
             Layout.fillWidth: true
         }
     }
-    MButton {
-        kind: "text"
-        key: "settings.privacy.keyringSetup"
-        onClicked: {
+    MSwitch {
+        nameKey: "settings.privacy.keyring"
+        checked: !Keyring.locked
+        enabled: !Keyring.running
+        onToggled: (v) => {
+            root._lock = !v;
             Keyring.errorKey = "";
             dlg.open = true;
         }
@@ -61,8 +67,7 @@ RowLayout {
     Connections {
         target: Keyring
         function onLockedChanged() {
-            if (!Keyring.locked)
-                root._close();
+            root._close();
         }
     }
 
@@ -70,9 +75,9 @@ RowLayout {
         id: dlg
         parent: Window.window ? Window.window.contentItem : root
         anchors.fill: parent
-        titleKey: "settings.privacy.keyring"
-        bodyKey: "settings.privacy.keyringBody"
-        confirmKey: "settings.privacy.keyringOpen"
+        titleKey: root._lock ? "settings.privacy.keyringLockTitle" : "settings.privacy.keyring"
+        bodyKey: root._lock ? "settings.privacy.keyringLockBody" : "settings.privacy.keyringBody"
+        confirmKey: root._lock ? "settings.privacy.keyringLock" : "settings.privacy.keyringOpen"
         cancelKey: "settings.cancel"
         confirmEnabled: pass.text.length > 0 && !Keyring.running
         onConfirmed: root._apply()

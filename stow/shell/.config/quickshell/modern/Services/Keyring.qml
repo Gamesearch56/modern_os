@@ -11,7 +11,8 @@ import "../Commons"
 Singleton {
     id: root
 
-    // A keyring with a password exists. One without is a text file.
+    property bool exists: false
+    // It has a password. A keyring without one is a text file.
     property bool locked: false
     property bool running: false
     property string errorKey: ""
@@ -23,23 +24,31 @@ Singleton {
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onLoaded: root.locked = !String(text() || "").startsWith("[keyring]")
-        onLoadFailed: root.locked = false
+        onLoaded: {
+            root.locked = !String(text() || "").startsWith("[keyring]");
+            root.exists = true;
+        }
+        onLoadFailed: {
+            root.locked = false;
+            root.exists = false;
+        }
     }
 
-    function openWithoutPassword(password: string) {
+    // To open by itself it needs its password; to be locked again, the
+    // login password as its new one.
+    function setLocked(lock: bool, password: string) {
         if (root.running)
             return;
         root._secret = password;
         root.errorKey = "";
         root.running = true;
+        proc.command = lock ? [Paths.script("keyring-open.py"), "--lock"] : [Paths.script("keyring-open.py")];
         proc.stdinEnabled = true;
         proc.running = true;
     }
 
     Process {
         id: proc
-        command: [Paths.script("keyring-open.py")]
         onStarted: {
             proc.write(root._secret + "\n");
             root._secret = "";

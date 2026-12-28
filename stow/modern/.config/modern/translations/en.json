@@ -1019,10 +1019,12 @@
       "indicatorsHint": "A dot appears in the bar while an app records sound, uses a camera or shares the screen; click it to see which app.",
       "keyring": "Open the keyring without a password",
       "keyringHint": "Apps such as Proton VPN then stop asking for the password after every start.",
-      "keyringSetup": "Set up",
       "keyringBody": "Enter the password the keyring asks for at startup once. It is usually your login password. Saved sign-ins are kept, but are then stored on the disk without their own encryption.",
       "keyringOpen": "Don't ask again",
-      "keyringWrong": "That is not the password of the keyring.",
+      "keyringLockTitle": "Protect the keyring again",
+      "keyringLockBody": "Enter your login password. The keyring gets it as its password and is encrypted again. With automatic login it then asks for it after every start.",
+      "keyringLock": "Protect",
+      "keyringWrong": "That password is not right.",
       "keyringFailed": "The keyring could not be changed."
     },
     "energy": {
