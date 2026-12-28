@@ -42,7 +42,7 @@ Right-click a file or folder for its menu:
 - **Open with…** (Öffnen mit…) lists the programs for that kind of file: editors for a text file, players for music and videos, viewers for pictures. The default program comes first and says **Default** (Standard).
 - **Properties** (Eigenschaften): under **General** (Allgemein) the type, where the file is, its size (a folder's contents are counted for you), picture size or length, its dates, and how full the drive it is on is. Under **Permissions** (Berechtigungen) you choose for the owner, the group and everyone else between **No access**, **Read only** and **Read and change**, and whether a file may **Run as a program**. You can rename the file here too.
 
-**Ctrl + Z** undoes your last action and **Ctrl + Y** redoes it. In the Trash you can **Restore** (Wiederherstellen) items or **Empty trash** (Papierkorb leeren).
+**Ctrl + Z** undoes your last action and **Ctrl + Y** redoes it. In the Trash you can **Restore** (Wiederherstellen) items or **Empty trash** (Papierkorb leeren). If something in it belongs to the administrator, you are asked for the password.
 
 If you paste a file where one with the same name already exists, you can overwrite it (the old file goes to the trash) or keep both under a new name.
 

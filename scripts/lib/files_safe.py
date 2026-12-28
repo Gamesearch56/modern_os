@@ -515,6 +515,11 @@ def copy_into(src, dest_dir):
 
 
 def _remove_dir(parent_fd, name):
+    st = os.lstat(name, dir_fd=parent_fd)
+    if st.st_uid == os.getuid() and st.st_mode & 0o700 != 0o700:
+        # One's own write-protected folder (a build tool's cache) would
+        # keep what is in it. The mode of a link is never 0, so none here.
+        os.chmod(name, 0o700, dir_fd=parent_fd)
     fd = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=parent_fd)
     try:
         with os.scandir(fd) as scan:
