@@ -32,12 +32,16 @@ else
     echo "test-session-autostart: FAIL $out" >&2
     FAIL=1
 fi
-# An app that only hides its window must not be started again: it would
-# present itself and open the background workspace.
-if printf '%s\n' "$out" | grep -q 'closed to the tray, started:[[:space:]]*0$' \
-    && printf '%s\n' "$out" | grep -q 'closed and ended, started:[[:space:]]*1$' \
-    && printf '%s\n' "$out" | grep -q 'closed web app, started:[[:space:]]*1$'; then
-    echo "test-session-autostart: ok closing starts an app again only when it has ended"
+# An app that only hides its window shows it again, on the background
+# workspace from the start: moved there later, it would take the focus and
+# open that workspace.
+if printf '%s\n' "$out" | grep -q 'closed and ended, started:[[:space:]]*1$' \
+    && printf '%s\n' "$out" | grep -q 'closed web app, started:[[:space:]]*1$' \
+    && printf '%s\n' "$out" | tr -s '[:space:]' ' ' | grep -Fq 'closed to the tray, started: 1 1 ^some-tool$ special:background silent true' \
+    && printf '%s\n' "$out" | grep -q 'window is back, rule on:[[:space:]]*false$' \
+    && printf '%s\n' "$out" | tr -s '[:space:]' ' ' | grep -Fq 'closed again, started: 1 true' \
+    && printf '%s\n' "$out" | grep -q 'no window came, rule on:[[:space:]]*false$'; then
+    echo "test-session-autostart: ok a closed app comes back in the background, by a rule that ends with it"
 else
     echo "test-session-autostart: FAIL close: $out" >&2
     FAIL=1
