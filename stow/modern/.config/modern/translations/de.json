@@ -1019,13 +1019,14 @@
       "indicatorsHint": "Ein Punkt erscheint in der Leiste, solange eine App Ton aufnimmt, eine Kamera nutzt oder den Bildschirm teilt; ein Klick zeigt, welche App.",
       "keyring": "Schlüsselbund ohne Passwort öffnen",
       "keyringHint": "Apps wie Proton VPN fragen dann nicht mehr nach jedem Start nach dem Passwort.",
-      "keyringBody": "Gib einmal das Passwort ein, nach dem der Schlüsselbund beim Start fragt. Meist ist es dein Anmeldepasswort. Gespeicherte Anmeldungen bleiben erhalten, liegen danach aber ohne eigene Verschlüsselung auf der Festplatte.",
+      "keyringBody": "Gib einmal das Passwort ein, nach dem der Schlüsselbund beim Start fragt. Meist ist es dein Anmeldepasswort. Gespeicherte Anmeldungen bleiben erhalten. Der Schlüssel dazu liegt danach in deinem persönlichen Ordner, sie sind also nur noch so sicher wie deine Dateien dort.",
       "keyringOpen": "Nicht mehr fragen",
       "keyringLockTitle": "Schlüsselbund wieder schützen",
-      "keyringLockBody": "Gib dein Anmeldepasswort ein. Der Schlüsselbund bekommt es als Passwort und ist wieder verschlüsselt. Mit automatischer Anmeldung fragt er dann wieder nach jedem Start danach.",
+      "keyringLockBody": "Gib dein Anmeldepasswort ein. Der Schlüsselbund bekommt es wieder als Passwort. Mit automatischer Anmeldung fragt er dann wieder nach jedem Start danach.",
       "keyringLock": "Schützen",
       "keyringWrong": "Das Passwort stimmt nicht.",
-      "keyringFailed": "Der Schlüsselbund konnte nicht geändert werden."
+      "keyringFailed": "Der Schlüsselbund konnte nicht geändert werden.",
+      "keyringUpdate": "Das geht nach dem nächsten ModernOS-Update."
     },
     "energy": {
       "power": "Ein/Aus",

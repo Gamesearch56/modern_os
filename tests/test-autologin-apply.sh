@@ -45,7 +45,8 @@ printf keep >"$TMP/home2/.local/share/keyrings/login.keyring"
 for h in home home2; do
     MODERN_AUTOLOGIN_HOME="$TMP/$h" MODERN_AUTOLOGIN_BACKEND=greetd "$SCRIPT" enable testdev
 done
-if [ "$(head -n1 "$TMP/home/.local/share/keyrings/login.keyring")" = "[keyring]" ] \
+if [ -e "$TMP/home/.local/share/keyrings/modern-open.key.new" ] \
+    && [ ! -e "$TMP/home2/.local/share/keyrings/modern-open.key.new" ] \
     && [ "$(cat "$TMP/home/.local/share/keyrings/default")" = login ] \
     && [ "$(cat "$TMP/home2/.local/share/keyrings/login.keyring")" = keep ]; then
     ok "enable starts a keyring that opens by itself and keeps an existing one"

@@ -102,17 +102,13 @@ else
     err "a matching keyring must be kept"
 fi
 
-# Automatic login: a keyring without a password must not get the typed one.
-printf '[keyring]\ndisplay-name=Login\n' >"$fresh/.local/share/keyrings/login.keyring"
-printf '[default_session]\nuser = "greeter"\n\n[initial_session]\nuser = "ada"\n' >"$work/greetd.toml"
-skips() {
-    printf 's3cret-login\n' | PAM_USER="$1" MODERN_KEYRING_GREETD="$2" MODERN_KEYRING_HOME="$fresh" "$LOGIN"
-}
-if skips ada "$work/greetd.toml" && ! skips bob "$work/greetd.toml" && ! skips greeter "$work/greetd.toml" \
-    && ! skips ada "$work/none" && grep -q '^\[keyring\]' "$fresh/.local/share/keyrings/login.keyring"; then
-    ok "an open keyring stays open only for the automatic login account"
+# With ModernOS' own key beside it, the typed password never fits.
+: >"$fresh/.local/share/keyrings/modern-open.key"
+if printf 'wrong-password\n' | MODERN_KEYRING_HOME="$fresh" "$LOGIN" \
+    && cmp -s "$key" "$fresh/.local/share/keyrings/login.keyring"; then
+    ok "a keyring that opens with the key is kept and left alone"
 else
-    err "open keyring: the unlock is skipped for the wrong account"
+    err "a keyring with modern-open.key must be kept, and the unlock skipped"
 fi
 if grep -Fq 'auth       [success=1 default=ignore] pam_exec.so quiet expose_authtok seteuid /usr/lib/modern/keyring-login.sh' \
     "$ROOT/install/system/greetd/greetd.pam" \

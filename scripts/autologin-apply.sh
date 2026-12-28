@@ -123,7 +123,7 @@ seed_keyring() {
     # shellcheck disable=SC2016
     local make='umask 077; d="$1/.local/share/keyrings"; mkdir -p "$d" || exit 0
         [ -e "$d/login.keyring" ] && exit 0
-        printf "[keyring]\ndisplay-name=Login\nctime=0\nmtime=0\nlock-on-idle=false\nlock-after=false\n" >"$d/login.keyring"
+        : >"$d/modern-open.key.new"
         printf "login\n" >"$d/default"'
     if [ "$rootful" -eq 1 ]; then
         runuser -u "$user" -- sh -c "$make" _ "$(getent passwd "$user" | cut -d: -f6)" || true

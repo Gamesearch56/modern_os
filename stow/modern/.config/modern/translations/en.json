@@ -1019,13 +1019,14 @@
       "indicatorsHint": "A dot appears in the bar while an app records sound, uses a camera or shares the screen; click it to see which app.",
       "keyring": "Open the keyring without a password",
       "keyringHint": "Apps such as Proton VPN then stop asking for the password after every start.",
-      "keyringBody": "Enter the password the keyring asks for at startup once. It is usually your login password. Saved sign-ins are kept, but are then stored on the disk without their own encryption.",
+      "keyringBody": "Enter the password the keyring asks for at startup once. It is usually your login password. Saved sign-ins are kept. The key that opens them is then stored in your personal folder, so they are only as safe as your files there.",
       "keyringOpen": "Don't ask again",
       "keyringLockTitle": "Protect the keyring again",
-      "keyringLockBody": "Enter your login password. The keyring gets it as its password and is encrypted again. With automatic login it then asks for it after every start.",
+      "keyringLockBody": "Enter your login password. The keyring gets it as its password again. With automatic login it then asks for it after every start.",
       "keyringLock": "Protect",
       "keyringWrong": "That password is not right.",
-      "keyringFailed": "The keyring could not be changed."
+      "keyringFailed": "The keyring could not be changed.",
+      "keyringUpdate": "This works after the next ModernOS update."
     },
     "energy": {
       "power": "Power",

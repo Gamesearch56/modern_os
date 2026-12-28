@@ -12,7 +12,8 @@ Singleton {
     id: root
 
     property bool exists: false
-    // It has a password. A keyring without one is a text file.
+    // It asks for a password: neither modern-open.key opens it, nor is it
+    // still a text file without one.
     property bool locked: false
     property bool running: false
     property string errorKey: ""
@@ -24,13 +25,27 @@ Singleton {
         watchChanges: true
         printErrors: false
         onFileChanged: reload()
-        onLoaded: {
-            root.locked = !String(text() || "").startsWith("[keyring]");
-            root.exists = true;
-        }
-        onLoadFailed: {
-            root.locked = false;
-            root.exists = false;
+        onLoaded: root.refresh()
+        onLoadFailed: root.refresh()
+    }
+
+    readonly property string _folder: String(file.path).replace(/\/[^\/]*$/, "")
+
+    property bool _again: false
+
+    function refresh() {
+        root._again = state.running;
+        state.running = true;
+    }
+
+    Process {
+        id: state
+        command: ["sh", "-c", 'cd "$1" 2>/dev/null && [ -f login.keyring ] || exit 2; [ -e modern-open.key ] || [ "$(head -c 9 login.keyring | tr -d "\\0")" = "[keyring]" ]', "_", root._folder]
+        onExited: (code) => {
+            root.exists = code !== 2;
+            root.locked = code === 1;
+            if (root._again)
+                Qt.callLater(root.refresh);
         }
     }
 
@@ -57,8 +72,8 @@ Singleton {
         onExited: (code) => {
             root.running = false;
             root._secret = "";
-            root.errorKey = code === 0 ? "" : code === 1 ? "settings.privacy.keyringWrong" : "settings.privacy.keyringFailed";
-            file.reload();
+            root.errorKey = code === 0 ? "" : code === 1 ? "settings.privacy.keyringWrong" : code === 3 ? "settings.privacy.keyringUpdate" : "settings.privacy.keyringFailed";
+            root.refresh();
         }
     }
 }

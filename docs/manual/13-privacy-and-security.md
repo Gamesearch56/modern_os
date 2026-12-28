@@ -194,8 +194,9 @@ locked and the first app that needs it, such as Proton VPN, asks after
 every start. **Settings → Privacy** then shows **Open the keyring without
 a password** (**Schlüsselbund ohne Passwort öffnen**): switch it on, enter
 the password once and the keyring opens by itself from then on. What is
-in it is kept, but no longer encrypted separately on the disk. Switch it
-off to give the keyring your login password again.
+in it is kept. The key that opens it then lies in your personal folder, so
+it is only as safe as the files there. Switch it off to give the keyring
+your login password again.
 
 The Vivaldi browser and Spotify do not use the keyring; they keep their
 logins in their own storage.

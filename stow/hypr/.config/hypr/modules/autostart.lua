@@ -52,6 +52,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("sh -lc '" .. paths.scripts .. "/hypridle-apply.sh'")
     -- Build the launch cursor plugin now, not on the first app start.
     hl.exec_cmd("sh -lc '" .. paths.scripts .. "/cursor-busy.sh prepare >/dev/null 2>&1 &'")
+    -- Before the first app asks for it. modern-launch waits for it too.
+    hl.exec_cmd("sh -lc '" .. paths.scripts .. "/keyring-open.py --unlock >/dev/null 2>&1 &'")
     -- The ES8316 speaker amp hisses whenever its node is not playing,
     -- including with nothing else connected, and that hides the audio.
     hl.exec_cmd("sh -lc '" .. paths.scripts .. "/acp-speaker-gain.sh >/dev/null 2>&1 &'")
