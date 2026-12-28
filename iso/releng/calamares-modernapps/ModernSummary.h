@@ -173,7 +173,7 @@ buildModernSummary( const QAbstractItemModel* model, QVBoxLayout* page, int widt
                     { say( "Time zone" ), zone.size() > 1 ? zone : QString() },
                     { say( "Keyboard" ), text( "modernKeyboard" ) } } ),
         rowsCard( say( "User" ),
-                  { { say( "Name" ), text( "fullname" ) },
+                  { { say( "Display name" ), text( "fullname" ) },
                     { say( "User name" ), text( "username" ) },
                     { say( "Computer name" ), text( "hostname" ) },
                     { say( "Sign-in" ),

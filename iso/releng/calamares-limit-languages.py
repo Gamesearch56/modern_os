@@ -784,6 +784,15 @@ USERS_CFG_NEW = """    ApplyPresets( *this, configurationMap ) << "fullName"
     }
 }"""
 
+# The name is what the login and lock screen show, so any name will do.
+# Calamares asks for the real one.
+USERS_PAGE_OLD = """    ui->retranslateUi( this );
+    if ( Calamares::Settings::instance()->isSetupMode() )"""
+USERS_PAGE_NEW = """    ui->retranslateUi( this );
+    ui->labelWhatIsYourName->setText( tr( "Display name (any name you like)" ) );
+    ui->textBoxFullName->setPlaceholderText( tr( "e.g. a nickname" ) );
+    if ( Calamares::Settings::instance()->isSetupMode() )"""
+
 FINISHED_H_OLD = """    Ui::FinishedPage* ui;
     std::optional< QString > m_failure;"""
 FINISHED_H_NEW = """    Ui::FinishedPage* ui;
@@ -1345,6 +1354,7 @@ def main() -> int:
     finished_h = src / "modules" / "finished" / "FinishedPage.h"
     users = src / "modules" / "users" / "UsersViewStep.cpp"
     users_cfg = src / "modules" / "users" / "Config.cpp"
+    users_page = src / "modules" / "users" / "UsersPage.cpp"
     top = src.parent if src.name == "src" else src
     data = installer_data()
     codes = [str(loc["calamares"]) for loc in data["locales"]]
@@ -1430,6 +1440,7 @@ def main() -> int:
     patch(create, WIPE_CALL_OLD, WIPE_CALL_NEW, "no old file system next to the new one")
     patch(users, USERS_NAME_OLD, USERS_NAME_NEW, "Users step prettyName")
     patch(users_cfg, USERS_CFG_OLD, USERS_CFG_NEW, "unattended user presets")
+    patch(users_page, USERS_PAGE_OLD, USERS_PAGE_NEW, "display name label")
     fix_german(top / "lang" / "calamares_de.ts")
     apply_ts_strings(top / "lang", data.get("strings") or {})
     return 0

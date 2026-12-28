@@ -139,6 +139,7 @@ def wrap(old: str) -> str:
 )
 (src / "modules/users/UsersViewStep.cpp").write_text(wrap(mod.USERS_NAME_OLD), encoding="utf-8")
 (src / "modules/users/Config.cpp").write_text(wrap(mod.USERS_CFG_OLD), encoding="utf-8")
+(src / "modules/users/UsersPage.cpp").write_text(wrap(mod.USERS_PAGE_OLD), encoding="utf-8")
 (pathlib.Path(sys.argv[2]).parent / "lang" / "calamares_de.ts").write_text(
     """<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
@@ -298,6 +299,8 @@ check "$src/modules/partition/jobs/CreatePartitionJob.cpp" "return CreateAndClea
 check "$src/libcalamares/partition/FileSystem.cpp" "untranslatedNameForType( t )" "mount, fstab and bootloader get the untranslated file system"
 check "$src/modules/users/UsersViewStep.cpp" 'tr( "User" )' "Users step prettyName"
 check "$src/modules/users/Config.cpp" 'setLoginName( QStringLiteral( "modern" ) )' "unattended login"
+check "$src/modules/users/UsersPage.cpp" 'labelWhatIsYourName->setText( tr( "Display name (any name you like)" ) )' "the name field asks for a display name"
+check "$WORKDIR/lang/calamares_de.ts" "<translation>Anzeigename (frei wählbar)</translation>" "display name label in German"
 check "$WORKDIR/lang/calamares_de.ts" "<source>User</source>" "Users step German source"
 check "$WORKDIR/lang/calamares_de.ts" "<source>Summary</source>" "Summary English source kept in German ts"
 check "$WORKDIR/lang/calamares_de.ts" "<translation>Übersicht</translation>" "Summary step German title"

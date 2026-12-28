@@ -239,6 +239,8 @@ def test_coverage() -> None:
         want.add(("ModernSummary", source, ""))
     want.add(("ModernSummary", re.search(r'"ModernSummary",\s*"([^"]+)"', hook.SUMMARY_WARN_NEW).group(1), ""))
     want.add(("UsersViewStep", re.search(r'tr\( "([^"]+)" \)', hook.USERS_NAME_NEW).group(1), ""))
+    for source in re.findall(r'tr\( "([^"]+)" \)', hook.USERS_PAGE_NEW):
+        want.add(("UsersPage", source, ""))
     want.add(("Config", "Summary", "@label"))
     pieces = re.findall(r'"((?:[^"\\]|\\.)*)"', hook.FINISHED_TEXT_NEW)
     want.add(("FinishedPage", "".join(pieces[:-1]), pieces[-1]))

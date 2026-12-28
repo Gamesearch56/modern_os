@@ -1,6 +1,8 @@
 {
   "calamares": [
     { "context": "UsersViewStep", "source": "User", "key": "installer.steps.user" },
+    { "context": "UsersPage", "source": "Display name (any name you like)", "key": "installer.user.displayName" },
+    { "context": "UsersPage", "source": "e.g. a nickname", "key": "installer.user.displayNameHint" },
     { "context": "Config", "source": "Summary", "comment": "@label", "key": "installer.steps.summary" },
     {
       "context": "FinishedPage",
@@ -119,7 +121,7 @@
     { "context": "ModernSummary", "source": "Time zone", "key": "installer.summary.timeZone" },
     { "context": "ModernSummary", "source": "Keyboard", "key": "installer.summary.keyboard" },
     { "context": "ModernSummary", "source": "User", "key": "installer.summary.user" },
-    { "context": "ModernSummary", "source": "Name", "key": "installer.summary.name" },
+    { "context": "ModernSummary", "source": "Display name", "key": "installer.summary.name" },
     { "context": "ModernSummary", "source": "User name", "key": "installer.summary.userName" },
     { "context": "ModernSummary", "source": "Computer name", "key": "installer.summary.computerName" },
     { "context": "ModernSummary", "source": "Sign-in", "key": "installer.summary.signIn" },
