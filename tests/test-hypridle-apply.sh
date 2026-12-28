@@ -131,6 +131,61 @@ else
     err "IdleInhibit.qml must run idle-inhibit.sh"
 fi
 
+# hypridle up to 0.1.8 forgets on-resume after an idle lock came and went
+# while the screens were off, so waking must not depend on it.
+if grep -q '^        key_press_enables_dpms = true,' "$ROOT/stow/hypr/.config/hypr/modules/general.lua" \
+    && grep -q '^        mouse_move_enables_dpms = true,' "$ROOT/stow/hypr/.config/hypr/modules/general.lua"; then
+    ok "keyboard and mouse turn the screens on without hypridle"
+else
+    err "general.lua must set key_press_enables_dpms and mouse_move_enables_dpms"
+fi
+if grep -q 'IdleMonitor {' "$ROOT/stow/shell/.config/quickshell/modern/Services/IdleDaemon.qml" \
+    && grep -q '"brightness.sh"), "undim"' "$ROOT/stow/shell/.config/quickshell/modern/Services/IdleDaemon.qml"; then
+    ok "the shell undims without hypridle"
+else
+    err "IdleDaemon.qml must undim on wake"
+fi
+
+mkdir -p "$TMP/bin" "$TMP/state"
+cat >"$TMP/bin/brightnessctl" <<EOF
+#!/bin/sh
+case "\$*" in
+    *set*) for v; do :; done; printf '%s\n' "\${v%%%}" >"$TMP/level" ;;
+    *) printf 'panel,backlight,1,%s%%,100\n' "\$(cat "$TMP/level")" ;;
+esac
+EOF
+chmod +x "$TMP/bin/brightnessctl"
+bright() { PATH="$TMP/bin:$PATH" XDG_STATE_HOME="$TMP/state" "$ROOT/scripts/brightness.sh" "$@"; }
+level() { cat "$TMP/level"; }
+printf '80\n' >"$TMP/level"
+bright dim; one="$(level)"
+bright dim; two="$(level)"
+bright undim; three="$(level)"
+if [ "$one $two $three" = "8 8 80" ]; then
+    ok "dimming twice still returns to the first brightness"
+else
+    err "dim, dim, undim gave $one $two $three, not 8 8 80"
+fi
+bright dim
+printf '50\n' >"$TMP/level"
+bright dim
+bright undim
+if [ "$(level)" = 50 ]; then
+    ok "a brightness set by hand meanwhile wins"
+else
+    err "undim gave $(level) instead of 50"
+fi
+bright dim
+bright undim & bright undim & wait
+if [ "$(level)" = 50 ] && ! ls "$TMP"/state/modern/brightness-undim* >/dev/null 2>&1; then
+    ok "two undims at once restore it once"
+else
+    err "two undims left $(level), $(ls "$TMP/state/modern")"
+fi
+printf '33\n' >"$TMP/level"
+bright undim
+if [ "$(level)" = 33 ]; then ok "undim without a dim changes nothing"; else err "undim changed $(level)"; fi
+
 # On battery every wait halves, but never below a minute.
 printf '%s\n' '{"general":{"idleTimings":{"dimSec":100,"screenOffSec":300,"lockSec":0,"suspendSec":1800}}}' >"$MODERN_CONFIG_JSON"
 "$SCRIPT" --no-restart --battery

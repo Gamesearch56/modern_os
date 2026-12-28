@@ -235,6 +235,11 @@ hl.config({
         allow_session_lock_restore = true,
         -- Selecting text must not become a paste on the next middle click.
         middle_click_paste = false,
+        -- Any input turns the screens back on. hypridle alone is not
+        -- enough: up to 0.1.8 it forgets its on-resume once an app takes
+        -- and releases an idle lock while the screens are off.
+        key_press_enables_dpms = true,
+        mouse_move_enables_dpms = true,
     },
     -- A system update that ships a newer Hyprland otherwise opens
     -- hyprland-update-screen ("Hyprland has been updated").
