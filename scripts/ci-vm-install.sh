@@ -27,7 +27,7 @@ group "Packages"
 sed -i '/^NoExtract/d' /etc/pacman.conf
 pacman -Syu --noconfirm
 pacman -S --noconfirm glibc tzdata
-pacman -S --noconfirm --needed archiso base-devel edk2-ovmf git jq libdrm libxkbcommon \
+pacman -S --noconfirm --needed archiso base-devel cairo edk2-ovmf git jq libdrm libx11 libxkbcommon \
     matugen pacman-contrib pkgconf python qemu-desktop qt6-tools sudo wayland xkeyboard-config
 
 group "Provisional tag $TAG"

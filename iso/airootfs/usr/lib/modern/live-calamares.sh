@@ -37,6 +37,17 @@ export DISPLAY="$display"
         [ "$i" -ge 50 ] && { note "Xwayland socket missing"; exit 1; }
         sleep 0.1
     done
+    # Calamares takes seconds to load, and the screen would be black until
+    # then. It ends itself once the installer window is there.
+    splash_pid=""
+    splash() {
+        local colors=()
+        [ -x /usr/lib/modern/live-splash ] || return 0
+        read -ra colors 2>/dev/null </etc/calamares/branding/modern/splash.colors || true
+        /usr/lib/modern/live-splash "${colors[@]}" >>"$log" 2>&1 &
+        splash_pid=$!
+    }
+    splash
     xhost +SI:localuser:root >>"$log" 2>&1 || true
     if command -v openbox >/dev/null 2>&1; then
         # Cage treats Xwayland as one client, so X11 windows have no
@@ -97,6 +108,8 @@ export DISPLAY="$display"
         rc=$?
         set -e
         note "calamares exited $rc"
+        # It quit before it had a window.
+        [ -z "$splash_pid" ] || kill "$splash_pid" 2>/dev/null || true
         if [ -e "$finished" ]; then
             break
         fi
@@ -106,6 +119,7 @@ export DISPLAY="$display"
             break
         fi
         note "restarting installer"
+        splash
         sleep 0.4
     done
     if [ -s "$log" ] && [ -w /dev/ttyS0 ]; then

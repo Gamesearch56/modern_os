@@ -1,0 +1,12 @@
+[Unit]
+Description=Live ISO Wi-Fi for the installer
+After=local-fs.target dbus.service
+# Parallel with greetd — do not Before= it.
+
+[Service]
+Type=oneshot
+ExecStart=/usr/lib/modern/live-wifi.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=greetd.service

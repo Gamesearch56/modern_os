@@ -51,7 +51,7 @@ firmware and the CD's bootindex sends you back into Calamares.
 --unattended sets QEMU fw_cfg; the live session creates
 /etc/calamares/unattended (auto-next, user modern / password modern).
 --wifi-sim drops the virtio NIC (so the Network step does not take the
-Ethernet branch) and sets fw_cfg so live-setup.sh runs live-wifi-sim.sh:
+Ethernet branch) and sets fw_cfg so live-wifi.sh runs live-wifi-sim.sh:
 mac80211_hwsim radios plus WPA2 APs the installer can list. The guest
 has no uplink — use this to try the Wi-Fi page, not to install.
 --iso FILE boots exactly that image instead of the newest one.

@@ -129,7 +129,7 @@ Build locally; CI never builds the ISO. Output is gitignored `iso/out/` (throwaw
 user that is deleted when the script exits.
 
 ```bash
-sudo pacman -S --needed archiso qemu-desktop edk2-ovmf qt6-tools
+sudo pacman -S --needed archiso qemu-desktop edk2-ovmf qt6-tools cairo libx11
 sudo ./scripts/iso-build.sh --mkarchiso
 ./scripts/iso-qemu.sh          # UEFI live image + 64G qcow2 (Calamares needs ≥ 16 GiB)
 ./scripts/iso-qemu.sh --headless   # no GTK; serial still goes to iso/out/vm-serial.log
@@ -205,7 +205,7 @@ just installed, quit QEMU and start it again with no CD at all:
 QEMU has no 802.11 adapter, and the virtio NIC always looks like
 Ethernet, so the Network step never shows its Wi-Fi list in a normal
 VM. `--wifi-sim` drops that NIC and sets fw_cfg
-`opt/org.modernos/wifi-sim`; `live-setup.sh` then runs
+`opt/org.modernos/wifi-sim`; `live-wifi.sh` then runs
 `live-wifi-sim.sh`, which loads `mac80211_hwsim` and brings up WPA2
 access points (`ModernOS-Test-1`, passphrase `modernwifi`) for the
 installer to scan. The guest has no uplink — use this to try the Wi-Fi
@@ -224,6 +224,13 @@ Installer checks are two gates. Every PR runs `scripts/ci-check.sh`
 a local git tag). The published ISO is built locally, not by CI
 (`sudo ./scripts/iso-build.sh --mkarchiso`); `tests/test-iso-qemu-install.sh`
 then clicks through an unattended install.
+
+The live session starts `live-splash` (`iso/releng/live-splash.c`, built
+by `iso-build.sh`) before anything else on the screen. It shows the word
+and the ring of the boot splash until the installer window is there, 90
+seconds at most. Nothing slow may run in `live-setup.sh`, because greetd
+waits for it: Wi-Fi has `modern-live-wifi.service` and locales have
+`modern-live-i18n.service`, both beside greetd.
 
 `stylesheet.qss` paints scroll viewports, Summary `#summaryContent` /
 `#summaryItemWrap` / `#summaryPartition`, `#summaryItemBody` cards, and

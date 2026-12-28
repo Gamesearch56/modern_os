@@ -775,17 +775,21 @@ LIVE_ONLY_PATHS=(
     etc/NetworkManager/conf.d/wifi-backend.conf
     etc/systemd/system/greetd.service.wants/modern-live-i18n.service
     etc/systemd/system/greetd.service.wants/modern-live-setup.service
+    etc/systemd/system/greetd.service.wants/modern-live-wifi.service
     usr/lib/systemd/system/modern-live-i18n.service
     usr/lib/systemd/system/modern-live-setup.service
+    usr/lib/systemd/system/modern-live-wifi.service
     usr/lib/modern/live-calamares.sh
     usr/lib/modern/live-encrypt.sh
     usr/lib/modern/live-i18n.sh
     usr/lib/modern/live-session.sh
     usr/lib/modern/live-setup.sh
+    usr/lib/modern/live-splash
     usr/lib/modern/live-xdg-open.sh
     usr/lib/modern/live-xkb-filter.py
     usr/lib/modern/live-xkb.sh
     usr/lib/modern/live-xkb-cage.so
+    usr/lib/modern/live-wifi.sh
     usr/lib/modern/live-wifi-sim.sh
     usr/lib/modern/live-wifi-wl.sh
     usr/lib/modern/live-wifi-up.sh

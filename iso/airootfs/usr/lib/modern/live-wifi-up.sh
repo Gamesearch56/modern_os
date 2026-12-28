@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Hands every radio to NetworkManager and records what is in the way.
-# live-setup.sh runs it at boot; the installer's Network step runs it
+# live-wifi.sh runs it at boot; the installer's Network step runs it
 # again on Refresh (--scan), because a radio can appear after boot
 # (firmware, a USB stick) or be soft-blocked by a hotkey. One line in
 # /run/modern/wifi-state:
@@ -61,7 +61,13 @@ revive_driverless() {
 if ! grep -q '^wl ' /proc/modules 2>/dev/null; then
     /usr/lib/modern/live-wifi-wl.sh >/dev/null 2>&1 || true
 fi
-revive_driverless
+mkdir -p "$STATE_DIR" 2>/dev/null || true
+# The boot run and the Network step can overlap, and two of them must not
+# unload and load the same driver.
+(
+    flock -w 10 9 2>/dev/null || true
+    revive_driverless
+) 9>"$STATE_DIR/wifi.lock"
 # iwd is D-Bus activated: anything that asks for it starts it again,
 # and it then holds the radio NetworkManager needs.
 systemctl mask --now iwd.service >/dev/null 2>&1 || true
@@ -101,7 +107,6 @@ elif ! nmcli radio wifi 2>/dev/null | grep -q enabled; then
     state=off
 fi
 
-mkdir -p "$STATE_DIR" 2>/dev/null || true
 printf '%s\n' "$state" 2>/dev/null >"$STATE" || true
 
 if [ "$scan" -eq 1 ] && [ "$state" = ok ]; then

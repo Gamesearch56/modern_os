@@ -130,7 +130,7 @@ if [ "$(up)" = ok ] \
 else
     err "rtw88 retry reported '$(cat "$TMP/state/wifi-state")'"
 fi
-for f in iso/airootfs/usr/lib/modern/live-setup.sh iso/releng/calamares-modernnet/ModernNetNm.cpp \
+for f in iso/airootfs/usr/lib/modern/live-wifi.sh iso/releng/calamares-modernnet/ModernNetNm.cpp \
     scripts/iso-build.sh iso/releng/profiledef.sh; do
     grep -F 'live-wifi-up.sh' "$ROOT/$f" >/dev/null || err "$f must use live-wifi-up.sh"
 done
