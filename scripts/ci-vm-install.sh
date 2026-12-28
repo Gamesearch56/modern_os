@@ -67,6 +67,17 @@ vm_test() {
             tail -n 600 "$OUT/vm-test/install-serial.log" | tr -d '\r\033' || true
             printf '\n'
         fi
+        # Pictures of the start, without those that repeat the one before.
+        local shot last=""
+        for shot in "$OUT"/vm-test/boot-*.ppm; do
+            [ -f "$shot" ] || continue
+            if [ -z "$last" ] || ! cmp -s "$last" "$shot"; then
+                group "Screen while starting ($name, $(basename "$shot" .ppm | tr -dc 0-9) s)"
+                python3 "$ROOT/scripts/lib/ppm-to-log.py" "$shot" || true
+                printf '\n'
+            fi
+            last="$shot"
+        done
         if [ -f "$OUT/vm-test/failed.ppm" ]; then
             # The artifact has the picture; this copy can be read from the
             # log alone: base64 of zlib, 4 bits of grey per pixel.
@@ -74,8 +85,8 @@ vm_test() {
             python3 "$ROOT/scripts/lib/ppm-to-log.py" "$OUT/vm-test/failed.ppm" || true
             printf '\n'
         fi
-        rm -f "$RESULT/$name/failed.ppm"
     fi
+    rm -f "${RESULT:?}/$name"/*.ppm
     return "$rc"
 }
 

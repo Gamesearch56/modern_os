@@ -26,6 +26,7 @@ iso_args=()
 crypt_args=()
 vm_args=()
 choices=""
+bios=0
 # Not the login password: a late keystroke must not log anybody in. y, z
 # and - lie elsewhere on a German keyboard.
 CRYPT_PASS="disk-yz-secret-7"
@@ -46,7 +47,7 @@ while [ $# -gt 0 ]; do
     case "$1" in
         --iso) [ -f "${2:-}" ] || die "no image at ${2:-}"; iso_args=(--iso "$2"); shift ;;
         --encrypt) crypt_args=(--encrypt "$CRYPT_PASS") ;;
-        --bios) vm_args+=(--bios) ;;
+        --bios) bios=1; vm_args+=(--bios) ;;
         --choices) choices="${2:-}"; vm_args+=(--choices "$choices"); shift ;;
         *) die "unknown argument: $1" ;;
     esac
@@ -61,6 +62,7 @@ mkdir -p "$SHOTS"
 for old in unlock.png login.png desktop.png failed.png failed.ppm failed-serial.log install-serial.log; do
     rm -f "${SHOTS:?}/${old:?}"
 done
+rm -f "${SHOTS:?}"/boot-*.ppm
 
 # trap EXIT below.
 # shellcheck disable=SC2329
@@ -132,6 +134,11 @@ wait_serial() {
             && ! grep -Fq "modern-vmtest: started" "$SERIAL" 2>/dev/null; then
             monitor "screendump $SHOTS/unlock.png -f png"
             type_password
+        fi
+        # GRUB shows an error for ten seconds and then only its menu.
+        if [ "$what" = "first boot" ] && [ "$bios" -eq 1 ] && [ "$i" -ge 4 ] && [ "$i" -le 60 ] \
+            && [ $((i % 4)) -eq 0 ] && ! grep -Fq "modern-vmtest: started" "$SERIAL" 2>/dev/null; then
+            monitor "screendump $SHOTS/boot-$(printf %02d "$i").ppm"
         fi
         for name in login desktop; do
             grep -Fq "modern-vmtest: shot $name" "$SERIAL" 2>/dev/null || continue

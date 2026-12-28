@@ -964,7 +964,10 @@ phase_biosboot() {
         btrfs property set "$boot" compression none >/dev/null 2>&1 || true
     fi
     rm -f "$boot/vmlinuz-linux-zen" "$boot/initramfs-linux-zen.img" "$boot/initramfs-linux-zen-fallback.img"
-    install -D -m 0644 "$root/usr/lib/modules/$kver/vmlinuz" "$boot/vmlinuz-linux-zen"
+    # cat, not install: that shares the compressed blocks of the original.
+    # Linux used to refuse this for a +C file, newer kernels allow it.
+    cat "$root/usr/lib/modules/$kver/vmlinuz" >"$boot/vmlinuz-linux-zen"
+    chmod 0644 "$boot/vmlinuz-linux-zen"
     # Kernel updates run `mkinitcpio -p linux-zen`. With no ALL_kver the
     # image is skipped and the previous kernel boots without its modules.
     local preset="$root/etc/mkinitcpio.d/linux-zen.preset"
