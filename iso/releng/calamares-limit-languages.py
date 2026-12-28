@@ -711,7 +711,10 @@ SUMMARY_JOBS_NEW = """        jobsLabel->setText( jobsLines.join( "<br/>" ) );
         jobsLabel->setObjectName( "summaryJobs" );"""
 # The name in the language of the installer, without the keyboard model.
 SUMMARY_KEYS_OLD = """    status += tr( "Keyboard layout has been set to %1/%2.", "@label, %1 is layout, %2 is layout variant" )"""
-SUMMARY_KEYS_NEW = """    QString shown = m_keyboardLayoutsModel->label( m_keyboardLayoutsModel->currentIndex() );
+SUMMARY_KEYS_NEW = """    QString shown
+        = m_keyboardLayoutsModel
+              ->data( m_keyboardLayoutsModel->index( m_keyboardLayoutsModel->currentIndex() ), Qt::DisplayRole )
+              .toString();
     if ( !m_current.selectedVariant.isEmpty() )
     {
         shown += QStringLiteral( ", " ) + variant;
