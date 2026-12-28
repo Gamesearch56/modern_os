@@ -117,6 +117,23 @@ local function forget(w)
     end
 end
 
+local function pid_of(w)
+    local ok, pid = pcall(function() return w.pid end)
+    pid = ok and tonumber(pid) or nil
+    return pid and pid > 1 and math.floor(pid) or nil
+end
+
+local function running(pid)
+    local f = io.open("/proc/" .. pid .. "/stat", "r")
+    if not f then
+        return false
+    end
+    local s = f:read("*a") or ""
+    f:close()
+    -- "pid (name) state": a zombie has ended.
+    return s:match("^.*%)%s+(%a)") ~= "Z"
+end
+
 -- A mail notice uses the same app id as the inbox. Closing the notice
 -- must not start a second Proton Mail while the inbox is still mapped.
 local function another_open(name, closed_addr)
@@ -528,6 +545,39 @@ if hl.on and not _G.__modern_session_hooked then
             _G.__modern_as_busy = busy
         end
         if busy[name] then
+            return
+        end
+        -- Proton VPN's X only hides its window; the app goes on in the
+        -- tray. Starting it again makes it present that window, and the
+        -- focus opens the whole background workspace. So start only what
+        -- has really ended, and look more than once: an app can take a
+        -- while to quit. The web apps share Vivaldi's process, which
+        -- always goes on.
+        local pid = not direct_app[name] and pid_of(w) or nil
+        if pid and hl.timer then
+            busy[name] = true
+            local waits = { 1000, 3000, 10000 }
+            local function look(i)
+                after(waits[i], function()
+                    local gone = not running(pid)
+                    if not gone and waits[i + 1] then
+                        look(i + 1)
+                        return
+                    end
+                    if type(_G.__modern_as_busy) == "table" then
+                        _G.__modern_as_busy[name] = nil
+                    end
+                    if shutting_down or another_open(name, closed) then
+                        return
+                    end
+                    if gone then
+                        launch_name(name)
+                    else
+                        note("closed " .. name .. ": still running, not started again")
+                    end
+                end)
+            end
+            look(1)
             return
         end
         busy[name] = true

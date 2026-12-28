@@ -1,8 +1,8 @@
 package.path = "./?.lua;" .. package.path
-local q, execs = {}, {}
+local q, execs, handlers = {}, {}, {}
 hl = {
   timer = function(fn, o) q[#q+1] = {fn=fn, t=o.timeout} return {} end,
-  on = function() end, dispatch = function() end,
+  on = function(e, f) handlers[e] = f end, dispatch = function() end,
   dsp = { exec_cmd = function(c, r) execs[#execs+1] = c .. (r and r.workspace and (" [" .. r.workspace .. "]") or "") return c end, window = { move = function() end } },
   get_windows = function() return {} end, exec_cmd = function() end, env = function() end,
 }
@@ -23,3 +23,15 @@ for k in pairs(package.loaded) do if k:match("^modules%.") then package.loaded[k
 require("modules.session_apps")
 run(200)
 print("after a late reload:", #execs)
+-- Closing windows. This process is alive; pid 4194305 cannot exist.
+local self = tonumber((io.open("/proc/self/stat"):read("*a")):match("^%d+"))
+local function close(class, pid)
+  local before = #execs
+  q = {}
+  handlers["window.close"]({ address = "0x1", class = class, pid = pid })
+  run(50)
+  return #execs - before
+end
+print("closed to the tray, started:", close("some-tool", self))
+print("closed and ended, started:", close("some-tool", 4194305))
+print("closed web app, started:", close("vivaldi-mail.proton.me__-Default", self))
