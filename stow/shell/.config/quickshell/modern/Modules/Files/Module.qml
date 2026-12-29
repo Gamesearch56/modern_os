@@ -117,12 +117,13 @@ Scope {
                             MText {
                                 anchors.centerIn: parent
                                 enabled: false
-                                key: Files.place === "network" ? "files.networkEmpty" : Files.place === "favorites" ? "files.favoritesEmpty" : Files.place === "recent" ? "files.recentEmpty" : "files.emptyDir"
+                                key: Files.place === "network" ? "files.networkEmpty" : Files.place === "favorites" ? "files.favoritesEmpty" : Files.place === "recent" ? "files.recentEmpty" : Files.place === "trash" ? "files.trashEmpty" : "files.emptyDir"
                                 visible: !Files.busy && !FilesSearch.running && !FilesSearch.active && (
                                     (Files.place === "folder" && (Files.entries || []).length === 0)
                                     || (Files.place === "network" && FilesNet.rows().length === 0)
                                     || (Files.place === "favorites" && FilesPlaces.favoriteRows(Config.files.favorites).length === 0)
                                     || (Files.place === "recent" && (FilesPlaces.recent || []).length === 0)
+                                    || (Files.place === "trash" && !FilesTrash.busy && (FilesTrash.items || []).length === 0)
                                 )
                             }
                         }

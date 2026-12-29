@@ -1802,6 +1802,7 @@
       "refused": "Could not connect to that server"
     },
     "favoritesEmpty": "No favorites",
+    "trashEmpty": "The trash is empty",
     "recentEmpty": "No recent items",
     "launcherName": "Filemanager",
     "newFolder": "New folder",
