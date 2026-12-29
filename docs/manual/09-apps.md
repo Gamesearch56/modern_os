@@ -35,7 +35,7 @@ Right-click a file or folder for its menu:
 - **Open in new tab** (In neuem Tab öffnen) and **Open in new window** (In neuem Fenster öffnen).
 - Rename (**F2**), copy, cut and paste. **Ctrl + Shift + N** creates a new folder.
 - **Move to trash** (In den Papierkorb, **Del**) or **Delete permanently** (Endgültig löschen, **Shift + Del**).
-- The **modern_os** folder in the home folder is part of this desktop. Rename, Move to trash and Delete leave it where it is.
+- The **modern_os** folder in the home folder is part of this desktop. Rename, Move to trash and Delete leave it where it is. The same goes for system folders such as `/usr`, `/etc` and `/boot`, for `.config` and `.local`, where your programs keep their settings, and for any folder that holds one of these.
 - **Add to favorites** (Zu Favoriten, **Ctrl + D**).
 - **Compress to zip** (Als Zip komprimieren) and **Extract** (Entpacken).
 - **Print…** (Drucken…) for PDFs, pictures and text files: choose the printer, copies, one- or two-sided, colour or black and white, and which pages.

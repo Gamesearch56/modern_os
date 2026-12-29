@@ -41,7 +41,7 @@ def entry(path):
         "created": created_of(st),
         "kind": kind_of(path, is_dir, link),
         "readable": os.access(path, os.R_OK),
-        "editable": safe.can_edit_parent(path) and not safe.protected(path),
+        "editable": safe.can_edit_parent(path) and not safe.protected(path) and not safe.pinned(path),
     }
 
 
@@ -192,11 +192,11 @@ def cmd_stat(args):
         "group": group,
         "uid": st.st_uid,
         "canRead": os.access(path, os.R_OK),
-        "canChmod": safe.owned(path) and not safe.protected(path) and not stat.S_ISLNK(st.st_mode),
-        "canChgrp": safe.owned(path) and not safe.protected(path),
+        "canChmod": safe.owned(path) and not safe.protected(path) and not safe.pinned(path) and not stat.S_ISLNK(st.st_mode),
+        "canChgrp": safe.owned(path) and not safe.protected(path) and not safe.pinned(path),
         "canChown": safe.owner_offered(path),
         "groups": groups,
-        "editable": safe.can_edit_parent(path) and not safe.protected(path),
+        "editable": safe.can_edit_parent(path) and not safe.protected(path) and not safe.pinned(path),
     })
 
 

@@ -110,6 +110,22 @@ elif [ -d "$HOME/modern_os" ]; then
 else
     err "the desktop folder is missing after a refused delete"
 fi
+# The folders the desktop lives on, and any folder around its checkout.
+mkdir -p "$HOME/.config/hypr" "$HOME/.local/share/note" "$HOME/work/desk" "$HOME/.config/modern"
+printf '%s\n' "$HOME/work/desk" >"$HOME/.config/modern/repo"
+for _pin in .config .config/hypr .local/share work work/desk; do
+    "$TRASH" move "$HOME/$_pin" >/dev/null 2>&1 || true
+    "$OPS" delete "$HOME/$_pin" >/dev/null 2>&1 || true
+    "$OPS" rename "$HOME/$_pin" gone >/dev/null 2>&1 || true
+    if [ -d "$HOME/$_pin" ]; then ok "$_pin stays in place"; else err "$_pin could be removed"; fi
+done
+if "$OPS" mkdir "$HOME/.config" mine >/dev/null 2>&1 && "$OPS" delete "$HOME/.config/mine" >/dev/null 2>&1 \
+    && "$OPS" delete "$HOME/.local/share/note" >/dev/null 2>&1 && [ ! -e "$HOME/.local/share/note" ]; then
+    ok "what is inside those folders can still be changed"
+else
+    err "the pinned folders must stay writable"
+fi
+rm -f "$HOME/.config/modern/repo"
 if "$OPS" delete "$HOME/modern_os/scripts/keep" >/dev/null 2>"$TMP/osfile.err"; then
     err "delete inside the desktop folder was allowed"
 elif [ -f "$HOME/modern_os/scripts/keep" ]; then

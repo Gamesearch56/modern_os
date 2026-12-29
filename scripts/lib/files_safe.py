@@ -157,6 +157,48 @@ def protected(path, home=None, user=None):
     return False
 
 
+# Folders the desktop cannot start or keep its settings without. What is
+# in them stays editable; they, and whatever holds them, stay in place.
+PINNED = (
+    ".config",
+    ".config/hypr",
+    ".config/modern",
+    ".config/quickshell",
+    ".config/quickshell/modern",
+    ".config/systemd",
+    ".local",
+    ".local/bin",
+    ".local/share",
+    ".local/share/keyrings",
+    ".local/state",
+    ".local/state/modern",
+)
+FIXED = ("/home", "/media", "/mnt", "/srv", "/.snapshots")
+_pins_for = {}
+
+
+def _pins(home):
+    cached = _pins_for.get(home)
+    if cached is not None:
+        return cached
+    pins = [os.path.join(home, rel) for rel in PINNED] + install_roots(home)
+    # A checkout with another name is somebody's work, but the session
+    # runs from it all the same.
+    pointer = _checkout_pointer(home)
+    if pointer.startswith("/"):
+        pins.append(os.path.realpath(pointer))
+    _pins_for[home] = pins
+    return pins
+
+
+def pinned(path, home=None):
+    path = clean(path)
+    home = home or home_dir()
+    if path in FIXED:
+        return True
+    return any(pin == path or pin.startswith(path + "/") for pin in _pins(home)) and os.path.lexists(path)
+
+
 def under(path, root):
     path = clean(path)
     root = clean(root)
@@ -199,7 +241,7 @@ def can_edit_parent(path):
 
 def ensure_mutable(path):
     path = clean(path)
-    if protected(path):
+    if protected(path) or pinned(path):
         raise Refuse("protected")
     # A symlink under the home directory must not redirect a write into
     # a protected directory. The final name is not resolved, so deleting
@@ -208,6 +250,8 @@ def ensure_mutable(path):
     real = os.path.realpath(parent)
     home = home_dir()
     if protected(real) and real != home:
+        raise Refuse("protected")
+    if pinned(os.path.join(real, os.path.basename(path))):
         raise Refuse("protected")
     if not os.access(real, os.W_OK | os.X_OK):
         raise Refuse("refused")
