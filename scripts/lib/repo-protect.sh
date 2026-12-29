@@ -17,10 +17,18 @@ repo_protect_home() {
     printf '%s\n' "$home"
 }
 
-# Same rule as desktop-sync home_release_clone: the path is ~/modern_os,
-# HEAD is an exact release tag, and it is not a branch.
-repo_protect_is_release() {
-    local home repo home_repo tag
+# git as root in another account's folder. sudo leaves SUDO_UID, which git
+# accepts; pkexec does not, and git then refused every question about the
+# clone: Settings could neither unlock nor lock it.
+repo_protect_git() {
+    local repo="$1"
+    shift
+    git -c "safe.directory=$repo" -c core.hooksPath=/dev/null -c core.fsmonitor=false -C "$repo" "$@"
+}
+
+# The clone at ~/modern_os, whatever it has checked out.
+repo_protect_home_clone() {
+    local home repo home_repo
     home="$(repo_protect_home)"
     if [ -n "${MODERN_DESKTOP_REPO:-}" ]; then
         repo="$(readlink -f "$MODERN_DESKTOP_REPO" 2>/dev/null || true)"
@@ -29,10 +37,20 @@ repo_protect_is_release() {
         repo="$(readlink -f "$repo" 2>/dev/null || true)"
     fi
     home_repo="$(readlink -f "$home/modern_os" 2>/dev/null || true)"
-    [ -n "$repo" ] && [ -n "$home_repo" ] && [ "$repo" = "$home_repo" ] || return 1
-    tag="$(git -C "$repo" -c core.hooksPath=/dev/null describe --tags --exact-match HEAD 2>/dev/null || true)"
-    [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || return 1
-    git -C "$repo" -c core.hooksPath=/dev/null symbolic-ref -q HEAD >/dev/null && return 1
+    [ -n "$repo" ] && [ -n "$home_repo" ] && [ "$repo" = "$home_repo" ] && [ -d "$repo/.git" ] || return 1
+    printf '%s\n' "$repo"
+}
+
+# Same rule as desktop-sync home_release_clone: the path is ~/modern_os,
+# HEAD is an exact release tag, and it is not a branch.
+repo_protect_is_release() {
+    local repo
+    repo="$(repo_protect_home_clone)" || return 1
+    # Not describe: with a release candidate on the same commit it may
+    # name that one.
+    [ -n "$(repo_protect_git "$repo" tag --points-at HEAD 2>/dev/null \
+        | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true)" ] || return 1
+    repo_protect_git "$repo" symbolic-ref -q HEAD >/dev/null && return 1
     printf '%s\n' "$repo"
 }
 
@@ -74,12 +92,18 @@ repo_protect_escalate() {
 
 repo_protect_unlock() {
     repo_protect_escalate unlock
-    local repo marker
-    repo="$(repo_protect_repo)" || return 0
+    local repo marker dir
+    # Not only a release: a clone left locked in any other state could
+    # never be updated again. A branch is a development checkout.
+    repo="$(repo_protect_home_clone)" || return 0
+    ! repo_protect_git "$repo" symbolic-ref -q HEAD >/dev/null || return 0
     repo_protect_chattr -i "$repo"
     marker="$(repo_protect_marker)"
-    mkdir -p -- "$(dirname -- "$marker")"
+    dir="$(dirname -- "$marker")"
+    [ -d "$dir" ] || mkdir -p -- "$dir"
     printf '1\n' >"$marker"
+    # The session keeps other files in that folder.
+    [ "$(id -u)" -ne 0 ] || chown --reference="$repo" -- "$dir" "$marker"
 }
 
 repo_protect_lock() {
@@ -100,5 +124,8 @@ repo_protect_lock_if_release() {
     marker="$(repo_protect_marker)"
     [ ! -f "$marker" ] || return 0
     repo_protect_is_release >/dev/null || return 0
+    # No terminal: the installer still edits the clone, and Settings has
+    # its own root step for this. Neither may open a password prompt here.
+    [ "$(id -u)" -eq 0 ] || [ -t 0 ] || [ "${MODERN_TEST_FIXTURE:-}" = "1" ] || return 0
     repo_protect_lock
 }

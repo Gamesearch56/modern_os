@@ -169,12 +169,20 @@ install_aur() {
     requested=("${pkgs[@]}")
     pkgs=()
     for p in "${requested[@]}"; do
-        if aur_reviewed "$p"; then run aur_reviewed_install "$p"; else pkgs+=("$p"); fi
+        if ! aur_reviewed "$p"; then
+            pkgs+=("$p")
+        elif [ -n "${MODERN_ROOT_PLAN:-}" ]; then
+            # A failed build must not stop the release behind it.
+            run aur_reviewed_install "$p" || log_warn "AUR package not installed: $p"
+        else
+            run aur_reviewed_install "$p"
+        fi
     done
     [ ${#pkgs[@]} -gt 0 ] || return 0
     if [ -n "${MODERN_ROOT_PLAN:-}" ]; then
         # yay refuses to run as root, so AUR cannot join the root plan.
-        run yay -S --needed --noconfirm --sudo pkexec "${pkgs[@]}"
+        run yay -S --needed --noconfirm --sudo pkexec "${pkgs[@]}" \
+            || log_warn "AUR packages not installed: ${pkgs[*]}"
         return 0
     fi
     run yay -S --needed --noconfirm "${pkgs[@]}"

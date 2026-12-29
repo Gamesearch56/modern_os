@@ -100,6 +100,8 @@ source "$REPO_ROOT/install/lib/gpu-stray.sh"
 source "$REPO_ROOT/install/lib/live-leftovers.sh"
 # shellcheck source=lib/stow.sh
 source "$REPO_ROOT/install/lib/stow.sh"
+# shellcheck source=lib/gitconfig.sh
+source "$REPO_ROOT/install/lib/gitconfig.sh"
 # shellcheck source=lib/webapps.sh
 source "$REPO_ROOT/install/lib/webapps.sh"
 # shellcheck source=lib/preflight.sh
@@ -270,7 +272,7 @@ fi
 # ---------------------------------------------------------------------------
 log_phase "Phase 4/5: stow dotfiles -> $TARGET"
 
-stow_packages=(hypr shell theme kitty gtk qt bash git modern systemd xdg fontconfig fastfetch pipewire)
+stow_packages=(hypr shell theme kitty gtk qt bash modern systemd xdg fontconfig fastfetch pipewire)
 if ! default_app_stow >/dev/null; then
     die "default-apps.json could not be read"
 fi
@@ -282,6 +284,7 @@ done
 # keep the ones this account had as copies.
 if [ "${DRY_RUN:-0}" -ne 1 ]; then
     webapps_keep "$TARGET"
+    gitconfig_own "$TARGET" || log_warn ".gitconfig was left as it is"
 fi
 stow_retire "$TARGET"
 

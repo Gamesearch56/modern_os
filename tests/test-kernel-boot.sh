@@ -29,7 +29,7 @@ fi
 
 if awk '
         /kernel_boot_prepare/ { prep = NR }
-        /PACMAN" -Syu/ { pac = NR }
+        /PACMAN" "\$\{sync_args\[@\]\}"/ { pac = NR }
         /kernel_boot_reconcile/ { rec = NR }
         END { exit !(prep && pac && rec && prep < pac && pac < rec) }
     ' "$ROOT/scripts/update-apply.sh"; then

@@ -272,5 +272,8 @@ _update_tty() {
     # shellcheck source=../../install/lib/aur-reviewed.sh
     source "$SCRIPT_DIR/../install/lib/aur-reviewed.sh"
     aur_reviewed_update
-    yay -Syu --ignore "$(aur_reviewed_installed | paste -sd, -)"
+    # The system is up to date by now. An AUR package that does not build
+    # must not keep the release's root plan and the reload from finishing.
+    yay -Syu --ignore "$(aur_reviewed_installed | paste -sd, -)" \
+        || printf 'WARN some AUR packages were not updated\n' >&2
 }

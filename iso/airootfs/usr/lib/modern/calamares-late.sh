@@ -1218,6 +1218,12 @@ phase_provision() {
     apply_autologin
     boot_entries_name_root "${MODERN_LATE_BOOT:-/boot}" \
         || die "the boot entry names no root disk; the installed system would not start"
+    # Last: every step above may still write into the clone. install.sh
+    # cannot do this in here, it has no terminal to ask in.
+    if [ -z "${MODERN_LATE_TEST:-}" ]; then
+        SUDO_UID="$(id -u "$USERNAME")" bash "$REPO/scripts/repo-protect.sh" lock \
+            || log "the ModernOS folder was not protected against deletion"
+    fi
     log "late install finished for $USERNAME at $PIN"
 }
 

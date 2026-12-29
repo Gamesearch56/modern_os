@@ -155,6 +155,11 @@ update_guard_detach "$0" "${ARGS[@]}" || rc=$?
 [ "$rc" -eq 255 ] || exit "$rc"
 
 PACMAN="${MODERN_PACMAN:-/usr/bin/pacman}"
+# This session still runs the system that was replaced. Whatever is
+# installed into it now is gone after the restart.
+if [ -e "$UPDATE_RESTORED" ]; then
+    fail 3 "the system from before the last update was restored; restart first, then update again"
+fi
 if [ -s "$UPDATE_MARK" ]; then
     printf 'update-apply: the previous update was interrupted; finishing it\n'
     REPAIR=1
@@ -230,16 +235,22 @@ fi
 mkdir -p "$(dirname "$UPDATE_MARK")"
 [ "$REPAIR" -eq 1 ] || printf '%s\n' "${snap:-none}" >"$UPDATE_MARK"
 
-mark="$(update_guard_log_mark)"
 progress pacman
+update_guard_keys || printf 'update-apply: WARN the package keys could not be updated first\n' >&2
+mark="$(update_guard_log_mark)"
 pacman_ok=0
-if "$PACMAN" -Syu --noconfirm; then
+# Power loss while a new package was being unpacked leaves its files
+# without an owner, and pacman stops at "exists in filesystem" for good.
+sync_args=(-Syu --noconfirm)
+[ "$REPAIR" -eq 0 ] || sync_args+=(--overwrite '*')
+if "$PACMAN" "${sync_args[@]}"; then
     pacman_ok=1
 else
     if update_guard_partial "$mark" && [ -n "$snap" ]; then
         printf 'update-apply: packages failed halfway; restoring snapshot %s\n' "$snap" >&2
         if "$SCRIPT_DIR/snapper-restore.sh" "$snap"; then
             rm -f "$UPDATE_MARK"
+            : >"$UPDATE_RESTORED"
             fail 3 "restored the system from before the update; restart to finish"
         fi
         printf 'update-apply: could not restore snapshot %s; restore it from Settings → Backup, or update again to finish the packages\n' "$snap" >&2
@@ -256,7 +267,8 @@ if [ "$pacman_ok" -ne 1 ]; then
     if update_guard_partial "$mark"; then
         fail 8 "packages stopped halfway; update again to finish them before restarting"
     fi
-    rm -f "$UPDATE_MARK"
+    # An interrupted update stays one until it has been finished.
+    [ "$REPAIR" -eq 1 ] || rm -f "$UPDATE_MARK"
     fail 7 "the package update failed before anything was changed"
 fi
 rm -f "$UPDATE_MARK"
@@ -273,6 +285,7 @@ source "$SCRIPT_DIR/lib/root-plan.sh"
 assert_root_plan_file "$PLAN" || fail 11 "refusing the root plan $PLAN"
 read_root_plan "$PLAN"
 
+missing_pkgs=()
 if [ ${#ROOT_PLAN_PKGS[@]} -gt 0 ]; then
     # Same provider swap as install/lib/pkg.sh install_native.
     "$PACMAN" -Rdd --noconfirm jack2 jack2-dbus lib32-jack2 \
@@ -282,10 +295,16 @@ if [ ${#ROOT_PLAN_PKGS[@]} -gt 0 ]; then
     # answers No to that and nothing would be installed (install/lib/pkg.sh).
     for pkg in "${ROOT_PLAN_PKGS[@]}"; do
         [ "$("$PACMAN" -Qq "$pkg-bin" 2>/dev/null || true)" = "$pkg-bin" ] || continue
-        "$PACMAN" -S --needed --noconfirm --ask 4 "$pkg" || fail 11 "could not replace $pkg-bin with $pkg"
+        "$PACMAN" -S --needed --noconfirm --ask 4 "$pkg" \
+            || printf 'update-apply: WARN could not replace %s-bin with %s\n' "$pkg" "$pkg" >&2
     done
-    "$PACMAN" -S --needed --noconfirm "${ROOT_PLAN_PKGS[@]}" \
-        || fail 11 "could not install the packages this ModernOS version needs: ${ROOT_PLAN_PKGS[*]}"
+    # One package that cannot be had must not cost the others, nor the
+    # steps below.
+    if ! "$PACMAN" -S --needed --noconfirm "${ROOT_PLAN_PKGS[@]}"; then
+        for pkg in "${ROOT_PLAN_PKGS[@]}"; do
+            "$PACMAN" -S --needed --noconfirm "$pkg" || missing_pkgs+=("$pkg")
+        done
+    fi
 fi
 
 if [ "$ROOT_PLAN_GREETD" -eq 1 ]; then
@@ -352,4 +371,7 @@ if [ "${ROOT_PLAN_LEFTOVERS:-0}" -eq 1 ]; then
     remove_live_leftovers || printf 'update-apply: WARN kept settings of the live image\n' >&2
 fi
 STEP=""
+if [ ${#missing_pkgs[@]} -gt 0 ]; then
+    fail 11 "could not install packages this ModernOS version needs: ${missing_pkgs[*]}"
+fi
 progress finish

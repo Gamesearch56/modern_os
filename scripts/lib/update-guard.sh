@@ -18,6 +18,9 @@ UPDATE_ESP_COPY="/var/lib/modern/esp"
 # Read by update-apply.sh, which sources this file.
 # shellcheck disable=SC2034
 UPDATE_MARK="/var/lib/modern/update-snapshot"
+# In /run: gone with the restart that a restored system needs.
+# shellcheck disable=SC2034
+UPDATE_RESTORED="/run/modern-restored"
 UPDATE_PACMAN_LOG="${UPDATE_PACMAN_LOG:-/var/log/pacman.log}"
 
 # Re-runs "$@" inside the system service and streams its journal.
@@ -74,6 +77,25 @@ update_guard_pacman_lock() {
     printf 'update-apply: removed a stale pacman lock left by an interrupted run\n'
 }
 
+# After months without an update the installed keys do not know today's
+# packagers, and pacman refuses every package. The keys come first, as
+# Arch's own advice is. Without any reachable server the mirror list is
+# renewed once: it may be as old as the installation.
+update_guard_keys() {
+    local refresh="${UPDATE_MIRROR_REFRESH:-/usr/local/lib/modern/mirrors-refresh.sh}"
+    if ! "$PACMAN" -Sy --noconfirm; then
+        [ -x "$refresh" ] || return 1
+        printf 'update-apply: no package server answered; looking for others\n'
+        "$refresh" --auto || true
+        "$PACMAN" -Syy --noconfirm || return 1
+    fi
+    "$PACMAN" -Qq archlinux-keyring >/dev/null 2>&1 || return 0
+    "$PACMAN" -S --needed --noconfirm archlinux-keyring && return 0
+    printf 'update-apply: setting up the package keys again\n'
+    "${UPDATE_PACMAN_KEY:-pacman-key}" --init && "${UPDATE_PACMAN_KEY:-pacman-key}" --populate archlinux || return 1
+    "$PACMAN" -S --needed --noconfirm archlinux-keyring
+}
+
 # Byte offset of pacman.log, to check only this run's lines afterwards.
 update_guard_log_mark() {
     stat -c %s "$UPDATE_PACMAN_LOG" 2>/dev/null || printf '0\n'
@@ -81,10 +103,13 @@ update_guard_log_mark() {
 
 # True when pacman started committing after offset $1 and did not finish.
 update_guard_partial() {
-    local since="$1" tail
-    tail="$(tail -c +"$((since + 1))" "$UPDATE_PACMAN_LOG" 2>/dev/null || true)"
-    printf '%s\n' "$tail" | grep -q '\[ALPM\] transaction started' || return 1
-    ! printf '%s\n' "$tail" | grep -q '\[ALPM\] transaction completed'
+    local since="$1"
+    # The last one counts. awk reads to the end: grep -q left early, and a
+    # long log then failed the pipe and passed for "nothing changed".
+    { tail -c +"$((since + 1))" "$UPDATE_PACMAN_LOG" 2>/dev/null || true; } | awk '
+        /\[ALPM\] transaction started/ { open = 1 }
+        /\[ALPM\] transaction completed/ { open = 0 }
+        END { exit !open }'
 }
 
 # Number of the newest root snapshot with our description, or empty.

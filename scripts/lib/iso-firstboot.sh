@@ -107,6 +107,19 @@ no_live_rests() {
         && [ ! -e "$SYS/etc/systemd/logind.conf.d/do-not-suspend.conf" ] \
         && [ ! -e "$SYS/etc/ssh/sshd_config.d/10-archiso.conf" ]
 }
+CLONE="$SYS/home/$USER_NAME/modern_os"
+clone_kept() {
+    as_user rm -f "$CLONE/scripts/modern"
+    as_user mv "$CLONE" "$CLONE.gone"
+    [ -s "$CLONE/scripts/modern" ]
+}
+# As Settings does it: pkexec leaves PKEXEC_UID, never SUDO_UID.
+as_pkexec() { env -u SUDO_UID PKEXEC_UID="$(id -u "$USER_NAME")" "$@"; }
+clone_opens() {
+    as_pkexec "$CLONE/scripts/repo-protect.sh" unlock && as_user touch "$CLONE/scripts/modern" \
+        && as_pkexec "$CLONE/scripts/repo-protect.sh" lock && ! as_user touch "$CLONE/scripts/modern"
+}
+system_updates() { as_pkexec timeout 900 "$CLONE/scripts/update-apply.sh" --no-snapshot; }
 journal_kept() { compgen -G "$SYS/var/log/journal/*/system.journal"; }
 
 say "started on $(uname -r), root is $(findmnt -no FSTYPE / 2>/dev/null)"
@@ -173,6 +186,10 @@ check "desktop: shell loaded its configuration" shell_loaded
 note "desktop: keyboard is $layout" desktop_layout "$layout"
 note "desktop: sound service runs" wait_proc "$USER_NAME" wireplumber
 shot desktop
+check "the ModernOS folder cannot be deleted" clone_kept
+check "an update may change it and protects it again" clone_opens
+check "a system update runs through" system_updates
+check "nothing of the update is left open" test ! -e "$SYS/var/lib/modern/update-snapshot"
 
 systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | while read -r unit; do
     say "WARN unit failed: $unit"

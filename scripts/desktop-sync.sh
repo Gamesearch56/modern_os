@@ -132,9 +132,14 @@ highest_tag() {
 }
 
 # The tag of a release whose install.sh still has to finish, or empty.
+# A root plan left over (a cancelled prompt, a package that could not be
+# installed) is the same: nothing else would offer it again.
 incomplete_tag() {
     local tag
     tag="$(head -n 1 "$INCOMPLETE" 2>/dev/null || true)"
+    if [ -z "$tag" ] && [ -s "$(dirname "$INCOMPLETE")/root-plan" ] && home_release_clone; then
+        tag="$(installed_tag)"
+    fi
     [[ "$tag" =~ $TAG_RE ]] && [ "$tag" = "$(installed_tag)" ] || return 0
     printf '%s\n' "$tag"
 }
@@ -205,6 +210,23 @@ discard_installer_edits() {
     git_safe -C "$REPO" checkout -- .
 }
 
+# Power loss in the middle of a git command leaves its lock files, and
+# every later update would stop at "File exists". This script holds its
+# own lock, so with no git running in here nobody else owns them.
+drop_stale_git_locks() {
+    local pid lock
+    home_release_clone || return 0
+    for pid in $(pgrep -x git 2>/dev/null || true); do
+        case "$(readlink "/proc/$pid/cwd" 2>/dev/null || true)/" in
+            "$(readlink -f "$REPO")"/*) return 0 ;;
+        esac
+    done
+    while IFS= read -r -d '' lock; do
+        log "removing ${lock#"$REPO"/}, left by an interrupted update"
+        rm -f -- "$lock"
+    done < <(find "$REPO/.git" -xdev -path "$REPO/.git/objects" -prune -o -type f -name '*.lock' -print0)
+}
+
 # --stale-bundle copies files the pin commit does not know. They show up
 # as untracked and the update stops, even though the release being
 # installed is where those files belong. A file the release does not
@@ -246,6 +268,7 @@ cmd_apply() {
         "$SCRIPT_DIR/repo-protect.sh" unlock || die "could not unlock the installed files"
         RELOCK=1
     fi
+    drop_stale_git_locks
     discard_installer_edits
     local latest unfinished
     latest="$(highest_tag)"
@@ -288,6 +311,10 @@ cmd_apply() {
         return 0
     fi
     local rc=0
+    # install.sh names everything that is missing again. What an older
+    # release asked for must not stay in the plan: a package Arch has
+    # dropped since would fail every update.
+    [ -z "${MODERN_ROOT_PLAN:-}" ] || rm -f -- "$MODERN_ROOT_PLAN"
     if [ -x "$REPO/install/install.sh" ]; then
         # Settings runs this inside Quickshell. A new session keeps the
         # installer alive if that shell restarts, and skips the theme

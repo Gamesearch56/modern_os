@@ -506,6 +506,14 @@ kernel_boot_confirm() {
     kernel_boot_note "boot menu keeps /vmlinuz-linux-zen"
 }
 
+# A full boot partition must not stop the update before it has begun.
+kernel_boot_backup() {
+    [ -f "$1" ] || return 0
+    cp -a "$1" "$1.bak" 2>/dev/null && return 0
+    rm -f -- "${1:?}.bak"
+    kernel_boot_note "no room to keep a copy of $(basename "$1")"
+}
+
 kernel_boot_restore() {
     local dest="$1"
     if [ -f "$dest.bak" ]; then
@@ -561,16 +569,22 @@ kernel_boot_reconcile() {
     if [ ! -f "$dest" ] || ! kernel_boot_same_kernel "$src" "$dest" \
         || [ ! -f "$boot/initramfs-linux-zen.img" ] \
         || [ ! -f "$boot/initramfs-linux-zen-fallback.img" ]; then
-        [ -f "$dest" ] && cp -a "$dest" "$dest.bak"
-        [ -f "$boot/initramfs-linux-zen.img" ] && cp -a "$boot/initramfs-linux-zen.img" "$boot/initramfs-linux-zen.img.bak"
-        [ -f "$boot/initramfs-linux-zen-fallback.img" ] && cp -a "$boot/initramfs-linux-zen-fallback.img" "$boot/initramfs-linux-zen-fallback.img.bak"
-        install -m 0644 "$src" "$dest"
+        kernel_boot_backup "$dest"
+        kernel_boot_backup "$boot/initramfs-linux-zen.img"
+        kernel_boot_backup "$boot/initramfs-linux-zen-fallback.img"
         bin="${KERNEL_BOOT_MKINITCPIO:-mkinitcpio}"
-        if ! "$bin" -k "$dest" -g "$boot/initramfs-linux-zen.img" \
+        if ! install -m 0644 "$src" "$dest" \
+            || ! "$bin" -k "$dest" -g "$boot/initramfs-linux-zen.img" \
             || ! "$bin" -k "$dest" -S autodetect -g "$boot/initramfs-linux-zen-fallback.img"; then
             kernel_boot_restore "$dest"
             kernel_boot_restore "$boot/initramfs-linux-zen.img"
             kernel_boot_restore "$boot/initramfs-linux-zen-fallback.img"
+            # Without room for a backup nothing came back. The recovery
+            # kernel is a complete pair of its own.
+            if { [ ! -f "$dest" ] || [ ! -f "$boot/initramfs-linux-zen.img" ]; } \
+                && [ -f "$boot/loader/entries/modern-keep.conf" ]; then
+                kernel_boot_set_default "$boot" modern-keep.conf
+            fi
             kernel_boot_fail "initramfs for $kver was not built; the previous boot files were put back"
             return 1
         fi
@@ -684,12 +698,17 @@ kernel_boot_ready_for_this_boot() {
     return 1
 }
 
-kernel_boot_copy() {
-    local src="$1" dest="$2"
-    [ -f "$src" ] || return 1
-    install -d -m 0755 "$(dirname "$dest")"
-    cp -a "$src" "$dest.new"
-    mv -f "$dest.new" "$dest"
+# Kernel and initramfs of the recovery entry, both or neither.
+kernel_boot_keep_pair() {
+    local kimg="$1" initrd="$2" dir="$3"
+    install -d -m 0755 "$dir" || return 1
+    if cp -a "$kimg" "$dir/vmlinuz.new" 2>/dev/null \
+        && cp -a "$initrd" "$dir/initramfs.img.new" 2>/dev/null; then
+        mv -f "$dir/vmlinuz.new" "$dir/vmlinuz" && mv -f "$dir/initramfs.img.new" "$dir/initramfs.img"
+        return
+    fi
+    rm -f -- "$dir/vmlinuz.new" "$dir/initramfs.img.new"
+    return 1
 }
 
 kernel_boot_last_initrd() {
@@ -789,8 +808,15 @@ kernel_boot_shelter() {
     if [ ! -f "$boot/modern-keep/vmlinuz" ] || [ ! -f "$boot/modern-keep/initramfs.img" ] \
         || ! cmp -s "$kimg" "$boot/modern-keep/vmlinuz" \
         || ! cmp -s "$initrd" "$boot/modern-keep/initramfs.img"; then
-        kernel_boot_copy "$kimg" "$boot/modern-keep/vmlinuz"
-        kernel_boot_copy "$initrd" "$boot/modern-keep/initramfs.img"
+        if ! kernel_boot_keep_pair "$kimg" "$initrd" "$boot/modern-keep"; then
+            # The kernel kept so far is older than the one running now.
+            rm -f -- "$boot/modern-keep/vmlinuz" "$boot/modern-keep/initramfs.img"
+            if ! kernel_boot_keep_pair "$kimg" "$initrd" "$boot/modern-keep"; then
+                rm -f -- "$boot/loader/entries/modern-keep.conf"
+                kernel_boot_note "the boot partition is full; no recovery kernel this time"
+                return 0
+            fi
+        fi
         kernel_boot_note "recovery kernel is the one running now ($run)"
     fi
     if [ -d "$boot/loader" ] || { [ -z "$root" ] && [ -d /sys/firmware/efi ]; }; then
