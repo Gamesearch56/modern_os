@@ -37,6 +37,17 @@ if [ "$FIXTURE" -eq 0 ]; then
     esac
 fi
 
+AS_USER=()
+if [ "$FIXTURE" -eq 0 ]; then
+    AS_USER=(setpriv --reuid="$uid" --regid="$(getent passwd "$uid" | cut -d: -f4)" --clear-groups --)
+fi
+
+# An update keeps its downloads where the cleanup looks for unused ones.
+packages_busy() {
+    [ -e "${MODERN_CLEAN_LOCK:-/var/lib/pacman/db.lck}" ] && return 0
+    [ "$FIXTURE" -eq 0 ] && systemctl is-active --quiet modern-system-update 2>/dev/null
+}
+
 SAVED=0
 add_saved() {
     local n="${1:-0}"
@@ -78,7 +89,9 @@ wipe_cache_dir() {
     resolved="$(cache_real "$1" 2>/dev/null || true)"
     [ -n "$resolved" ] || return 0
     before="$(dir_bytes "$resolved")"
-    find "$resolved" -xdev -mindepth 1 -delete 2>/dev/null || true
+    # As the user, not as root: the folder is theirs, and could be
+    # swapped for a link while this runs.
+    "${AS_USER[@]}" find "$resolved" -xdev -mindepth 1 -delete 2>/dev/null || true
     after="$(dir_bytes "$resolved")"
     if [ "$after" -le "$before" ]; then
         add_saved "$((before - after))"
@@ -112,7 +125,9 @@ step fonts
 wipe_cache_dir "$HOME_DIR/.cache/fontconfig"
 
 step packages
-if [ "$FIXTURE" -eq 1 ]; then
+if packages_busy; then
+    printf 'storage-clean: packages are being installed; left their files alone\n' >&2
+elif [ "$FIXTURE" -eq 1 ]; then
     if [ -n "$PKG_DIR" ] && [ -d "$PKG_DIR" ] && [ ! -L "$PKG_DIR" ]; then
         before="$(dir_bytes "$PKG_DIR")"
         find "$PKG_DIR" -xdev -mindepth 1 -name '*.pkg.tar*' -delete 2>/dev/null || true
@@ -123,6 +138,9 @@ elif [ -x /usr/bin/paccache ] && [ -d "$PKG_DIR" ]; then
     before="$(dir_bytes "$PKG_DIR")"
     /usr/bin/paccache -ruk0 >/dev/null 2>&1 || true
     /usr/bin/paccache -rk2 >/dev/null 2>&1 || true
+    # Downloads that were cut off. paccache does not look at them.
+    find "$PKG_DIR" -xdev -mindepth 1 -maxdepth 1 \( -type d -name 'download-*' -o -type f -name '*.part' \) \
+        -exec rm -rf -- {} + 2>/dev/null || true
     after="$(dir_bytes "$PKG_DIR")"
     if [ "$after" -le "$before" ]; then
         add_saved "$((before - after))"
@@ -133,13 +151,9 @@ step journal
 if [ "$FIXTURE" -eq 0 ] && command -v journalctl >/dev/null 2>&1; then
     freed="$(LC_ALL=C journalctl --vacuum-time=14d 2>&1 | python3 -c 'import re,sys
 t=sys.stdin.read()
-m=re.search(r"freed ([0-9]+(\.[0-9]+)?)([BKMGT])", t)
-if not m:
-    print(0)
-    raise SystemExit(0)
-n=float(m.group(1)); u=m.group(3)
-mul={"B":1,"K":1024,"M":1024**2,"G":1024**3,"T":1024**4}[u]
-print(int(n*mul))' || true)"
+# One line for each journal folder; the first is usually the empty one.
+mul={"B":1,"K":1024,"M":1024**2,"G":1024**3,"T":1024**4}
+print(int(sum(float(n)*mul[u] for n,u in re.findall(r"freed ([0-9]+(?:\.[0-9]+)?)([BKMGT])", t))))' || true)"
     add_saved "${freed:-0}"
 fi
 

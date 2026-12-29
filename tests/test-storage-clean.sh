@@ -91,6 +91,19 @@ else
     err "cleanup touched wallpapers or icons"
 fi
 
+printf 'new' >"$PKG_FAKE/new-1-1-x86_64.pkg.tar.zst"
+: >"$TMP/db.lck"
+MODERN_CLEAN_LOCK="$TMP/db.lck" "$SCRIPT" >/dev/null 2>&1
+if [ -e "$PKG_FAKE/new-1-1-x86_64.pkg.tar.zst" ]; then
+    ok "an update keeps the packages it is downloading"
+else
+    err "removed packages while pacman runs"
+fi
+rm -f "$PKG_FAKE/new-1-1-x86_64.pkg.tar.zst"
+freed="$(printf 'Vacuuming done, freed 0B of archived journals from /var/log/journal.\nVacuuming done, freed 1.5M of archived journals from /var/log/journal/ab.\n' \
+    | python3 -c "$(sed -n "/python3 -c 'import re,sys/,/' || true/p" "$SCRIPT" | sed "s/.*python3 -c '//; s/' || true.*//")")"
+if [ "$freed" = 1572864 ]; then ok "counts every journal folder"; else err "journal count: $freed"; fi
+
 mkdir -p "$TMP/evil" "$HOME_FAKE/.cache"
 ln -s "$TMP/evil" "$HOME_FAKE/.cache/thumbnails"
 printf 'nope' >"$TMP/evil/x"

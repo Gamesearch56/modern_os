@@ -29,12 +29,18 @@ Singleton {
         stderr: StdioCollector {
             onStreamFinished: {
                 const t = String(this.text || "").trim();
-                if (t.length && root.running)
+                if (t.length && root.open)
                     root.error = t.split("\n").pop();
             }
         }
         onExited: (code) => {
             root.running = false;
+            // 126: the password prompt was closed. Nothing went wrong.
+            if (code === 126) {
+                root.phase = "";
+                root.error = "";
+                return;
+            }
             if (code !== 0 && root.saved <= 0 && !root.error.length)
                 root.error = I18n.t("settings.storage.cleanFailed");
             root.phase = "done";
